@@ -65,6 +65,8 @@ const LABELS = {
     brand: "Brand & contact",
     navigation: "Navigation bar & menu",
     footer: "Footer",
+    close: "Closing call to action",
+    footerQuote: "Footer description",
 };
 
 const LONG_TEXT_KEYS = new Set([
