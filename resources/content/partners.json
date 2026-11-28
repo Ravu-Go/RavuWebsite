@@ -34,7 +34,7 @@
                 "bullets": [
                     "Cover Motorcycles, Bajaj, Private Cars, Commercial Fleets & SMEs",
                     "Extend Personal Accident, Health/Medical & Family Life Protection",
-                    "Offer 20%+ member discounts or value-added deductibles & roadside cover"
+                    "Offer member discounts of up to 30%, or value-added deductibles & roadside cover"
                 ],
                 "ctaLabel": "Register as Insurance Partner",
                 "ctaHref": "/register",
@@ -121,12 +121,12 @@
             "text": "Despite the essential role riders and drivers play in Tanzania's economy, insurance penetration remains low due to high perceived costs, complicated enrollment and a lack of tailored products. RAVU bridges this gap by giving underwriters a single organized distribution platform.",
             "discountLabel": "Preferred Member Discount Target",
             "discountValue": "Up to 30% off",
-            "discountText": "Minimum 20% discount on standard insurance premiums for all verified RAVU members.",
+            "discountText": "On standard insurance premiums for every verified RAVU member.",
             "valueAddedIntro": "Where constrained by underwriting rules, equivalent value-added benefits include:",
             "valueAddedText": "Reduced deductibles/excess • Complimentary personal accident cover • Emergency roadside assistance • Flexible payment plans • Priority claims processing • Passenger & family extensions • Claim-free loyalty rewards.",
-            "productsTitle": "8 Proposed Insurance Product Lines (A – H)",
+            "productsTitle": "8 proposed insurance product lines",
             "productsText": "Spanning individual riders, three-wheelers, member households, SMEs and commercial fleets.",
-            "productBadge": "20%+ Target Discount",
+            "productBadge": "Up to 30% off premiums",
             "products": [
                 { "code": "A", "title": "Motorcycle Insurance", "target": "Boda boda riders & motorcycle owners", "coverage": ["Comprehensive & third-party liability insurance", "Theft, fire & own damage cover", "Passenger liability & personal accident benefits"] },
                 { "code": "B", "title": "Bajaj (Three-Wheeler) Insurance", "target": "Commercial & private Bajaj operators", "coverage": ["Comprehensive & third-party liability", "Passenger protection & vehicle damage cover", "Theft and fire protection"] },
@@ -191,7 +191,7 @@
         "partnerTitle": "Partner Commitments",
         "partnerSubtitle": "What official RAVU partners deliver to members",
         "partnerItems": [
-            "Provide preferred member discounts (20%+ insurance / up to 25% spare parts / up to 20% garage)",
+            "Provide preferred member discounts (up to 30% insurance / up to 25% spare parts / up to 20% garage)",
             "Supply genuine, high-quality spare parts and professional service standards",
             "Recognize verified RAVU Member IDs across all participating branches",
             "Maintain transparent pricing and consistent product/service availability",

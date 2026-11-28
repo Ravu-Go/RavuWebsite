@@ -1,18 +1,5 @@
 import { Link } from "@inertiajs/react";
-import {
-    ArrowRight,
-    Award,
-    BadgeCheck,
-    Check,
-    Compass,
-    Handshake,
-    Mail,
-    MapPin,
-    ShieldCheck,
-    Store,
-    Truck,
-    Wrench,
-} from "lucide-react";
+import { ArrowRight, Award, BadgeCheck, BadgePercent, Check, Compass, Handshake, Mail, MapPin, ShieldCheck, Store, Truck, Wrench } from "lucide-react";
 import { useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import CommunitySection from "../../Components/CommunitySection";
@@ -230,55 +217,61 @@ export default function Partners() {
                                 </div>
                             </div>
 
-                            {/* 8 Proposed Insurance Product Lines (A - H) */}
+                            {/* Insurance product lines (A–H) */}
                             <div>
-                                <h3 className="text-lg font-bold text-slate-950 sm:text-xl">
-                                    {insurance.productsTitle}
-                                </h3>
-                                <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-                                    {insurance.productsText}
-                                </p>
+                                <div className="flex flex-col gap-5 border-b border-slate-200 pb-7 sm:flex-row sm:items-end sm:justify-between">
+                                    <div className="max-w-xl">
+                                        <h3 className="text-2xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-3xl">
+                                            {insurance.productsTitle}
+                                        </h3>
+                                        <p className="mt-2 text-base leading-relaxed text-slate-600 text-pretty">
+                                            {insurance.productsText}
+                                        </p>
+                                    </div>
+                                    <p className="flex shrink-0 items-center gap-2.5 text-base font-semibold text-slate-950">
+                                        <BadgePercent size={22} aria-hidden="true" className="text-[#1864E8]" />
+                                        {insurance.productBadge}
+                                    </p>
+                                </div>
 
-                                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                                <ol className="grid gap-x-14 sm:grid-cols-2">
                                     {insurance.products.map((prod, prodIndex) => (
-                                        <div
+                                        <li
                                             key={keyFor(prod, prodIndex)}
-                                            className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs flex flex-col justify-between"
+                                            className="grid grid-cols-[2rem_1fr] gap-x-3 border-b border-slate-200 py-7"
                                         >
+                                            <span
+                                                aria-hidden="true"
+                                                className="pt-[3px] text-sm font-semibold tabular-nums text-[#1864E8]"
+                                            >
+                                                {prod.code}
+                                            </span>
                                             <div>
-                                                <div className="flex items-center justify-between">
-                                                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#EBF3FE] text-xs font-bold text-[#1864E8]">
-                                                        {prod.code}
-                                                    </span>
-                                                    <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5">
-                                                        {insurance.productBadge}
-                                                    </span>
-                                                </div>
-                                                <h4 className="mt-4 text-sm font-bold text-slate-950">
+                                                <h4 className="text-lg font-bold tracking-[-0.01em] text-slate-950">
                                                     {prod.title}
                                                 </h4>
-                                                <p className="mt-1 text-xs text-slate-500">
+                                                <p className="mt-1 text-[15px] text-slate-600">
                                                     {prod.target}
                                                 </p>
-                                                <ul className="mt-3.5 space-y-1.5 border-t border-slate-100 pt-3">
+                                                <ul className="mt-4 space-y-2">
                                                     {prod.coverage.map((c, index) => (
                                                         <li
                                                             key={keyFor(c, index)}
-                                                            className="flex items-start gap-2 text-xs text-slate-700"
+                                                            className="flex items-start gap-2.5 text-[15px] leading-snug text-slate-700"
                                                         >
                                                             <Check
-                                                                size={12}
-                                                                className="mt-0.5 shrink-0 text-[#1864E8]"
-                                                                strokeWidth={3}
+                                                                size={16}
+                                                                aria-hidden="true"
+                                                                className="mt-[2px] shrink-0 text-[#1864E8]"
                                                             />
                                                             <span>{c}</span>
                                                         </li>
                                                     ))}
                                                 </ul>
                                             </div>
-                                        </div>
+                                        </li>
                                     ))}
-                                </div>
+                                </ol>
                             </div>
                         </div>
                     )}

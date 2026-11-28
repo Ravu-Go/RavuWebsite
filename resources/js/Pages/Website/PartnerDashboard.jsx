@@ -1260,7 +1260,7 @@ export default function PartnerDashboard({
                                                         Set Your Exclusive Member Discount
                                                     </h3>
                                                     <p className="mt-1 text-xs leading-relaxed text-slate-700">
-                                                        RAVU members look specifically for partners with discounts in the app. A competitive discount (e.g. 10%–20%) drives repeat visits, bulk parts purchases, and fleet contracts to your door.
+                                                        RAVU members look specifically for partners with discounts in the app. A competitive discount (e.g. up to 20%) drives repeat visits, bulk parts purchases, and fleet contracts to your door.
                                                     </p>
                                                 </div>
                                             </div>
