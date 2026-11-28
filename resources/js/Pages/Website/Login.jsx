@@ -1,17 +1,9 @@
 import { Link, router, useForm } from "@inertiajs/react";
-import {
-    AlertCircle,
-    ArrowRight,
-    Eye,
-    EyeOff,
-    Lock,
-    Mail,
-    ShieldCheck,
-} from "lucide-react";
+import { AlertCircle, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import WebsiteLayout from "../../Components/WebsiteLayout";
-import logoImg from "../../../imgs/Logo.png";
+import workshopImg from "../../../imgs/fundRepairShop1.jpg";
 
 function GoogleIcon({ size = 16 }) {
     return (
@@ -68,13 +60,13 @@ function Avatar({ profile }) {
                 alt=""
                 referrerPolicy="no-referrer"
                 onError={() => setBroken(true)}
-                className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-white shadow-xs"
+                className="h-10 w-10 shrink-0 rounded-full object-cover"
             />
         );
     }
 
     return (
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#00289a] text-base font-black text-white ring-2 ring-white shadow-xs">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#00289A] text-base font-semibold text-white">
             {initial}
         </div>
     );
@@ -82,7 +74,6 @@ function Avatar({ profile }) {
 
 export default function Login({ flash, auth, status }) {
     const remembered = auth?.rememberedProfile || null;
-    const googleEnabled = Boolean(auth?.googleEnabled);
 
     const [visible, setVisible] = useState(false);
     const passwordRef = useRef(null);
@@ -131,9 +122,8 @@ export default function Login({ flash, auth, status }) {
                     Object.keys(page.props.errors).length > 0;
                 if (!hasErrors && page?.component === "Website/Login") {
                     const role = page?.props?.auth?.user?.role;
-                    const isAdmin = role === "super_admin";
                     router.visit(
-                        isAdmin
+                        role === "super_admin"
                             ? "/super-admin"
                             : role === "partner_reviewer"
                               ? "/partner-management"
@@ -149,250 +139,186 @@ export default function Login({ flash, auth, status }) {
 
     const firstName = remembered?.name?.split(/[\s(]/)[0] || "";
     const lastSeen = timeAgo(remembered?.last_login_at);
+    const googleLabel =
+        remembered?.provider === "google" && firstName
+            ? `Continue as ${firstName}`
+            : "Continue with Google";
+
+    const inputClass =
+        "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#1864E8] focus:outline-none focus:ring-2 focus:ring-[#1864E8]/20";
 
     return (
         <WebsiteLayout>
-            <section className="min-h-[calc(100vh-140px)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50/70">
-                <div className="w-full max-w-md rounded-2xl border border-slate-200/90 bg-white p-7 sm:p-9 shadow-lg shadow-slate-900/5">
-                    {/* Brand Header */}
-                    <div className="text-center">
-                        <Link
-                            href="/"
-                            className="inline-flex items-center gap-2.5 transition-opacity hover:opacity-90"
-                        >
-                            <img
-                                src={logoImg}
-                                alt="RAVU"
-                                className="h-10 w-10 rounded-full object-cover shadow-xs"
-                            />
-                            <span className="text-2xl font-black tracking-tight text-slate-950">
-                                Ravu
-                            </span>
-                        </Link>
-
-                        <h1 className="mt-5 text-2xl sm:text-3xl font-black tracking-tight text-slate-950">
-                            {remembered
-                                ? `Welcome back${firstName ? `, ${firstName}` : ""}`
-                                : "Welcome back"}
-                        </h1>
-                        <p className="mt-1.5 text-xs sm:text-sm text-slate-500">
-                            {remembered
-                                ? "Pick up where you left off."
-                                : "Enter your email and password to sign in."}
+            <section className="bg-white py-12 sm:py-16 lg:py-20">
+                <div className="mx-auto grid max-w-7xl items-stretch gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-10">
+                    <div className="mx-auto w-full max-w-md lg:col-span-5 lg:mx-0 lg:max-w-none lg:py-6">
+                        <p className="text-sm font-medium text-[#1864E8]">
+                            RAVU Partner Portal
                         </p>
-                        {status && <p role="status" className="mt-3 rounded-lg bg-blue-50 p-2.5 text-xs text-blue-800">{status}</p>}
-                    </div>
+                        <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-slate-950 text-balance sm:text-5xl">
+                            {remembered
+                                ? `Welcome back${firstName ? `, ${firstName}` : ""}.`
+                                : "Sign in to RAVU."}
+                        </h1>
+                        <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
+                            For insurance, parts, garage and fuel partners, and
+                            the RAVU team.
+                        </p>
 
-                    {/* Remembered profile from the previous login */}
-                    {remembered && (
-                        <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-                            <div className="flex items-center gap-3">
+                        {status && (
+                            <p
+                                role="status"
+                                className="mt-6 rounded-xl bg-[#EBF3FE] px-4 py-3 text-sm text-[#00289A]"
+                            >
+                                {status}
+                            </p>
+                        )}
+
+                        {remembered && (
+                            <div className="mt-8 flex items-center gap-3 border-y border-slate-200 py-4">
                                 <Avatar profile={remembered} />
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate text-sm font-bold text-slate-950">
+                                    <p className="truncate text-[15px] font-semibold text-slate-950">
                                         {remembered.name || remembered.email}
                                     </p>
-                                    <p className="truncate text-xs text-slate-500">
-                                        {remembered.email}
-                                    </p>
-                                    <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-400">
-                                        {remembered.provider === "google" ? (
-                                            <GoogleIcon size={11} />
-                                        ) : (
-                                            <Lock size={11} />
-                                        )}
-                                        <span>
-                                            {remembered.provider === "google"
-                                                ? "Signed in with Google"
-                                                : "Signed in with password"}
-                                            {lastSeen ? ` · ${lastSeen}` : ""}
-                                        </span>
+                                    <p className="truncate text-sm text-slate-600">
+                                        {remembered.provider === "google"
+                                            ? "Google"
+                                            : "Email and password"}
+                                        {lastSeen ? `, last signed in ${lastSeen}` : ""}
                                     </p>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={handleForgetProfile}
-                                    className="shrink-0 text-[11px] font-semibold text-slate-500 hover:text-[#00289a] hover:underline cursor-pointer"
+                                    className="shrink-0 cursor-pointer rounded-sm text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-[#00289A] hover:decoration-[#00289A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]"
                                 >
                                     Not you?
                                 </button>
                             </div>
+                        )}
 
-                            {remembered.provider === "google" &&
-                                googleEnabled && (
-                                    <a
-                                        href={googleHref}
-                                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#00289a] py-2.5 px-4 text-sm font-bold text-white shadow-sm hover:bg-[#001f78] transition-colors"
-                                    >
-                                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white">
-                                            <GoogleIcon size={13} />
-                                        </span>
-                                        <span>
-                                            Continue as {firstName || "you"}
-                                        </span>
-                                    </a>
-                                )}
-                        </div>
-                    )}
-
-                    {/* Validation Error Banner */}
-                    {errors.email && (
-                        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs font-semibold text-rose-700">
-                            <AlertCircle
-                                size={15}
-                                className="mt-0.5 shrink-0"
-                            />
-                            <span>{errors.email}</span>
-                        </div>
-                    )}
-
-                    {/* Login Form */}
-                    <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
-                        <div>
-                            <label
-                                htmlFor="login-email"
-                                className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+                        {errors.email && (
+                            <div
+                                role="alert"
+                                className="mt-6 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
                             >
-                                Email Address
-                            </label>
-                            <div className="relative mt-1.5">
-                                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                    <Mail size={16} />
-                                </div>
+                                <AlertCircle size={18} aria-hidden="true" className="mt-px shrink-0" />
+                                <span>{errors.email}</span>
+                            </div>
+                        )}
+
+                        {/* Google sign-in is a full-page redirect, not an Inertia visit. */}
+                        <a
+                            href={googleHref}
+                            className="mt-8 flex w-full items-center justify-center gap-3 rounded-full border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
+                        >
+                            <GoogleIcon size={20} />
+                            <span>{googleLabel}</span>
+                        </a>
+
+                        <div className="my-7 flex items-center gap-4 text-sm text-slate-500">
+                            <span className="h-px flex-1 bg-slate-200" />
+                            <span>or use your email</span>
+                            <span className="h-px flex-1 bg-slate-200" />
+                        </div>
+
+                        <form className="space-y-5" onSubmit={handleSubmit}>
+                            <div>
+                                <label
+                                    htmlFor="login-email"
+                                    className="block text-sm font-semibold text-slate-800"
+                                >
+                                    Email
+                                </label>
                                 <input
                                     id="login-email"
                                     type="email"
                                     required
                                     autoComplete="email"
                                     value={data.email}
-                                    onChange={(e) =>
-                                        setData("email", e.target.value)
-                                    }
-                                    placeholder="name@company.com"
-                                    className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pr-4 pl-10 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#00289a] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00289a]/15 transition-colors"
+                                    onChange={(e) => setData("email", e.target.value)}
+                                    placeholder="name@company.co.tz"
+                                    aria-invalid={Boolean(errors.email)}
+                                    className={`mt-2 ${inputClass}`}
                                 />
                             </div>
-                        </div>
 
-                        <div>
-                            <div className="flex items-center justify-between">
-                                <label
-                                    htmlFor="login-password"
-                                    className="block text-xs font-bold uppercase tracking-wider text-slate-700"
-                                >
-                                    Password
-                                </label>
-                                <Link
-                                    href="/password/forgot"
-                                    className="text-[11px] font-semibold text-[#00289a] hover:underline"
-                                >
-                                    Forgot password?
-                                </Link>
-                            </div>
-                            <div className="relative mt-1.5">
-                                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                    <Lock size={16} />
+                            <div>
+                                <div className="flex items-baseline justify-between gap-4">
+                                    <label
+                                        htmlFor="login-password"
+                                        className="block text-sm font-semibold text-slate-800"
+                                    >
+                                        Password
+                                    </label>
+                                    <Link
+                                        href="/password/forgot"
+                                        className="rounded-sm text-sm font-medium text-[#00289A] underline decoration-[#00289A]/30 underline-offset-4 hover:decoration-[#00289A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]"
+                                    >
+                                        Forgot password?
+                                    </Link>
                                 </div>
-                                <input
-                                    id="login-password"
-                                    ref={passwordRef}
-                                    type={visible ? "text" : "password"}
-                                    required
-                                    autoComplete="current-password"
-                                    value={data.password}
-                                    onChange={(e) =>
-                                        setData("password", e.target.value)
-                                    }
-                                    placeholder="••••••••"
-                                    className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2.5 pr-10 pl-10 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#00289a] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00289a]/15 transition-colors"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setVisible(!visible)}
-                                    className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
-                                    aria-label={
-                                        visible
-                                            ? "Hide password"
-                                            : "Show password"
-                                    }
-                                >
-                                    {visible ? (
-                                        <EyeOff size={16} />
-                                    ) : (
-                                        <Eye size={16} />
-                                    )}
-                                </button>
+                                <div className="relative mt-2">
+                                    <input
+                                        id="login-password"
+                                        ref={passwordRef}
+                                        type={visible ? "text" : "password"}
+                                        required
+                                        autoComplete="current-password"
+                                        value={data.password}
+                                        onChange={(e) => setData("password", e.target.value)}
+                                        className={`${inputClass} pr-12`}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => setVisible(!visible)}
+                                        className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#1864E8]"
+                                        aria-label={visible ? "Hide password" : "Show password"}
+                                    >
+                                        {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+                                    </button>
+                                </div>
                             </div>
-                        </div>
 
-                        <div className="flex items-center justify-between text-xs text-slate-600 pt-1">
-                            <label className="flex items-center gap-2 cursor-pointer select-none">
+                            <label className="flex w-fit cursor-pointer select-none items-center gap-2.5 text-[15px] text-slate-700">
                                 <input
                                     type="checkbox"
                                     checked={data.remember}
-                                    onChange={(e) =>
-                                        setData("remember", e.target.checked)
-                                    }
-                                    className="h-4 w-4 rounded border-slate-300 text-[#00289a] focus:ring-[#00289a]"
+                                    onChange={(e) => setData("remember", e.target.checked)}
+                                    className="h-[18px] w-[18px] rounded border-slate-300 text-[#00289A] focus:ring-[#1864E8]"
                                 />
                                 <span>Keep me signed in</span>
                             </label>
-                            <span className="flex items-center gap-1 text-[11px] text-slate-400 font-medium">
-                                <ShieldCheck size={13} />
-                                Encrypted
-                            </span>
-                        </div>
 
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-[#00289a] py-3 px-4 text-sm font-bold text-white shadow-sm hover:bg-[#001f78] active:scale-[0.99] disabled:opacity-60 cursor-pointer transition-all duration-150 group"
-                        >
-                            <span>
-                                {processing
-                                    ? "Signing in..."
-                                    : "Sign in to RAVU"}
-                            </span>
-                            <ArrowRight
-                                size={16}
-                                className="transition-transform group-hover:translate-x-0.5"
-                            />
-                        </button>
-                    </form>
-
-                    {/* Google sign-in (full page redirect, not an Inertia visit) */}
-                    {googleEnabled && (
-                        <>
-                            <div className="relative my-6 text-center">
-                                <div className="absolute inset-0 flex items-center">
-                                    <div className="w-full border-t border-slate-100" />
-                                </div>
-                                <span className="relative bg-white px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                                    Or
-                                </span>
-                            </div>
-
-                            <a
-                                href={googleHref}
-                                className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white py-2.5 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#00289A] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#1864E8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8] disabled:cursor-wait disabled:opacity-70"
                             >
-                                <GoogleIcon />
-                                <span>Continue with Google</span>
-                            </a>
-                        </>
-                    )}
+                                {processing ? "Signing in…" : "Sign in"}
+                                {!processing && <ArrowRight size={18} aria-hidden="true" />}
+                            </button>
+                        </form>
 
-                    {/* Partner Registration Link */}
-                    <div className="mt-7 pt-5 border-t border-slate-100 text-center">
-                        <p className="text-xs text-slate-600">
-                            Don&apos;t have a Partner account yet?{" "}
+                        <p className="mt-8 text-[15px] text-slate-600">
+                            New partner?{" "}
                             <Link
                                 href="/register"
-                                className="font-bold text-[#00289a] hover:underline"
+                                className="rounded-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 hover:text-[#00289A] hover:decoration-[#00289A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]"
                             >
-                                Register as a Partner
+                                Register your business
                             </Link>
                         </p>
+                    </div>
+
+                    <div className="hidden lg:col-span-7 lg:block">
+                        <img
+                            src={workshopImg}
+                            alt="Mechanics at a RAVU partner workshop servicing a member's motorcycle"
+                            decoding="async"
+                            className="h-full max-h-[760px] w-full rounded-3xl object-cover object-[35%_center]"
+                        />
                     </div>
                 </div>
             </section>
