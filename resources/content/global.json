@@ -1,10 +1,10 @@
 {
     "brand": {
         "siteName": "Ravu",
-        "footerQuote": "Building a trusted ecosystem that delivers mobility, opportunity, protection, and prosperity for every rider.",
-        "companyLine": "RAVU Ltd • Dar es Salaam, Tanzania",
+        "footerQuote": "A membership that lowers what riders, drivers and vehicle owners in Tanzania pay for insurance, spare parts and repairs.",
+        "companyLine": "RAVU Ltd, Dar es Salaam, Tanzania",
         "contactEmail": "nyindo@posteo.de",
-        "copyright": "RAVU. All rights reserved."
+        "copyright": "RAVU Ltd. All rights reserved."
     },
     "appLinks": {
         "appStoreUrl": "#app-store",
@@ -111,6 +111,18 @@
         ]
     },
     "footer": {
+        "close": {
+            "title": "Register for the RAVU pilot.",
+            "text": "Riders, drivers and vehicle owners can register now. Businesses apply to become partners.",
+            "primaryCta": {
+                "label": "Register interest",
+                "href": "/register"
+            },
+            "secondaryCta": {
+                "label": "Become a partner",
+                "href": "/partners"
+            }
+        },
         "columns": [
             {
                 "title": "Explore",
