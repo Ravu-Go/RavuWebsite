@@ -5,6 +5,11 @@
         "contactEmail": "nyindo@posteo.de",
         "copyright": "RAVU Ltd. All rights reserved."
     },
+    "chat": {
+        "label": "Chat with us",
+        "whatsappNumber": "+255779832301",
+        "message": "Hello RAVU, I have a question."
+    },
     "appLinks": {
         "appStoreUrl": "#app-store",
         "googlePlayUrl": "#google-play"
@@ -288,7 +293,7 @@
         "eyebrow": "THE RAVU MOBILE APP",
         "title": "Join and use RAVU\n",
         "highlight": "from your phone.",
-        "text": "Riders and drivers join and use RAVU directly through the mobile app — registration, digital member ID, partner discounts, and daily tools in one place.",
+        "text": "Riders and drivers join and use RAVU directly through the mobile app: registration, digital member ID, partner discounts, and daily tools in one place.",
         "image": "welcom.png",
         "imageAlt": "RAVU mobile app interface"
     }

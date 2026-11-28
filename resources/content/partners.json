@@ -5,7 +5,7 @@
     },
     "hero": {
         "eyebrow": "FOR PARTNERS",
-        "title": "Reach riders, drivers\nand fleets as\n",
+        "title": "Reach riders, drivers and fleets as",
         "highlight": "one customer group.",
         "text": "Selling to riders one at a time is slow and expensive. RAVU brings you a verified group of boda boda riders, car owners, families, truck and bus operators and commercial fleets. You offer a member discount; we send you the customers.",
         "primaryCta": { "label": "Become a partner", "href": "/register" },
@@ -47,7 +47,7 @@
                 "caption": "Official Service & Parts Network",
                 "eyebrow": "SPARE PARTS, MAINTENANCE & GARAGE PROPOSAL",
                 "title": "Drive high-volume recurring workshop & spare parts sales.",
-                "description": "Prepared for Spare Parts Suppliers, Vehicle Service Centers, Mechanical Garages, Tire Centers and Auto Retailers seeking steady customer volume across all vehicle categories.",
+                "description": "Prepared for Spare Parts Suppliers, Vehicle Service Centers, Mechanical Garages, Tire Centers and Auto Retailers who want regular customers across all vehicle categories.",
                 "bullets": [
                     "Up to 25% member discount on parts, tires, batteries, lubricants & filters",
                     "Up to 20% member discount on routine servicing, engine, brakes & alignment",
@@ -63,8 +63,8 @@
                 "badge": "6 High-Demand Mobility Segments",
                 "caption": "Beyond Single Riders",
                 "eyebrow": "NEW CUSTOMERS",
-                "title": "One partnership unlocks riders, households, trucks, buses and fleets.",
-                "description": "RAVU positions your organization at the center of Tanzania's transportation economy — serving two-wheelers, three-wheelers, private family vehicles, cargo trucks, buses and corporate fleets.",
+                "title": "One partnership reaches riders, households, trucks, buses and fleets.",
+                "description": "RAVU members ride and drive two-wheelers, three-wheelers, private family vehicles, cargo trucks, buses and corporate fleets.",
                 "bullets": [
                     "Categories A–C: Motorcycles, Bajaj operators & Private family vehicles",
                     "Categories D–F: Cargo trucks, Intercity/Urban buses & Commercial fleets",
@@ -239,7 +239,7 @@
         "badge": "Executive Partnership Desk",
         "title": "Talk to us about partnering",
         "quote": "Driving Mobility Forward Through Partnerships, Savings, and Opportunity.",
-        "person": "Saleh Nyindo — Founder & CEO, RAVU Ltd",
+        "person": "Saleh Nyindo, Founder & CEO, RAVU Ltd",
         "location": "Dar es Salaam, Tanzania",
         "email": "nyindo@posteo.de",
         "emailSubject": "RAVU partnership enquiry",

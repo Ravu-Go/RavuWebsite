@@ -26,7 +26,7 @@ export default function Home() {
                 <div className="mx-auto max-w-7xl px-5 text-center sm:px-8">
                     {/* Eyebrow */}
                     {hero.eyebrow && (
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
                             {hero.eyebrow}
                         </p>
                     )}
@@ -91,9 +91,9 @@ export default function Home() {
                                         />
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-bold text-slate-900">
+                                        <p className="text-sm font-bold text-slate-900">
                                             {feature.title}
-                                        </h3>
+                                        </p>
                                         <p className="mt-0.5 max-w-[210px] text-xs leading-relaxed text-slate-500">
                                             {feature.text}
                                         </p>

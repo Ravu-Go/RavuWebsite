@@ -110,13 +110,13 @@
         ]
     },
     "journey": {
-        "eyebrow": "YOUR JOURNEY",
+        "eyebrow": "HOW TO JOIN",
         "title": "Four steps",
         "highlight": "to your first discount.",
         "steps": [
             { "title": "Download the app", "text": "The RAVU mobile app is the starting point for every rider and driver." },
             { "title": "Register in the app", "text": "Fill in your profile and upload your documents." },
-            { "title": "Access your membership", "text": "Unlock your digital RAVU ID, partner benefits and support services." },
+            { "title": "Access your membership", "text": "Get your digital RAVU ID and start using partner discounts." },
             { "title": "Start saving", "text": "Show your Member ID at partner shops and garages." }
         ]
     }

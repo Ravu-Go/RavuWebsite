@@ -67,6 +67,9 @@ const LABELS = {
     footer: "Footer",
     close: "Closing call to action",
     footerQuote: "Footer description",
+    chat: "Chat with us button",
+    whatsappNumber: "WhatsApp number (with country code, e.g. +255…)",
+    message: "Pre-filled chat message",
 };
 
 const LONG_TEXT_KEYS = new Set([

@@ -151,7 +151,7 @@ export default function EcosystemSlideshow({
                    ========================================================= */}
                 <div className="mx-auto max-w-3xl text-center">
                     {eyebrow && (
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
                             {eyebrow}
                         </p>
                     )}
@@ -251,7 +251,7 @@ export default function EcosystemSlideshow({
                                 {/* Badges Header */}
                                 <div className="flex flex-wrap items-center gap-2">
                                     {currentSlide.badge && (
-                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-0.5 text-[11px] font-bold text-[#0B3B8C]">
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-0.5 text-xs font-bold text-[#0B3B8C]">
                                             <Sparkles
                                                 size={11}
                                                 className="text-[#1864E8]"
@@ -260,7 +260,7 @@ export default function EcosystemSlideshow({
                                         </span>
                                     )}
                                     {currentSlide.caption && (
-                                        <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+                                        <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
                                             {currentSlide.caption}
                                         </span>
                                     )}

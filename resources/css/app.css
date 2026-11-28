@@ -452,3 +452,13 @@
         scroll-snap-type: y proximity;
     }
 }
+
+/* Even line endings site-wide: balanced headings, no one-word last lines in body copy. */
+@layer base {
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+    p, li, dd {
+        text-wrap: pretty;
+    }
+}
