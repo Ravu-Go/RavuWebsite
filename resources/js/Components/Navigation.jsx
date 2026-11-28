@@ -183,7 +183,7 @@ export default function Navigation({
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.15 }}
                         onClick={() => setIsOpen(false)}
-                        className="fixed inset-0 top-16 lg:top-18 z-40 bg-slate-950/20 backdrop-blur-[2px]"
+                        className="fixed inset-0 top-16 lg:top-18 z-40 bg-slate-950/30"
                         aria-hidden="true"
                     />
                 )}
@@ -208,7 +208,7 @@ export default function Navigation({
                             duration: reduceMotion ? 0 : 0.16,
                             ease: [0.16, 1, 0.3, 1],
                         }}
-                        className="absolute top-full left-0 right-0 z-50 w-full border-b border-slate-200 bg-white shadow-2xl will-change-transform"
+                        className="absolute top-full left-0 right-0 z-50 w-full border-b border-slate-200 bg-white shadow-[0_12px_24px_rgba(15,23,42,0.08)] will-change-transform"
                     >
                         <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto px-5 pb-8 pt-6 sm:px-8">
                             <div className="mx-auto max-w-7xl">

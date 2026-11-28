@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * one screen below the nav and scrolling snaps to it (see app.css), so one
  * card is in view at a time; the pinned photo and list follow it.
  *
- * Takes the same `slides` shape as EcosystemSlideshow (see toSlides), so the
+ * Takes slides in the shape toSlides() produces (content/index.jsx), so the
  * CMS content for the section is unchanged. Below the lg breakpoint nothing is
  * pinned: each item shows its own photo above its text.
  */

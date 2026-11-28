@@ -91,7 +91,7 @@ export default function ForRiders() {
                                             key={keyFor(item, index)}
                                             className="flex items-start gap-3.5 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-2xs"
                                         >
-                                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[#1864E8]">
+                                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[#1864E8]">
                                                 <Check
                                                     size={12}
                                                     strokeWidth={3}
@@ -130,7 +130,7 @@ export default function ForRiders() {
                                 key={keyFor(step, index)}
                                 className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs transition-all hover:border-slate-300 hover:shadow-md"
                             >
-                                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#EBF3FE] text-xs font-bold text-[#1864E8]">
+                                <span className="inline-flex text-sm font-semibold tabular-nums text-[#1864E8]">
                                     {String(index + 1).padStart(2, "0")}
                                 </span>
                                 <h3 className="mt-5 text-base font-bold text-slate-950">
