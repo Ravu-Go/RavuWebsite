@@ -40,7 +40,7 @@ const FOCUS =
 
 /**
  * Site footer: a closing row with the one main action, then the directory
- * (the name set large with the facts and contact on the left, link columns on
+ * (the name set large with a short description on the left, link columns on
  * the right) and the legal row. Same dark navy ground as before.
  */
 export default function Footer() {
@@ -114,19 +114,6 @@ export default function Footer() {
                             </p>
                         )}
 
-                        <address className="mt-6 space-y-1.5 text-[15px] not-italic">
-                            <p className="text-slate-300">{brand.companyLine}</p>
-                            {brand.contactEmail && (
-                                <p>
-                                    <a
-                                        href={`mailto:${brand.contactEmail}`}
-                                        className={`text-sky-400 underline decoration-sky-400/30 underline-offset-4 transition-colors hover:text-sky-300 hover:decoration-sky-300 ${FOCUS}`}
-                                    >
-                                        {brand.contactEmail}
-                                    </a>
-                                </p>
-                            )}
-                        </address>
 
                         {socials.length > 0 && (
                             <div className="mt-6 flex items-center gap-4">
