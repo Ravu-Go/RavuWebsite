@@ -100,7 +100,7 @@ export default function Partners() {
                                 >
                                     <div>
                                         <div className="flex items-center justify-between">
-                                            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EBF3FE] text-[#1864E8]">
+                                            <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#00289A]">
                                                 <Icon size={20} />
                                             </div>
                                             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
@@ -191,7 +191,7 @@ export default function Partners() {
                     {activeProgram === "insurance" && (
                         <div className="mt-10 space-y-8">
                             {/* Top Highlight Banner */}
-                            <div className="rounded-3xl bg-[#050B17] p-7 text-white shadow-xl sm:p-10">
+                            <div className="rounded-3xl bg-[#050B17] p-7 text-white sm:p-10">
                                 <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
                                     <div className="lg:col-span-7">
                                         <span className="inline-flex items-center gap-2 text-sm font-medium text-sky-300">
@@ -287,7 +287,7 @@ export default function Partners() {
                     {activeProgram === "maintenance" && (
                         <div className="mt-10 space-y-8">
                             {/* Top Highlight Banner */}
-                            <div className="rounded-3xl bg-[#050B17] p-7 text-white shadow-xl sm:p-10">
+                            <div className="rounded-3xl bg-[#050B17] p-7 text-white sm:p-10">
                                 <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
                                     <div className="lg:col-span-6">
                                         <span className="inline-flex items-center gap-2 text-sm font-medium text-sky-300">
@@ -447,91 +447,61 @@ export default function Partners() {
                 </div>
             </section>
 
-            {/* ---------------------------------- BLENDED BANNER (WORKSHOP) */}
-            <section className="relative overflow-hidden border-t border-slate-100 bg-white">
-                <div className="relative flex items-center lg:min-h-[560px] xl:min-h-[600px]">
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none hidden select-none lg:absolute lg:inset-y-0 lg:right-0 lg:block lg:w-[64%] xl:w-[62%]"
-                    >
+            {/* ------------------------------------------- PARTNER TOOLS (WORKSHOP) */}
+            <section className="border-t border-slate-100 bg-white py-16 sm:py-24 lg:py-28">
+                <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-10">
+                    <div className="lg:col-span-5">
+                        {operations.eyebrow && (
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                                {operations.eyebrow}
+                            </p>
+                        )}
+                        <h2 className="mt-3 text-3xl font-bold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem]">
+                            <Headline title={operations.title} highlight={operations.highlight} />
+                        </h2>
+                        <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
+                            {operations.text}
+                        </p>
+
+                        <ul className="mt-7 space-y-3.5 border-t border-slate-100 pt-7">
+                            {operations.points.map((point, index) => (
+                                <li
+                                    key={keyFor(point, index)}
+                                    className="flex items-start gap-3 text-[15px] leading-relaxed text-slate-700"
+                                >
+                                    <Check size={18} aria-hidden="true" className="mt-[3px] shrink-0 text-[#1864E8]" />
+                                    <span>{point}</span>
+                                </li>
+                            ))}
+                        </ul>
+
+                        <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+                            <Link
+                                href={operations.primaryCta.href}
+                                prefetch
+                                className="inline-flex items-center gap-2 rounded-full bg-[#00289A] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#1864E8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
+                            >
+                                {operations.primaryCta.label}
+                                <ArrowRight size={18} aria-hidden="true" />
+                            </Link>
+                            <Link
+                                href={operations.secondaryCta.href}
+                                prefetch
+                                className="rounded-sm text-base font-semibold text-slate-800 underline decoration-slate-300 underline-offset-[6px] transition-colors hover:text-[#00289A] hover:decoration-[#00289A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
+                            >
+                                {operations.secondaryCta.label}
+                            </Link>
+                        </div>
+                    </div>
+
+                    <div className="lg:col-span-7">
                         <img
                             src={operationsImage}
                             alt={operations.imageAlt}
                             loading="lazy"
                             decoding="async"
-                            className="h-full w-full object-cover object-center"
+                            className="aspect-[4/3] w-full rounded-3xl object-cover"
                         />
-                        <div className="absolute inset-y-0 left-0 w-48 xl:w-64 bg-gradient-to-r from-white via-white/90 to-transparent" />
-                        <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-white/40 to-transparent" />
-                    </div>
-
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute bottom-0 right-0 z-10 hidden h-36 w-36 overflow-hidden lg:block"
-                    >
-                        <div className="absolute -bottom-16 -right-16 h-36 w-56 -rotate-45 bg-[#1864E8] shadow-lg" />
-                        <div className="absolute -bottom-20 -right-12 h-32 w-56 -rotate-45 bg-[#0B3B8C]" />
-                    </div>
-
-                    <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-14 sm:px-8 sm:py-18 lg:px-10 lg:py-20">
-                        <div className="max-w-xl lg:max-w-[540px]">
-                            <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
-                                {operations.eyebrow}
-                            </span>
-
-                            <h2 className="mt-5 text-3xl font-bold leading-[1.08] tracking-tight text-[#050B17] sm:text-4xl lg:text-[2.85rem]">
-                                <Headline
-                                    title={operations.title}
-                                    highlight={operations.highlight}
-                                />
-                            </h2>
-
-                            <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-600 sm:text-[17px]">
-                                {operations.text}
-                            </p>
-
-                            <ul className="mt-6 space-y-3">
-                                {operations.points.map((point, index) => (
-                                    <li
-                                        key={keyFor(point, index)}
-                                        className="flex items-start gap-3 text-sm font-medium text-slate-700"
-                                    >
-                                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[#1864E8]">
-                                            <Check size={12} strokeWidth={3} />
-                                        </span>
-                                        <span>{point}</span>
-                                    </li>
-                                ))}
-                            </ul>
-
-                            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                                <Link
-                                    href={operations.primaryCta.href}
-                                    prefetch
-                                    className="inline-flex items-center gap-2.5 rounded-xl bg-[#0B3B8C] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#00289a] active:scale-[0.98]"
-                                >
-                                    <span>{operations.primaryCta.label}</span>
-                                    <ArrowRight size={16} />
-                                </Link>
-                                <Link
-                                    href={operations.secondaryCta.href}
-                                    prefetch
-                                    className="inline-flex items-center rounded-xl border border-slate-300 bg-white/95 px-6 py-3.5 text-sm font-bold text-slate-900 shadow-2xs transition-colors hover:border-slate-400 hover:bg-slate-50"
-                                >
-                                    {operations.secondaryCta.label}
-                                </Link>
-                            </div>
-                        </div>
-
-                        <div className="relative mt-10 overflow-hidden rounded-2xl border border-slate-100 shadow-lg lg:hidden">
-                            <img
-                                src={operationsImage}
-                                alt={operations.imageAlt}
-                                loading="lazy"
-                                decoding="async"
-                                className="h-auto w-full object-cover"
-                            />
-                        </div>
                     </div>
                 </div>
             </section>
@@ -619,7 +589,7 @@ export default function Partners() {
                     </div>
 
                     {/* Dar es Salaam Pilot Program Card */}
-                    <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-950 via-[#050B17] to-[#0B3B8C] p-8 text-white shadow-xl sm:p-10">
+                    <div className="rounded-3xl bg-[#050B17] p-8 text-white sm:p-10">
                         <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
                             <div className="lg:col-span-7">
                                 <span className="inline-flex items-center gap-2 text-sm font-medium text-sky-300">

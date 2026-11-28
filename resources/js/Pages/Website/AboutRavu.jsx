@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/react";
-import { ArrowRight, Award, Check, MapPin } from "lucide-react";
+import { ArrowRight, Award, Check, Mail, MapPin } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import CommunitySection from "../../Components/CommunitySection";
 import StickyShowcase from "../../Components/StickyShowcase";
@@ -72,7 +72,7 @@ export default function AboutRavu() {
                                         key={keyFor(point, index)}
                                         className="flex items-start gap-3 text-sm font-medium text-slate-700"
                                     >
-                                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[#1864E8]">
+                                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[#1864E8]">
                                             <Check size={12} strokeWidth={3} />
                                         </span>
                                         <span>{point}</span>
@@ -83,7 +83,7 @@ export default function AboutRavu() {
 
                         {/* Founder & CEO Executive Perspective Card */}
                         <div className="lg:col-span-6">
-                            <div className="rounded-3xl bg-[#050B17] p-8 text-white shadow-xl sm:p-10">
+                            <div className="rounded-3xl bg-[#050B17] p-8 text-white sm:p-10">
                                 <span className="inline-flex items-center gap-2 text-sm font-medium text-sky-300">
                                     <Award size={13} />
                                     <span>{leadership.badge}</span>
@@ -112,21 +112,21 @@ export default function AboutRavu() {
                                         <p className="text-xs font-semibold text-sky-300">
                                             {leadership.role}
                                         </p>
-                                        <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-400">
-                                            <MapPin size={12} />
+                                        <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
+                                            <MapPin size={14} aria-hidden="true" />
                                             <span>{leadership.location}</span>
-                                            {leadership.email && (
-                                                <>
-                                                    <span>•</span>
-                                                    <a
-                                                        href={`mailto:${leadership.email}`}
-                                                        className="text-sky-300 hover:underline"
-                                                    >
-                                                        {leadership.email}
-                                                    </a>
-                                                </>
-                                            )}
                                         </p>
+                                        {leadership.email && (
+                                            <p className="mt-1 flex items-center gap-1.5 text-xs">
+                                                <Mail size={14} aria-hidden="true" className="text-slate-400" />
+                                                <a
+                                                    href={`mailto:${leadership.email}`}
+                                                    className="text-sky-300 hover:underline"
+                                                >
+                                                    {leadership.email}
+                                                </a>
+                                            </p>
+                                        )}
                                     </div>
 
                                     <Link

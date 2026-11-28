@@ -80,14 +80,9 @@ export default function Home() {
                                     key={keyFor(feature, index)}
                                     className="flex items-center gap-4 py-4 sm:py-0 sm:px-6 first:pl-0 last:pr-0"
                                 >
-                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[#1864E8]">
+                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#00289A]">
                                         <Icon
                                             size={20}
-                                            className={
-                                                feature.icon === "Zap"
-                                                    ? "fill-[#1864E8]"
-                                                    : undefined
-                                            }
                                         />
                                     </div>
                                     <div>

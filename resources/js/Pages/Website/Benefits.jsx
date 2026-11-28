@@ -70,7 +70,7 @@ export default function Benefits() {
                                 >
                                     <div>
                                         <div className="flex items-center justify-between gap-3">
-                                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[#1864E8]">
+                                            <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#00289A]">
                                                 <Icon size={20} />
                                             </div>
                                             <span className="rounded-full bg-[#EBF3FE] px-3 py-1 text-xs font-bold text-[#1864E8]">

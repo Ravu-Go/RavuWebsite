@@ -160,7 +160,7 @@ export function Headline({ title, highlight, highlightClassName }) {
 export const keyFor = (item, index) =>
     `${index}-${typeof item === "string" ? item : item?.title || item?.label || item?.question || ""}`;
 
-/** Map slideshow content to the props EcosystemSlideshow expects. */
+/** Map slideshow content to the slide objects StickyShowcase expects. */
 export const toSlides = (slides = [], prefix = "slide") =>
     slides.map((slide, index) => ({
         ...slide,

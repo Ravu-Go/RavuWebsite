@@ -10,7 +10,7 @@
 ## Skills
 
 Project skills live in `.claude/skills/` (list and sources in its README). For UI work use
-`impeccable` and `design-taste-frontend` (tasteskill); for Laravel and data work use
+`impeccable` and `design-taste-frontend` (tasteskill), with `shadcn` for component and icon conventions (icons come from `lucide-react`); for Laravel and data work use
 `laravel-patterns` and the `backend-design` discipline skills.
 
 ## Before opening a PR

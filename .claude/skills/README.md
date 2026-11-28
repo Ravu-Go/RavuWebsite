@@ -12,6 +12,7 @@ upstream version over its folder.
 | `design-taste-frontend` | Anti-generic website design, copy and finish checks ("tasteskill") | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | MIT |
 | `frontend-design` | Distinctive, intentional visual design for new or reworked UI | [anthropics/skills](https://github.com/anthropics/skills) | Apache-2.0 |
 | `webapp-testing` | Testing pages in a real browser with Playwright | [anthropics/skills](https://github.com/anthropics/skills) | Apache-2.0 |
+| `shadcn` | shadcn/ui components and conventions, including icon rules (icons from the project's icon library, `lucide-react` here) | [shadcn/ui](https://github.com/shadcn/ui), installed with `pnpm dlx skills add shadcn/ui` (pinned in `skills-lock.json`) | MIT |
 | `react-patterns`, `tailwind-patterns` | React components/hooks and Tailwind conventions | [ennio-datatide/ultrapowers-dev](https://github.com/ennio-datatide/ultrapowers-dev) | MIT |
 
 ## Back end (Laravel, data, security)

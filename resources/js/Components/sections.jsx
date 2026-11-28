@@ -229,7 +229,7 @@ export function FeatureStrip({ items = [] }) {
                                 className="flex items-center gap-4 py-4 first:pt-0 last:pb-0 sm:px-6 sm:py-0 sm:first:pl-0 sm:last:pr-0"
                             >
                                 {Icon && (
-                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[#1864E8]">
+                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#00289A]">
                                         <Icon size={20} />
                                     </div>
                                 )}
