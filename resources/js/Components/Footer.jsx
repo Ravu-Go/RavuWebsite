@@ -161,7 +161,7 @@ export default function Footer() {
                 </div>
 
                 {/* ------------------------------------------ LEGAL ROW */}
-                <div className="flex flex-col gap-4 border-t border-white/10 py-7 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-4 border-t border-white/10 py-7 text-sm text-slate-400 sm:flex-row sm:items-center sm:justify-between">
                     <p>
                         &copy; {year} {brand.copyright}
                     </p>

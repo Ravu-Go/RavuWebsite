@@ -5,18 +5,36 @@
     },
     "hero": {
         "eyebrow": "ABOUT RAVU LTD",
-        "title": "We help riders and drivers\nspend less on",
+        "title": "We help riders and drivers spend less on",
         "highlight": "insurance and repairs.",
         "text": "RAVU Ltd is based in Dar es Salaam. We group boda boda riders, Bajaj operators, car owners and fleets into one membership, then agree lower prices with insurers, parts suppliers and garages on their behalf.",
-        "primaryCta": { "label": "For partners", "href": "/partners" },
-        "secondaryCta": { "label": "Explore Membership", "href": "/membership" },
+        "primaryCta": {
+            "label": "For partners",
+            "href": "/partners"
+        },
+        "secondaryCta": {
+            "label": "Explore Membership",
+            "href": "/membership"
+        },
         "image": "RAVU Riders at the Service Hub.jpg",
         "imageAlt": "RAVU riders at a local motorcycle workshop and service hub"
     },
     "values": [
-        { "icon": "ShieldCheck", "title": "Protection", "text": "Insurance riders can afford, with simpler sign-up and claims." },
-        { "icon": "UsersRound", "title": "Buying power", "text": "Many small customers get a better price as one group than on their own." },
-        { "icon": "Share2", "title": "Lower running costs", "text": "Every shilling saved on parts and cover stays in the rider's pocket." }
+        {
+            "icon": "ShieldCheck",
+            "title": "Protection",
+            "text": "Insurance riders can afford, with simpler sign-up and claims."
+        },
+        {
+            "icon": "UsersRound",
+            "title": "Buying power",
+            "text": "Many small customers get a better price as one group than on their own."
+        },
+        {
+            "icon": "Share2",
+            "title": "Lower running costs",
+            "text": "Every shilling saved on parts and cover stays in the rider's pocket."
+        }
     ],
     "purpose": {
         "eyebrow": "OUR PURPOSE",
@@ -24,9 +42,27 @@
         "highlight": "exists.",
         "text": "Most riders buy insurance and parts on their own at full price, or go without. RAVU puts them in one verified group, so partners can offer lower prices and still win more business.",
         "cards": [
-            { "icon": "Globe2", "title": "Our Vision", "text": "A membership every rider, driver and vehicle owner in Tanzania can rely on for cover, parts and repairs." },
-            { "icon": "Target", "title": "Our Mission", "text": "Cut the cost of running a vehicle through group discounts, simpler insurance and trusted garages." },
-            { "icon": "Lightbulb", "title": "How we do it", "text": "Verify members, then bring them to partners as one group. Partners win customers cheaply; members get up to 30% off insurance and up to 25% off parts." }
+            {
+                "icon": "Globe2",
+                "title": "Our Vision",
+                "text": "A membership every rider, driver and vehicle owner in Tanzania can rely on for cover, parts and repairs.",
+                "image": "RAVU Riders Sharing a Moment.jpg",
+                "imageAlt": "Two RAVU members checking the app beside their motorcycles"
+            },
+            {
+                "icon": "Target",
+                "title": "Our Mission",
+                "text": "Cut the cost of running a vehicle through group discounts, simpler insurance and trusted garages.",
+                "image": "ravu_spare_parts_garage.jpg",
+                "imageAlt": "Mechanics at a RAVU partner garage and spare parts shop"
+            },
+            {
+                "icon": "Lightbulb",
+                "title": "How we do it",
+                "text": "Verify members, then bring them to partners as one group. Partners win customers cheaply; members get up to 30% off insurance and up to 25% off parts.",
+                "image": "ravu_insurance_protection.jpg",
+                "imageAlt": "An insurance advisor showing a RAVU policy to a rider and a car owner"
+            }
         ]
     },
     "vision": {
@@ -53,6 +89,9 @@
         "role": "Founder & CEO, RAVU Ltd",
         "location": "Dar es Salaam, Tanzania",
         "email": "nyindo@posteo.de",
-        "cta": { "label": "Partnership proposals", "href": "/partners" }
+        "cta": {
+            "label": "Partnership proposals",
+            "href": "/partners"
+        }
     }
 }

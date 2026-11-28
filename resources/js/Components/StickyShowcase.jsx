@@ -59,7 +59,7 @@ export default function StickyShowcase({ eyebrow, title, description, slides = [
                     <div className="lg:col-span-5">
                         <div className="lg:sticky lg:top-[4.5rem] lg:flex lg:h-[calc(100svh-4.5rem)] lg:flex-col lg:justify-center lg:py-8">
                             {eyebrow && (
-                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
                                     {eyebrow}
                                 </p>
                             )}
@@ -104,7 +104,7 @@ export default function StickyShowcase({ eyebrow, title, description, slides = [
                                                 className={`border-b-2 pb-1 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8] ${
                                                     index === active
                                                         ? "border-[#1864E8] text-slate-950"
-                                                        : "border-transparent text-slate-500 hover:text-slate-800"
+                                                        : "border-transparent text-slate-600 hover:text-slate-900"
                                                 }`}
                                             >
                                                 {slide.tabLabel}

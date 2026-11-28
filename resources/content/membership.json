@@ -5,7 +5,7 @@
     },
     "hero": {
         "eyebrow": "RAVU MEMBERSHIP",
-        "title": "One Member ID.\nLower prices on",
+        "title": "One Member ID. Lower prices on",
         "highlight": "cover, parts and repairs.",
         "text": "A RAVU membership connects motorcycle riders, Bajaj operators, private vehicle owners, families and commercial fleets to exclusive insurance discounts, genuine spare parts savings and priority garage servicing across Tanzania.",
         "primaryCta": { "label": "Register Interest", "href": "/register" },
@@ -80,7 +80,7 @@
                 "badge": "200 – 500 Initial Members • 4 – 6 Months",
                 "caption": "Priority Onboarding",
                 "eyebrow": "THE PILOT",
-                "title": "Your journey starts here in Dar es Salaam.",
+                "title": "Start in Dar es Salaam.",
                 "description": "Join the first 200–500 members in Dar es Salaam and get new partner discounts first as RAVU expands.",
                 "bullets": [
                     "Verified digital & physical RAVU Member ID recognition",
@@ -125,13 +125,13 @@
         ]
     },
     "journey": {
-        "eyebrow": "MEMBER JOURNEY",
+        "eyebrow": "HOW TO JOIN",
         "title": "From sign-up",
         "highlight": "to savings.",
         "text": "Six steps from sign-up to your first discount.",
         "steps": [
             { "title": "Register", "text": "Share your interest online or sign up directly in the RAVU mobile app." },
-            { "title": "Apply", "text": "Select your mobility category — rider, driver, private vehicle owner or fleet operator." },
+            { "title": "Apply", "text": "Select your mobility category: rider, driver, private vehicle owner or fleet operator." },
             { "title": "Verification", "text": "Receive your verified RAVU Member ID for instant recognition at partner branches." },
             { "title": "Protect & Insure", "text": "Access preferred member insurance rates (20%+ target discount) and flexible payment plans." },
             { "title": "Save on Maintenance", "text": "Redeem up to 25% spare parts discounts and up to 20% garage servicing discounts." },

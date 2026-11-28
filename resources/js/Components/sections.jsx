@@ -44,7 +44,7 @@ function StoreBadge({ url, logo, smallLine, comingSoonLine, storeName }) {
         <>
             {logo}
             <span className="flex flex-col text-left leading-none">
-                <span className="text-[10px] font-medium tracking-[0.01em] text-white/85">
+                <span className="text-[11px] font-medium tracking-[0.01em] text-white/85">
                     {live ? smallLine : comingSoonLine}
                 </span>
                 <span className="mt-[3px] text-[17px] font-semibold tracking-[-0.01em] text-white">
@@ -101,9 +101,10 @@ export function StoreButtons({ className = "" }) {
 }
 
 /**
- * Page hero matching Home.jsx typography, whitespace, and clean white canvas.
- * `layout="split"` places supporting art beside the copy;
- * `layout="stacked"` is the centered editorial variant.
+ * Page hero in the home page's arrangement: a centred label, headline, lede and
+ * actions, then the page's own photograph (or video) full width beneath it.
+ * `stores` shows the App Store / Google Play badges instead of the buttons;
+ * `note` is a short line under the actions.
  */
 export function Hero({
     eyebrow,
@@ -113,89 +114,98 @@ export function Hero({
     primary,
     secondary,
     media,
-    mediaAlt,
-    layout = "stacked",
-    children,
+    mediaAlt = "",
+    video,
+    poster,
+    stores = false,
+    note,
 }) {
-    const isSplit = layout === "split" && media;
-
     return (
-        <section className="relative overflow-hidden bg-white pt-12 pb-12 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20">
-            <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                <div
-                    className={
-                        isSplit
-                            ? "grid items-center gap-10 lg:grid-cols-12 lg:gap-16"
-                            : "mx-auto max-w-3xl text-center"
-                    }
-                >
-                    <div className={isSplit ? "lg:col-span-6" : ""}>
-                        {eyebrow && (
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                                {eyebrow}
-                            </p>
-                        )}
-                        <h1 className="mt-4 text-4xl font-black leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.35rem]">
-                            <Headline
-                                title={title}
-                                highlight={highlight}
-                                highlightClassName="text-[#1864E8]"
-                            />
-                        </h1>
-                        {text && (
-                            <p
-                                className={`mt-5 text-base leading-relaxed text-slate-600 sm:text-lg ${
-                                    isSplit ? "max-w-xl" : "mx-auto max-w-xl"
-                                }`}
-                            >
-                                {text}
-                            </p>
-                        )}
-                        {(primary || secondary) && (
-                            <div
-                                className={`mt-8 flex flex-wrap items-center gap-3.5 ${
-                                    isSplit ? "" : "justify-center"
-                                }`}
-                            >
-                                {primary && (
-                                    <Link
-                                        href={primary.href}
-                                        prefetch
-                                        className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-xs font-bold text-white shadow-xs transition-all hover:bg-slate-800 active:scale-[0.98] sm:text-sm"
-                                    >
-                                        <span>{primary.label}</span>
-                                        <ArrowRight size={15} />
-                                    </Link>
-                                )}
-                                {secondary && (
-                                    <Link
-                                        href={secondary.href}
-                                        prefetch
-                                        className="inline-flex items-center rounded-full border border-slate-200 bg-white px-6 py-3 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-950 sm:text-sm"
-                                    >
-                                        {secondary.label}
-                                    </Link>
-                                )}
-                            </div>
-                        )}
-                        {children}
-                    </div>
+        <section className="relative overflow-hidden bg-white pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16">
+            <div className="mx-auto max-w-7xl px-5 text-center sm:px-8">
+                {eyebrow && (
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                        {eyebrow}
+                    </p>
+                )}
+                <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-bold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[4.5rem]">
+                    <Headline title={title} highlight={highlight} />
+                </h1>
+                {text && (
+                    <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 text-pretty sm:text-xl">
+                        {text}
+                    </p>
+                )}
 
-                    {isSplit && (
-                        <div className="lg:col-span-6">
-                            <div className="overflow-hidden rounded-3xl border border-slate-100 bg-slate-50 shadow-xl shadow-slate-900/5">
-                                <img
-                                    src={media}
-                                    alt={mediaAlt || ""}
-                                    fetchPriority="high"
-                                    decoding="async"
-                                    className="aspect-[4/3] w-full object-cover"
-                                />
-                            </div>
+                {stores ? (
+                    <div className="mt-10 flex justify-center">
+                        <StoreButtons />
+                    </div>
+                ) : (
+                    (primary?.label || secondary?.label) && (
+                        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+                            {primary?.label && (
+                                <Link
+                                    href={primary.href}
+                                    prefetch
+                                    className="inline-flex items-center gap-2 rounded-full bg-[#00289A] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#1864E8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
+                                >
+                                    {primary.label}
+                                    <ArrowRight size={18} aria-hidden="true" />
+                                </Link>
+                            )}
+                            {secondary?.label && (
+                                <Link
+                                    href={secondary.href}
+                                    prefetch
+                                    className="rounded-sm text-base font-semibold text-slate-800 underline decoration-slate-300 underline-offset-[6px] transition-colors hover:text-[#00289A] hover:decoration-[#00289A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
+                                >
+                                    {secondary.label}
+                                </Link>
+                            )}
                         </div>
+                    )
+                )}
+
+                {note && (
+                    <p className="mx-auto mt-6 max-w-xs text-balance text-xs font-medium text-slate-600 sm:max-w-none">
+                        {note}
+                    </p>
+                )}
+            </div>
+
+            {(media || video) && (
+                <div className="relative mt-12 w-full sm:mt-16">
+                    {video ? (
+                        <video
+                            src={video}
+                            poster={poster}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            aria-label={mediaAlt || undefined}
+                            className="h-[clamp(260px,56vh,620px)] w-full select-none object-cover motion-reduce:hidden"
+                        />
+                    ) : null}
+                    {video && poster ? (
+                        <img
+                            src={poster}
+                            alt={mediaAlt}
+                            className="hidden h-[clamp(260px,56vh,620px)] w-full object-cover motion-reduce:block"
+                        />
+                    ) : null}
+                    {!video && (
+                        <img
+                            src={media}
+                            alt={mediaAlt}
+                            fetchPriority="high"
+                            decoding="async"
+                            className="h-[clamp(260px,56vh,620px)] w-full select-none object-cover"
+                        />
                     )}
                 </div>
-            </div>
+            )}
         </section>
     );
 }
@@ -224,9 +234,9 @@ export function FeatureStrip({ items = [] }) {
                                     </div>
                                 )}
                                 <div>
-                                    <h3 className="text-sm font-bold text-slate-900">
+                                    <p className="text-sm font-bold text-slate-900">
                                         {item.title}
-                                    </h3>
+                                    </p>
                                     <p className="mt-0.5 max-w-[230px] text-xs leading-relaxed text-slate-500">
                                         {item.text}
                                     </p>
@@ -240,92 +250,69 @@ export function FeatureStrip({ items = [] }) {
     );
 }
 
-/**
- * Clean Ecosystem overview section matching the Home.jsx slate + cobalt aesthetic.
- */
 export function EcosystemSection() {
     const { ecosystem } = useSiteContent("global");
     return (
-        <section className="border-t border-slate-100 bg-slate-50/60 py-16 sm:py-24">
-            <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                <div className="mx-auto max-w-2xl text-center">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                        {ecosystem.eyebrow}
-                    </p>
-                    <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl lg:leading-[1.1]">
-                        <Headline
-                            title={ecosystem.title}
-                            highlight={ecosystem.highlight}
-                            highlightClassName="text-[#1864E8]"
-                        />
+        <section className="border-t border-slate-100 bg-[#F6F8FB] py-20 sm:py-28">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                <div className="max-w-2xl">
+                    {ecosystem.eyebrow && (
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                            {ecosystem.eyebrow}
+                        </p>
+                    )}
+                    <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06]">
+                        <Headline title={ecosystem.title} highlight={ecosystem.highlight} />
                     </h2>
-                    <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
-                        {ecosystem.text}
-                    </p>
+                    {ecosystem.text && (
+                        <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty lg:text-lg">
+                            {ecosystem.text}
+                        </p>
+                    )}
                 </div>
 
-                <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-2 lg:grid-cols-3">
                     {ecosystem.items.map((node, index) => (
-                        <div
-                            key={keyFor(node, index)}
-                            className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs transition-all hover:border-slate-300 hover:shadow-md"
-                        >
-                            <div className="flex items-center justify-between">
-                                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#EBF3FE] text-xs font-black text-[#1864E8]">
-                                    {String(index + 1).padStart(2, "0")}
-                                </span>
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#1864E8]/40" />
-                            </div>
-                            <h3 className="mt-4 text-base font-bold text-slate-950">
-                                {node.title}
-                            </h3>
-                            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                        <li key={keyFor(node, index)} className="bg-white p-7 sm:p-8">
+                            <h3 className="text-lg font-semibold text-slate-950">{node.title}</h3>
+                            <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
                                 {node.text}
                             </p>
-                        </div>
+                        </li>
                     ))}
-                </div>
+                </ul>
             </div>
         </section>
     );
 }
 
 /**
- * Rider/driver app showcase matching the Home.jsx Map Phone showcase.
+ * Closing split section, as on the home page: phone screens on the larger side,
+ * the app's pitch and store badges beside them. Content: global.appPromo.
  */
 export function AppPromo() {
     const { appPromo } = useSiteContent("global");
     return (
-        <section
-            id="app"
-            className="overflow-hidden border-t border-slate-100 bg-white py-16 sm:py-24"
-        >
-            <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-                    <div className="flex justify-center lg:col-span-6">
-                        <div className="relative w-full max-w-xs sm:max-w-sm">
-                            <img
-                                src={resolveMedia(appPromo.image)}
-                                alt={appPromo.imageAlt}
-                                loading="lazy"
-                                decoding="async"
-                                className="h-auto w-full select-none drop-shadow-xl"
-                            />
-                        </div>
+        <section id="app" className="overflow-hidden border-t border-slate-100 bg-white py-16 sm:py-24 lg:py-28">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                    <div className="lg:col-span-7">
+                        <img
+                            src={resolveMedia(appPromo.image)}
+                            alt={appPromo.imageAlt}
+                            loading="lazy"
+                            decoding="async"
+                            className="mx-auto h-auto w-full max-w-2xl select-none drop-shadow-[0_30px_40px_rgba(15,23,42,0.18)] lg:-ml-[6%] lg:w-[112%] lg:max-w-none"
+                        />
                     </div>
-
-                    <div className="lg:col-span-6">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                            {appPromo.eyebrow}
-                        </p>
-                        <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.1]">
-                            <Headline
-                                title={appPromo.title}
-                                highlight={appPromo.highlight}
-                                highlightClassName="text-[#1864E8]"
-                            />
+                    <div className="lg:col-span-5">
+                        {appPromo.eyebrow && (
+                            <p className="text-sm font-medium text-[#1864E8]">{appPromo.eyebrow}</p>
+                        )}
+                        <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.04]">
+                            <Headline title={appPromo.title} highlight={appPromo.highlight} />
                         </h2>
-                        <p className="mt-5 max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
+                        <p className="mt-5 max-w-md text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
                             {appPromo.text}
                         </p>
                         <div className="mt-8">
