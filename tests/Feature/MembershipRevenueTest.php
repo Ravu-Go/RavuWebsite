@@ -133,7 +133,7 @@ class MembershipRevenueTest extends TestCase
 
     public function test_revenue_is_only_computed_for_the_revenue_section(): void
     {
-        $admin = User::factory()->create(['role' => 'super_admin', 'email_verified_at' => now()]);
+        $admin = $this->makeUser(['role' => 'super_admin', 'email_verified_at' => now()]);
 
         $this->actingAs($admin)->get('/super-admin')->assertInertia(fn (Assert $page) => $page->where('revenue', null));
         $this->actingAs($admin)->get('/super-admin?section=revenue&range=12w')

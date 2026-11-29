@@ -2,13 +2,9 @@
 
 namespace App\Providers;
 
-use App\Contracts\MemberDirectory;
 use App\Contracts\MembershipRevenueSource;
 use App\Models\ActivityLog;
 use App\Models\User;
-use App\Services\Members\ApiMemberDirectory;
-use App\Services\Members\DatabaseMemberDirectory;
-use App\Services\Members\DemoMemberDirectory;
 use App\Services\Membership\ApiMembershipRevenueSource;
 use App\Services\Membership\DatabaseMembershipRevenueSource;
 use App\Services\Membership\DemoMembershipRevenueSource;
@@ -47,13 +43,6 @@ class AppServiceProvider extends ServiceProvider
 
             return new DemoMembershipRevenueSource($plans ?: (array) config('membership.demo_plans'));
         });
-
-        // Member lookups for the partner verifier: sample members until the mobile app API is live.
-        $this->app->bind(MemberDirectory::class, fn () => match (config('membership.member_source')) {
-            'database' => new DatabaseMemberDirectory(app(AppDatabase::class)),
-            'api' => new ApiMemberDirectory((array) config('membership.api')),
-            default => new DemoMemberDirectory(app(MembershipRevenueSource::class)),
-        });
     }
 
     /**
@@ -61,6 +50,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The website has no migrations of its own: it runs on the RAVU app's tables. The test
+        // suite builds a copy of those tables on its in-memory database.
+        if ($this->app->runningUnitTests()) {
+            $this->loadMigrationsFrom(base_path('tests/database/migrations'));
+        }
+
         Event::subscribe(AuthActivitySubscriber::class);
 
         // Too many sign-in attempts: record the lockout and explain the wait instead of a bare 429 page.

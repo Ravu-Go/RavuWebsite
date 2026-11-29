@@ -3,8 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\ActivityLog;
-use App\Models\Partner;
-use App\Models\PartnerAuditLog;
 use App\Models\User;
 use App\Services\SiteContentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,18 +15,23 @@ class ActivityLogTest extends TestCase
 
     private function admin(array $attributes = []): User
     {
-        return User::factory()->create(['role' => 'super_admin', 'email_verified_at' => now(), 'password' => 'AdminPass12345', ...$attributes]);
+        return $this->makeUser(['role' => 'super_admin', 'email_verified_at' => now(), 'password' => 'AdminPass12345', ...$attributes]);
     }
 
-    public function test_partner_audit_events_are_mirrored_into_the_activity_log(): void
+    public function test_entries_are_stored_in_the_apps_audit_entries_under_website_subjects(): void
     {
-        $partner = Partner::create(['registered_name' => 'Mwenge Auto', 'status' => 'onboarding']);
-        PartnerAuditLog::create(['partner_id' => $partner->id, 'action' => 'document_uploaded', 'details' => ['filename' => 'tin.pdf']]);
+        $admin = $this->admin();
+        $this->actingAs($admin);
+        ActivityLog::record('content', 'content_published', ['page' => 'home']);
 
-        $log = ActivityLog::sole();
-        $this->assertSame('partner', $log->category);
-        $this->assertSame($partner->id, $log->partner_id);
-        $this->assertSame(['filename' => 'tin.pdf'], $log->details);
+        $row = \Illuminate\Support\Facades\DB::table('audit_entries')->sole();
+        $this->assertSame('website.content', $row->subject_type);
+        $this->assertSame($admin->id, (int) $row->actor_id);
+        $this->assertSame(['page' => 'home'], json_decode($row->changes, true)['details']);
+
+        // The app's own audit entries are never shown as website activity.
+        \Illuminate\Support\Facades\DB::table('audit_entries')->insert(['action' => 'partner.saved', 'subject_type' => 'App\\Modules\\Marketplace\\Models\\Partner', 'subject_id' => 1]);
+        $this->assertSame(1, ActivityLog::count());
     }
 
     public function test_content_media_and_account_actions_are_recorded(): void
@@ -47,10 +50,10 @@ class ActivityLogTest extends TestCase
 
         $this->assertSame(
             ['content_draft_saved', 'content_published', 'account_updated', 'password_changed'],
-            ActivityLog::orderBy('id')->pluck('action')->all(),
+            ActivityLog::orderBy('id')->get()->pluck('action')->all(),
         );
         $this->assertSame(['changed' => ['name']], ActivityLog::firstWhere('action', 'account_updated')->details);
-        $this->assertTrue(ActivityLog::pluck('user_id')->every(fn ($id) => $id === $admin->id));
+        $this->assertTrue(ActivityLog::get()->pluck('user_id')->every(fn ($id) => $id === $admin->id));
     }
 
     public function test_sign_ins_failures_and_sign_outs_are_recorded(): void
@@ -62,7 +65,7 @@ class ActivityLogTest extends TestCase
         $this->post('/login', ['email' => 'james@ravu.com', 'password' => 'AdminPass12345']);
         $this->post('/logout');
 
-        $rows = ActivityLog::orderBy('id')->get(['action', 'user_id', 'details']);
+        $rows = ActivityLog::orderBy('id')->get();
         $this->assertSame(['sign_in_failed', 'sign_in_failed', 'signed_in', 'signed_out'], $rows->pluck('action')->all());
         $this->assertSame($admin->id, $rows[0]->user_id);
         $this->assertNull($rows[1]->user_id);
@@ -126,30 +129,26 @@ class ActivityLogTest extends TestCase
 
     public function test_a_valid_password_without_portal_access_is_recorded_as_denied_not_a_sign_in(): void
     {
-        User::factory()->create(['email' => 'member@ravu.com', 'role' => 'member', 'password' => 'MemberPass12345']);
+        $this->makeUser(['email' => 'member@ravu.com', 'role' => 'member', 'password' => 'MemberPass12345']);
 
         $this->post('/login', ['email' => 'member@ravu.com', 'password' => 'MemberPass12345'])->assertSessionHasErrors('email');
 
         $this->assertGuest();
-        $this->assertSame(['sign_in_denied'], ActivityLog::pluck('action')->all());
+        $this->assertSame(['sign_in_denied'], ActivityLog::get()->pluck('action')->all());
     }
 
-    public function test_blocked_pages_application_views_exports_and_reset_requests_are_recorded(): void
+    public function test_blocked_pages_exports_and_reset_requests_are_recorded(): void
     {
         $admin = $this->admin();
-        $partnerUser = User::factory()->create(['role' => 'partner', 'email_verified_at' => now()]);
-        $partner = Partner::create(['registered_name' => 'Mwenge Auto', 'status' => 'pending_review']);
-        $application = \App\Models\PartnerApplication::create(['partner_id' => $partner->id, 'status' => 'submitted', 'submitted_at' => now()]);
+        $partnerUser = $this->makeUser(['role' => 'merchant', 'email_verified_at' => now()]);
 
         $this->actingAs($partnerUser)->get('/super-admin')->assertForbidden();
-        $this->actingAs($admin)->get("/partner-management/applications/{$application->id}")->assertOk();
         $this->actingAs($admin)->get('/super-admin/activity/export')->assertOk()->streamedContent();
         $this->post('/password/forgot', ['email' => $admin->email]);
 
         $denied = ActivityLog::firstWhere('action', 'access_denied');
         $this->assertSame($partnerUser->id, $denied->user_id);
         $this->assertSame('/super-admin', $denied->details['path']);
-        $this->assertSame($partner->id, ActivityLog::firstWhere('action', 'application_viewed')->partner_id);
         $this->assertNotNull(ActivityLog::firstWhere('action', 'activity_exported'));
         $this->assertSame($admin->email, ActivityLog::firstWhere('action', 'password_reset_requested')->details['email']);
     }
@@ -201,7 +200,7 @@ class ActivityLogTest extends TestCase
 
     public function test_only_super_admins_can_read_or_export_the_log(): void
     {
-        $partnerUser = User::factory()->create(['role' => 'partner', 'email_verified_at' => now()]);
+        $partnerUser = $this->makeUser(['role' => 'merchant', 'email_verified_at' => now()]);
 
         $this->actingAs($partnerUser)->get('/super-admin?section=activity')->assertForbidden();
         $this->actingAs($partnerUser)->get('/super-admin/activity/export')->assertForbidden();

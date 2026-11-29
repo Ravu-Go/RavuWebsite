@@ -125,9 +125,7 @@ export default function Login({ flash, auth, status }) {
                     router.visit(
                         role === "super_admin"
                             ? "/super-admin"
-                            : role === "partner_reviewer"
-                              ? "/partner-management"
-                              : "/partner-dashboard",
+                            : "/partner-dashboard",
                     );
                 }
             },

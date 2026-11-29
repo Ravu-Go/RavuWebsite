@@ -1,23 +1,11 @@
 import { Link, router, useForm } from "@inertiajs/react";
-import { AlertCircle, ArrowRight, Eye, EyeOff, LocateFixed, Mail, MapPin, MessageCircle } from "lucide-react";
+import { AlertCircle, ArrowRight, Eye, EyeOff, Mail, MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import workshopImg from "../../../imgs/fundRepairShop1.jpg";
 
-// Used only when the server sends no categories; sent by name, never by id.
-const DEFAULT_CATEGORIES = [
-    "Spare Parts Dealers",
-    "Motorcycle Workshops (Boda Boda & Bajaj)",
-    "Vehicle Workshops & Garages",
-    "Fuel & Energy Stations",
-    "Insurance Providers & Brokers",
-    "Vehicle Dealerships & Fleets",
-    "Financial & Micro-credit Services",
-    "Other Commercial Services",
-].map((name) => ({ id: null, name }));
-
-const STEPS = { account: 1, verify: 2, business: 3 };
+const STEPS = { account: 1, verify: 2 };
 
 const inputClass =
     "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#1864E8] focus:outline-none focus:ring-2 focus:ring-[#1864E8]/20";
@@ -30,7 +18,7 @@ const textButton =
 
 const CHANNEL_LABEL = { whatsapp: "WhatsApp", email: "Email" };
 
-export default function Register({ categories = [], policyLinks = {}, channels = ["email"], signup = { step: "account" }, flash }) {
+export default function Register({ policyLinks = {}, channels = ["email"], signup = { step: "account" }, flash }) {
     const step = signup?.step || "account";
 
     useEffect(() => {
@@ -38,10 +26,9 @@ export default function Register({ categories = [], policyLinks = {}, channels =
     }, [flash?.success]);
 
     const heading = {
-        account: { title: "Become a RAVU partner.", text: "Start with your sign-in details. Business details come after we confirm your contact." },
+        account: { title: "Become a RAVU partner.", text: "Create your partner account. We send a code to confirm your WhatsApp number or email." },
         verify: { title: "Enter your code.", text: null },
-        business: { title: "Tell us about your business.", text: "This is what RAVU members see when they look for partners near them." },
-    }[step];
+    }[step] ?? { title: "Become a RAVU partner.", text: null };
 
     return (
         <WebsiteLayout>
@@ -49,7 +36,7 @@ export default function Register({ categories = [], policyLinks = {}, channels =
                 <div className="mx-auto grid max-w-7xl items-start gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-10">
                     <div className="mx-auto w-full max-w-md lg:col-span-5 lg:mx-0 lg:max-w-none lg:py-6">
                         <p className="text-sm font-medium text-[#1864E8]">
-                            Partner sign-up, step {STEPS[step]} of 3
+                            Partner sign-up, step {STEPS[step] ?? 1} of 2
                         </p>
                         <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-slate-950 text-balance sm:text-5xl">
                             {heading.title}
@@ -60,7 +47,6 @@ export default function Register({ categories = [], policyLinks = {}, channels =
 
                         {step === "account" && <AccountStep channels={channels} policyLinks={policyLinks} />}
                         {step === "verify" && <VerifyStep signup={signup} channels={channels} />}
-                        {step === "business" && <BusinessStep categories={categories} signup={signup} />}
 
                         {step === "account" && (
                             <p className="mt-8 text-[15px] text-slate-600">
@@ -91,6 +77,7 @@ export default function Register({ categories = [], policyLinks = {}, channels =
 function AccountStep({ channels, policyLinks }) {
     const [visible, setVisible] = useState(false);
     const { data, setData, post, processing, errors } = useForm({
+        name: "",
         email: "",
         phone: "",
         password: "",
@@ -106,6 +93,19 @@ function AccountStep({ channels, policyLinks }) {
     return (
         <form onSubmit={submit} className="mt-8 space-y-5" noValidate>
             <FormError message={errors.terms || errors.channel} />
+
+            <Field id="signup-name" label="Full name" error={errors.name}>
+                <input
+                    id="signup-name"
+                    type="text"
+                    required
+                    autoComplete="name"
+                    value={data.name}
+                    onChange={(e) => setData("name", e.target.value)}
+                    aria-invalid={Boolean(errors.name)}
+                    className={inputClass}
+                />
+            </Field>
 
             <Field id="signup-email" label="Email" error={errors.email}>
                 <input
@@ -286,7 +286,7 @@ function VerifyStep({ signup, channels }) {
                 </Field>
 
                 <button type="submit" disabled={processing || data.code.length !== 6} className={primaryButton}>
-                    {processing ? "Checking…" : "Verify and continue"}
+                    {processing ? "Checking…" : "Verify and create account"}
                     {!processing && <ArrowRight size={18} aria-hidden="true" />}
                 </button>
             </form>
@@ -312,190 +312,6 @@ function VerifyStep({ signup, channels }) {
                 </p>
             </div>
         </div>
-    );
-}
-
-/* ------------------------------------------------------------------ Step 3 */
-
-function BusinessStep({ categories, signup }) {
-    const availableCategories = categories.length > 0 ? categories : DEFAULT_CATEGORIES;
-    const [locating, setLocating] = useState(false);
-    const [locationError, setLocationError] = useState("");
-    const { data, setData, post, processing, errors } = useForm({
-        business_name: "",
-        category_id: "",
-        address: "",
-        business_phone: "",
-        latitude: "",
-        longitude: "",
-        name: "",
-        position: "",
-        preferred_communication: signup.channel === "email" ? "email" : "whatsapp",
-    });
-
-    const pinLocation = () => {
-        if (!navigator.geolocation) {
-            setLocationError("Your browser cannot share its location.");
-            return;
-        }
-        setLocating(true);
-        setLocationError("");
-        navigator.geolocation.getCurrentPosition(
-            ({ coords }) => {
-                setData((prev) => ({ ...prev, latitude: coords.latitude.toFixed(7), longitude: coords.longitude.toFixed(7) }));
-                setLocating(false);
-            },
-            () => {
-                setLocationError("Could not get your location. You can skip this.");
-                setLocating(false);
-            },
-            { enableHighAccuracy: true, timeout: 10000 },
-        );
-    };
-
-    const submit = (e) => {
-        e.preventDefault();
-        post("/register", {
-            preserveScroll: true,
-            onError: (errs) => {
-                const first = Object.values(errs || {})[0];
-                if (first) toast.error(first);
-            },
-        });
-    };
-
-    const categoryName =
-        availableCategories.find((c) => String(c.id) === String(data.category_id))?.name || data.category_id;
-
-    return (
-        <form onSubmit={submit} className="mt-8 space-y-5" noValidate>
-            <p className="flex items-center gap-2 text-[15px] text-slate-600">
-                <span className="font-semibold text-emerald-700">Confirmed:</span>{" "}
-                {signup.channel === "whatsapp" ? `${signup.phone} on WhatsApp` : signup.email}
-            </p>
-            <FormError message={errors.email} />
-
-            <Field id="biz-name" label="Business name" error={errors.business_name}>
-                <input
-                    id="biz-name"
-                    type="text"
-                    required
-                    autoComplete="organization"
-                    value={data.business_name}
-                    onChange={(e) => setData("business_name", e.target.value)}
-                    className={inputClass}
-                />
-            </Field>
-
-            <Field id="biz-category" label="Category" hint="Pick one or type your own." error={errors.category_id}>
-                <input
-                    id="biz-category"
-                    type="text"
-                    required
-                    list="business-category-options"
-                    autoComplete="off"
-                    placeholder="e.g. Motorcycle workshop"
-                    value={categoryName}
-                    onChange={(e) => {
-                        const value = e.target.value;
-                        const match = availableCategories.find((c) => c.name.toLowerCase() === value.trim().toLowerCase());
-                        setData("category_id", match?.id ? String(match.id) : value);
-                    }}
-                    className={inputClass}
-                />
-                <datalist id="business-category-options">
-                    {availableCategories.map((c) => (
-                        <option key={c.id ?? c.name} value={c.name} />
-                    ))}
-                </datalist>
-            </Field>
-
-            <Field id="biz-address" label="Address" error={errors.address}>
-                <input
-                    id="biz-address"
-                    type="text"
-                    required
-                    maxLength={255}
-                    autoComplete="street-address"
-                    placeholder="Street, area, city"
-                    value={data.address}
-                    onChange={(e) => setData("address", e.target.value)}
-                    className={inputClass}
-                />
-            </Field>
-
-            <div>
-                <span className="block text-sm font-semibold text-slate-800">Map location <span className="font-normal text-slate-500">(optional)</span></span>
-                {data.latitude && data.longitude ? (
-                    <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-slate-300 px-4 py-3 text-[15px] text-slate-700">
-                        <span className="flex items-center gap-2 tabular-nums">
-                            <MapPin size={18} aria-hidden="true" className="text-[#1864E8]" />
-                            {data.latitude}, {data.longitude}
-                        </span>
-                        <button type="button" onClick={() => setData((p) => ({ ...p, latitude: "", longitude: "" }))} className={textButton}>
-                            Remove
-                        </button>
-                    </div>
-                ) : (
-                    <button
-                        type="button"
-                        onClick={pinLocation}
-                        disabled={locating}
-                        className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-[15px] font-semibold text-slate-700 transition-colors hover:border-[#1864E8] hover:text-[#00289A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] disabled:opacity-60"
-                    >
-                        <LocateFixed size={18} aria-hidden="true" />
-                        {locating ? "Getting your location…" : "Use my current location"}
-                    </button>
-                )}
-                <span className="mt-1.5 block text-sm text-slate-500">Only while you are at the business.</span>
-                {(locationError || errors.latitude) && (
-                    <span className="mt-1 block text-sm text-rose-700">{locationError || errors.latitude}</span>
-                )}
-            </div>
-
-            <Field id="biz-phone" label="Business phone" optional hint="Leave blank to use your number." error={errors.business_phone}>
-                <input
-                    id="biz-phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    placeholder={signup.phone}
-                    value={data.business_phone}
-                    onChange={(e) => setData("business_phone", e.target.value)}
-                    className={inputClass}
-                />
-            </Field>
-
-            <div className="grid gap-5 border-t border-slate-200 pt-6 sm:grid-cols-2">
-                <Field id="contact-name" label="Your full name" error={errors.name}>
-                    <input
-                        id="contact-name"
-                        type="text"
-                        required
-                        autoComplete="name"
-                        value={data.name}
-                        onChange={(e) => setData("name", e.target.value)}
-                        className={inputClass}
-                    />
-                </Field>
-                <Field id="contact-position" label="Your role" optional error={errors.position}>
-                    <input
-                        id="contact-position"
-                        type="text"
-                        autoComplete="organization-title"
-                        placeholder="e.g. Owner"
-                        value={data.position}
-                        onChange={(e) => setData("position", e.target.value)}
-                        className={inputClass}
-                    />
-                </Field>
-            </div>
-
-            <button type="submit" disabled={processing} className={primaryButton}>
-                {processing ? "Creating your account…" : "Create partner account"}
-                {!processing && <ArrowRight size={18} aria-hidden="true" />}
-            </button>
-        </form>
     );
 }
 

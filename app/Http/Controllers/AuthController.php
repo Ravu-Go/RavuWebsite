@@ -3,15 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
-use App\Models\Partner;
-use App\Models\PartnerApplication;
-use App\Models\PartnerApplicationStatusHistory;
-use App\Models\PartnerAuditLog;
-use App\Models\PartnerCategory;
 use App\Models\User;
 use App\Services\RavuApp\AppDatabase;
 use App\Services\SignupCodeSender;
-use App\Support\RavuAppAccounts;
 use App\Support\LoginProfile;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\PasswordReset;
@@ -61,8 +55,7 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => 'This account is not active. Contact RAVU support.']);
         }
 
-        if (! in_array($role, ['partner', 'partner_reviewer', 'super_admin'], true)
-            || ($role === 'partner' && ! $user->partners()->exists())) {
+        if (! in_array($role, ['partner', 'super_admin'], true)) {
             ActivityLog::record('auth', 'sign_in_denied', ['email' => $user->email, 'reason' => 'No partner portal access'], user: $user);
             throw ValidationException::withMessages(['email' => 'This account does not have RAVU Partner Portal access.']);
         }
@@ -99,14 +92,13 @@ class AuthController extends Controller
         $signup = $request->session()->get(self::SIGNUP_KEY);
 
         return Inertia::render('Website/Register', [
-            'categories' => PartnerCategory::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name']),
             'policyLinks' => [
                 'terms' => config('partner.terms_url', '#terms'),
                 'privacy' => config('partner.privacy_url', '#privacy'),
             ],
             'channels' => $sender->channels(),
             'signup' => $signup ? [
-                'step' => ($signup['verified'] ?? false) ? 'business' : 'verify',
+                'step' => 'verify',
                 'email' => $signup['email'],
                 'phone' => $signup['phone'],
                 'channel' => $signup['channel'],
@@ -120,6 +112,7 @@ class AuthController extends Controller
     public function startSignup(Request $request, SignupCodeSender $sender): RedirectResponse
     {
         $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'phone' => ['required', 'string', 'max:50'],
             'password' => ['required', 'string', PasswordRule::min(8)],
@@ -147,12 +140,12 @@ class AuthController extends Controller
         }
 
         $signup = [
+            'name' => trim($validated['name']),
             'email' => $email,
             'phone' => $phone,
             'password' => Hash::make($validated['password']),
             'channel' => $validated['channel'],
             'terms_accepted_at' => now(),
-            'verified' => false,
             'sends' => 0,
             'sent_at' => 0,
         ];
@@ -189,12 +182,36 @@ class AuthController extends Controller
                 : 'Too many wrong codes. Send a new code.']);
         }
 
-        unset($signup['code_hash'], $signup['expires_at'], $signup['attempts']);
-        $signup['verified'] = true;
-        $request->session()->put(self::SIGNUP_KEY, $signup);
-        ActivityLog::record('auth', 'signup_verified', ['email' => $signup['email'], 'channel' => $signup['channel']]);
+        // Someone may have registered the same email or phone since step 1.
+        if (User::whereRaw('LOWER(email) = ?', [$signup['email']])->exists() || User::where('phone', $signup['phone'])->exists()) {
+            $request->session()->forget(self::SIGNUP_KEY);
 
-        return redirect()->route('register');
+            return redirect()->route('register')->withErrors(['email' => 'This email or phone number already has a RAVU account. Sign in instead.']);
+        }
+
+        $now = now();
+        $user = new User;
+        $user->forceFill([
+            'name' => $signup['name'],
+            'email' => $signup['email'],
+            'phone' => $signup['phone'],
+            'password' => $signup['password'],
+            'role' => config('ravu_app.partner_role', 'merchant'),
+            'status' => 'active',
+            // The code proved they own this inbox or WhatsApp number.
+            'email_verified_at' => $signup['channel'] === 'email' ? $now : null,
+            'phone_verified_at' => $signup['channel'] === 'whatsapp' ? $now : null,
+            'whatsapp_opt_in' => $signup['channel'] === 'whatsapp',
+        ])->save();
+        $request->session()->forget(self::SIGNUP_KEY);
+
+        ActivityLog::record('auth', 'partner_registered', ['email' => $user->email, 'channel' => $signup['channel']], $user, $user);
+        event(new Registered($user));
+        Auth::login($user);
+        $request->session()->regenerate();
+        LoginProfile::capture($request, $user, 'password');
+
+        return redirect()->to('/partner-dashboard')->with('success', 'Partner account created. Welcome to RAVU.');
     }
 
     /** Send a new code, optionally to the other channel. */
@@ -225,140 +242,12 @@ class AuthController extends Controller
         return redirect()->route('register');
     }
 
-    /** Step 3: business details. Creates the user, partner and application together. */
-    public function register(Request $request): RedirectResponse
-    {
-        $signup = $request->session()->get(self::SIGNUP_KEY);
-        if (! $signup || ! ($signup['verified'] ?? false)) {
-            return redirect()->route('register')->withErrors(['email' => 'Confirm your email or WhatsApp number first.']);
-        }
-
-        // Fields follow the RAVU app's partner record (name, category, address, phone,
-        // optional location) plus the contact person who signs in.
-        $validated = $request->validate([
-            'business_name' => ['required', 'string', 'max:255'],
-            'category_id' => ['required', 'string', 'max:120'],
-            'address' => ['required', 'string', 'max:255'],
-            'business_phone' => ['nullable', 'string', 'max:50'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
-            'name' => ['required', 'string', 'max:255'],
-            'position' => ['nullable', 'string', 'max:120'],
-            'preferred_communication' => ['nullable', 'in:email,phone,whatsapp'],
-        ], [
-            'business_name.required' => 'Enter your business name.',
-            'category_id.required' => 'Choose or type your business category.',
-            'address.required' => 'Enter your business address.',
-            'name.required' => 'Enter the contact person\'s full name.',
-        ]);
-
-        $email = $signup['email'];
-        $phone = $signup['phone'];
-        $businessPhone = filled($validated['business_phone'] ?? null) ? $this->appPhone($validated['business_phone']) : $phone;
-
-        if (! $businessPhone) {
-            throw ValidationException::withMessages(['business_phone' => 'Enter a Tanzanian phone number, e.g. 0712 345 678.']);
-        }
-        // Someone may have registered the same email or phone since step 1.
-        if (User::whereRaw('LOWER(email) = ?', [$email])->exists() || User::where('phone', $phone)->exists()) {
-            $request->session()->forget(self::SIGNUP_KEY);
-
-            return redirect()->route('register')->withErrors(['email' => 'This email or phone number already has a RAVU account. Sign in instead.']);
-        }
-
-        $user = DB::transaction(function () use ($validated, $request, $signup, $email, $phone, $businessPhone) {
-            $now = now();
-            $shared = RavuAppAccounts::shared();
-            $preferred = $validated['preferred_communication'] ?? ($signup['channel'] === 'email' ? 'email' : 'whatsapp');
-
-            $user = new User;
-            $user->forceFill(array_merge([
-                'name' => trim($validated['name']),
-                'position' => trim($validated['position'] ?? '') ?: 'Partner Representative',
-                'email' => $email,
-                'phone' => $phone,
-                'preferred_communication' => $preferred,
-                'password' => $signup['password'],
-                'role' => $shared ? config('ravu_app.partner_role', 'partner') : 'partner',
-                'terms_accepted_at' => $signup['terms_accepted_at'],
-                'privacy_accepted_at' => $signup['terms_accepted_at'],
-                // The sign-up code proved they own this inbox.
-                'email_verified_at' => $signup['channel'] === 'email' ? $now : null,
-                'terms_version' => config('partner.terms_version', 'v1'),
-                'privacy_version' => config('partner.privacy_version', 'v1'),
-            ], $shared ? [
-                // Columns the RAVU app's users table has beyond Laravel's defaults.
-                'status' => 'active',
-                'whatsapp_opt_in' => $preferred === 'whatsapp' || $signup['channel'] === 'whatsapp',
-            ] : []))->save();
-
-            $registeredName = trim($validated['business_name']);
-            $category = $this->resolveCategory(trim($validated['category_id']));
-            $location = [
-                'address' => trim($validated['address']),
-                'phone' => $businessPhone,
-                'latitude' => $validated['latitude'] ?? null,
-                'longitude' => $validated['longitude'] ?? null,
-            ];
-
-            // The RAVU app's own partner directory: a draft for staff to verify in the app.
-            $appPartnerId = $shared ? DB::table(config('ravu_app.partners_table', 'public.partners'))->insertGetId([
-                'name' => $registeredName,
-                'category' => $category->name,
-                ...$location,
-                'status' => 'draft',
-                'created_by' => $user->id,
-                'updated_by' => $user->id,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]) : null;
-
-            $partner = Partner::create([
-                'registered_name' => $registeredName,
-                'trading_name' => $registeredName,
-                'partner_category_id' => $category->id,
-                'status' => 'onboarding',
-                'app_partner_id' => $appPartnerId,
-                ...$location,
-            ]);
-            $partner->users()->attach($user->id, ['role' => 'owner']);
-            $application = PartnerApplication::create(['partner_id' => $partner->id, 'status' => 'draft']);
-            PartnerApplicationStatusHistory::create([
-                'partner_application_id' => $application->id,
-                'new_status' => 'draft',
-                'changed_by' => $user->id,
-                'comment' => 'Partner account created.',
-            ]);
-            PartnerAuditLog::create([
-                'partner_id' => $partner->id,
-                'user_id' => $user->id,
-                'action' => 'account_registered',
-                'subject_type' => PartnerApplication::class,
-                'subject_id' => $application->id,
-                'ip_address' => $request->ip(),
-            ]);
-
-            return $user;
-        });
-
-        $request->session()->forget(self::SIGNUP_KEY);
-        event(new Registered($user));
-        Auth::login($user);
-        $request->session()->regenerate();
-        LoginProfile::capture($request, $user, 'password');
-
-        return redirect()->to('/partner-dashboard')->with('success', 'Partner account created! Welcome to your RAVU Partner Portal.');
-    }
-
     /** The sign-up in progress, or back to step 1 when there is none. */
     private function pendingSignup(Request $request): array
     {
         $signup = $request->session()->get(self::SIGNUP_KEY);
         if (! $signup) {
             throw ValidationException::withMessages(['email' => 'Your sign-up session expired. Start again.'])->redirectTo(route('register'));
-        }
-        if ($signup['verified'] ?? false) {
-            throw ValidationException::withMessages(['code' => 'Already confirmed. Continue with your business details.'])->redirectTo(route('register'));
         }
 
         return $signup;
@@ -480,31 +369,6 @@ class AuthController extends Controller
     /** The RAVU app stores phones as E.164 (+255…); other numbers are kept as typed outside shared mode. */
     private function appPhone(string $value): ?string
     {
-        $normalised = AppDatabase::phone($value);
-        if ($normalised || RavuAppAccounts::shared()) {
-            return $normalised;
-        }
-
-        return trim($value) !== '' ? trim($value) : null;
-    }
-
-    /** A category picked from the list (by id) or typed in (matched by name, else created). */
-    private function resolveCategory(string $value): PartnerCategory
-    {
-        $category = ctype_digit($value) ? PartnerCategory::find((int) $value) : null;
-        $category ??= PartnerCategory::whereRaw('LOWER(name) = ?', [Str::lower($value)])->first();
-
-        if ($category) {
-            return $category;
-        }
-
-        $baseSlug = Str::slug($value) ?: 'business';
-        $slug = $baseSlug;
-        $suffix = 2;
-        while (PartnerCategory::where('slug', $slug)->exists()) {
-            $slug = $baseSlug.'-'.$suffix++;
-        }
-
-        return PartnerCategory::create(['name' => $value, 'slug' => $slug]);
+        return AppDatabase::phone($value);
     }
 }
