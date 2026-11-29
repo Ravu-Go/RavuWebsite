@@ -72,7 +72,7 @@ function Avatar({ profile }) {
     );
 }
 
-export default function Login({ flash, auth, status }) {
+export default function Login({ flash, auth, status, notice }) {
     const remembered = auth?.rememberedProfile || null;
 
     const [visible, setVisible] = useState(false);
@@ -196,13 +196,13 @@ export default function Login({ flash, auth, status }) {
                             </div>
                         )}
 
-                        {(errors.email || flash?.error) && (
+                        {(errors.email || flash?.error || notice) && (
                             <div
                                 role="alert"
                                 className="mt-6 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
                             >
                                 <AlertCircle size={18} aria-hidden="true" className="mt-px shrink-0" />
-                                <span>{errors.email || flash.error}</span>
+                                <span>{errors.email || flash?.error || notice}</span>
                             </div>
                         )}
 

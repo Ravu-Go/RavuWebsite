@@ -25,9 +25,16 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class AuthController extends Controller
 {
-    public function showLogin(): Response
+    public function showLogin(Request $request): Response
     {
-        return Inertia::render('Website/Login', ['status' => session('status')]);
+        // Reasons passed in the URL: from a failed Google sign-in, or from the edge worker
+        // when the server could not finish a sign-in request.
+        $notice = match (true) {
+            $request->query('notice') === 'unavailable' => 'Sign-in could not be completed right now. Please try again shortly.',
+            default => \App\Http\Controllers\GoogleAuthController::FAILURES[(string) $request->query('google')] ?? null,
+        };
+
+        return Inertia::render('Website/Login', ['status' => session('status'), 'notice' => $notice]);
     }
 
     public function login(Request $request): SymfonyResponse

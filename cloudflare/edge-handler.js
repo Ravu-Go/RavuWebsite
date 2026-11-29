@@ -238,8 +238,10 @@ export async function handleEdgeRequest(request) {
         });
     }
 
+    // The notice travels in the URL: when the Laravel origin answered this request with an
+    // error, the next request for /login may well reach it again, and it knows nothing of this one.
     if (isAccountPath(pathname)) {
-        const headers = new Headers({ Location: "/login" });
+        const headers = new Headers({ Location: "/login?notice=unavailable" });
         for (const c of cookies) headers.append("Set-Cookie", c);
         return new Response(null, { status: 302, headers });
     }
