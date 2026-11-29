@@ -198,13 +198,13 @@ export default function Login({ flash, auth, status }) {
                             </div>
                         )}
 
-                        {errors.email && (
+                        {(errors.email || flash?.error) && (
                             <div
                                 role="alert"
                                 className="mt-6 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
                             >
                                 <AlertCircle size={18} aria-hidden="true" className="mt-px shrink-0" />
-                                <span>{errors.email}</span>
+                                <span>{errors.email || flash.error}</span>
                             </div>
                         )}
 
