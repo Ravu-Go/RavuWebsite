@@ -61,6 +61,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The website has no migrations of its own: it runs on the RAVU app's tables. The test
+        // suite builds a copy of those tables on its in-memory database.
+        if ($this->app->runningUnitTests()) {
+            $this->loadMigrationsFrom(base_path('tests/database/migrations'));
+        }
+
         Event::subscribe(AuthActivitySubscriber::class);
 
         // Too many sign-in attempts: record the lockout and explain the wait instead of a bare 429 page.

@@ -9,20 +9,6 @@ use Tests\Support\FakeSignupCodeSender;
 
 abstract class TestCase extends BaseTestCase
 {
-    /**
-     * The website has no migrations: it runs on the RAVU app's tables. Tests build a copy
-     * of those tables from tests/database/migrations.
-     */
-    protected function migrateFreshUsing(): array
-    {
-        return [
-            '--drop-views' => false,
-            '--drop-types' => false,
-            '--path' => 'tests/database/migrations',
-            '--seed' => false,
-        ];
-    }
-
     /** Swap in a code sender that records codes instead of sending them. */
     protected function fakeSignupCodes(array $channels = ['whatsapp', 'email']): FakeSignupCodeSender
     {
