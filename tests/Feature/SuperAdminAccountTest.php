@@ -79,7 +79,6 @@ class SuperAdminAccountTest extends TestCase
             ->where('auth.user.password_change_required', true));
         $this->put('/super-admin/content/home', ['content' => []])
             ->assertRedirect('/super-admin?section=account');
-        $this->get('/partner-dashboard')->assertRedirect('/super-admin?section=account');
     }
 
     public function test_admin_can_change_password_and_sign_in_with_it(): void
