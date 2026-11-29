@@ -20,7 +20,7 @@ class SiteContentTest extends TestCase
 
     private function superAdmin(): User
     {
-        return User::factory()->create(['role' => 'super_admin', 'email_verified_at' => now()]);
+        return $this->makeUser(['role' => 'super_admin', 'email_verified_at' => now()]);
     }
 
     private function homeWith(string $eyebrow): array
@@ -152,8 +152,8 @@ class SiteContentTest extends TestCase
 
     public function test_only_super_admins_can_manage_content(): void
     {
-        $reviewer = User::factory()->create(['role' => 'partner_reviewer', 'email_verified_at' => now()]);
-        $partner = User::factory()->create(['role' => 'partner', 'email_verified_at' => now()]);
+        $reviewer = $this->makeUser(['role' => 'partner_reviewer', 'email_verified_at' => now()]);
+        $partner = $this->makeUser(['role' => 'partner', 'email_verified_at' => now()]);
 
         foreach ([$reviewer, $partner] as $user) {
             $this->actingAs($user)->get('/super-admin')->assertForbidden();
@@ -172,7 +172,7 @@ class SiteContentTest extends TestCase
         $admin = $this->superAdmin();
         $this->actingAs($admin)->put('/super-admin/content/home', ['content' => $this->homeWith('SECRET DRAFT')]);
 
-        $reviewer = User::factory()->create(['role' => 'partner_reviewer', 'email_verified_at' => now()]);
+        $reviewer = $this->makeUser(['role' => 'partner_reviewer', 'email_verified_at' => now()]);
         $this->actingAs($reviewer)
             ->withSession([SiteContentService::PREVIEW_SESSION_KEY => true])
             ->get('/')

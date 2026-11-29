@@ -141,7 +141,7 @@ class RavuAppDatabaseTest extends TestCase
 
     private function approvedPartner(string $name): array
     {
-        $user = User::factory()->create(['role' => 'partner', 'email_verified_at' => now()]);
+        $user = $this->makeUser(['role' => 'partner', 'email_verified_at' => now()]);
         $partner = Partner::create(['registered_name' => $name, 'trading_name' => $name, 'status' => 'active']);
         $partner->users()->attach($user, ['role' => 'owner']);
         $application = PartnerApplication::create(['partner_id' => $partner->id, 'status' => 'approved', 'approved_at' => now()]);
@@ -236,7 +236,7 @@ class RavuAppDatabaseTest extends TestCase
 
         // October income 550,000 × 30% = 165,000; the only partner that served members gets all of it.
         Carbon::setTestNow('2026-11-20 12:00:00');
-        $admin = User::factory()->create(['role' => 'super_admin', 'email_verified_at' => now()]);
+        $admin = $this->makeUser(['role' => 'super_admin', 'email_verified_at' => now()]);
         $this->actingAs($admin)->get('/super-admin?section=payouts&period=2026-10')->assertInertia(fn (Assert $page) => $page
             ->where('payouts.summary.revenue', 550000)
             ->where('payouts.summary.pool', 165000)

@@ -9,6 +9,24 @@ use Tests\Support\FakeSignupCodeSender;
 
 abstract class TestCase extends BaseTestCase
 {
+    /** An app account for a test: verified email, a known password, unique email unless given. */
+    protected function makeUser(array $attributes = []): \App\Models\User
+    {
+        static $n = 0;
+        $n++;
+        $user = new \App\Models\User;
+        $user->forceFill([
+            'name' => 'Test User '.$n,
+            'email' => "user{$n}@example.test",
+            'password' => 'password',
+            'email_verified_at' => now(),
+            'role' => 'rider',
+            ...$attributes,
+        ])->save();
+
+        return $user;
+    }
+
     /** Swap in a code sender that records codes instead of sending them. */
     protected function fakeSignupCodes(array $channels = ['whatsapp', 'email']): FakeSignupCodeSender
     {

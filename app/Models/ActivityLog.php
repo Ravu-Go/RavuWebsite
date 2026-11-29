@@ -16,14 +16,14 @@ use Illuminate\Support\Str;
  * actor, else 0 (the column is required). The details, IP address, browser and the real
  * subject are in the changes JSON.
  *
- * Categories: partner, content, settings, account, auth (sign-ins & security),
+ * Categories: partner, content, media, settings, account, auth (sign-ins & security),
  * access (data access), mobile, membership.
  */
 class ActivityLog extends Model
 {
     use HasJsonAttributes;
 
-    public const CATEGORIES = ['partner', 'content', 'settings', 'account', 'auth', 'access', 'mobile', 'membership'];
+    public const CATEGORIES = ['partner', 'content', 'media', 'settings', 'account', 'auth', 'access', 'mobile', 'membership'];
 
     public const PREFIX = 'website.';
 
@@ -34,6 +34,10 @@ class ActivityLog extends Model
     protected static function booted(): void
     {
         static::addGlobalScope('website', fn (Builder $query) => $query->where('subject_type', 'like', self::PREFIX.'%'));
+        static::creating(function (self $log) {
+            $log->attributes['subject_type'] ??= self::PREFIX.'settings';
+            $log->attributes['subject_id'] ??= $log->attributes['actor_id'] ?? 0;
+        });
     }
 
     protected function casts(): array
@@ -61,6 +65,18 @@ class ActivityLog extends Model
     public function getCategoryAttribute(): string
     {
         return Str::after((string) $this->getAttributeFromArray('subject_type'), self::PREFIX);
+    }
+
+    /** ActivityLog::create(['category' => 'auth', ...]) */
+    public function setCategoryAttribute($value): void
+    {
+        $this->attributes['subject_type'] = self::PREFIX.$value;
+    }
+
+    /** ActivityLog::create(['user_id' => ...]): the actor. */
+    public function setUserIdAttribute($value): void
+    {
+        $this->attributes['actor_id'] = $value;
     }
 
     public function getUserIdAttribute(): ?int

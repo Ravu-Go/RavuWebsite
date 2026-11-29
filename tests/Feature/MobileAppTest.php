@@ -16,7 +16,7 @@ class MobileAppTest extends TestCase
 
     private function admin(): User
     {
-        return User::factory()->create(['role' => 'super_admin', 'email_verified_at' => now()]);
+        return $this->makeUser(['role' => 'super_admin', 'email_verified_at' => now()]);
     }
 
     private function versions(User $admin, array $versions): \Illuminate\Testing\TestResponse
@@ -123,7 +123,7 @@ class MobileAppTest extends TestCase
 
     public function test_only_super_admins_can_change_the_app_and_the_section_loads_lazily(): void
     {
-        $partner = User::factory()->create(['role' => 'partner', 'email_verified_at' => now()]);
+        $partner = $this->makeUser(['role' => 'partner', 'email_verified_at' => now()]);
         $this->actingAs($partner)->put('/super-admin/mobile/maintenance', ['enabled' => true, 'message' => 'x'])->assertForbidden();
 
         $admin = $this->admin();

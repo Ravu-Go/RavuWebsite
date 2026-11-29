@@ -17,7 +17,7 @@ class SuperAdminAccountTest extends TestCase
 
     private function admin(array $attributes = []): User
     {
-        return User::factory()->create([
+        return $this->makeUser([
             'role' => 'super_admin',
             'email' => 'james@ravu.com',
             'password' => 'OneTimePass1234',
@@ -55,7 +55,7 @@ class SuperAdminAccountTest extends TestCase
 
     public function test_local_seeding_gives_every_admin_the_known_password(): void
     {
-        User::factory()->create(['email' => 'james@ravu.com', 'role' => 'super_admin', 'password' => 'Forgotten123']);
+        $this->makeUser(['email' => 'james@ravu.com', 'role' => 'super_admin', 'password' => 'Forgotten123']);
         $this->app['env'] = 'local';
 
         $this->seed(SuperAdminSeeder::class);
@@ -137,7 +137,7 @@ class SuperAdminAccountTest extends TestCase
     public function test_email_must_stay_unique(): void
     {
         $admin = $this->admin();
-        User::factory()->create(['email' => 'lusinde@ravu.com']);
+        $this->makeUser(['email' => 'lusinde@ravu.com']);
 
         $this->actingAs($admin)->patch('/super-admin/account', [
             'name' => 'James',
