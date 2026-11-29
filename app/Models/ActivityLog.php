@@ -29,7 +29,11 @@ class ActivityLog extends Model
 
     protected $table = 'audit_entries';
 
-    protected $guarded = ['id'];
+    // Listed (not just "guarded") so the website fields kept in changes can be mass-assigned too.
+    protected $fillable = [
+        'actor_id', 'action', 'subject_type', 'subject_id', 'reason', 'changes', 'request_id',
+        'category', 'user_id', 'details', 'ip_address', 'user_agent', 'related_type', 'related_id',
+    ];
 
     protected static function booted(): void
     {
@@ -102,7 +106,7 @@ class ActivityLog extends Model
     public static function record(string $category, string $action, array $details = [], ?Model $subject = null, ?User $user = null): self
     {
         $request = request();
-        $actor = $user ?? $request?->user();
+        $actor = $user ?? auth()->user();
         $subjectId = $subject?->getKey() ?? $actor?->getKey() ?? 0;
 
         return self::create([

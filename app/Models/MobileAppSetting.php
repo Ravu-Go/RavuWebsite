@@ -17,7 +17,7 @@ class MobileAppSetting extends Model
 
     public const SINGLETON = true;
 
-    protected $guarded = ['id'];
+    protected $fillable = ['key', 'value', 'data', 'revision'];
 
     protected function jsonAttributes(): array
     {
