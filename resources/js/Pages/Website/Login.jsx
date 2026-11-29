@@ -281,7 +281,7 @@ export default function Login({ flash, auth, status, notice }) {
                         href="/register"
                         className="rounded-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 hover:text-[#00289A] hover:decoration-[#00289A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]"
                     >
-                        Register your business
+                        Create a partner account
                     </Link>
                 </p>
             </AuthSplit>
