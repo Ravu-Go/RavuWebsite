@@ -40,9 +40,6 @@ class PartnerPortalController extends Controller
                 'read_at' => $notification->read_at?->toIso8601String(),
                 'created_at' => $notification->created_at?->toIso8601String(),
             ]),
-            'support' => [
-                'whatsapp' => config('site_content.support_whatsapp'),
-            ],
         ]);
     }
 
