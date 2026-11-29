@@ -55,7 +55,7 @@ class PartnerAccountTest extends TestCase
         $this->assertSame('+255754111222', $partner->phone);
         $this->assertNull($partner->phone_verified_at);
         $this->assertFalse($partner->whatsapp_opt_in);
-        $this->assertSame(2, $partner->version);
+        $this->assertSame(3, $partner->version); // created, verified, then updated
     }
 
     public function test_portal_notifications_are_the_apps_user_notifications(): void
@@ -81,8 +81,8 @@ class PartnerAccountTest extends TestCase
         $admin->forceFill(['email_verified_at' => now()])->save();
 
         $this->assertTrue($admin->isSuperAdmin());
-        $this->post('/login', ['email' => 'admin@example.test', 'password' => 'SecurePassword123'])->assertRedirect('/super-admin');
-        $this->assertDatabaseHas('user_profiles', ['user_id' => $admin->id, 'last_login_provider' => 'password']);
+        $this->post('/login', ['email' => 'admin@example.test', 'password' => 'SecurePassword123'])->assertRedirect('/super-admin')
+            ->assertCookie(\App\Support\LoginProfile::COOKIE);
 
         auth()->logout();
         $rider = User::create(['name' => 'Rider', 'email' => 'rider@example.test', 'password' => 'SecurePassword123', 'role' => 'rider']);
@@ -169,7 +169,7 @@ class PartnerAccountTest extends TestCase
         $viaProxy()->post('http://website.ravultd.com/login', ['email' => 'https-owner@example.test', 'password' => 'SecurePassword123'])
             ->assertRedirect('https://website.ravultd.com/partner-dashboard');
         $this->assertAuthenticated();
-        $this->assertDatabaseHas('activity_logs', ['action' => 'signed_in', 'ip_address' => '102.202.74.139']);
+        $this->assertTrue(\App\Models\ActivityLog::where('action', 'signed_in')->get()->contains('ip_address', '102.202.74.139'));
 
         // Without the proxy, a client cannot claim https or another IP with forwarded headers.
         auth()->logout();
