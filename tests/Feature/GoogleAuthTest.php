@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\GoogleAuthController;
 use App\Models\User;
 use App\Support\LoginProfile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -161,7 +162,7 @@ class GoogleAuthTest extends TestCase
     {
         $this->fakeGoogle(['email' => 'ravu.limited@gmail.com', 'sub' => 'ravu-admin-sub']);
 
-        $this->googleCallback()->assertRedirect('/login')->assertSessionHasErrors('email');
+        $this->googleCallback()->assertRedirect('/login?google=no_account')->assertSessionHasErrors('email');
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['email' => 'ravu.limited@gmail.com']);
     }
@@ -170,7 +171,7 @@ class GoogleAuthTest extends TestCase
     {
         $this->fakeGoogle(['email' => 'newpartner@gmail.com', 'sub' => 'new-sub', 'name' => 'New Partner']);
 
-        $this->googleCallback()->assertRedirect('/login')->assertSessionHasErrors('email');
+        $this->googleCallback()->assertRedirect('/login?google=no_account')->assertSessionHasErrors('email');
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['email' => 'newpartner@gmail.com']);
     }
@@ -180,7 +181,7 @@ class GoogleAuthTest extends TestCase
         $this->partner();
         $this->fakeGoogle(['email_verified' => false]);
 
-        $this->googleCallback()->assertRedirect('/login')->assertSessionHasErrors('email');
+        $this->googleCallback()->assertRedirect('/login?google=unverified')->assertSessionHasErrors('email');
         $this->assertGuest();
     }
 
@@ -190,8 +191,8 @@ class GoogleAuthTest extends TestCase
         $this->fakeGoogle();
 
         $this->googleCallback(['state' => 'forged-state'])
-            ->assertRedirect('/login')
-            ->assertSessionHasErrors(['email' => 'Your Google sign-in session expired. Please try again.']);
+            ->assertRedirect('/login?google=expired')
+            ->assertSessionHasErrors(['email' => 'Your Google sign-in session expired before Google sent you back. Please try again.']);
         $this->assertGuest();
         Http::assertNothingSent();
     }
@@ -199,7 +200,7 @@ class GoogleAuthTest extends TestCase
     public function test_cancelled_consent_shows_friendly_error(): void
     {
         $this->googleCallback(['error' => 'access_denied'])
-            ->assertRedirect('/login')
+            ->assertRedirect('/login?google=cancelled')
             ->assertSessionHasErrors(['email' => 'Google sign-in was cancelled.']);
     }
 
@@ -208,7 +209,32 @@ class GoogleAuthTest extends TestCase
         $this->partner();
         $this->fakeGoogle([], 400);
 
-        $this->googleCallback()->assertRedirect('/login')->assertSessionHasErrors('email');
+        $this->googleCallback()->assertRedirect('/login?google=verify')->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_the_reason_shows_on_the_sign_in_page_even_without_the_session(): void
+    {
+        // A session lost on the way to Google loses the flashed error; the URL still carries it.
+        $this->googleCallback(['state' => 'forged-state'])->assertRedirect('/login?google=expired');
+
+        $this->flushSession();
+        $this->get('/login?google=expired')->assertInertia(fn (Assert $page) => $page
+            ->where('notice', GoogleAuthController::FAILURES['expired']));
+        $this->get('/login?notice=unavailable')->assertInertia(fn (Assert $page) => $page
+            ->where('notice', 'Sign-in could not be completed right now. Please try again shortly.'));
+        $this->get('/login?google=<script>')->assertInertia(fn (Assert $page) => $page->where('notice', null));
+    }
+
+    public function test_a_server_error_after_google_shows_a_message_instead_of_a_blank_redirect(): void
+    {
+        $this->partner();
+        $this->fakeGoogle();
+        \Illuminate\Support\Facades\Schema::drop('users'); // the app database fails mid sign-in
+
+        $this->googleCallback()
+            ->assertRedirect('/login?google=error')
+            ->assertSessionHasErrors(['email' => GoogleAuthController::FAILURES['error']]);
         $this->assertGuest();
     }
 

@@ -75,17 +75,15 @@ class GoogleAuthController extends Controller
         $expectedState = $request->session()->pull('google_oauth_state');
 
         if ($request->filled('error')) {
-            return $this->fail($request->query('error') === 'access_denied'
-                ? 'Google sign-in was cancelled.'
-                : 'Google sign-in failed. Please try again.');
+            return $this->fail($request->query('error') === 'access_denied' ? 'cancelled' : 'failed');
         }
 
         if (! $expectedState || ! hash_equals($expectedState, (string) $request->query('state'))) {
-            return $this->fail('Your Google sign-in session expired. Please try again.');
+            return $this->fail('expired');
         }
 
         if (! $request->filled('code')) {
-            return $this->fail('Google did not return an authorization code.');
+            return $this->fail('no_code');
         }
 
         try {
@@ -100,7 +98,7 @@ class GoogleAuthController extends Controller
             if ($token->failed() || ! $token->json('access_token')) {
                 report(new \RuntimeException('Google token exchange failed: '.$token->body()));
 
-                return $this->fail('Could not verify your Google account. Please try again.');
+                return $this->fail('verify');
             }
 
             $profile = Http::withToken($token->json('access_token'))
@@ -108,12 +106,12 @@ class GoogleAuthController extends Controller
                 ->get(self::USERINFO_URL);
 
             if ($profile->failed()) {
-                return $this->fail('Could not read your Google profile. Please try again.');
+                return $this->fail('profile');
             }
         } catch (Throwable $e) {
             report($e);
 
-            return $this->fail('Unable to reach Google right now. Please use your email and password.');
+            return $this->fail('unreachable');
         }
 
         $googleId = (string) $profile->json('sub');
@@ -121,19 +119,30 @@ class GoogleAuthController extends Controller
         $name = (string) ($profile->json('name') ?: $email);
 
         if (! $googleId || ! $email || ! $profile->json('email_verified')) {
-            return $this->fail('Your Google account email is not verified.', $email);
+            return $this->fail('unverified', $email);
         }
 
+        try {
+            return $this->signIn($request, $email);
+        } catch (Throwable $e) {
+            report($e); // e.g. the app database or session store is unreachable
+
+            return $this->fail('error', $email);
+        }
+    }
+
+    private function signIn(Request $request, string $email): RedirectResponse
+    {
         // RAVU accounts are matched by their (Google-verified) email address.
         $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
         if (! $user) {
-            return $this->fail('No RAVU partner account uses this Google email. Create a partner account first.', $email);
+            return $this->fail('no_account', $email);
         }
 
         $role = $user->portalRole();
         if (! $user->isActiveAccount() || ! in_array($role, ['partner', 'super_admin'], true)) {
-            return $this->fail('This Google account is not linked to a RAVU Partner Portal account.', $email, $user, 'sign_in_denied');
+            return $this->fail('no_access', $email, $user, 'sign_in_denied');
         }
 
         if (! $user->email_verified_at) {
@@ -183,10 +192,35 @@ class GoogleAuthController extends Controller
         return ($callback['scheme'] ?? 'https').'://'.$host.$request->getRequestUri();
     }
 
-    private function fail(string $message, ?string $email = null, ?User $user = null, string $action = 'sign_in_failed'): RedirectResponse
-    {
-        \App\Models\ActivityLog::record('auth', $action, ['method' => 'google', 'email' => $email, 'reason' => $message], user: $user);
+    /** Messages for each failure, shown on the sign-in page (see AuthController::showLogin). */
+    public const FAILURES = [
+        'cancelled' => 'Google sign-in was cancelled.',
+        'failed' => 'Google sign-in failed. Please try again.',
+        'expired' => 'Your Google sign-in session expired before Google sent you back. Please try again.',
+        'no_code' => 'Google did not return an authorization code. Please try again.',
+        'verify' => 'Could not verify your Google account. Please try again.',
+        'profile' => 'Could not read your Google profile. Please try again.',
+        'unreachable' => 'Unable to reach Google right now. Please use your email and password.',
+        'unverified' => 'Your Google account email is not verified.',
+        'no_account' => 'No RAVU partner account uses this Google email. Create a partner account first.',
+        'no_access' => 'This Google account is not linked to a RAVU Partner Portal account.',
+        'error' => 'Google sign-in could not be completed right now. Please try again or use your email and password.',
+    ];
 
-        return redirect('/login')->withErrors(['email' => $message]);
+    /**
+     * Back to the sign-in page with the reason. The reason also travels in the URL, so it is
+     * shown even when the session (and with it the flashed error) did not survive the trip.
+     */
+    private function fail(string $reason, ?string $email = null, ?User $user = null, string $action = 'sign_in_failed'): RedirectResponse
+    {
+        $message = self::FAILURES[$reason];
+
+        try {
+            \App\Models\ActivityLog::record('auth', $action, ['method' => 'google', 'email' => $email, 'reason' => $message], user: $user);
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        return redirect('/login?google='.$reason)->withErrors(['email' => $message]);
     }
 }
