@@ -50,7 +50,7 @@ class SuperAdminAccountTest extends TestCase
         $james->refresh();
         $this->assertTrue(Hash::check('MyOwnPassword123', $james->password));
         $this->assertFalse($james->password_change_required);
-        $this->assertSame(4, User::where('role', 'super_admin')->count());
+        $this->assertSame(4, User::where('role', 'administrator')->count());
     }
 
     public function test_local_seeding_gives_every_admin_the_known_password(): void
@@ -79,7 +79,7 @@ class SuperAdminAccountTest extends TestCase
             ->where('auth.user.password_change_required', true));
         $this->put('/super-admin/content/home', ['content' => []])
             ->assertRedirect('/super-admin?section=account');
-        $this->get('/partner-management')->assertRedirect('/super-admin?section=account');
+        $this->get('/partner-dashboard')->assertRedirect('/super-admin?section=account');
     }
 
     public function test_admin_can_change_password_and_sign_in_with_it(): void
