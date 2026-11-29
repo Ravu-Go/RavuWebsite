@@ -236,7 +236,7 @@ class SiteContentService
                 || preg_match('#^/storage/[\w./\-]+$#', $value) === 1
                 || (preg_match('#^https://#i', $value) === 1 && filter_var($value, FILTER_VALIDATE_URL));
 
-            return $ok ? $value : $this->mismatch($strict, $path, 'must be an image from the media library.', $default);
+            return $ok ? $value : $this->mismatch($strict, $path, 'must be a bundled image file name or an https:// image link.', $default);
         }
 
         if (Str::endsWith(Str::lower($field), 'email')) {

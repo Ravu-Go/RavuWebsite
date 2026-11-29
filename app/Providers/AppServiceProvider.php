@@ -2,13 +2,9 @@
 
 namespace App\Providers;
 
-use App\Contracts\MemberDirectory;
 use App\Contracts\MembershipRevenueSource;
 use App\Models\ActivityLog;
 use App\Models\User;
-use App\Services\Members\ApiMemberDirectory;
-use App\Services\Members\DatabaseMemberDirectory;
-use App\Services\Members\DemoMemberDirectory;
 use App\Services\Membership\ApiMembershipRevenueSource;
 use App\Services\Membership\DatabaseMembershipRevenueSource;
 use App\Services\Membership\DemoMembershipRevenueSource;
@@ -46,13 +42,6 @@ class AppServiceProvider extends ServiceProvider
             }
 
             return new DemoMembershipRevenueSource($plans ?: (array) config('membership.demo_plans'));
-        });
-
-        // Member lookups for the partner verifier: sample members until the mobile app API is live.
-        $this->app->bind(MemberDirectory::class, fn () => match (config('membership.member_source')) {
-            'database' => new DatabaseMemberDirectory(app(AppDatabase::class)),
-            'api' => new ApiMemberDirectory((array) config('membership.api')),
-            default => new DemoMemberDirectory(app(MembershipRevenueSource::class)),
         });
     }
 

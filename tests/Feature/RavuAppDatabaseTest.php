@@ -2,26 +2,18 @@
 
 namespace Tests\Feature;
 
-use App\Contracts\MemberDirectory;
 use App\Contracts\MembershipRevenueSource;
-use App\Models\Partner;
-use App\Models\PartnerApplication;
-use App\Models\PartnerLocation;
-use App\Models\ProposedPartnerBenefit;
-use App\Models\User;
-use App\Services\Members\DatabaseMemberDirectory;
 use App\Services\Membership\DatabaseMembershipRevenueSource;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
- * The website reading the RAVU app's database (ravu-api). The tables below copy the
- * app's column names for everything the website reads.
+ * Membership revenue read from the RAVU app's plans, payments and memberships. The
+ * tables below copy the app's column names; here they sit on a separate connection.
  */
 class RavuAppDatabaseTest extends TestCase
 {
@@ -34,9 +26,8 @@ class RavuAppDatabaseTest extends TestCase
         config([
             'database.connections.ravu_api' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => ''],
             'membership.revenue_source' => 'database',
-            'membership.member_source' => 'database',
+            'membership.database.connection' => 'ravu_api',
             'membership.database.include_simulated' => false,
-            'partner.payout_pool_percent' => 30,
         ]);
         DB::purge('ravu_api');
         $this->appSchema();
@@ -139,55 +130,9 @@ class RavuAppDatabaseTest extends TestCase
         ]);
     }
 
-    private function approvedPartner(string $name): array
-    {
-        $user = $this->makeUser(['role' => 'partner', 'email_verified_at' => now()]);
-        $partner = Partner::create(['registered_name' => $name, 'trading_name' => $name, 'status' => 'active']);
-        $partner->users()->attach($user, ['role' => 'owner']);
-        $application = PartnerApplication::create(['partner_id' => $partner->id, 'status' => 'approved', 'approved_at' => now()]);
-        $location = PartnerLocation::create(['partner_id' => $partner->id, 'region' => 'Dar es Salaam', 'district' => 'Ilala', 'physical_address' => 'Kariakoo', 'is_primary' => true]);
-        ProposedPartnerBenefit::create([
-            'partner_id' => $partner->id, 'partner_application_id' => $application->id, 'partner_location_id' => $location->id,
-            'name' => '10% off', 'description' => 'Member discount', 'benefit_type' => 'percentage_discount',
-            'discount_percentage' => 10, 'status' => 'approved', 'approved_at' => now(),
-        ]);
-
-        return [$user, $partner];
-    }
-
     public function test_config_selects_the_app_database(): void
     {
         $this->assertInstanceOf(DatabaseMembershipRevenueSource::class, app(MembershipRevenueSource::class));
-        $this->assertInstanceOf(DatabaseMemberDirectory::class, app(MemberDirectory::class));
-    }
-
-    public function test_members_are_found_by_number_phone_or_app_pass_with_the_apps_eligibility_rule(): void
-    {
-        $directory = app(MemberDirectory::class);
-
-        $hamisi = $directory->find('RAVU-00002');
-        $this->assertSame('active', $hamisi['status']);
-        $this->assertSame('PRO', $hamisi['plan_id']);
-        $this->assertSame('Motorcycle (boda boda)', $hamisi['vehicle_category']);
-        $this->assertSame('MC 123 ABC', $hamisi['plate_number']);
-        $this->assertSame('+255 7•• ••• 678', $hamisi['phone_masked']);
-        $this->assertStringStartsWith('2025-10-02', $hamisi['member_since']); // first paid year, not the renewal
-        $this->assertStringStartsWith('2027-10-02', $hamisi['valid_until']);
-
-        foreach (['ravu:member:RAVU-00002', 'ravu-2', '0712 345 678', '+255712345678', '255712345678', '712345678'] as $query) {
-            $this->assertSame('RAVU-00002', $directory->find($query)['member_ref'] ?? null, $query);
-        }
-        $this->assertSame('RAVU-00003', $directory->find('RVU-AbCdEfGhIjKlMnOpQrSt')['member_ref']);
-        $this->assertSame('Bajaj', $directory->find('RVU-AbCdEfGhIjKlMnOpQrSt')['vehicle_category']);
-
-        $this->assertNull($directory->find('RVU-ExpiredPassExpiredP'));
-        $this->assertSame('suspended', $directory->find('RAVU-00004')['status']);
-        $this->assertSame('suspended', $directory->find('RAVU-00005')['status'], 'unverified phone');
-        $this->assertSame('expired', $directory->find('RAVU-00006')['status']);
-        $this->assertNull($directory->find('RAVU-00001'), 'staff are not members');
-        $this->assertNull($directory->find('RAVU-00007'), 'riders are not paying members');
-        $this->assertNull($directory->find('RAVU-99999'));
-        $this->assertNull($directory->find('not a member'));
     }
 
     public function test_revenue_source_maps_plans_memberships_and_payments(): void
@@ -212,45 +157,5 @@ class RavuAppDatabaseTest extends TestCase
 
         config(['membership.database.include_simulated' => true]);
         $this->assertCount(4, app(MembershipRevenueSource::class)->payments(Carbon::parse('2026-10-01'), Carbon::parse('2026-10-31 23:59:59')));
-    }
-
-    public function test_partner_serves_a_real_app_member_and_it_feeds_the_payout_pool(): void
-    {
-        [$user, $partner] = $this->approvedPartner('Kariakoo Garage');
-
-        $this->actingAs($user)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page
-            ->where('serving.demo_members', false)->where('serving.sample_members', []));
-
-        $this->postJson('/partner/members/verify', ['query' => '0712345678'])
-            ->assertOk()->assertJsonPath('eligible', true)
-            ->assertJsonPath('member.member_ref', 'RAVU-00002')->assertJsonPath('member.plan_name', 'Pro');
-        $this->postJson('/partner/members/verify', ['query' => 'RAVU-00006'])
-            ->assertOk()->assertJsonPath('eligible', false)->assertJsonPath('reason', 'expired');
-        $this->postJson('/partner/members/verify', ['query' => 'RAVU-00004'])
-            ->assertOk()->assertJsonPath('reason', 'suspended');
-
-        Carbon::setTestNow('2026-10-20 12:00:00');
-        $this->postJson('/partner/redemptions', ['member_ref' => 'RAVU-00002', 'bill_amount' => 45000, 'description' => 'Service'])
-            ->assertCreated()->assertJsonPath('redemption.discount', 4500)->assertJsonPath('redemption.paid', 40500);
-        $this->assertSame('Hamisi M.', $partner->redemptions()->first()->member_name);
-
-        // October income 550,000 × 30% = 165,000; the only partner that served members gets all of it.
-        Carbon::setTestNow('2026-11-20 12:00:00');
-        $admin = $this->makeUser(['role' => 'super_admin', 'email_verified_at' => now()]);
-        $this->actingAs($admin)->get('/super-admin?section=payouts&period=2026-10')->assertInertia(fn (Assert $page) => $page
-            ->where('payouts.summary.revenue', 550000)
-            ->where('payouts.summary.pool', 165000)
-            ->where('payouts.partners.0.name', 'Kariakoo Garage')
-            ->where('payouts.partners.0.amount', 165000));
-    }
-
-    public function test_an_unreachable_app_database_shows_a_friendly_message(): void
-    {
-        config(['database.connections.ravu_api' => ['driver' => 'sqlite', 'database' => '/nonexistent/ravu.sqlite', 'prefix' => '']]);
-        DB::purge('ravu_api');
-        [$user] = $this->approvedPartner('Offline Garage');
-
-        $this->actingAs($user)->postJson('/partner/members/verify', ['query' => 'RAVU-00002'])
-            ->assertStatus(503)->assertJsonPath('reason', 'unavailable');
     }
 }

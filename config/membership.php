@@ -16,22 +16,14 @@ return [
 
     'revenue_source' => env('MEMBERSHIP_REVENUE_SOURCE', 'demo'),
 
-    /*
-    | Member lookups for the partner verifier: "demo" builds sample members from the
-    | revenue source above; "database" reads members from the RAVU app's database;
-    | "api" asks an HTTP endpoint (GET {api.url}/members/lookup).
-    */
-    'member_source' => env('MEMBERSHIP_MEMBER_SOURCE', env('MEMBERSHIP_REVENUE_SOURCE', 'demo')),
-
     'currency' => env('MEMBERSHIP_CURRENCY', 'TZS'),
 
     'database' => [
         // The website runs on the app's database, so the default connection; set this only
-        // to read members and payments from a different database.
+        // to read plans and payments from a different database.
         'connection' => env('MEMBERSHIP_DB_CONNECTION'),
         // The app marks local/staging test payments as "simulated". Counting them as
-        // income is useful on staging but must stay off in production, where they would
-        // inflate the partner payout pool.
+        // income is useful on staging but must stay off in production.
         'include_simulated' => (bool) env('MEMBERSHIP_DB_INCLUDE_SIMULATED', env('APP_ENV') !== 'production'),
     ],
 
