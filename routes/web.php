@@ -40,14 +40,12 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:lo
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::post('/login/forget-profile', [AuthController::class, 'forgetProfile'])->name('login.forget-profile');
 
-Route::get('/register', fn () => Inertia::render('Website/Register', [
-    'categories' => \App\Models\PartnerCategory::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name']),
-    'policyLinks' => [
-        'terms' => config('partner.terms_url', '#terms'),
-        'privacy' => config('partner.privacy_url', '#privacy'),
-    ],
-]))->name('register');
-Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register')->name('register.submit');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register/account', [AuthController::class, 'startSignup'])->middleware('throttle:register')->name('register.account');
+Route::post('/register/verify', [AuthController::class, 'verifySignup'])->middleware('throttle:20,1')->name('register.verify');
+Route::post('/register/resend', [AuthController::class, 'resendSignupCode'])->middleware('throttle:6,1')->name('register.resend');
+Route::post('/register/restart', [AuthController::class, 'restartSignup'])->name('register.restart');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:20,1')->name('register.submit');
 
 Route::get('/password/forgot', [AuthController::class, 'showForgotPassword'])->name('password.request');
 Route::post('/password/forgot', [AuthController::class, 'sendResetLink'])->middleware('throttle:6,1')->name('password.email');

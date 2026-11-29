@@ -35,6 +35,8 @@ class PartnerFullJourneyTest extends TestCase
             ->component('Website/Register')
             ->has('categories')
             ->has('policyLinks')
+            ->has('channels')
+            ->where('signup.step', 'account')
         );
 
         $category = PartnerCategory::where('slug', 'motorcycle-workshops')->firstOrFail();
@@ -50,12 +52,9 @@ class PartnerFullJourneyTest extends TestCase
             'phone' => '+255712345678',
             'preferred_communication' => 'whatsapp',
             'password' => 'Tanzania2026!Pass',
-            'password_confirmation' => 'Tanzania2026!Pass',
-            'terms' => '1',
-            'privacy' => '1',
         ];
 
-        $registerSubmitResponse = $this->post('/register', $registrationData);
+        $registerSubmitResponse = $this->registerPartner($registrationData, 'email');
 
         // Expect immediate redirect into the Partner Portal
         $registerSubmitResponse->assertRedirect('/partner-dashboard');

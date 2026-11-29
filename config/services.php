@@ -34,6 +34,14 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
     ],
 
+    // NextSMS WhatsApp gateway (same account as the RAVU app) for partner sign-up codes.
+    'nextsms' => [
+        'url' => env('NEXTSMS_URL', 'https://messaging-service.co.tz'),
+        'token' => env('NEXTSMS_TOKEN'),
+        'whatsapp_account' => env('NEXTSMS_WHATSAPP_ACCOUNT'),
+        'otp_template' => env('NEXTSMS_OTP_TEMPLATE'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

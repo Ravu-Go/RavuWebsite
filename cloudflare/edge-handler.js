@@ -228,7 +228,7 @@ export async function handleEdgeRequest(request) {
 
     // Form submissions need the backend; answer with a friendly error on the form's page.
     if (method !== "GET" && method !== "HEAD") {
-        const key = pathname === "/register" ? "/register" : "/login";
+        const key = pathname === "/register" || pathname.startsWith("/register/") ? "/register" : "/login";
         return createInertiaOrHtmlResponse(request, {
             component: ROUTE_MAP[key].component,
             url: key,
