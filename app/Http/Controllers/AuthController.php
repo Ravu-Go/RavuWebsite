@@ -99,6 +99,7 @@ class AuthController extends Controller
         $signup = $request->session()->get(self::SIGNUP_KEY);
 
         return Inertia::render('Website/Register', [
+            'notice' => \App\Http\Controllers\GoogleAuthController::FAILURES[(string) $request->query('google')] ?? null,
             'policyLinks' => [
                 'terms' => config('partner.terms_url', '#terms'),
                 'privacy' => config('partner.privacy_url', '#privacy'),
