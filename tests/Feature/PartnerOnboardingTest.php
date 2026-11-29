@@ -30,33 +30,30 @@ class PartnerOnboardingTest extends TestCase
     public function test_registration_creates_unverified_partner_application_and_requires_policy_acceptance(): void
     {
         Notification::fake();
-        $response = $this->post('/register', [
+        $response = $this->registerPartner([
             'business_name' => 'Amina Garage', 'category_id' => 'Vehicle Workshops & Garages', 'address' => 'Morogoro Rd, Dar es Salaam',
             'name' => 'Amina Owner', 'position' => 'Director', 'email' => 'amina@example.test',
-            'phone' => '+255700000001', 'preferred_communication' => 'whatsapp',
-            'password' => 'SecurePassword123', 'password_confirmation' => 'SecurePassword123',
-            'terms' => '1', 'privacy' => '1',
-        ]);
+            'phone' => '+255700000001', 'preferred_communication' => 'whatsapp', 'password' => 'SecurePassword123',
+        ], 'whatsapp');
 
         $response->assertRedirect('/partner-dashboard');
         $this->assertAuthenticated();
         $user = User::where('email', 'amina@example.test')->firstOrFail();
+        // Confirmed by WhatsApp, so the email still needs its own link.
         $this->assertFalse($user->hasVerifiedEmail());
         $partner = $user->primaryPartner();
         $this->assertNotNull($partner);
         $this->assertSame('owner', $partner->pivot->role);
         $this->assertSame('draft', $partner->application->status);
         $this->assertNotNull($user->terms_accepted_at);
+        $this->assertNotNull($user->privacy_accepted_at);
         Notification::assertSentTo($user, \Illuminate\Auth\Notifications\VerifyEmail::class);
 
-        $this->post('/register', [
-            'business_name' => 'Second Garage', 'category_id' => 'Vehicle Workshops & Garages', 'address' => 'Arusha',
-            'name' => 'Second Owner', 'position' => 'Owner', 'email' => 'second@example.test',
-            'phone' => '+255700000002', 'preferred_communication' => 'email',
-            'password' => 'SecurePassword123', 'password_confirmation' => 'SecurePassword123',
-            'terms' => '1',
-        ])->assertSessionHasErrors('privacy');
-        $this->assertDatabaseMissing('users', ['email' => 'second@example.test']);
+        auth()->logout();
+        $this->post('/register/account', [
+            'email' => 'second@example.test', 'phone' => '+255700000002', 'password' => 'SecurePassword123', 'channel' => 'email',
+        ])->assertSessionHasErrors('terms');
+        $this->assertNull(session('partner_signup'));
     }
 
     public function test_registration_saves_a_custom_business_category(): void
@@ -64,7 +61,7 @@ class PartnerOnboardingTest extends TestCase
         Notification::fake();
         $categoryName = 'Mobile Money & Digital Payments';
 
-        $response = $this->post('/register', [
+        $response = $this->registerPartner([
             'business_name' => 'Digital Payments Ltd',
             'category_id' => $categoryName,
             'address' => 'Samora Ave, Dar es Salaam',
@@ -74,9 +71,6 @@ class PartnerOnboardingTest extends TestCase
             'phone' => '+255700000003',
             'preferred_communication' => 'whatsapp',
             'password' => 'SecurePassword123',
-            'password_confirmation' => 'SecurePassword123',
-            'terms' => '1',
-            'privacy' => '1',
         ]);
 
         $response->assertRedirect('/partner-dashboard');
@@ -90,13 +84,13 @@ class PartnerOnboardingTest extends TestCase
         Notification::fake();
         $payload = [
             'business_name' => 'Kariakoo Spares', 'category_id' => 'Spare Parts Dealers', 'address' => 'Kariakoo, Dar es Salaam',
-            'name' => 'Juma Owner', 'email' => 'juma@example.test', 'phone' => '0712 345 678',
-            'password' => 'SecurePassword123', 'password_confirmation' => 'SecurePassword123', 'terms' => '1', 'privacy' => '1',
+            'name' => 'Juma Owner', 'email' => 'juma@example.test', 'phone' => '0712 345 678', 'password' => 'SecurePassword123',
         ];
 
-        $this->post('/register', array_merge($payload, ['business_name' => '', 'address' => '', 'category_id' => '']))
+        $this->registerPartner(array_merge($payload, ['business_name' => '', 'address' => '', 'category_id' => '']))
             ->assertSessionHasErrors(['business_name', 'address', 'category_id']);
 
+        // The confirmed account details are kept, so only the business form is sent again.
         $this->post('/register', $payload)->assertRedirect('/partner-dashboard');
         $user = User::where('email', 'juma@example.test')->firstOrFail();
         $this->assertSame('+255712345678', $user->phone);
@@ -107,9 +101,10 @@ class PartnerOnboardingTest extends TestCase
         $this->assertDatabaseHas('user_profiles', ['user_id' => $user->id, 'preferred_communication' => 'whatsapp']);
 
         auth()->logout();
-        $this->post('/register', array_merge($payload, ['email' => 'other@example.test', 'phone' => '+255 712 345 678']))
+        $account = ['password' => 'SecurePassword123', 'channel' => 'email', 'terms' => '1'];
+        $this->post('/register/account', $account + ['email' => 'other@example.test', 'phone' => '+255 712 345 678'])
             ->assertSessionHasErrors('phone');
-        $this->post('/register', array_merge($payload, ['email' => 'JUMA@example.test', 'phone' => '0713 000 000']))
+        $this->post('/register/account', $account + ['email' => 'JUMA@example.test', 'phone' => '0713 000 000'])
             ->assertSessionHasErrors('email');
     }
 
@@ -156,7 +151,7 @@ class PartnerOnboardingTest extends TestCase
         $attempt = fn (string $visitorIp, string $email, string $peer = '10.0.1.4') => $this
             ->withServerVariables(['REMOTE_ADDR' => $peer])
             ->withHeaders(['CF-Connecting-IP' => $visitorIp])
-            ->post('/register', ['email' => $email]); // incomplete on purpose: validation fails, the attempt still counts
+            ->post('/register/account', ['email' => $email]); // incomplete on purpose: validation fails, the attempt still counts
         $limited = 'Too many registration attempts. Please wait a while and try again.';
 
         // Twelve different visitors through the same proxy: nobody is blocked.
@@ -199,10 +194,9 @@ class PartnerOnboardingTest extends TestCase
 
         // A partner who signs in is sent to the https dashboard, and the session keeps the visitor's IP.
         Notification::fake();
-        $this->post('/register', [
+        $this->registerPartner([
             'business_name' => 'Https Garage', 'category_id' => 'Spare Parts Dealers', 'address' => 'Dar es Salaam',
-            'name' => 'Https Owner', 'email' => 'https-owner@example.test', 'phone' => '0754 000 111',
-            'password' => 'SecurePassword123', 'password_confirmation' => 'SecurePassword123', 'terms' => '1', 'privacy' => '1',
+            'name' => 'Https Owner', 'email' => 'https-owner@example.test', 'phone' => '0754 000 111', 'password' => 'SecurePassword123',
         ])->assertRedirect('/partner-dashboard');
         auth()->logout();
 
