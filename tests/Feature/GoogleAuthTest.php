@@ -239,6 +239,82 @@ class GoogleAuthTest extends TestCase
     }
 
     // ------------------------------------------------------------------
+    // Sign up with Google
+    // ------------------------------------------------------------------
+
+    private function googleSignupCallback(array $query = [])
+    {
+        return $this->withSession(['google_oauth_state' => 'expected-state', 'google_oauth_intent' => 'signup'])
+            ->get('http://127.0.0.1:8000/auth/google/callback?'.http_build_query(array_merge([
+                'state' => 'expected-state',
+                'code' => 'auth-code-123',
+            ], $query)));
+    }
+
+    public function test_signup_button_remembers_the_intent(): void
+    {
+        $this->get('http://127.0.0.1:8000/auth/google/redirect?intent=signup')->assertRedirect();
+        $this->assertSame('signup', session('google_oauth_intent'));
+
+        $this->get('http://127.0.0.1:8000/auth/google/redirect')->assertRedirect();
+        $this->assertSame('login', session('google_oauth_intent'));
+
+        $this->get('/register')->assertInertia(fn (Assert $page) => $page->where('auth.googleEnabled', true));
+    }
+
+    public function test_signing_up_with_google_creates_a_partner_account_and_opens_the_portal(): void
+    {
+        $this->fakeGoogle(['email' => 'Asha.Garage@gmail.com', 'sub' => 'asha-sub', 'name' => 'Asha Garage']);
+
+        $this->googleSignupCallback()->assertRedirect('/partner-dashboard')
+            ->assertSessionHas('success', 'Partner account created with Google. Add your phone number so RAVU can reach you.');
+
+        $user = User::where('email', 'asha.garage@gmail.com')->sole();
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame('Asha Garage', $user->name);
+        $this->assertSame('merchant', $user->role);
+        $this->assertSame('active', $user->status);
+        $this->assertNotNull($user->email_verified_at);
+        $this->assertNull($user->phone);
+        $this->assertTrue($user->isPartnerUser());
+        $this->assertNotNull(\App\Models\ActivityLog::firstWhere('action', 'partner_registered'));
+
+        // The portal opens and asks for the phone number through the contact form.
+        $this->get('/partner-dashboard')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('account.email', 'asha.garage@gmail.com')
+            ->where('account.phone', null));
+    }
+
+    public function test_signing_up_with_an_existing_partner_email_signs_in_without_a_second_account(): void
+    {
+        $user = $this->partner();
+        $this->fakeGoogle();
+
+        $this->googleSignupCallback()->assertRedirect('/partner-dashboard');
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame(1, User::where('email', 'chid@total.com')->count());
+    }
+
+    public function test_signing_up_with_a_rider_email_is_refused_on_the_signup_page(): void
+    {
+        $this->makeUser(['email' => 'chid@total.com', 'role' => 'rider']);
+        $this->fakeGoogle();
+
+        $this->googleSignupCallback()->assertRedirect('/register?google=no_access');
+        $this->assertGuest();
+        $this->get('/register?google=no_access')->assertInertia(fn (Assert $page) => $page
+            ->where('notice', GoogleAuthController::FAILURES['no_access']));
+    }
+
+    public function test_sign_in_with_google_never_creates_an_account(): void
+    {
+        $this->fakeGoogle(['email' => 'stranger@gmail.com', 'sub' => 'stranger']);
+
+        $this->googleCallback()->assertRedirect('/login?google=no_account');
+        $this->assertDatabaseMissing('users', ['email' => 'stranger@gmail.com']);
+    }
+
+    // ------------------------------------------------------------------
     // Password login + remembered profile
     // ------------------------------------------------------------------
 

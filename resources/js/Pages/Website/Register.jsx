@@ -1,9 +1,10 @@
-import { Link, router, useForm } from "@inertiajs/react";
+import { Link, router, useForm, usePage } from "@inertiajs/react";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Mail, MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import workshopImg from "../../../imgs/fundRepairShop1.jpg";
+import GoogleIcon from "../../Components/GoogleIcon";
 
 const STEPS = { account: 1, verify: 2 };
 
@@ -18,7 +19,7 @@ const textButton =
 
 const CHANNEL_LABEL = { whatsapp: "WhatsApp", email: "Email" };
 
-export default function Register({ policyLinks = {}, channels = ["email"], signup = { step: "account" }, flash }) {
+export default function Register({ policyLinks = {}, channels = ["email"], signup = { step: "account" }, flash, notice = null }) {
     const step = signup?.step || "account";
 
     useEffect(() => {
@@ -45,7 +46,7 @@ export default function Register({ policyLinks = {}, channels = ["email"], signu
                             <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">{heading.text}</p>
                         )}
 
-                        {step === "account" && <AccountStep channels={channels} policyLinks={policyLinks} />}
+                        {step === "account" && <AccountStep channels={channels} policyLinks={policyLinks} notice={notice} />}
                         {step === "verify" && <VerifyStep signup={signup} channels={channels} />}
 
                         {step === "account" && (
@@ -74,7 +75,8 @@ export default function Register({ policyLinks = {}, channels = ["email"], signu
 
 /* ------------------------------------------------------------------ Step 1 */
 
-function AccountStep({ channels, policyLinks }) {
+function AccountStep({ channels, policyLinks, notice }) {
+    const googleEnabled = usePage().props.auth?.googleEnabled;
     const [visible, setVisible] = useState(false);
     const { data, setData, post, processing, errors } = useForm({
         name: "",
@@ -91,133 +93,167 @@ function AccountStep({ channels, policyLinks }) {
     };
 
     return (
-        <form onSubmit={submit} className="mt-8 space-y-5" noValidate>
-            <FormError message={errors.terms || errors.channel} />
+        <>
+            <FormError message={notice} className="mt-8" />
 
-            <Field id="signup-name" label="Full name" error={errors.name}>
-                <input
-                    id="signup-name"
-                    type="text"
-                    required
-                    autoComplete="name"
-                    value={data.name}
-                    onChange={(e) => setData("name", e.target.value)}
-                    aria-invalid={Boolean(errors.name)}
-                    className={inputClass}
-                />
-            </Field>
-
-            <Field id="signup-email" label="Email" error={errors.email}>
-                <input
-                    id="signup-email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    placeholder="name@company.co.tz"
-                    value={data.email}
-                    onChange={(e) => setData("email", e.target.value)}
-                    aria-invalid={Boolean(errors.email)}
-                    className={inputClass}
-                />
-            </Field>
-
-            <Field id="signup-phone" label="Phone number" hint="Your WhatsApp number, e.g. 0712 345 678." error={errors.phone}>
-                <input
-                    id="signup-phone"
-                    type="tel"
-                    required
-                    autoComplete="tel"
-                    inputMode="tel"
-                    placeholder="0712 345 678"
-                    value={data.phone}
-                    onChange={(e) => setData("phone", e.target.value)}
-                    aria-invalid={Boolean(errors.phone)}
-                    className={inputClass}
-                />
-            </Field>
-
-            <Field id="signup-password" label="Password" hint="At least 8 characters." error={errors.password}>
-                <div className="relative">
-                    <input
-                        id="signup-password"
-                        type={visible ? "text" : "password"}
-                        required
-                        minLength={8}
-                        autoComplete="new-password"
-                        value={data.password}
-                        onChange={(e) => setData("password", e.target.value)}
-                        aria-invalid={Boolean(errors.password)}
-                        className={`${inputClass} pr-12`}
-                    />
-                    <button
-                        type="button"
-                        onClick={() => setVisible(!visible)}
-                        className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#1864E8]"
-                        aria-label={visible ? "Hide password" : "Show password"}
+            {googleEnabled && (
+                <>
+                    {/* A full-page redirect to Google, not an Inertia visit. */}
+                    <a
+                        href="/auth/google/redirect?intent=signup"
+                        className="mt-8 flex w-full items-center justify-center gap-3 rounded-full border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
                     >
-                        {visible ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                </div>
-            </Field>
+                        <GoogleIcon size={20} />
+                        <span>Sign up with Google</span>
+                    </a>
+                    <p className="mt-3 text-center text-sm text-slate-500">
+                        By signing up with Google you accept the{" "}
+                        <a href={policyLinks.terms || "#terms"} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#00289A]">
+                            partner terms
+                        </a>{" "}
+                        and{" "}
+                        <a href={policyLinks.privacy || "#privacy"} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#00289A]">
+                            privacy policy
+                        </a>
+                        .
+                    </p>
 
-            {channels.length > 1 && (
-                <fieldset>
-                    <legend className="text-sm font-semibold text-slate-800">Send my verification code by</legend>
-                    <div className="mt-2 grid grid-cols-2 gap-3">
-                        {channels.map((channel) => {
-                            const Icon = channel === "whatsapp" ? MessageCircle : Mail;
-                            const checked = data.channel === channel;
-                            return (
-                                <label
-                                    key={channel}
-                                    className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-3 text-[15px] font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1864E8] ${
-                                        checked
-                                            ? "border-[#00289A] bg-[#EBF3FE] text-[#00289A]"
-                                            : "border-slate-300 text-slate-700 hover:border-slate-400"
-                                    }`}
-                                >
-                                    <input
-                                        type="radio"
-                                        name="channel"
-                                        value={channel}
-                                        checked={checked}
-                                        onChange={() => setData("channel", channel)}
-                                        className="sr-only"
-                                    />
-                                    <Icon size={18} aria-hidden="true" />
-                                    {CHANNEL_LABEL[channel]}
-                                </label>
-                            );
-                        })}
+                    <div className="mt-7 flex items-center gap-4 text-sm text-slate-500">
+                        <span className="h-px flex-1 bg-slate-200" />
+                        <span>or sign up with your email</span>
+                        <span className="h-px flex-1 bg-slate-200" />
                     </div>
-                </fieldset>
+                </>
             )}
 
-            <label className="flex cursor-pointer items-start gap-3 text-[15px] leading-snug text-slate-700">
-                <input
-                    type="checkbox"
-                    checked={data.terms}
-                    onChange={(e) => setData("terms", e.target.checked)}
-                    className="mt-0.5 h-[18px] w-[18px] shrink-0 rounded border-slate-300 text-[#00289A] focus:ring-[#1864E8]"
-                />
-                <span>
-                    I agree to the{" "}
-                    <a href={policyLinks.terms || "#terms"} target="_blank" rel="noreferrer" className={textButton}>
-                        Terms
-                    </a>{" "}
-                    and{" "}
-                    <a href={policyLinks.privacy || "#privacy"} target="_blank" rel="noreferrer" className={textButton}>
-                        Privacy Policy
-                    </a>
-                    .
-                </span>
-            </label>
+            <form onSubmit={submit} className="mt-8 space-y-5" noValidate>
+                <FormError message={errors.terms || errors.channel} />
 
-            <button type="submit" disabled={processing} className={primaryButton}>
-                {processing ? "Sending code…" : "Send verification code"}
-                {!processing && <ArrowRight size={18} aria-hidden="true" />}
-            </button>
-        </form>
+                <Field id="signup-name" label="Full name" error={errors.name}>
+                    <input
+                        id="signup-name"
+                        type="text"
+                        required
+                        autoComplete="name"
+                        value={data.name}
+                        onChange={(e) => setData("name", e.target.value)}
+                        aria-invalid={Boolean(errors.name)}
+                        className={inputClass}
+                    />
+                </Field>
+
+                <Field id="signup-email" label="Email" error={errors.email !== notice ? errors.email : null}>
+                    <input
+                        id="signup-email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        placeholder="name@company.co.tz"
+                        value={data.email}
+                        onChange={(e) => setData("email", e.target.value)}
+                        aria-invalid={Boolean(errors.email)}
+                        className={inputClass}
+                    />
+                </Field>
+
+                <Field id="signup-phone" label="Phone number" hint="Your WhatsApp number, e.g. 0712 345 678." error={errors.phone}>
+                    <input
+                        id="signup-phone"
+                        type="tel"
+                        required
+                        autoComplete="tel"
+                        inputMode="tel"
+                        placeholder="0712 345 678"
+                        value={data.phone}
+                        onChange={(e) => setData("phone", e.target.value)}
+                        aria-invalid={Boolean(errors.phone)}
+                        className={inputClass}
+                    />
+                </Field>
+
+                <Field id="signup-password" label="Password" hint="At least 8 characters." error={errors.password}>
+                    <div className="relative">
+                        <input
+                            id="signup-password"
+                            type={visible ? "text" : "password"}
+                            required
+                            minLength={8}
+                            autoComplete="new-password"
+                            value={data.password}
+                            onChange={(e) => setData("password", e.target.value)}
+                            aria-invalid={Boolean(errors.password)}
+                            className={`${inputClass} pr-12`}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setVisible(!visible)}
+                            className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#1864E8]"
+                            aria-label={visible ? "Hide password" : "Show password"}
+                        >
+                            {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                    </div>
+                </Field>
+
+                {channels.length > 1 && (
+                    <fieldset>
+                        <legend className="text-sm font-semibold text-slate-800">Send my verification code by</legend>
+                        <div className="mt-2 grid grid-cols-2 gap-3">
+                            {channels.map((channel) => {
+                                const Icon = channel === "whatsapp" ? MessageCircle : Mail;
+                                const checked = data.channel === channel;
+                                return (
+                                    <label
+                                        key={channel}
+                                        className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-3 text-[15px] font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1864E8] ${
+                                            checked
+                                                ? "border-[#00289A] bg-[#EBF3FE] text-[#00289A]"
+                                                : "border-slate-300 text-slate-700 hover:border-slate-400"
+                                        }`}
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="channel"
+                                            value={channel}
+                                            checked={checked}
+                                            onChange={() => setData("channel", channel)}
+                                            className="sr-only"
+                                        />
+                                        <Icon size={18} aria-hidden="true" />
+                                        {CHANNEL_LABEL[channel]}
+                                    </label>
+                                );
+                            })}
+                        </div>
+                    </fieldset>
+                )}
+
+                <label className="flex cursor-pointer items-start gap-3 text-[15px] leading-snug text-slate-700">
+                    <input
+                        type="checkbox"
+                        checked={data.terms}
+                        onChange={(e) => setData("terms", e.target.checked)}
+                        className="mt-0.5 h-[18px] w-[18px] shrink-0 rounded border-slate-300 text-[#00289A] focus:ring-[#1864E8]"
+                    />
+                    <span>
+                        I agree to the{" "}
+                        <a href={policyLinks.terms || "#terms"} target="_blank" rel="noreferrer" className={textButton}>
+                            Terms
+                        </a>{" "}
+                        and{" "}
+                        <a href={policyLinks.privacy || "#privacy"} target="_blank" rel="noreferrer" className={textButton}>
+                            Privacy Policy
+                        </a>
+                        .
+                    </span>
+                </label>
+
+                <button type="submit" disabled={processing} className={primaryButton}>
+                    {processing ? "Sending code…" : "Send verification code"}
+                    {!processing && <ArrowRight size={18} aria-hidden="true" />}
+                </button>
+            </form>
+        </>
     );
 }
 
@@ -335,10 +371,10 @@ function Field({ id, label, hint, optional = false, error, children }) {
     );
 }
 
-function FormError({ message }) {
+function FormError({ message, className = "" }) {
     if (!message) return null;
     return (
-        <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div role="alert" className={`flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 ${className}`}>
             <AlertCircle size={18} aria-hidden="true" className="mt-px shrink-0" />
             <span>{message}</span>
         </div>

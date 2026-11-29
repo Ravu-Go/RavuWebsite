@@ -22,6 +22,9 @@ class GoogleAuthController extends Controller
 
     private const USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo';
 
+    /** Whether this round trip started on the sign-up page. */
+    private bool $signup = false;
+
     /**
      * Send the user to Google's consent screen.
      */
@@ -29,8 +32,10 @@ class GoogleAuthController extends Controller
     {
         $clientId = config('services.google.client_id');
 
+        $signup = $request->query('intent') === 'signup';
+
         if (! $clientId || ! config('services.google.client_secret')) {
-            return redirect('/login')->withErrors([
+            return redirect($signup ? '/register' : '/login')->withErrors([
                 'email' => 'Google sign-in is not configured yet. Please use your email and password.',
             ]);
         }
@@ -43,8 +48,11 @@ class GoogleAuthController extends Controller
             return redirect()->away($canonical);
         }
 
+        // "signup" lets the callback create a partner account for a new Google email; a plain
+        // sign-in never creates one. Kept in the session with the state, never taken from Google.
         $state = Str::random(40);
         $request->session()->put('google_oauth_state', $state);
+        $request->session()->put('google_oauth_intent', $signup ? 'signup' : 'login');
 
         $params = [
             'client_id' => $clientId,
@@ -73,6 +81,7 @@ class GoogleAuthController extends Controller
     public function callback(Request $request): RedirectResponse
     {
         $expectedState = $request->session()->pull('google_oauth_state');
+        $this->signup = $request->session()->pull('google_oauth_intent') === 'signup';
 
         if ($request->filled('error')) {
             return $this->fail($request->query('error') === 'access_denied' ? 'cancelled' : 'failed');
@@ -123,7 +132,7 @@ class GoogleAuthController extends Controller
         }
 
         try {
-            return $this->signIn($request, $email);
+            return $this->signIn($request, $email, $name);
         } catch (Throwable $e) {
             report($e); // e.g. the app database or session store is unreachable
 
@@ -131,10 +140,14 @@ class GoogleAuthController extends Controller
         }
     }
 
-    private function signIn(Request $request, string $email): RedirectResponse
+    private function signIn(Request $request, string $email, string $name): RedirectResponse
     {
         // RAVU accounts are matched by their (Google-verified) email address.
         $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
+
+        if (! $user && $this->signup) {
+            $user = $this->createPartner($request, $email, $name);
+        }
 
         if (! $user) {
             return $this->fail('no_account', $email);
@@ -155,9 +168,36 @@ class GoogleAuthController extends Controller
 
         $destination = LoginProfile::homeFor($role);
 
-        return redirect()->to($destination)->with('success', $role === 'super_admin'
-            ? 'Signed in with Google. Welcome back, Super Admin!'
-            : 'Signed in with Google. Welcome back to your RAVU Partner Portal!');
+        return redirect()->to($destination)->with('success', match (true) {
+            $user->wasRecentlyCreated => 'Partner account created with Google. Add your phone number so RAVU can reach you.',
+            $role === 'super_admin' => 'Signed in with Google. Welcome back, Super Admin!',
+            default => 'Signed in with Google. Welcome back to your RAVU Partner Portal!',
+        });
+    }
+
+    /**
+     * A new partner account in the app's users table for a Google-verified email. Google
+     * vouches for the email, so it is verified; the phone is added later in the portal. The
+     * password is random and unknown: the partner signs in with Google, or sets one with
+     * "Forgot password".
+     */
+    private function createPartner(Request $request, string $email, string $name): User
+    {
+        $user = new User;
+        $user->forceFill([
+            'name' => Str::limit(trim($name) !== '' && $name !== $email ? trim($name) : Str::before($email, '@'), 255, ''),
+            'email' => $email,
+            'password' => Str::password(40),
+            'role' => config('ravu_app.partner_role', 'merchant'),
+            'status' => 'active',
+            'email_verified_at' => now(),
+            'whatsapp_opt_in' => false,
+        ])->save();
+
+        \App\Models\ActivityLog::record('auth', 'partner_registered', ['email' => $email, 'channel' => 'google'], $user, $user);
+        event(new \Illuminate\Auth\Events\Registered($user));
+
+        return $user;
     }
 
     /**
@@ -202,8 +242,8 @@ class GoogleAuthController extends Controller
         'profile' => 'Could not read your Google profile. Please try again.',
         'unreachable' => 'Unable to reach Google right now. Please use your email and password.',
         'unverified' => 'Your Google account email is not verified.',
-        'no_account' => 'No RAVU partner account uses this Google email. Create a partner account first.',
-        'no_access' => 'This Google account is not linked to a RAVU Partner Portal account.',
+        'no_account' => 'No RAVU partner account uses this Google email. Sign up with Google first.',
+        'no_access' => 'This Google email belongs to a RAVU account that cannot open the Partner Portal.',
         'error' => 'Google sign-in could not be completed right now. Please try again or use your email and password.',
     ];
 
@@ -221,6 +261,6 @@ class GoogleAuthController extends Controller
             report($e);
         }
 
-        return redirect('/login?google='.$reason)->withErrors(['email' => $message]);
+        return redirect(($this->signup ? '/register' : '/login').'?google='.$reason)->withErrors(['email' => $message]);
     }
 }
