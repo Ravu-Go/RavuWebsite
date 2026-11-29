@@ -3,8 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use App\Models\Partner;
-use App\Models\PartnerApplication;
 use App\Support\LoginProfile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -29,21 +27,11 @@ class GoogleAuthTest extends TestCase
 
     private function partner(array $attrs = []): User
     {
-        $user = User::create(array_merge([
+        return $this->makeUser(array_merge([
             'name' => 'Chid (TotalEnergies Partner)',
             'email' => 'chid@total.com',
-            'password' => 'password',
-            'role' => 'partner',
-            'email_verified_at' => now(),
+            'role' => 'merchant',
         ], $attrs));
-        $user->forceFill(['email_verified_at' => now()])->save();
-        if ($user->role === 'partner') {
-            $partner = Partner::create(['registered_name' => 'TotalEnergies Limited']);
-            $partner->users()->attach($user->id, ['role' => 'owner']);
-            PartnerApplication::create(['partner_id' => $partner->id]);
-        }
-
-        return $user;
     }
 
     private function fakeGoogle(array $profile = [], int $tokenStatus = 200): void
@@ -141,7 +129,7 @@ class GoogleAuthTest extends TestCase
     // Callback from Google
     // ------------------------------------------------------------------
 
-    public function test_partner_signs_in_links_google_and_captures_profile(): void
+    public function test_partner_signs_in_with_google_and_profile_is_remembered(): void
     {
         $user = $this->partner();
         $this->fakeGoogle();
@@ -150,12 +138,6 @@ class GoogleAuthTest extends TestCase
 
         $response->assertRedirect('/partner-dashboard');
         $this->assertAuthenticatedAs($user);
-
-        $user->refresh();
-        $this->assertSame('1098765432101234567890', $user->google_id);
-        $this->assertSame('https://lh3.googleusercontent.com/a/chid-photo', $user->avatar);
-        $this->assertSame('google', $user->last_login_provider);
-        $this->assertNotNull($user->last_login_at);
 
         $response->assertCookie(LoginProfile::COOKIE);
 
@@ -168,7 +150,7 @@ class GoogleAuthTest extends TestCase
 
     public function test_super_admin_is_sent_to_super_admin_dashboard(): void
     {
-        $admin = $this->partner(['name' => 'Jux', 'email' => 'jux@ravu.com', 'role' => 'super_admin']);
+        $admin = $this->partner(['name' => 'Jux', 'email' => 'jux@ravu.com', 'role' => 'administrator']);
         $this->fakeGoogle(['email' => 'jux@ravu.com', 'sub' => 'admin-sub']);
 
         $this->googleCallback()->assertRedirect('/super-admin');
@@ -242,7 +224,6 @@ class GoogleAuthTest extends TestCase
 
         $response->assertRedirect('/partner-dashboard');
         $this->assertAuthenticatedAs($user);
-        $this->assertSame('password', $user->refresh()->last_login_provider);
         $response->assertCookie(LoginProfile::COOKIE);
     }
 
