@@ -136,9 +136,13 @@ class MobileAppController extends Controller
 
     public function updateFeature(Request $request, MobileFeature $feature): RedirectResponse
     {
+        // Fields live inside the settings JSON, so compare values rather than dirty columns.
+        $fields = ['key', 'name', 'description', 'enabled', 'platforms', 'min_app_version'];
+        $before = collect($fields)->mapWithKeys(fn ($f) => [$f => $feature->{$f}])->all();
         $feature->fill($this->featureData($request, $feature) + ['updated_by' => $request->user()->id]);
-        $onlyToggled = array_diff(array_keys($feature->getDirty()), ['enabled', 'updated_by']) === [];
-        $toggled = $feature->isDirty('enabled');
+        $changed = collect($fields)->filter(fn ($f) => $feature->{$f} != $before[$f])->values()->all();
+        $toggled = in_array('enabled', $changed, true);
+        $onlyToggled = $changed === ['enabled'];
         $feature->save();
 
         ActivityLog::record('mobile', $toggled && $onlyToggled ? ($feature->enabled ? 'mobile_feature_enabled' : 'mobile_feature_disabled') : 'mobile_feature_updated', [

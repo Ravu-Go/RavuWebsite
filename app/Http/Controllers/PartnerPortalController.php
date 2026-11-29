@@ -31,7 +31,7 @@ class PartnerPortalController extends Controller
                 'phone' => $user->phone,
                 'phone_verified' => $user->phone_verified_at !== null,
                 'preferred_communication' => $user->preferred_communication,
-                'status' => $user->getAttributeFromArray('status') ?? 'active',
+                'status' => $user->getAttributes()['status'] ?? 'active',
                 'member_since' => $user->created_at?->toIso8601String(),
             ],
             'notifications' => $user->notifications()->limit(20)->get()->map(fn (UserNotification $notification) => [

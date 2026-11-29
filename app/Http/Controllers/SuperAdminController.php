@@ -154,7 +154,7 @@ class SuperAdminController extends Controller
                     'name' => $user->name,
                     'email' => $user->email,
                     'phone' => $user->phone,
-                    'status' => $user->getAttributeFromArray('status') ?? 'active',
+                    'status' => $user->getAttributes()['status'] ?? 'active',
                     'created_at' => $user->created_at?->toIso8601String(),
                 ])->all(),
         ];
