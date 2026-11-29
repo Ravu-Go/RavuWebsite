@@ -106,9 +106,9 @@ class PartnerSignupVerificationTest extends TestCase
         $this->assertNull(session('partner_signup'));
     }
 
-    public function test_whatsapp_is_not_offered_when_nextsms_is_not_configured(): void
+    public function test_whatsapp_is_not_offered_when_openwa_is_not_configured(): void
     {
-        config(['services.nextsms.token' => null]);
+        config(['services.openwa.api_key' => null]);
 
         $this->get('/register')->assertInertia(fn ($page) => $page->where('channels', ['email']));
         $this->post('/register/account', $this->account)->assertSessionHasErrors('channel');
@@ -133,30 +133,29 @@ class PartnerSignupVerificationTest extends TestCase
         $this->get('/register')->assertInertia(fn ($page) => $page->where('signup.step', 'account'));
     }
 
-    public function test_the_real_sender_posts_the_code_to_the_nextsms_whatsapp_template(): void
+    public function test_the_real_sender_posts_the_code_to_the_openwa_session(): void
     {
         config([
-            'services.nextsms.url' => 'https://messaging-service.co.tz',
-            'services.nextsms.token' => 'test-token',
-            'services.nextsms.whatsapp_account' => 'ravu-wa',
-            'services.nextsms.otp_template' => 'ravu_signup_code',
+            'services.openwa.url' => 'https://wa.ravu.test/',
+            'services.openwa.api_key' => 'test-key',
+            'services.openwa.session_id' => 'ravu-main',
         ]);
         Http::fake([
-            'messaging-service.co.tz/*' => Http::response(['messages' => [['messageId' => 'abc', 'status' => ['groupName' => 'PENDING']]]]),
+            'wa.ravu.test/*' => Http::sequence()
+                ->push(['id' => 'msg-1'], 201)
+                ->push(['message' => 'Session not connected'], 409),
         ]);
 
         $sender = new SignupCodeSender;
         $this->assertSame(['whatsapp', 'email'], $sender->channels());
         $this->assertTrue($sender->send('whatsapp', 'x@example.test', '+255712000111', '123456'));
 
-        Http::assertSent(fn (HttpRequest $request) => $request->url() === 'https://messaging-service.co.tz/api/whatsapp/v2/text/single'
-            && $request->hasHeader('Authorization', 'Bearer test-token')
-            && $request['to'] === [255712000111]
-            && $request['account'] === 'ravu-wa'
-            && $request['template'] === 'ravu_signup_code'
-            && $request['personalisation'] === [['123456']]);
+        Http::assertSent(fn (HttpRequest $request) => $request->url() === 'https://wa.ravu.test/api/sessions/ravu-main/messages/send-text'
+            && $request->hasHeader('X-API-Key', 'test-key')
+            && $request['chatId'] === '255712000111@c.us'
+            && str_contains($request['text'], '123456'));
 
-        Http::fake(['messaging-service.co.tz/*' => Http::response(['messages' => [['status' => ['groupName' => 'REJECTED']]]])]);
+        // A disconnected session is a failed delivery.
         $this->assertFalse($sender->send('whatsapp', 'x@example.test', '+255712000111', '123456'));
     }
 

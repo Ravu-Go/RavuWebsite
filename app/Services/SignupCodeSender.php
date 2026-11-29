@@ -11,17 +11,17 @@ use Throwable;
 /**
  * Sends the one-time code a new partner enters to confirm their email or WhatsApp number.
  *
- * WhatsApp goes through NextSMS with an approved authentication template (the same gateway
- * the RAVU app uses), so it is only offered when NEXTSMS_TOKEN, NEXTSMS_WHATSAPP_ACCOUNT and
- * NEXTSMS_OTP_TEMPLATE are set. Email uses the app's normal mailer.
+ * WhatsApp goes through a self-hosted OpenWA gateway (github.com/rmyndharis/OpenWA) linked to
+ * RAVU's WhatsApp number, so it is only offered when OPENWA_URL, OPENWA_API_KEY and
+ * OPENWA_SESSION_ID are set. Email uses the app's normal mailer.
  */
 class SignupCodeSender
 {
     public function whatsappAvailable(): bool
     {
-        return filled(config('services.nextsms.token'))
-            && filled(config('services.nextsms.whatsapp_account'))
-            && filled(config('services.nextsms.otp_template'));
+        return filled(config('services.openwa.url'))
+            && filled(config('services.openwa.api_key'))
+            && filled(config('services.openwa.session_id'));
     }
 
     /** @return array<int, string> */
@@ -31,7 +31,7 @@ class SignupCodeSender
     }
 
     /**
-     * Deliver the code. Returns true when the email was handed to the mailer or NextSMS
+     * Deliver the code. Returns true when the email was handed to the mailer or OpenWA
      * accepted the WhatsApp message; false when delivery failed.
      */
     public function send(string $channel, string $email, string $phone, string $code): bool
@@ -60,27 +60,25 @@ class SignupCodeSender
             return false;
         }
 
+        $digits = preg_replace('/\D+/', '', $phone);
+        $url = rtrim((string) config('services.openwa.url'), '/')
+            .'/api/sessions/'.rawurlencode((string) config('services.openwa.session_id')).'/messages/send-text';
+
         $response = Http::acceptJson()
-            ->withToken((string) config('services.nextsms.token'))
+            ->withHeaders(['X-API-Key' => (string) config('services.openwa.api_key')])
             ->timeout(15)
-            ->post(rtrim((string) config('services.nextsms.url'), '/').'/api/whatsapp/v2/text/single', [
-                'to' => [(int) preg_replace('/\D+/', '', $phone)],
-                'account' => config('services.nextsms.whatsapp_account'),
-                'template' => config('services.nextsms.otp_template'),
-                'personalisation' => [[$code]],
-                'reference' => 'RVU-SIGNUP-'.now()->format('YmdHis').'-'.random_int(1000, 9999),
+            ->post($url, [
+                'chatId' => $digits.'@c.us',
+                'text' => "Your RAVU verification code is {$code}. It expires in 10 minutes. Never share this code with anyone.",
             ]);
 
-        $item = $response->json('messages.0') ?? [];
-        $rejected = in_array($item['status']['groupName'] ?? '', ['REJECTED', 'FAILED'], true);
-
-        if ($response->successful() && isset($item['messageId']) && ! $rejected) {
+        if ($response->successful()) {
             return true;
         }
 
-        Log::warning('Partner sign-up WhatsApp code was not accepted by NextSMS.', [
+        Log::warning('Partner sign-up WhatsApp code was not accepted by OpenWA.', [
             'status' => $response->status(),
-            'group' => $item['status']['groupName'] ?? null,
+            'error' => $response->json('message') ?? $response->json('error'),
         ]);
 
         return false;
