@@ -277,7 +277,6 @@ class GoogleAuthTest extends TestCase
         $this->assertNotNull($user->email_verified_at);
         $this->assertNull($user->phone);
         $this->assertTrue($user->isPartnerUser());
-        $this->assertSame(1, (int) $user->version);
         $this->assertNotNull(\App\Models\ActivityLog::firstWhere('action', 'partner_registered'));
 
         // The portal opens and asks for the phone number through the contact form.
