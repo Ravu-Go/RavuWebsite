@@ -2,79 +2,66 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Models\Concerns\BumpsAppVersion;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 /**
- * A sign-in account. With RAVU_APP_SHARED_ACCOUNTS on, this is the RAVU app's own
- * users table; the website's extra details (UserProfile::FIELDS) are read and written
- * like ordinary attributes but stored in user_profiles, so the app's table is untouched.
+ * A sign-in account: a row of the RAVU app's users table (the website has no table of its own).
+ *
+ * Website names for app columns:
+ *   password_change_required   console_password_change_required
+ *   preferred_communication    whatsapp when whatsapp_opt_in, else email
+ * Portal notifications are the app's user_notifications.
  */
-#[Fillable(['name', 'email', 'password', 'role', 'google_id', 'avatar', 'last_login_at', 'last_login_provider', 'last_login_ip', 'position', 'phone', 'preferred_communication', 'terms_accepted_at', 'privacy_accepted_at', 'terms_version', 'privacy_version'])]
-#[Hidden(['password', 'remember_token', 'google_id', 'mfa_secret'])]
+#[Fillable(['name', 'email', 'password', 'role', 'phone', 'status', 'whatsapp_opt_in', 'preferred_communication', 'password_change_required'])]
+#[Hidden(['password', 'remember_token', 'mfa_secret'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
+    use BumpsAppVersion;
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
     use MustVerifyEmailTrait;
 
-    protected static function booted(): void
+    protected $attributes = ['status' => 'active', 'locale' => 'en', 'version' => 1];
+
+    public function getPasswordChangeRequiredAttribute(): bool
     {
-        // Persist profile fields set on the user (create, fill, forceFill) after the user row.
-        static::saved(function (User $user) {
-            $profile = $user->relationLoaded('profile') ? $user->getRelation('profile') : null;
-            if ($profile && $profile->isDirty()) {
-                $profile->user_id = $user->getKey();
-                $profile->save();
-            }
-        });
+        return (bool) $this->getAttributeFromArray('console_password_change_required');
     }
 
-    public function profile(): HasOne
+    public function setPasswordChangeRequiredAttribute($value): void
     {
-        return $this->hasOne(UserProfile::class);
+        $this->attributes['console_password_change_required'] = (bool) $value;
     }
 
-    /** The loaded (or a new, unsaved) profile record. */
-    public function profileRecord(): UserProfile
+    public function getPreferredCommunicationAttribute(): string
     {
-        $profile = $this->relationLoaded('profile') ? $this->getRelation('profile') : null;
-
-        if (! $profile) {
-            $profile = ($this->exists ? $this->profile()->first() : null) ?? new UserProfile;
-            $this->setRelation('profile', $profile);
-        }
-
-        return $profile;
+        return $this->whatsapp_opt_in ? 'whatsapp' : 'email';
     }
 
-    public function getAttribute($key)
+    public function setPreferredCommunicationAttribute($value): void
     {
-        if (in_array($key, UserProfile::FIELDS, true)) {
-            return $this->profileRecord()->getAttribute($key);
-        }
-
-        return parent::getAttribute($key);
+        $this->attributes['whatsapp_opt_in'] = $value === 'whatsapp';
     }
 
-    public function setAttribute($key, $value)
+    /** Portal notifications, from the app's user_notifications. */
+    public function notifications(): HasMany
     {
-        if (in_array($key, UserProfile::FIELDS, true)) {
-            $this->profileRecord()->setAttribute($key, $value);
+        return $this->hasMany(UserNotification::class)->latest('created_at')->latest('id');
+    }
 
-            return $this;
-        }
-
-        return parent::setAttribute($key, $value);
+    public function unreadNotifications(): HasMany
+    {
+        return $this->notifications()->whereNull('read_at');
     }
 
     /** Users whose website portal role is one of the given roles. */
@@ -84,21 +71,22 @@ class User extends Authenticatable implements MustVerifyEmail
         if (in_array('super_admin', $roles, true)) {
             $appRoles = array_merge($appRoles, (array) config('ravu_app.super_admin_roles', []));
         }
+        if (in_array('partner', $roles, true)) {
+            $appRoles[] = config('ravu_app.partner_role', 'merchant');
+        }
 
         return $query->whereIn('role', array_values(array_unique($appRoles)));
     }
 
-    /**
-     * Check if the user has super admin privileges.
-     */
     public function isSuperAdmin(): bool
     {
         return $this->portalRole() === 'super_admin';
     }
 
     /**
-     * Resolve the web portal role for this user. RAVU app administrators
-     * (config ravu_app.super_admin_roles) are website super admins.
+     * The web portal role for this user. RAVU app administrators (config
+     * ravu_app.super_admin_roles) are website super admins; the app's partner role
+     * (ravu_app.partner_role) is a website partner.
      */
     public function portalRole(): string
     {
@@ -108,7 +96,7 @@ class User extends Authenticatable implements MustVerifyEmail
             return 'super_admin';
         }
 
-        if ($role === config('ravu_app.partner_role', 'partner')) {
+        if ($role === 'partner' || $role === config('ravu_app.partner_role', 'merchant')) {
             return 'partner';
         }
 
@@ -124,36 +112,21 @@ class User extends Authenticatable implements MustVerifyEmail
         return ($status === null || $status === 'active') && $closedAt === null;
     }
 
-    public function isPartnerReviewer(): bool
-    {
-        return $this->isSuperAdmin() || $this->role === 'partner_reviewer';
-    }
-
-    public function partners(): BelongsToMany
-    {
-        return $this->belongsToMany(Partner::class)->withPivot('role')->withTimestamps();
-    }
-
+    /** A partner is an active app account with the partner (merchant) role. */
     public function isPartnerUser(): bool
     {
-        return $this->portalRole() === 'partner' && $this->partners()->exists();
+        return $this->portalRole() === 'partner' && $this->isActiveAccount();
     }
 
-    public function primaryPartner(): ?Partner
-    {
-        return $this->partners()->with(['application.statusHistory.actor', 'category', 'locations', 'documents.requirement', 'benefits.location'])->first();
-    }
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'password' => 'hashed',
+            'whatsapp_opt_in' => 'boolean',
+            'console_password_change_required' => 'boolean',
+            'notification_preferences' => 'array',
         ];
     }
 }

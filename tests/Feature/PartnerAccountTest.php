@@ -1,0 +1,179 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Models\UserNotification;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Tests\TestCase;
+
+/**
+ * Partner accounts: RAVU app users with the merchant role, and the partner portal.
+ */
+class PartnerAccountTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_app_merchant_accounts_open_the_partner_portal_without_any_other_record(): void
+    {
+        $merchant = User::create(['name' => 'Shop Owner', 'email' => 'merchant@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant']);
+        $this->assertSame('partner', $merchant->portalRole());
+
+        $this->post('/login', ['email' => 'merchant@example.test', 'password' => 'SecurePassword123'])->assertRedirect('/partner-dashboard');
+        $this->assertAuthenticatedAs($merchant);
+        $this->get('/partner-dashboard')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Website/PartnerDashboard')
+            ->where('account.name', 'Shop Owner')
+            ->where('account.status', 'active'));
+    }
+
+    public function test_suspended_merchants_and_other_app_roles_cannot_open_the_portal(): void
+    {
+        $this->get('/partner-dashboard')->assertRedirect('/login');
+
+        $rider = User::create(['name' => 'Rider', 'email' => 'rider@example.test', 'password' => 'SecurePassword123', 'role' => 'rider']);
+        $this->actingAs($rider)->get('/partner-dashboard')->assertForbidden();
+
+        $suspended = User::create(['name' => 'Closed Shop', 'email' => 'closed@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant', 'status' => 'suspended']);
+        $this->actingAs($suspended)->get('/partner-dashboard')->assertForbidden();
+    }
+
+    public function test_a_partner_updates_contact_details_and_a_new_phone_must_be_confirmed_again(): void
+    {
+        $partner = User::create(['name' => 'Juma', 'email' => 'juma@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant', 'phone' => '+255712345678']);
+        $partner->forceFill(['phone_verified_at' => now(), 'whatsapp_opt_in' => true])->save();
+        User::create(['name' => 'Other', 'email' => 'other@example.test', 'password' => 'SecurePassword123', 'role' => 'rider', 'phone' => '+255713000000']);
+
+        $this->actingAs($partner)->patch('/partner/account', ['name' => 'Juma Ally', 'phone' => '0713 000 000', 'preferred_communication' => 'email'])
+            ->assertSessionHasErrors('phone');
+
+        $this->actingAs($partner)->patch('/partner/account', ['name' => 'Juma Ally', 'phone' => '0754 111 222', 'preferred_communication' => 'email'])
+            ->assertSessionHasNoErrors();
+        $partner->refresh();
+        $this->assertSame('Juma Ally', $partner->name);
+        $this->assertSame('+255754111222', $partner->phone);
+        $this->assertNull($partner->phone_verified_at);
+        $this->assertFalse($partner->whatsapp_opt_in);
+        $this->assertSame(2, $partner->version);
+    }
+
+    public function test_portal_notifications_are_the_apps_user_notifications(): void
+    {
+        Notification::fake();
+        $partner = User::create(['name' => 'Juma', 'email' => 'juma@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant']);
+        $note = UserNotification::create([
+            'user_id' => $partner->id, 'type' => 'website.partner',
+            'title' => ['en' => 'Welcome', 'sw' => 'Karibu'], 'body' => ['en' => 'Hello', 'sw' => 'Habari'], 'data' => ['url' => '/partner-dashboard'],
+        ]);
+
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn ($page) => $page
+            ->where('notifications.0.data.subject', 'Welcome')
+            ->where('notifications.0.read_at', null));
+        $this->actingAs($partner)->post("/partner/notifications/{$note->id}/read")->assertRedirect();
+        $this->assertNotNull($note->fresh()->read_at);
+    }
+
+    public function test_app_administrators_sign_in_as_super_admins_and_inactive_accounts_are_refused(): void
+    {
+        config(['ravu_app.super_admin_roles' => ['administrator']]);
+        $admin = User::create(['name' => 'App Admin', 'email' => 'admin@example.test', 'password' => 'SecurePassword123', 'role' => 'administrator']);
+        $admin->forceFill(['email_verified_at' => now()])->save();
+
+        $this->assertTrue($admin->isSuperAdmin());
+        $this->post('/login', ['email' => 'admin@example.test', 'password' => 'SecurePassword123'])->assertRedirect('/super-admin');
+        $this->assertDatabaseHas('user_profiles', ['user_id' => $admin->id, 'last_login_provider' => 'password']);
+
+        auth()->logout();
+        $rider = User::create(['name' => 'Rider', 'email' => 'rider@example.test', 'password' => 'SecurePassword123', 'role' => 'rider']);
+        $this->post('/login', ['email' => 'rider@example.test', 'password' => 'SecurePassword123'])->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->assertNull($rider->fresh()->last_login_at);
+    }
+
+    public function test_session_cookies_stay_on_localhost_when_the_live_cookie_domain_is_configured(): void
+    {
+        $middleware = new \App\Http\Middleware\LocalSessionCookies;
+        $pass = fn () => response('ok');
+
+        foreach (['http://127.0.0.1:8000/register', 'http://localhost:8000/register', 'http://ravu.test/register'] as $url) {
+            config(['session.domain' => '.ravultd.com', 'session.secure' => true]);
+            $middleware->handle(\Illuminate\Http\Request::create($url), $pass);
+
+            $cookie = app('cookie')->make('probe', 'value');
+            $this->assertNull(config('session.domain'), $url);
+            $this->assertNull($cookie->getDomain(), $url);
+            $this->assertFalse($cookie->isSecure(), $url);
+        }
+
+        config(['session.domain' => '.ravultd.com', 'session.secure' => true]);
+        $middleware->handle(\Illuminate\Http\Request::create('https://website.ravultd.com/register'), $pass);
+        $this->assertSame('.ravultd.com', config('session.domain'));
+        $this->assertTrue(config('session.secure'));
+    }
+
+    public function test_visitors_behind_the_hosting_proxy_do_not_share_one_registration_limit(): void
+    {
+        $attempt = fn (string $visitorIp, string $email, string $peer = '10.0.1.4') => $this
+            ->withServerVariables(['REMOTE_ADDR' => $peer])
+            ->withHeaders(['CF-Connecting-IP' => $visitorIp])
+            ->post('/register/account', ['email' => $email]); // incomplete on purpose: validation fails, the attempt still counts
+        $limited = 'Too many registration attempts. Please wait a while and try again.';
+
+        // Twelve different visitors through the same proxy: nobody is blocked.
+        foreach (range(1, 12) as $i) {
+            $attempt("41.59.0.{$i}", "visitor{$i}@example.test")->assertSessionDoesntHaveErrors(['email' => $limited]);
+        }
+
+        // One visitor: ten attempts an hour, then blocked.
+        foreach (range(1, 10) as $i) {
+            $attempt('41.59.1.1', "same{$i}@example.test")->assertSessionDoesntHaveErrors(['email' => $limited]);
+        }
+        $attempt('41.59.1.1', 'same11@example.test')->assertSessionHasErrors(['email' => $limited]);
+
+        // One email: five attempts an hour, whatever the IP.
+        foreach (range(1, 5) as $i) {
+            $attempt("41.59.2.{$i}", 'repeat@example.test');
+        }
+        $attempt('41.59.2.9', 'repeat@example.test')->assertSessionHasErrors(['email' => $limited]);
+
+        // A request that does not come through the proxy cannot pick its IP with the header.
+        $request = \Illuminate\Http\Request::create('/register', 'POST', server: ['REMOTE_ADDR' => '197.250.1.1', 'HTTP_CF_CONNECTING_IP' => '1.2.3.4']);
+        (new \App\Http\Middleware\ResolveClientIp)->handle($request, fn () => response('ok'));
+        $this->assertNull($request->headers->get('X-Forwarded-For'));
+
+        // The Cloudflare worker's header wins over CF-Connecting-IP (the worker's own address).
+        $request = \Illuminate\Http\Request::create('/register', 'POST', server: ['REMOTE_ADDR' => '10.0.1.4', 'HTTP_CF_CONNECTING_IP' => '2a06:98c0:3600::103', 'HTTP_CF_ORIGINAL_IP' => '41.59.3.3']);
+        (new \App\Http\Middleware\ResolveClientIp)->handle($request, fn () => response('ok'));
+        $this->assertSame('41.59.3.3', $request->headers->get('X-Forwarded-For'));
+    }
+
+    public function test_redirects_stay_on_https_behind_the_hosting_proxy(): void
+    {
+        $viaProxy = fn () => $this->withServerVariables(['REMOTE_ADDR' => '10.0.1.4'])->withHeaders([
+            'X-Forwarded-Proto' => 'https', 'X-Forwarded-Port' => '443', 'X-Forwarded-Host' => 'website.ravultd.com',
+            'CF-Connecting-IP' => '102.202.74.139',
+        ]);
+
+        // A guest is sent to the https login page, never http://.
+        $viaProxy()->get('http://website.ravultd.com/partner-dashboard')->assertRedirect('https://website.ravultd.com/login');
+
+        // A partner who signs in is sent to the https dashboard, and the session keeps the visitor's IP.
+        Notification::fake();
+        $this->registerPartner([
+            'business_name' => 'Https Garage', 'category_id' => 'Spare Parts Dealers', 'address' => 'Dar es Salaam',
+            'name' => 'Https Owner', 'email' => 'https-owner@example.test', 'phone' => '0754 000 111', 'password' => 'SecurePassword123',
+        ])->assertRedirect('/partner-dashboard');
+        auth()->logout();
+
+        $viaProxy()->post('http://website.ravultd.com/login', ['email' => 'https-owner@example.test', 'password' => 'SecurePassword123'])
+            ->assertRedirect('https://website.ravultd.com/partner-dashboard');
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('activity_logs', ['action' => 'signed_in', 'ip_address' => '102.202.74.139']);
+
+        // Without the proxy, a client cannot claim https or another IP with forwarded headers.
+        auth()->logout();
+        $this->withServerVariables(['REMOTE_ADDR' => '197.250.1.1'])->withHeaders(['X-Forwarded-Proto' => 'https', 'X-Forwarded-For' => '1.2.3.4'])
+            ->get('http://website.ravultd.com/partner-dashboard')->assertRedirect('http://website.ravultd.com/login');
+    }
+}

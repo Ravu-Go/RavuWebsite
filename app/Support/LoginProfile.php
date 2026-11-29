@@ -5,14 +5,13 @@ namespace App\Support;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
-use Throwable;
 
 /**
  * Captures the signed-in user's profile so the next visit to /login can
  * greet them ("Continue as …") and pre-select their sign-in method.
  *
  * The profile is stored in an encrypted, HTTP-only cookie (it survives
- * logout on purpose) and, when the columns exist, on the users table.
+ * logout on purpose); nothing is written to the app's users table.
  */
 class LoginProfile
 {
@@ -31,7 +30,7 @@ class LoginProfile
             ? [
                 'name' => $user->name,
                 'email' => $user->email,
-                'avatar' => $user->avatar ?? null,
+                'avatar' => null,
                 'role' => $user->portalRole(),
             ]
             : [
@@ -43,10 +42,6 @@ class LoginProfile
 
         $profile['provider'] = $provider;
         $profile['last_login_at'] = now()->toIso8601String();
-
-        if ($user instanceof User) {
-            self::persist($request, $user, $provider);
-        }
 
         Cookie::queue(Cookie::make(
             self::COOKIE,
@@ -101,24 +96,7 @@ class LoginProfile
     {
         return match ($role) {
             'super_admin' => '/super-admin',
-            'partner_reviewer' => '/partner-management',
             default => '/partner-dashboard',
         };
-    }
-
-    private static function persist(Request $request, User $user, string $provider): void
-    {
-        try {
-            // Stored in user_profiles, so a sign-in never rewrites the app's users row.
-            $user->profileRecord()->forceFill([
-                'user_id' => $user->getKey(),
-                'last_login_at' => now(),
-                'last_login_provider' => $provider,
-                'last_login_ip' => $request->ip(),
-            ])->save();
-        } catch (Throwable $e) {
-            // Profile capture must never block a login.
-            report($e);
-        }
     }
 }

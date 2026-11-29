@@ -119,31 +119,26 @@ class GoogleAuthController extends Controller
         $googleId = (string) $profile->json('sub');
         $email = strtolower((string) $profile->json('email'));
         $name = (string) ($profile->json('name') ?: $email);
-        $avatar = $profile->json('picture');
 
         if (! $googleId || ! $email || ! $profile->json('email_verified')) {
             return $this->fail('Your Google account email is not verified.', $email);
         }
 
-        $user = User::whereHas('profile', fn ($profile) => $profile->where('google_id', $googleId))->first()
-            ?? User::where('email', $email)->first();
+        // RAVU accounts are matched by their (Google-verified) email address.
+        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
         if (! $user) {
-            return $this->fail('Create a RAVU Partner account first, then link Google from your account settings.', $email);
+            return $this->fail('No RAVU partner account uses this Google email. Create a partner account first.', $email);
         }
 
         $role = $user->portalRole();
-        if (! $user->isActiveAccount()
-            || ! in_array($role, ['partner', 'partner_reviewer', 'super_admin'], true)
-            || ($role === 'partner' && ! $user->partners()->exists())) {
+        if (! $user->isActiveAccount() || ! in_array($role, ['partner', 'super_admin'], true)) {
             return $this->fail('This Google account is not linked to a RAVU Partner Portal account.', $email, $user, 'sign_in_denied');
         }
 
-        $user->forceFill(array_filter([
-            'google_id' => $user->google_id ?: $googleId,
-            'avatar' => $user->avatar ?: $avatar,
-            'email_verified_at' => $user->email_verified_at ?: now(),
-        ]))->save();
+        if (! $user->email_verified_at) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+        }
         Auth::login($user, true);
 
         $request->session()->regenerate();

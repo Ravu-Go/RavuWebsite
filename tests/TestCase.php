@@ -4,12 +4,25 @@ namespace Tests;
 
 use App\Services\SignupCodeSender;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Illuminate\Support\Arr;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\FakeSignupCodeSender;
 
 abstract class TestCase extends BaseTestCase
 {
+    /**
+     * The website has no migrations: it runs on the RAVU app's tables. Tests build a copy
+     * of those tables from tests/database/migrations.
+     */
+    protected function migrateFreshUsing(): array
+    {
+        return [
+            '--drop-views' => false,
+            '--drop-types' => false,
+            '--path' => 'tests/database/migrations',
+            '--seed' => false,
+        ];
+    }
+
     /** Swap in a code sender that records codes instead of sending them. */
     protected function fakeSignupCodes(array $channels = ['whatsapp', 'email']): FakeSignupCodeSender
     {
@@ -20,8 +33,8 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Walk a partner through sign-up: account details, the code, then the business form.
-     * Returns the response to the final business step.
+     * Walk a partner through sign-up: account details, then the code. Returns the response
+     * to the code step (a redirect to the partner portal on success).
      */
     protected function registerPartner(array $data, string $channel = 'whatsapp'): TestResponse
     {
@@ -30,6 +43,7 @@ abstract class TestCase extends BaseTestCase
             : $this->fakeSignupCodes();
 
         $this->post('/register/account', [
+            'name' => $data['name'] ?? 'Partner Owner',
             'email' => $data['email'],
             'phone' => $data['phone'],
             'password' => $data['password'] ?? 'SecurePassword123',
@@ -37,12 +51,6 @@ abstract class TestCase extends BaseTestCase
             'terms' => '1',
         ])->assertSessionHasNoErrors()->assertRedirect('/register');
 
-        $this->post('/register/verify', ['code' => $sender->lastCode()])
-            ->assertSessionHasNoErrors()->assertRedirect('/register');
-
-        return $this->post('/register', Arr::only($data, [
-            'business_name', 'category_id', 'address', 'business_phone', 'latitude', 'longitude',
-            'name', 'position', 'preferred_communication',
-        ]));
+        return $this->post('/register/verify', ['code' => $sender->lastCode()]);
     }
 }

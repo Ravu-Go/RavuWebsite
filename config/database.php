@@ -95,10 +95,8 @@ return [
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            // The website's own tables live in the "website" schema; sign-in uses the RAVU
-            // app's public.users table (see config/ravu_app.php). PostgreSQL skips schemas
-            // that do not exist, so on a database without "website" this is just "public".
-            'search_path' => env('DB_SEARCH_PATH', 'website,public'),
+            // The RAVU app's tables (see config/ravu_app.php).
+            'search_path' => env('DB_SEARCH_PATH', 'public'),
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 

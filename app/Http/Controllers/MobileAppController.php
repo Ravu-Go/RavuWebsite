@@ -180,7 +180,13 @@ class MobileAppController extends Controller
     private function featureData(Request $request, ?MobileFeature $feature = null): array
     {
         return $request->validate([
-            'key' => ['required', 'string', 'regex:/^[a-z][a-z0-9_]{1,49}$/', Rule::unique('mobile_features', 'key')->ignore($feature?->id)],
+            'key' => ['required', 'string', 'regex:/^[a-z][a-z0-9_]{1,49}$/', function (string $attribute, mixed $value, \Closure $fail) use ($feature) {
+                $taken = MobileFeature::query()->where('key', MobileFeature::KEY_PREFIX.$value)
+                    ->when($feature, fn ($q) => $q->whereKeyNot($feature->id))->exists();
+                if ($taken) {
+                    $fail('Another feature switch already uses this key.');
+                }
+            }],
             'name' => ['required', 'string', 'max:80'],
             'description' => ['nullable', 'string', 'max:280'],
             'enabled' => ['required', 'boolean'],

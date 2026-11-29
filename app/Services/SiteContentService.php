@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\SiteContent;
-use App\Models\SiteContentRevision;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -95,8 +94,7 @@ class SiteContentService
     public function saveDraft(string $key, mixed $content, User $user): SiteContent
     {
         $clean = $this->conform($content, $this->defaults($key), strict: true);
-
-        $record = SiteContent::firstOrNew(['key' => $key]);
+        $record = SiteContent::forPage($key);
         $record->fill([
             'draft' => $clean,
             'draft_updated_at' => now(),
@@ -106,13 +104,12 @@ class SiteContentService
         return $record;
     }
 
-    /** Publish the current draft and keep a revision of it. */
     public function publish(string $key, User $user): SiteContent
     {
         $this->assertKey($key);
 
         return DB::transaction(function () use ($key, $user) {
-            $record = SiteContent::firstOrNew(['key' => $key]);
+            $record = SiteContent::forPage($key);
             if ($record->draft === null) {
                 throw ValidationException::withMessages([
                     'content' => 'There are no unpublished changes for this page.',
@@ -126,12 +123,6 @@ class SiteContentService
                 'published_by' => $user->id,
             ])->save();
 
-            SiteContentRevision::create([
-                'site_content_id' => $record->id,
-                'content' => $record->published,
-                'published_by' => $user->id,
-            ]);
-
             Cache::forget($this->cacheKey($key));
 
             return $record;
@@ -141,36 +132,26 @@ class SiteContentService
     public function discardDraft(string $key): void
     {
         $this->assertKey($key);
-        SiteContent::where('key', $key)->update(['draft' => null, 'draft_updated_at' => null, 'draft_updated_by' => null]);
-    }
-
-    /** Copy an earlier published version into the draft so it can be reviewed and republished. */
-    public function restoreRevision(string $key, SiteContentRevision $revision, User $user): SiteContent
-    {
-        $record = $this->record($key);
-        abort_unless($record && $revision->site_content_id === $record->id, 404);
-
-        return $this->saveDraft($key, $revision->content, $user);
+        $record = SiteContent::forPage($key);
+        if ($record->exists) {
+            $record->fill(['draft' => null, 'draft_updated_at' => null, 'draft_updated_by' => null])->save();
+        }
     }
 
     public function record(string $key): ?SiteContent
     {
         try {
-            return SiteContent::where('key', $key)->first();
+            $record = SiteContent::forPage($key);
+
+            return $record->exists ? $record : null;
         } catch (Throwable $e) {
-            // Before migrations run (fresh deploys, static builds) fall back to defaults.
+            // No database yet (static builds) or it is unreachable: fall back to the defaults.
             report($e);
 
             return null;
         }
     }
 
-    /**
-     * Shape $value like $default.
-     *
-     * Lenient mode (rendering) silently falls back to defaults on any mismatch.
-     * Strict mode (saving) throws a validation error pointing at the field.
-     */
     public function conform(mixed $value, mixed $default, bool $strict = false, string $path = 'content', string $field = ''): mixed
     {
         if (is_array($default) && ! array_is_list($default)) {

@@ -565,7 +565,7 @@ function MediaPicker({ media, mediaMaxKb, onPick, onClose }) {
                     <h2 className="text-base font-black">Choose an image</h2>
                     <div className="flex items-center gap-2">
                         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search images" className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
-                        <MediaUploadButton mediaMaxKb={mediaMaxKb} />
+                        {mediaMaxKb > 0 && <MediaUploadButton mediaMaxKb={mediaMaxKb} />}
                         <button type="button" onClick={onClose} className="rounded-lg p-2 hover:bg-slate-100" aria-label="Close">
                             <X size={18} />
                         </button>

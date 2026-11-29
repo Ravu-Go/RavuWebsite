@@ -26,7 +26,9 @@ return [
     'currency' => env('MEMBERSHIP_CURRENCY', 'TZS'),
 
     'database' => [
-        'connection' => env('MEMBERSHIP_DB_CONNECTION', 'ravu_api'),
+        // The website runs on the app's database, so the default connection; set this only
+        // to read members and payments from a different database.
+        'connection' => env('MEMBERSHIP_DB_CONNECTION'),
         // The app marks local/staging test payments as "simulated". Counting them as
         // income is useful on staging but must stay off in production, where they would
         // inflate the partner payout pool.

@@ -41,7 +41,7 @@ class ActivityLogService
     {
         $query = ActivityLog::query();
         if ($filters['user']) {
-            $query->where('user_id', $filters['user']);
+            $query->where('actor_id', $filters['user']);
         }
         $days = self::PERIODS[$filters['period']];
         if ($days !== null) {
@@ -53,10 +53,10 @@ class ActivityLogService
 
     public function query(array $filters): Builder
     {
-        $query = $this->scoped($filters)->with(['user:id,name,email', 'partner:id,trading_name,registered_name']);
+        $query = $this->scoped($filters)->with(['user:id,name,email']);
 
         if ($filters['category']) {
-            $query->where('category', $filters['category']);
+            $query->category($filters['category']);
         }
         if ($filters['action'] ?? '') {
             $query->where('action', $filters['action']);
@@ -65,11 +65,10 @@ class ActivityLogService
             $term = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filters['q']).'%';
             $query->where(function (Builder $q) use ($term) {
                 // whereLike is case-insensitive on every database (ilike on PostgreSQL).
+                // changes holds the details, IP address and browser.
                 $q->whereLike('action', $term)
-                    ->orWhereLike('ip_address', $term)
-                    ->orWhereLike('details', $term)
-                    ->orWhereHas('user', fn (Builder $u) => $u->whereLike('name', $term)->orWhereLike('email', $term))
-                    ->orWhereHas('partner', fn (Builder $p) => $p->whereLike('trading_name', $term)->orWhereLike('registered_name', $term));
+                    ->orWhereLike('changes', $term)
+                    ->orWhereHas('user', fn (Builder $u) => $u->whereLike('name', $term)->orWhereLike('email', $term));
             });
         }
 
@@ -96,7 +95,7 @@ class ActivityLogService
             ],
             // People who appear in the log, for the "Person" filter.
             'people' => User::query()
-                ->whereIn('id', ActivityLog::query()->whereNotNull('user_id')->distinct()->select('user_id'))
+                ->whereIn('id', ActivityLog::query()->whereNotNull('actor_id')->distinct()->select('actor_id'))
                 ->orderBy('name')
                 ->get(['id', 'name', 'email'])
                 ->map(fn (User $user) => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email])
@@ -119,7 +118,7 @@ class ActivityLogService
             ->whereIn('action', ['sign_in_failed', 'sign_in_locked_out', 'sign_in_denied'])
             ->latest('created_at')
             ->limit(2000)
-            ->get(['action', 'details', 'ip_address', 'created_at'])
+            ->get()
             ->groupBy(fn (ActivityLog $log) => $log->details['email'] ?? 'unknown')
             ->map(fn ($group, $email) => [
                 'email' => $email,
@@ -142,7 +141,7 @@ class ActivityLogService
             'sign_in_denied' => (int) ($counts['sign_in_denied'] ?? 0),
             'signed_out' => (int) ($counts['signed_out'] ?? 0),
             'access_denied' => (int) ($counts['access_denied'] ?? 0),
-            'unique_ips' => $this->scoped($filters)->whereNotNull('ip_address')->distinct()->count('ip_address'),
+            'unique_ips' => $this->scoped($filters)->latest('created_at')->limit(5000)->get()->pluck('ip_address')->filter()->unique()->count(),
             'failures_by_account' => $failures,
         ];
     }
@@ -151,7 +150,7 @@ class ActivityLogService
     public function recent(int $limit = 8): array
     {
         return ActivityLog::query()
-            ->with(['user:id,name,email', 'partner:id,trading_name,registered_name'])
+            ->with(['user:id,name,email'])
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->limit($limit)
@@ -168,7 +167,7 @@ class ActivityLogService
             'action' => $log->action,
             'description' => $this->describe($log),
             'user' => $log->user ? ['id' => $log->user->id, 'name' => $log->user->name, 'email' => $log->user->email] : null,
-            'partner' => $this->partnerName($log),
+            'partner' => null,
             'details' => $this->detailRows($log),
             'ip_address' => $log->ip_address,
             'user_agent' => $log->user_agent,
@@ -179,13 +178,14 @@ class ActivityLogService
     public function describe(ActivityLog $log): string
     {
         $d = $log->details ?? [];
-        $partner = $this->partnerName($log) ?? 'A partner';
+        $partner = $log->user?->name ?? 'A partner';
         $page = isset($d['page']) ? ($this->content->pages()[$d['page']]['label'] ?? $d['page']) : 'a page';
         $status = fn (?string $value) => $value ? Str::of($value)->replace('_', ' ')->lower()->toString() : 'unknown';
 
         return match ($log->action) {
             // Partner portal & review
             'account_registered' => "{$partner} registered for the partner portal",
+            'partner_registered' => "{$partner} created a partner account",
             'application_status_changed' => "{$partner}: application moved from {$status($d['from'] ?? null)} to {$status($d['to'] ?? null)}",
             'business_profile_saved' => "{$partner} updated their business details",
             'primary_location_saved' => "{$partner} updated their business location",
@@ -228,7 +228,7 @@ class ActivityLogService
             'verification_email_sent' => 'Requested a new verification email',
             // Data access
             'application_viewed' => "Opened {$partner}'s application",
-            'document_downloaded' => 'Downloaded '.($d['filename'] ?? 'a document').($this->partnerName($log) ? " ({$partner})" : ''),
+            'document_downloaded' => 'Downloaded '.($d['filename'] ?? 'a document').'',
             'activity_exported' => 'Exported the activity log',
             'access_denied' => 'Blocked from '.($d['area'] ?? 'a restricted page').(isset($d['path']) ? " ({$d['path']})" : ''),
             'partner_contact_updated' => "{$partner} updated their contact details",
@@ -292,10 +292,5 @@ class ActivityLogService
             ])
             ->values()
             ->all();
-    }
-
-    private function partnerName(ActivityLog $log): ?string
-    {
-        return $log->partner?->trading_name ?: $log->partner?->registered_name;
     }
 }

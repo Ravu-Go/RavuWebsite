@@ -2,21 +2,30 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\StoredInSystemSettings;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** The single row of mobile app settings (versions, maintenance, support, links). */
+/**
+ * The mobile app settings (versions, maintenance, support, links): one system_settings row,
+ * key "website.mobile.settings". "revision" counts saves, so the app can tell what changed.
+ */
 class MobileAppSetting extends Model
 {
-    protected $fillable = ['data', 'revision', 'updated_by'];
+    use StoredInSystemSettings;
 
-    protected function casts(): array
+    public const KEY_PREFIX = 'website.mobile.settings';
+
+    public const SINGLETON = true;
+
+    protected $guarded = ['id'];
+
+    protected function jsonAttributes(): array
     {
-        return ['data' => 'array'];
+        return ['data' => ['value', 'data'], 'revision' => ['value', 'revision']];
     }
 
-    public function editor(): BelongsTo
+    protected function jsonAttributeCasts(): array
     {
-        return $this->belongsTo(User::class, 'updated_by');
+        return ['data' => 'array', 'revision' => 'integer'];
     }
 }

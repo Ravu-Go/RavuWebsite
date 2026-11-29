@@ -16,16 +16,12 @@ class PartnerSignupVerificationTest extends TestCase
     use RefreshDatabase;
 
     private array $account = [
+        'name' => 'Neema Owner',
         'email' => 'neema@example.test', 'phone' => '0712 000 111', 'password' => 'SecurePassword123',
         'channel' => 'whatsapp', 'terms' => '1',
     ];
 
-    private array $business = [
-        'business_name' => 'Neema Spares', 'category_id' => 'Spare Parts Dealers', 'address' => 'Kariakoo, Dar es Salaam',
-        'name' => 'Neema Owner',
-    ];
-
-    public function test_the_account_step_sends_a_code_and_creates_no_user_until_the_business_step(): void
+    public function test_the_account_step_sends_a_code_and_creates_no_user_until_the_code_is_confirmed(): void
     {
         $sender = $this->fakeSignupCodes();
 
@@ -42,11 +38,21 @@ class PartnerSignupVerificationTest extends TestCase
             ->where('signup.step', 'verify')
             ->where('signup.channel', 'whatsapp')
             ->where('signup.destination', '+255 ••• ••• 111'));
-
-        // The business form is refused before the code is confirmed.
-        $this->post('/register', $this->business)->assertRedirect('/register')->assertSessionHasErrors('email');
-        $this->assertDatabaseMissing('users', ['email' => 'neema@example.test']);
         $this->assertGuest();
+
+        // The right code creates a merchant account with a confirmed WhatsApp number and signs it in.
+        $this->post('/register/verify', ['code' => $sender->lastCode()])->assertRedirect('/partner-dashboard');
+        $user = User::where('email', 'neema@example.test')->firstOrFail();
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame('merchant', $user->role);
+        $this->assertSame('active', $user->status);
+        $this->assertSame('Neema Owner', $user->name);
+        $this->assertSame('+255712000111', $user->phone);
+        $this->assertNotNull($user->phone_verified_at);
+        $this->assertTrue($user->whatsapp_opt_in);
+        $this->assertFalse($user->hasVerifiedEmail());
+        $this->assertNull(session('partner_signup'));
+        $this->get('/partner-dashboard')->assertOk()->assertInertia(fn ($page) => $page->component('Website/PartnerDashboard')->where('account.email', 'neema@example.test'));
     }
 
     public function test_a_wrong_code_counts_down_and_locks_after_five_tries(): void
@@ -95,12 +101,11 @@ class PartnerSignupVerificationTest extends TestCase
         if ($firstCode !== $sender->lastCode()) {
             $this->post('/register/verify', ['code' => $firstCode])->assertSessionHasErrors('code');
         }
-        $this->post('/register/verify', ['code' => $sender->lastCode()])->assertSessionHasNoErrors();
-
         // A code confirmed by email marks the email as verified.
-        $this->post('/register', $this->business)->assertRedirect('/partner-dashboard');
+        $this->post('/register/verify', ['code' => $sender->lastCode()])->assertSessionHasNoErrors()->assertRedirect('/partner-dashboard');
         $user = User::where('email', 'neema@example.test')->firstOrFail();
         $this->assertTrue($user->hasVerifiedEmail());
+        $this->assertNull($user->phone_verified_at);
         $this->assertSame('Neema Owner', $user->name);
         $this->assertTrue(\Illuminate\Support\Facades\Hash::check('SecurePassword123', $user->password));
         $this->assertNull(session('partner_signup'));
