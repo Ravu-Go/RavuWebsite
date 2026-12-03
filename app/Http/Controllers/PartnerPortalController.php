@@ -6,6 +6,8 @@ use App\Models\ActivityLog;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\RavuApp\AppDatabase;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -40,7 +42,21 @@ class PartnerPortalController extends Controller
                 'read_at' => $notification->read_at?->toIso8601String(),
                 'created_at' => $notification->created_at?->toIso8601String(),
             ]),
+            // This partner's own Member ID checks, from the activity log.
+            'checks' => $this->memberChecks($user)->latest('id')->limit(12)->get()->map(fn (ActivityLog $log) => [
+                'id' => $log->id,
+                'code' => $log->details['code'] ?? null,
+                'name' => $log->details['name'] ?? null,
+                'result' => $log->details['result'] ?? 'not_found',
+                'checked_at' => $log->created_at?->toIso8601String(),
+            ]),
+            'checks_last_30_days' => $this->memberChecks($user)->where('created_at', '>=', now()->subDays(30))->count(),
         ]);
+    }
+
+    private function memberChecks(User $user)
+    {
+        return ActivityLog::category('partner')->where('action', 'member_checked')->where('actor_id', $user->id);
     }
 
     public function saveAccount(Request $request): RedirectResponse
@@ -73,6 +89,78 @@ class PartnerPortalController extends Controller
         }
 
         return back()->with('success', 'Account details updated.');
+    }
+
+    /**
+     * Check a member number ("RAVU-00042", or the app's QR payload) at the counter.
+     * Read-only. Shows only what a counter needs to match the person in front of them:
+     * first name and last initial, membership status and end date, vehicle type and the
+     * last characters of the plate. Accounts that are not members (partners, staff,
+     * closed accounts) read as "not found", so the check reveals nothing about them.
+     */
+    public function verifyMember(Request $request, AppDatabase $app): JsonResponse
+    {
+        $code = trim((string) $request->validate(['code' => ['required', 'string', 'max:60']])['code']);
+        $id = AppDatabase::idFromRef($code);
+        $db = $app->connection();
+
+        $member = $id ? $db->table('users')->where('id', $id)->first(['id', 'name', 'role', 'status', 'closed_at']) : null;
+        $portalRoles = array_merge([config('ravu_app.partner_role', 'merchant'), 'partner', 'super_admin'], (array) config('ravu_app.super_admin_roles', []));
+        if ($member && (in_array($member->role, $portalRoles, true) || $member->status !== 'active' || $member->closed_at)) {
+            $member = null;
+        }
+
+        if (! $member) {
+            ActivityLog::record('partner', 'member_checked', ['code' => mb_substr($code, 0, 60), 'result' => 'not_found']);
+
+            return response()->json(['result' => 'not_found', 'code' => $id ? AppDatabase::ref($id) : mb_strtoupper(mb_substr($code, 0, 60))]);
+        }
+
+        $membership = $db->table('memberships as m')
+            ->join('membership_plans as p', 'p.id', '=', 'm.membership_plan_id')
+            ->where('m.user_id', $member->id)
+            ->orderByDesc('m.ends_at')
+            ->first(['m.status', 'm.ends_at', 'p.name as plan']);
+        $vehicle = $db->table('driver_profiles')->where('user_id', $member->id)->first(['vehicle_type', 'vehicle_plate']);
+
+        $endsAt = $membership ? CarbonImmutable::parse($membership->ends_at, 'UTC') : null;
+        $result = match (true) {
+            ! $membership => 'no_membership',
+            $membership->status === 'active' && $endsAt->isFuture() => 'active',
+            default => 'expired',
+        };
+        $ref = AppDatabase::ref($member->id);
+        ActivityLog::record('partner', 'member_checked', ['code' => $ref, 'name' => $this->shortName($member->name), 'result' => $result]);
+
+        return response()->json([
+            'result' => $result,
+            'code' => $ref,
+            'name' => $this->shortName($member->name),
+            'plan' => $membership?->plan,
+            'valid_until' => $endsAt?->setTimezone(config('app.timezone'))->toIso8601String(),
+            'vehicle' => AppDatabase::vehicle($vehicle?->vehicle_type),
+            'plate' => $this->plateEnding($vehicle?->vehicle_plate),
+        ]);
+    }
+
+    /** "Juma Ally Mwakasege" → "Juma M." */
+    private function shortName(?string $name): string
+    {
+        $parts = preg_split('/\s+/', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY);
+        if (! $parts) {
+            return 'RAVU member';
+        }
+        $first = array_shift($parts);
+
+        return $parts ? $first.' '.mb_strtoupper(mb_substr(end($parts), 0, 1)).'.' : $first;
+    }
+
+    /** "MC 482 DKL" → "•••• DKL": enough to match the vehicle at the counter. */
+    private function plateEnding(?string $plate): ?string
+    {
+        $plate = preg_replace('/\s+/', '', (string) $plate);
+
+        return strlen($plate) >= 3 ? '•••• '.mb_strtoupper(substr($plate, -3)) : null;
     }
 
     public function markNotificationRead(Request $request, string $notification): RedirectResponse

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -39,6 +40,47 @@ class PartnerAccountTest extends TestCase
         $this->actingAs($rider)->get('/login')->assertOk();
         $suspended = User::create(['name' => 'Closed Shop', 'email' => 'closed@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant', 'status' => 'suspended']);
         $this->actingAs($suspended)->get('/register')->assertOk();
+    }
+
+    public function test_partners_check_a_member_number_and_see_only_what_the_counter_needs(): void
+    {
+        $partner = User::create(['name' => 'Shop Owner', 'email' => 'merchant@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant']);
+        $rider = User::create(['name' => 'Juma Ally Mwakasege', 'email' => 'juma@example.test', 'password' => 'SecurePassword123', 'role' => 'rider', 'phone' => '+255712345678']);
+        $lapsed = User::create(['name' => 'Neema', 'email' => 'neema@example.test', 'password' => 'SecurePassword123', 'role' => 'rider']);
+        $noPlan = User::create(['name' => 'Baraka Nyerere', 'email' => 'baraka@example.test', 'password' => 'SecurePassword123', 'role' => 'rider']);
+
+        $plan = DB::table('membership_plans')->insertGetId(['code' => 'rider', 'name' => 'Rider', 'annual_amount' => 30000]);
+        foreach ([[$rider->id, now()->addMonths(6)], [$lapsed->id, now()->subDay()]] as $i => [$userId, $ends]) {
+            $payment = DB::table('payments')->insertGetId(['user_id' => $userId, 'membership_plan_id' => $plan, 'reference' => "PAY-{$i}", 'status' => 'settled', 'amount' => 30000]);
+            DB::table('memberships')->insert(['user_id' => $userId, 'membership_plan_id' => $plan, 'payment_id' => $payment, 'starts_at' => now()->subMonths(6), 'ends_at' => $ends, 'status' => 'active']);
+        }
+        DB::table('driver_profiles')->insert(['user_id' => $rider->id, 'vehicle_type' => 'motorcycle', 'vehicle_plate' => 'MC 482 DKL']);
+
+        $check = fn (string $code) => $this->actingAs($partner)->postJson('/partner/members/verify', ['code' => $code])->assertOk();
+
+        $active = $check(sprintf('ravu-%05d', $rider->id))->assertJson([
+            'result' => 'active',
+            'code' => sprintf('RAVU-%05d', $rider->id),
+            'name' => 'Juma M.',
+            'plan' => 'Rider',
+            'vehicle' => 'Motorcycle (boda boda)',
+            'plate' => '•••• DKL',
+        ]);
+        $this->assertNotNull($active->json('valid_until'));
+        // Nothing else about the member: no phone, email or full name.
+        $this->assertSame(['code', 'name', 'plan', 'plate', 'result', 'valid_until', 'vehicle'], collect($active->json())->keys()->sort()->values()->all());
+        $check("ravu:member:RAVU-{$lapsed->id}")->assertJson(['result' => 'expired', 'name' => 'Neema']);
+        $check("RAVU-{$noPlan->id}")->assertJson(['result' => 'no_membership', 'plan' => null]);
+
+        // Partner and staff accounts, unknown numbers and nonsense all read as "not found".
+        $check("RAVU-{$partner->id}")->assertExactJson(['result' => 'not_found', 'code' => sprintf('RAVU-%05d', $partner->id)]);
+        $check('RAVU-99999')->assertJson(['result' => 'not_found']);
+        $check('hello')->assertJson(['result' => 'not_found', 'code' => 'HELLO']);
+
+        // Only signed-in, active partners can check members.
+        auth()->logout();
+        $this->postJson('/partner/members/verify', ['code' => "RAVU-{$rider->id}"])->assertUnauthorized();
+        $this->actingAs($rider)->postJson('/partner/members/verify', ['code' => "RAVU-{$rider->id}"])->assertForbidden();
     }
 
     public function test_suspended_merchants_and_other_app_roles_cannot_open_the_portal(): void

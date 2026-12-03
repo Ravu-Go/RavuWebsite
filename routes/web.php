@@ -80,6 +80,7 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::get('/partner-dashboard', [PartnerPortalController::class, 'index'])->name('partner-dashboard');
     Route::get('/partner-portal', [PartnerPortalController::class, 'index'])->name('partner-portal');
     Route::patch('/partner/account', [PartnerPortalController::class, 'saveAccount'])->name('partner.account.update');
+    Route::post('/partner/members/verify', [PartnerPortalController::class, 'verifyMember'])->middleware('throttle:30,1')->name('partner.members.verify');
     Route::post('/partner/notifications/{notification}/read', [PartnerPortalController::class, 'markNotificationRead'])->name('partner.notifications.read');
 });
 
