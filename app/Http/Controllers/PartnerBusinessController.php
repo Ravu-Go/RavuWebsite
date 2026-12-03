@@ -7,7 +7,9 @@ use App\Models\PartnerBusiness;
 use App\Models\PartnerDocument;
 use App\Models\User;
 use App\Services\RavuApp\AppDatabase;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -25,8 +27,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class PartnerBusinessController extends Controller
 {
-    /** The RAVU API's limits for private uploads: images or PDF, at most 5 MB. */
-    private const FILE_RULES = ['required', 'file', 'mimetypes:image/jpeg,image/png,image/webp,application/pdf', 'max:5120'];
+    /** The RAVU API's file types for private uploads: images or PDF. */
+    private const FILE_TYPES = 'mimetypes:image/jpeg,image/png,image/webp,application/pdf';
 
     private const EXTENSIONS = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
 
@@ -163,16 +165,19 @@ class PartnerBusinessController extends Controller
     }
 
     /** Upload (or replace) one registration document. */
-    public function upload(Request $request, string $type): RedirectResponse
+    public function upload(Request $request, string $type): RedirectResponse|JsonResponse
     {
         $types = config('partner.documents');
         abort_unless(isset($types[$type]), 404);
         /** @var User $user */
         $user = $request->user();
         $business = $this->business($user);
-        $request->validate(['file' => self::FILE_RULES], [
+        $limitKb = self::uploadLimitKb();
+        $request->validate(['file' => ['required', 'file', self::FILE_TYPES, "max:{$limitKb}"]], [
+            'file.required' => 'Choose a PDF or a photo to upload.',
+            'file.uploaded' => 'The file is larger than '.self::formatKb($limitKb).'. Upload a smaller scan or photo.',
             'file.mimetypes' => 'Upload a PDF or a photo (JPG, PNG or WebP).',
-            'file.max' => 'The file is larger than 5 MB. Upload a smaller scan or photo.',
+            'file.max' => 'The file is larger than '.self::formatKb($limitKb).'. Upload a smaller scan or photo.',
         ]);
 
         $file = $request->file('file');
@@ -208,7 +213,31 @@ class PartnerBusinessController extends Controller
         $label = $types[$type]['label'];
         ActivityLog::record('partner', 'document_uploaded', ['business' => $business->name, 'type' => $type, 'filename' => $label], $user);
 
+        // The portal uploads with a plain request so it can show its own message for any
+        // server error (a web server's 413, for one); a form post still gets a redirect.
+        if ($request->wantsJson()) {
+            return response()->json(['message' => "{$label} uploaded.", 'file' => $document->summary()]);
+        }
+
         return back()->with('success', "{$label} uploaded.");
+    }
+
+    /**
+     * The largest document this server accepts, in KB: the configured limit, capped by PHP's
+     * upload_max_filesize and post_max_size (less room for the rest of the form).
+     */
+    public static function uploadLimitKb(): int
+    {
+        $configured = max(1, (int) config('partner.documents_max_kb', 5120));
+        $php = UploadedFile::getMaxFilesize();
+        $phpKb = is_finite($php) && $php > 0 ? (int) floor($php / 1024) - 16 : PHP_INT_MAX;
+
+        return max(1, min($configured, $phpKb));
+    }
+
+    private static function formatKb(int $kb): string
+    {
+        return $kb >= 1024 ? rtrim(rtrim(number_format($kb / 1024, 1), '0'), '.').' MB' : "{$kb} KB";
     }
 
     /** The partner opens one of their own documents. */

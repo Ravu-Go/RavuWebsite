@@ -67,6 +67,7 @@ export default function PartnerDashboard({
     documents = [],
     categories = [],
     areas = [],
+    document_limit_kb: documentLimitKb = 5120,
     flash,
 }) {
     const global = useSiteContent("global");
@@ -469,6 +470,7 @@ export default function PartnerDashboard({
                             documents={documents}
                             categories={categories}
                             areas={areas}
+                            documentLimitKb={documentLimitKb}
                             goToBranches={() => setActiveTab("branches")}
                         />
                     )}

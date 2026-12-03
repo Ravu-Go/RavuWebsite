@@ -160,6 +160,28 @@ class PartnerBusinessRegistrationTest extends TestCase
         $this->actingAs($this->makeUser())->get('/partner/business/documents/tin_certificate')->assertForbidden();
     }
 
+    public function test_the_portal_uploads_documents_as_json_within_the_servers_limit(): void
+    {
+        Storage::fake('local');
+        $partner = $this->partner();
+        $this->actingAs($partner)->post('/partner/business', $this->details());
+
+        // The limit shown to partners is the configured one, capped by what PHP accepts.
+        config(['partner.documents_max_kb' => 100]);
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn ($page) => $page->where('document_limit_kb', 100));
+
+        $this->actingAs($partner)->postJson('/partner/business/documents/owner_id', ['file' => UploadedFile::fake()->create('id.pdf', 150, 'application/pdf')])
+            ->assertStatus(422)->assertJsonPath('errors.file.0', 'The file is larger than 100 KB. Upload a smaller scan or photo.');
+        $this->assertSame(0, PartnerDocument::count());
+
+        $this->actingAs($partner)->postJson('/partner/business/documents/owner_id', ['file' => UploadedFile::fake()->image('id.jpg')])
+            ->assertOk()->assertJsonPath('message', "Owner's ID uploaded.")->assertJsonPath('file.name', 'id.jpg')->assertJsonMissingPath('file.path');
+        $this->assertSame('owner_id', PartnerDocument::sole()->type);
+
+        config(['partner.documents_max_kb' => 999999]);
+        $this->assertLessThanOrEqual((int) floor(UploadedFile::getMaxFilesize() / 1024), \App\Http\Controllers\PartnerBusinessController::uploadLimitKb());
+    }
+
     public function test_super_admins_see_each_partners_business_and_open_its_documents(): void
     {
         Storage::fake('local');
