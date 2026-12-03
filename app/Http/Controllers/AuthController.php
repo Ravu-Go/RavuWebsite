@@ -25,8 +25,12 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class AuthController extends Controller
 {
-    public function showLogin(Request $request): Response
+    public function showLogin(Request $request): Response|RedirectResponse
     {
+        if ($home = $this->portalHomeForSignedInUser($request)) {
+            return redirect()->to($home);
+        }
+
         // Reasons passed in the URL: from a failed Google sign-in, or from the edge worker
         // when the server could not finish a sign-in request.
         $notice = match (true) {
@@ -35,6 +39,24 @@ class AuthController extends Controller
         };
 
         return Inertia::render('Website/Login', ['status' => session('status'), 'notice' => $notice]);
+    }
+
+    /**
+     * Where an already signed-in partner or super admin belongs: their portal, not the sign-in
+     * or sign-up form. Null for guests and for accounts that cannot open a portal, who still
+     * see the form (and can sign in as someone else).
+     */
+    private function portalHomeForSignedInUser(Request $request): ?string
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+        if (! $user || ! $user->isActiveAccount()) {
+            return null;
+        }
+
+        $role = $user->portalRole();
+
+        return in_array($role, ['partner', 'super_admin'], true) ? LoginProfile::homeFor($role) : null;
     }
 
     public function login(Request $request): SymfonyResponse
@@ -94,8 +116,12 @@ class AuthController extends Controller
 
     private const RESEND_COOLDOWN_SECONDS = 60;
 
-    public function showRegister(Request $request, SignupCodeSender $sender): Response
+    public function showRegister(Request $request, SignupCodeSender $sender): Response|RedirectResponse
     {
+        if ($home = $this->portalHomeForSignedInUser($request)) {
+            return redirect()->to($home);
+        }
+
         $signup = $request->session()->get(self::SIGNUP_KEY);
 
         return Inertia::render('Website/Register', [
