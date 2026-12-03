@@ -1,10 +1,11 @@
 import { Link, router, useForm } from "@inertiajs/react";
 import {
+    ArrowRight,
     BadgeCheck,
     Bell,
+    Building2,
     CheckCircle2,
     CircleAlert,
-    Clock,
     ExternalLink,
     LayoutDashboard,
     LogOut,
@@ -26,6 +27,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import logoImg from "../../../imgs/Logo.png";
 import { useSiteContent } from "../../content";
+import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, registrationProgress } from "../../Components/partner/BusinessRegistration";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const timeFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -53,10 +55,20 @@ const TONES = {
 
 /**
  * Partner portal: a RAVU app account with the partner (merchant) role.
- * Member ID checks, contact details and updates are live; offers and branches are set up
- * with the RAVU team and show here once that exists.
+ * Member ID checks, business registration (details, documents, branches), contact details and
+ * updates are live; member offers are agreed with the RAVU team and show here once that exists.
  */
-export default function PartnerDashboard({ account, notifications = [], checks = [], checks_last_30_days = 0, flash }) {
+export default function PartnerDashboard({
+    account,
+    notifications = [],
+    checks = [],
+    checks_last_30_days = 0,
+    business = null,
+    documents = [],
+    categories = [],
+    areas = [],
+    flash,
+}) {
     const global = useSiteContent("global");
     const whatsapp = String(global?.chat?.whatsappNumber || "").replace(/\D/g, "");
     const whatsappHref = whatsapp
@@ -71,9 +83,10 @@ export default function PartnerDashboard({ account, notifications = [], checks =
     const [recentChecks, setRecentChecks] = useState(checks);
 
     useEffect(() => setRecentChecks(checks), [checks]);
+    // Each response's flash, so the same message (e.g. two uploads) still shows twice.
     useEffect(() => {
         if (flash?.success) toast.success(flash.success);
-    }, [flash?.success]);
+    }, [flash]);
 
     const form = useForm({
         name: account.name || "",
@@ -83,11 +96,17 @@ export default function PartnerDashboard({ account, notifications = [], checks =
 
     const unread = notifications.filter((n) => !n.read_at).length;
     const firstName = (account.name || "").split(/\s+/)[0];
+    const registration = registrationProgress(business, documents);
+    const businessStatus = BUSINESS_STATUS[registration.status] || BUSINESS_STATUS.pending;
     const setupSteps = [
         { label: "Email confirmed", done: account.email_verified },
-        { label: "Phone number added", done: Boolean(account.phone) },
+        { label: "Business details registered", done: registration.detailsDone, tab: "business", cta: "Register your business" },
+        { label: `Documents uploaded (${registration.uploaded}/${registration.requiredCount})`, done: registration.documentsDone, tab: "business", cta: "Upload your documents" },
+        { label: "Phone number added", done: Boolean(account.phone), tab: "settings", cta: "Add your phone number" },
+        { label: "Business approved by RAVU", done: registration.status === "approved" },
         { label: "Member offers agreed with RAVU", done: false },
     ];
+    const nextStep = setupSteps.find((step) => !step.done && step.tab);
 
     const verifyMember = async (e) => {
         e?.preventDefault();
@@ -120,6 +139,7 @@ export default function PartnerDashboard({ account, notifications = [], checks =
 
     const NAV_ITEMS = [
         { id: "overview", label: "Partner Overview", icon: LayoutDashboard },
+        { id: "business", label: "Business Registration", icon: Building2, badge: businessStatus.short },
         { id: "verify", label: "Verify Member ID", icon: QrCode, badge: "Live" },
         { id: "offers", label: "Member Benefits & Offers", icon: Tag },
         { id: "branches", label: "Branches & Stations", icon: MapPin },
@@ -266,12 +286,28 @@ export default function PartnerDashboard({ account, notifications = [], checks =
                 <main className="w-full flex-1 space-y-6 p-4 sm:p-8 lg:px-10 lg:py-8">
                     {activeTab === "overview" && (
                         <>
-                            <div className="rounded-2xl bg-[#050B17] p-6 text-white sm:p-8">
-                                <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">Welcome{firstName ? `, ${firstName}` : ""}</p>
-                                <h2 className="mt-2 max-w-2xl text-2xl font-black tracking-tight text-white sm:text-3xl">Check RAVU members at your counter.</h2>
-                                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
-                                    Your partner account is set up. Enter a member&apos;s RAVU ID to see if their membership is active. The RAVU team will contact you to agree your member offers.
-                                </p>
+                            <div className="flex flex-col gap-5 rounded-2xl bg-[#050B17] p-6 text-white sm:p-8 lg:flex-row lg:items-end lg:justify-between">
+                                <div>
+                                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">Welcome{firstName ? `, ${firstName}` : ""}</p>
+                                    <h2 className="mt-2 max-w-2xl text-2xl font-black tracking-tight text-white sm:text-3xl">
+                                        {registration.detailsDone ? "Check RAVU members at your counter." : "Register your business to join the partner network."}
+                                    </h2>
+                                    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+                                        {registration.detailsDone
+                                            ? `${business.name}: ${businessStatus.label.toLowerCase()}. Enter a member's RAVU ID to see if their membership is active.`
+                                            : "Add your business details, TIN and licence, then upload your documents. RAVU reviews them before agreeing your member offers."}
+                                    </p>
+                                </div>
+                                {nextStep && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setActiveTab(nextStep.tab)}
+                                        className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#00289a] transition-colors hover:bg-sky-50 lg:self-auto"
+                                    >
+                                        {nextStep.cta}
+                                        <ArrowRight size={15} />
+                                    </button>
+                                )}
                             </div>
 
                             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -279,7 +315,12 @@ export default function PartnerDashboard({ account, notifications = [], checks =
                                     { label: "Member ID checks", value: checks_last_30_days.toLocaleString(), note: "In the last 30 days", icon: ShieldCheck },
                                     { label: "Active member offers", value: "0", note: "Agreed with the RAVU team", icon: Tag },
                                     { label: "Unread updates", value: String(unread), note: unread ? "Open Partner Profile to read" : "You're up to date", icon: Bell },
-                                    { label: "Partner since", value: formatDate(account.member_since) || "—", note: `Account ${account.status}`, icon: Clock },
+                                    {
+                                        label: "Business review",
+                                        value: businessStatus.short,
+                                        note: registration.detailsDone ? `Documents ${registration.uploaded}/${registration.requiredCount}` : "Not registered yet",
+                                        icon: Building2,
+                                    },
                                 ].map((kpi) => {
                                     const Icon = kpi.icon;
                                     return (
@@ -331,19 +372,16 @@ export default function PartnerDashboard({ account, notifications = [], checks =
                                                     ) : (
                                                         <span className="h-[17px] w-[17px] shrink-0 rounded-full border-2 border-slate-300" />
                                                     )}
-                                                    <span className={step.done ? "text-slate-500 line-through decoration-slate-300" : "text-slate-800"}>{step.label}</span>
+                                                    {!step.done && step.tab ? (
+                                                        <button type="button" onClick={() => setActiveTab(step.tab)} className="cursor-pointer text-left text-[#00289a] hover:underline">
+                                                            {step.label} →
+                                                        </button>
+                                                    ) : (
+                                                        <span className={step.done ? "text-slate-500 line-through decoration-slate-300" : "text-slate-800"}>{step.label}</span>
+                                                    )}
                                                 </li>
                                             ))}
                                         </ul>
-                                        {!account.phone && (
-                                            <button
-                                                type="button"
-                                                onClick={() => setActiveTab("settings")}
-                                                className="mt-4 cursor-pointer text-xs font-bold text-[#00289a] hover:underline"
-                                            >
-                                                Add your phone number →
-                                            </button>
-                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -425,15 +463,17 @@ export default function PartnerDashboard({ account, notifications = [], checks =
                         />
                     )}
 
-                    {activeTab === "branches" && (
-                        <ComingSoon
-                            icon={MapPin}
-                            title="No branches listed yet"
-                            text="Tell the RAVU team where members can use your offers. Your branches and stations will be listed here so members can find them in the RAVU app."
-                            whatsappHref={whatsappHref}
-                            ask="Send RAVU your branches"
+                    {activeTab === "business" && (
+                        <BusinessPanel
+                            business={business}
+                            documents={documents}
+                            categories={categories}
+                            areas={areas}
+                            goToBranches={() => setActiveTab("branches")}
                         />
                     )}
+
+                    {activeTab === "branches" && <BranchesPanel business={business} areas={areas} goToBusiness={() => setActiveTab("business")} />}
 
                     {activeTab === "settings" && (
                         <div className="grid gap-6 xl:grid-cols-12">

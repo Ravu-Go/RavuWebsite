@@ -904,25 +904,90 @@ function Overview({ user, pages, partnerSummary, activity, go }) {
 
 /* ----------------------------- Partner accounts ---------------------------- */
 
-function PartnerList({ items }) {
+const BUSINESS_TONES = {
+    pending: "bg-amber-50 text-amber-700",
+    approved: "bg-emerald-50 text-emerald-700",
+    rejected: "bg-rose-50 text-rose-700",
+    suspended: "bg-rose-50 text-rose-700",
+    archived: "bg-slate-100 text-slate-600",
+};
+
+const BUSINESS_LABELS = { pending: "Awaiting review", approved: "Approved", rejected: "Changes needed", suspended: "Suspended", archived: "Archived" };
+
+function PartnerBusiness({ business }) {
+    if (!business) {
+        return <p className="mt-2 text-[12px] text-slate-400">No business registered yet.</p>;
+    }
+    const required = business.documents.filter((doc) => doc.required);
+    const uploaded = required.filter((doc) => doc.url).length;
+    return (
+        <div className="mt-2 rounded-lg border border-slate-200/80 bg-slate-50/60 px-3 py-2.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="min-w-0 truncate text-[13px] font-semibold text-slate-900">{business.name}</p>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${BUSINESS_TONES[business.status] || BUSINESS_TONES.archived}`}>
+                    {BUSINESS_LABELS[business.status] || business.status}
+                </span>
+                <span className="text-[11.5px] text-slate-500">
+                    Documents {uploaded}/{required.length}
+                </span>
+            </div>
+            <p className="mt-1 text-[12px] text-slate-500">
+                {[business.category, business.tin && `TIN ${business.tin}`, business.licence && `Licence ${business.licence}`].filter(Boolean).join(" · ")}
+                {business.licence_expires_on ? ` (expires ${business.licence_expires_on})` : ""}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+                {business.documents.map((doc) =>
+                    doc.url ? (
+                        <a
+                            key={doc.type}
+                            href={doc.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 hover:border-slate-300 hover:text-slate-950"
+                        >
+                            <FileText className="h-3.5 w-3.5 text-slate-400" />
+                            {doc.label}
+                            <ExternalLink className="h-3 w-3 text-slate-400" />
+                        </a>
+                    ) : (
+                        <span key={doc.type} className="inline-flex items-center gap-1 rounded-md border border-dashed border-slate-200 px-2 py-1 text-[11.5px] text-slate-400">
+                            {doc.label}: missing
+                        </span>
+                    ),
+                )}
+            </div>
+        </div>
+    );
+}
+
+function PartnerList({ items, detailed = false }) {
     if (!items.length) {
         return <EmptyState icon={Building2} title="No partner accounts yet" text="Businesses that sign up as partners appear here." />;
     }
     return (
         <ul className="divide-y divide-slate-100 border-t border-slate-100">
             {items.map((partner) => (
-                <li key={partner.id} className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
+                <li key={partner.id} className={`flex gap-3 px-4 py-2.5 sm:px-5 ${detailed ? "items-start py-3.5" : "items-center"}`}>
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[12px] font-semibold text-slate-600">
                         {(partner.name || "?")[0].toUpperCase()}
                     </span>
                     <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13.5px] font-semibold text-slate-900">{partner.name}</p>
-                        <p className="truncate text-[12px] text-slate-500">{[partner.email, partner.phone].filter(Boolean).join(" · ")}</p>
+                        <div className="flex items-center gap-3">
+                            <div className="min-w-0 flex-1">
+                                <p className="truncate text-[13.5px] font-semibold text-slate-900">{partner.name}</p>
+                                <p className="truncate text-[12px] text-slate-500">
+                                    {detailed
+                                        ? [partner.email, partner.phone].filter(Boolean).join(" · ")
+                                        : partner.business?.name || [partner.email, partner.phone].filter(Boolean).join(" · ")}
+                                </p>
+                            </div>
+                            <span className={`rounded-full px-2 py-0.5 text-[11.5px] font-medium capitalize ${partner.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                                {partner.status}
+                            </span>
+                            <span className="hidden w-24 text-right text-[12px] text-slate-400 sm:block">{relative(partner.created_at)}</span>
+                        </div>
+                        {detailed && <PartnerBusiness business={partner.business} />}
                     </div>
-                    <span className={`rounded-full px-2 py-0.5 text-[11.5px] font-medium capitalize ${partner.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
-                        {partner.status}
-                    </span>
-                    <span className="hidden w-24 text-right text-[12px] text-slate-400 sm:block">{relative(partner.created_at)}</span>
                 </li>
             ))}
         </ul>
@@ -935,13 +1000,14 @@ function PartnersPanel({ summary }) {
             <SectionHeading
                 eyebrow="Partners"
                 title="Partner accounts"
-                description="A partner is a RAVU app account with the merchant role. Businesses create one through partner sign-up; account status is managed in the RAVU Admin console."
+                description="A partner is a RAVU app account with the merchant role. Partners register their business and upload documents from their dashboard; review the business in the RAVU Admin console. Documents open here and each opening is logged."
             />
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
                     ["Accounts", summary?.total || 0],
                     ["Active", summary?.active || 0],
                     ["New this month", summary?.new_this_month || 0],
+                    ["Businesses awaiting review", summary?.businesses_pending || 0],
                 ].map(([label, value]) => (
                     <div key={label} className="rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
                         <span className="text-[12px] font-medium text-slate-500">{label}</span>
@@ -949,8 +1015,8 @@ function PartnersPanel({ summary }) {
                     </div>
                 ))}
             </div>
-            <Card title="Newest accounts" description="The 12 most recent partner sign-ups.">
-                <PartnerList items={summary?.recent || []} />
+            <Card title="Newest accounts" description="The 12 most recent partner sign-ups, with their business and documents.">
+                <PartnerList items={summary?.recent || []} detailed />
             </Card>
         </div>
     );

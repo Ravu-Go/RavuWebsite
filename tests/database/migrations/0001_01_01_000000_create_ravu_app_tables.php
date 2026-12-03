@@ -205,5 +205,72 @@ return new class extends Migration
             $t->timestamp('used_at')->nullable();
             $t->timestamps();
         });
+
+        // A merchant's business (the API's "shop") and its locations: partner business registration.
+        Schema::create('shops', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('owner_id');
+            $t->string('name', 160);
+            $t->string('business_category', 60);
+            $t->text('description')->nullable();
+            $t->string('phone', 16);
+            $t->string('address');
+            $t->string('area_code', 50);
+            $t->decimal('latitude', 10, 7)->nullable();
+            $t->decimal('longitude', 10, 7)->nullable();
+            $t->boolean('consent_confirmed')->default(false);
+            $t->string('status', 20)->default('pending');
+            $t->text('review_reason')->nullable();
+            $t->text('verification_evidence')->nullable();
+            $t->foreignId('reviewed_by')->nullable();
+            $t->timestamp('reviewed_at')->nullable();
+            $t->unsignedInteger('version')->default(1);
+            $t->timestamps();
+            $t->foreignId('created_by')->nullable();
+            $t->foreignId('updated_by')->nullable();
+            $t->string('tin', 9)->nullable();
+            $t->string('business_licence_number', 50)->nullable();
+            $t->date('business_licence_expires_on')->nullable();
+            $t->string('business_licence_document_path')->nullable();
+            $t->string('business_licence_document_mime', 100)->nullable();
+            $t->unsignedInteger('business_licence_document_size')->nullable();
+            $t->string('business_licence_document_sha256', 64)->nullable();
+            $t->timestamp('business_licence_document_uploaded_at')->nullable();
+        });
+
+        Schema::create('shop_locations', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('shop_id');
+            $t->string('label', 120);
+            $t->string('address');
+            $t->string('area_code', 50)->nullable();
+            $t->string('phone', 16)->nullable();
+            $t->decimal('latitude', 10, 7)->nullable();
+            $t->decimal('longitude', 10, 7)->nullable();
+            $t->boolean('is_primary')->default(false);
+            $t->boolean('uses_business_tin')->default(true);
+            $t->string('tin', 9)->nullable();
+            $t->boolean('uses_business_licence')->default(true);
+            $t->string('business_licence_number', 50)->nullable();
+            $t->date('business_licence_expires_on')->nullable();
+            $t->timestamps();
+        });
+
+        Schema::create('operating_areas', function (Blueprint $t) {
+            $t->id();
+            $t->string('code', 50)->unique();
+            $t->json('name');
+            $t->boolean('active')->default(false);
+            $t->unsignedInteger('version')->default(1);
+            $t->timestamps();
+        });
+
+        Schema::create('partner_categories', function (Blueprint $t) {
+            $t->id();
+            $t->string('name', 60)->unique();
+            $t->string('name_sw', 60)->nullable();
+            $t->unsignedInteger('version')->default(1);
+            $t->timestamps();
+        });
     }
 };
