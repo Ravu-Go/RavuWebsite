@@ -15,6 +15,7 @@ import {
     Upload,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import toast from "react-hot-toast";
 
 export const card = "rounded-2xl border border-slate-200 bg-white p-6 shadow-xs";
 export const inputClass =
@@ -27,6 +28,53 @@ const secondaryButton =
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const formatDate = (iso) => (iso ? dateFormat.format(new Date(iso)) : "");
 const formatSize = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round((bytes || 0) / 1024))} KB`);
+// Photos are made smaller in the browser before upload: a phone photo of a certificate is often
+// several MB, more than many web servers accept by default (nginx: 1 MB). 2400px stays readable.
+const PHOTO_TARGET_BYTES = 900 * 1024;
+const PHOTO_MAX_SIDE = 2400;
+
+async function shrinkPhoto(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size <= PHOTO_TARGET_BYTES || typeof createImageBitmap !== "function") return file;
+    let bitmap;
+    try {
+        bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    } catch {
+        return file;
+    }
+    let scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    let quality = 0.85;
+    let blob = null;
+    for (let attempt = 0; attempt < 6; attempt++) {
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff"; // PNG transparency becomes white, not black
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+        if (blob && blob.size <= PHOTO_TARGET_BYTES) break;
+        if (quality > 0.66) quality -= 0.1;
+        else scale *= 0.8;
+    }
+    bitmap.close?.();
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, "") || "document"}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
+}
+
+function uploadError(err, limitKb) {
+    const status = err?.response?.status;
+    const errors = err?.response?.data?.errors;
+    if (status === 422 && errors) return (errors.file || errors.business || Object.values(errors)[0])?.[0] || "The file could not be uploaded.";
+    if (status === 413) {
+        return `The server would not accept a file this large. Upload a photo of the document (it is made smaller automatically) or a PDF smaller than ${formatSize(Math.min(limitKb, 1024) * 1024)}.`;
+    }
+    if (status === 419) return "Your session has expired. Refresh the page and try again.";
+    if (status === 401 || status === 403) return "You are signed out. Sign in again, then upload the file.";
+    if (!err?.response) return "Could not reach RAVU. Check your connection and try again.";
+    return "The upload did not go through. Please try again.";
+}
+
 const tomorrow = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 
 /** Review states, as RAVU staff set them in the RAVU Admin console. */
@@ -57,7 +105,7 @@ export function registrationProgress(business, documents) {
     };
 }
 
-export function BusinessPanel({ business, documents, categories, areas, goToBranches }) {
+export function BusinessPanel({ business, documents, categories, areas, documentLimitKb = 5120, goToBranches }) {
     const progress = registrationProgress(business, documents);
     const status = BUSINESS_STATUS[progress.status] || BUSINESS_STATUS.pending;
     const locked = Boolean(business?.locked);
@@ -109,7 +157,7 @@ export function BusinessPanel({ business, documents, categories, areas, goToBran
 
             <div className="grid gap-6 xl:grid-cols-12">
                 <BusinessDetailsForm business={business} categories={categories} areas={areas} locked={locked} />
-                <DocumentsCard business={business} documents={documents} locked={locked} progress={progress} goToBranches={goToBranches} />
+                <DocumentsCard business={business} documents={documents} locked={locked} progress={progress} limitKb={documentLimitKb} goToBranches={goToBranches} />
             </div>
         </div>
     );
@@ -223,7 +271,7 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
     );
 }
 
-function DocumentsCard({ business, documents, locked, progress, goToBranches }) {
+function DocumentsCard({ business, documents, locked, progress, limitKb, goToBranches }) {
     return (
         <div className={`${card} min-w-0 space-y-4 sm:p-7 xl:col-span-5 xl:self-start`}>
             <div>
@@ -233,7 +281,7 @@ function DocumentsCard({ business, documents, locked, progress, goToBranches }) 
                         {progress.uploaded}/{progress.requiredCount}
                     </span>
                 </div>
-                <p className="mt-0.5 text-xs text-slate-500">PDF or a clear photo (JPG, PNG, WebP), up to 5 MB each. Only you and RAVU can open them.</p>
+                <p className="mt-0.5 text-xs text-slate-500">PDF or a clear photo (JPG, PNG, WebP), up to {formatSize(limitKb * 1024)} each. Large photos are made smaller for you. Only you and RAVU can open them.</p>
             </div>
 
             {!business ? (
@@ -244,7 +292,7 @@ function DocumentsCard({ business, documents, locked, progress, goToBranches }) 
             ) : (
                 <ul className="space-y-3">
                     {documents.map((doc) => (
-                        <DocumentRow key={doc.type} doc={doc} locked={locked} />
+                        <DocumentRow key={doc.type} doc={doc} locked={locked} limitKb={limitKb} />
                     ))}
                 </ul>
             )}
@@ -258,28 +306,36 @@ function DocumentsCard({ business, documents, locked, progress, goToBranches }) 
     );
 }
 
-function DocumentRow({ doc, locked }) {
+function DocumentRow({ doc, locked, limitKb }) {
     const input = useRef(null);
     const [progress, setProgress] = useState(null);
-    const bag = `doc_${doc.type}`;
-    const error = usePage().props.errors?.[bag]?.file;
+    const [error, setError] = useState(null);
 
-    const upload = (e) => {
-        const file = e.target.files?.[0];
+    const upload = async (e) => {
+        const picked = e.target.files?.[0];
         e.target.value = "";
-        if (!file) return;
-        router.post(
-            `/partner/business/documents/${doc.type}`,
-            { file },
-            {
-                forceFormData: true,
-                preserveScroll: true,
-                errorBag: bag,
-                onProgress: (p) => setProgress(p?.percentage ?? null),
-                onStart: () => setProgress(0),
-                onFinish: () => setProgress(null),
-            },
-        );
+        if (!picked) return;
+        setError(null);
+        setProgress(0);
+        try {
+            const file = await shrinkPhoto(picked);
+            if (file.size > limitKb * 1024) {
+                setError(`This file is ${formatSize(file.size)}; the limit is ${formatSize(limitKb * 1024)}. Upload a smaller PDF, or a photo of the document instead.`);
+                return;
+            }
+            const body = new FormData();
+            body.append("file", file);
+            const { data } = await window.axios.post(`/partner/business/documents/${doc.type}`, body, {
+                headers: { Accept: "application/json" },
+                onUploadProgress: (p) => setProgress(p.total ? Math.round((p.loaded / p.total) * 100) : 0),
+            });
+            toast.success(data?.message || `${doc.label} uploaded.`);
+            router.reload({ only: ["business", "documents"] });
+        } catch (err) {
+            setError(uploadError(err, limitKb));
+        } finally {
+            setProgress(null);
+        }
     };
     const uploading = progress !== null;
 

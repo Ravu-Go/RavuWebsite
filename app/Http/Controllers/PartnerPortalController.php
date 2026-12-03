@@ -100,6 +100,7 @@ class PartnerPortalController extends Controller
                 'required' => (bool) $type['required'],
                 'file' => $documents->get($key)?->summary(),
             ])->values(),
+            'document_limit_kb' => PartnerBusinessController::uploadLimitKb(),
             'categories' => PartnerBusinessController::categoryOptions(),
             'areas' => PartnerBusinessController::areaOptions()->values(),
         ];

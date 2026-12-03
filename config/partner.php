@@ -11,6 +11,10 @@ return [
     | server's filesystem is not kept between deploys.
     */
     'documents_disk' => env('PARTNER_DOCUMENTS_DISK', 'local'),
+    // Largest document a partner can upload, in KB (the RAVU API allows 5 MB). PHP's
+    // upload_max_filesize and post_max_size, and the web server's body limit (nginx
+    // client_max_body_size), must allow at least this much.
+    'documents_max_kb' => (int) env('PARTNER_DOCUMENTS_MAX_KB', 5120),
 
     // The RAVU API requires the licence; the others are asked for by RAVU's partner review.
     'documents' => [
