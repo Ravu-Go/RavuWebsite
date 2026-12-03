@@ -27,7 +27,8 @@ const secondaryButton =
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const formatDate = (iso) => (iso ? dateFormat.format(new Date(iso)) : "");
-const formatSize = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round((bytes || 0) / 1024))} KB`);
+const formatSize = (bytes) =>
+    bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1).replace(/\.0$/, "")} MB` : `${Math.max(1, Math.round((bytes || 0) / 1024))} KB`;
 // Photos are made smaller in the browser before upload: a phone photo of a certificate is often
 // several MB, more than many web servers accept by default (nginx: 1 MB). 2400px stays readable.
 const PHOTO_TARGET_BYTES = 900 * 1024;
@@ -67,7 +68,7 @@ function uploadError(err, limitKb) {
     const errors = err?.response?.data?.errors;
     if (status === 422 && errors) return (errors.file || errors.business || Object.values(errors)[0])?.[0] || "The file could not be uploaded.";
     if (status === 413) {
-        return `The server would not accept a file this large. Upload a photo of the document (it is made smaller automatically) or a PDF smaller than ${formatSize(Math.min(limitKb, 1024) * 1024)}.`;
+        return "This file exceeds the maximum upload size. Choose a smaller file, or take a photo of the document.";
     }
     if (status === 419) return "Your session has expired. Refresh the page and try again.";
     if (status === 401 || status === 403) return "You are signed out. Sign in again, then upload the file.";
@@ -320,7 +321,7 @@ function DocumentRow({ doc, locked, limitKb }) {
         try {
             const file = await shrinkPhoto(picked);
             if (file.size > limitKb * 1024) {
-                setError(`This file is ${formatSize(file.size)}; the limit is ${formatSize(limitKb * 1024)}. Upload a smaller PDF, or a photo of the document instead.`);
+                setError(`This file (${formatSize(file.size)}) exceeds the maximum size of ${formatSize(limitKb * 1024)}. Choose a smaller file, or take a photo of the document.`);
                 return;
             }
             const body = new FormData();

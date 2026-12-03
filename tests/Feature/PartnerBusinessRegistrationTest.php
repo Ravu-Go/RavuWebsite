@@ -171,7 +171,7 @@ class PartnerBusinessRegistrationTest extends TestCase
         $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn ($page) => $page->where('document_limit_kb', 100));
 
         $this->actingAs($partner)->postJson('/partner/business/documents/owner_id', ['file' => UploadedFile::fake()->create('id.pdf', 150, 'application/pdf')])
-            ->assertStatus(422)->assertJsonPath('errors.file.0', 'The file is larger than 100 KB. Upload a smaller scan or photo.');
+            ->assertStatus(422)->assertJsonPath('errors.file.0', 'This file exceeds the maximum size of 100 KB. Choose a smaller file.');
         $this->assertSame(0, PartnerDocument::count());
 
         $this->actingAs($partner)->postJson('/partner/business/documents/owner_id', ['file' => UploadedFile::fake()->image('id.jpg')])
