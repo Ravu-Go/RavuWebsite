@@ -175,9 +175,9 @@ class PartnerBusinessController extends Controller
         $limitKb = self::uploadLimitKb();
         $request->validate(['file' => ['required', 'file', self::FILE_TYPES, "max:{$limitKb}"]], [
             'file.required' => 'Choose a PDF or a photo to upload.',
-            'file.uploaded' => 'The file is larger than '.self::formatKb($limitKb).'. Upload a smaller scan or photo.',
+            'file.uploaded' => 'This file exceeds the maximum size of '.self::formatKb($limitKb).'. Choose a smaller file.',
             'file.mimetypes' => 'Upload a PDF or a photo (JPG, PNG or WebP).',
-            'file.max' => 'The file is larger than '.self::formatKb($limitKb).'. Upload a smaller scan or photo.',
+            'file.max' => 'This file exceeds the maximum size of '.self::formatKb($limitKb).'. Choose a smaller file.',
         ]);
 
         $file = $request->file('file');

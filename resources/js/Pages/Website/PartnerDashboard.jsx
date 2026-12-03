@@ -295,7 +295,7 @@ export default function PartnerDashboard({
                                     </h2>
                                     <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
                                         {registration.detailsDone
-                                            ? `${business.name}: ${businessStatus.label.toLowerCase()}. Enter a member's RAVU ID to see if their membership is active.`
+                                            ? `${business.name} · ${businessStatus.label}. Enter a member's RAVU ID to see if their membership is active.`
                                             : "Add your business details, TIN and licence, then upload your documents. RAVU reviews them before agreeing your member offers."}
                                     </p>
                                 </div>
