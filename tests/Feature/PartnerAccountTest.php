@@ -28,6 +28,19 @@ class PartnerAccountTest extends TestCase
             ->where('account.status', 'active'));
     }
 
+    public function test_signed_in_partners_opening_sign_in_or_sign_up_go_to_the_partner_dashboard(): void
+    {
+        $partner = User::create(['name' => 'Shop Owner', 'email' => 'merchant@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant']);
+        $this->actingAs($partner)->get('/login')->assertRedirect('/partner-dashboard');
+        $this->actingAs($partner)->get('/register')->assertRedirect('/partner-dashboard');
+
+        // Accounts without portal access still get the form, so they can sign in as someone else.
+        $rider = User::create(['name' => 'Rider', 'email' => 'rider@example.test', 'password' => 'SecurePassword123', 'role' => 'rider']);
+        $this->actingAs($rider)->get('/login')->assertOk();
+        $suspended = User::create(['name' => 'Closed Shop', 'email' => 'closed@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant', 'status' => 'suspended']);
+        $this->actingAs($suspended)->get('/register')->assertOk();
+    }
+
     public function test_suspended_merchants_and_other_app_roles_cannot_open_the_portal(): void
     {
         $this->get('/partner-dashboard')->assertRedirect('/login');
