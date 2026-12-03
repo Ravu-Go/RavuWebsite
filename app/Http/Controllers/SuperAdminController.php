@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerDocument;
+use App\Models\PartnerLicence;
+use App\Models\PartnerLicenceAccount;
 use App\Models\SiteContent;
 use App\Models\User;
 use App\Services\ActivityLogService;
@@ -145,13 +147,21 @@ class SuperAdminController extends Controller
     {
         $partners = User::query()->withPortalRole(['partner']);
 
+        // Businesses whose licence needs a person (manual review or on hold) are always listed, first.
+        $attention = PartnerLicence::all()->where('status', PartnerLicence::MANUAL_REVIEW)->pluck('business_id')
+            ->merge(PartnerLicenceAccount::all()->filter->isOnHold()->pluck('business_id'))->unique();
+        $attentionOwners = $attention->isEmpty() ? collect() : PartnerBusiness::whereIn('id', $attention->all())->pluck('owner_id');
+        $columns = ['id', 'name', 'email', 'phone', 'status', 'created_at'];
+        $recent = (clone $partners)->whereIn('id', $attentionOwners->all())->get($columns)
+            ->concat((clone $partners)->whereNotIn('id', $attentionOwners->all())->latest('created_at')->latest('id')->limit(12)->get($columns));
+
         return [
             'total' => (clone $partners)->count(),
             'active' => (clone $partners)->where('status', 'active')->whereNull('closed_at')->count(),
             'new_this_month' => (clone $partners)->where('created_at', '>=', now()->startOfMonth())->count(),
             'businesses_pending' => PartnerBusiness::whereIn('owner_id', (clone $partners)->select('id'))->where('status', 'pending')->count(),
-            'recent' => $this->withBusinesses((clone $partners)->latest('created_at')->latest('id')->limit(12)
-                ->get(['id', 'name', 'email', 'phone', 'status', 'created_at']))->all(),
+            'licences_to_review' => $attention->count(),
+            'recent' => $this->withBusinesses($recent)->all(),
         ];
     }
 
@@ -163,9 +173,11 @@ class SuperAdminController extends Controller
     {
         $businesses = PartnerBusiness::with('locations')->whereIn('owner_id', $users->pluck('id'))->orderBy('id')->get()->keyBy('owner_id');
         $documents = PartnerDocument::forBusinesses($businesses->pluck('id')->all())->get()->groupBy('business_id');
+        $checks = PartnerLicence::forBusinesses($businesses->pluck('id')->all())->get()->groupBy('business_id');
+        $accounts = PartnerLicenceAccount::whereIn('key', $businesses->pluck('id')->map(fn ($id) => PartnerLicenceAccount::KEY_PREFIX.$id)->all())->get()->keyBy('business_id');
         $types = config('partner.documents');
 
-        return $users->map(function (User $user) use ($businesses, $documents, $types) {
+        return $users->map(function (User $user) use ($businesses, $documents, $checks, $accounts, $types) {
             $business = $businesses->get($user->id);
             $all = $business ? $documents->get($business->id, collect()) : collect();
             $files = $all->whereNull('location_id')->keyBy('type');
@@ -179,6 +191,7 @@ class SuperAdminController extends Controller
                 'status' => $user->getAttributes()['status'] ?? 'active',
                 'created_at' => $user->created_at?->toIso8601String(),
                 'business' => $business ? [
+                    'id' => $business->id,
                     'name' => $business->name,
                     'category' => $business->business_category,
                     'status' => $business->status,
@@ -201,6 +214,17 @@ class SuperAdminController extends Controller
                         'url' => $branchFiles->has($location->id)
                             ? route('super-admin.partner-businesses.branches.licence.show', [$business->id, $location->id], false) : null,
                     ])->values(),
+                    // The automatic licence checks, for staff to follow up holds and manual reviews.
+                    'licence_account' => ($accounts->get($business->id) ?? PartnerLicenceAccount::forBusiness($business->id))->summary(),
+                    'licence_checks' => $checks->get($business->id, collect())->map(fn (PartnerLicence $licence) => [
+                        'id' => $licence->id,
+                        'label' => $licence->location_id
+                            ? 'Licence for '.($business->locations->firstWhere('id', $licence->location_id)?->label ?? 'a branch')
+                            : 'Business licence',
+                        'tin' => PartnerBusiness::formatTin($licence->location_id
+                            ? (($branch = $business->locations->firstWhere('id', $licence->location_id)) && ! $branch->uses_business_tin ? $branch->tin : $business->tin)
+                            : $business->tin),
+                    ] + $licence->summary(full: true))->sortBy('label')->values(),
                 ] : null,
             ];
         });

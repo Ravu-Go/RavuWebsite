@@ -6,6 +6,8 @@ use App\Models\ActivityLog;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
 use App\Models\PartnerDocument;
+use App\Models\PartnerLicence;
+use App\Services\LicenceVerification\LicenceVerifier;
 use App\Models\User;
 use App\Services\RavuApp\AppDatabase;
 use Illuminate\Http\JsonResponse;
@@ -176,6 +178,8 @@ class PartnerBusinessController extends Controller
                 $row['id'] ? $existing->get($row['id'])->fill($attributes)->save() : $business->locations()->create($attributes);
             }
             $staleDocuments->each->delete();
+            // Their licence checks go with them (no reminders for a licence that is gone).
+            PartnerLicence::whereIn('key', $staleDocuments->map(fn (PartnerDocument $document) => PartnerLicence::keyFor($business->id, $document->location_id))->all())->delete();
             $business->markChanged($user);
             $business->save();
         });
@@ -187,7 +191,7 @@ class PartnerBusinessController extends Controller
     }
 
     /** Upload (or replace) one registration document. */
-    public function upload(Request $request, string $type): RedirectResponse|JsonResponse
+    public function upload(Request $request, string $type, LicenceVerifier $verifier): RedirectResponse|JsonResponse
     {
         $types = config('partner.documents');
         abort_unless(isset($types[$type]), 404);
@@ -199,18 +203,19 @@ class PartnerBusinessController extends Controller
         $label = $types[$type]['label'];
         $document = $this->storeDocument($request, $business, PartnerDocument::keyFor($business->id, $type), ['type' => $type], $type);
         ActivityLog::record('partner', 'document_uploaded', ['business' => $business->name, 'type' => $type, 'filename' => $label], $user);
+        $licence = $type === 'business_licence' ? $verifier->queue($document) : null;
 
         // The portal uploads with a plain request so it can show its own message for any
         // server error (a web server's 413, for one); a form post still gets a redirect.
         if ($request->wantsJson()) {
-            return response()->json(['message' => "{$label} uploaded.", 'file' => $document->summary()]);
+            return response()->json(['message' => "{$label} uploaded.", 'file' => $document->summary(), 'licence_check' => $licence?->summary()]);
         }
 
         return back()->with('success', "{$label} uploaded.");
     }
 
     /** Upload (or replace) the business licence of a branch that has its own licence. */
-    public function uploadBranchLicence(Request $request, int $location): RedirectResponse|JsonResponse
+    public function uploadBranchLicence(Request $request, int $location, LicenceVerifier $verifier): RedirectResponse|JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
@@ -225,10 +230,11 @@ class PartnerBusinessController extends Controller
         $document = $this->storeDocument($request, $business, PartnerDocument::keyForBranch($business->id, $branch->id),
             ['type' => PartnerDocument::BRANCH_LICENCE, 'location_id' => $branch->id], "branch-{$branch->id}-licence");
         ActivityLog::record('partner', 'document_uploaded', ['business' => $business->name, 'type' => PartnerDocument::BRANCH_LICENCE, 'filename' => "Licence for {$branch->label}"], $user);
+        $licence = $verifier->queue($document);
 
         $message = "Licence for {$branch->label} uploaded.";
         if ($request->wantsJson()) {
-            return response()->json(['message' => $message, 'file' => $document->summary()]);
+            return response()->json(['message' => $message, 'file' => $document->summary(), 'licence_check' => $licence->summary()]);
         }
 
         return back()->with('success', $message);

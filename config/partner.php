@@ -24,6 +24,27 @@ return [
         'owner_id' => ['label' => "Owner's ID", 'hint' => 'NIDA ID or passport of the owner or a director.', 'required' => true],
     ],
 
+    /*
+    | Automatic business licence check. Each uploaded licence (the business's and each
+    | branch's own) is read with Tesseract OCR on this server, matched against the two
+    | Tanzanian licence layouts, and checked against the business's TIN, status and the
+    | licence dates. Nothing leaves the server.
+    */
+    'licence_verification' => [
+        'enabled' => (bool) env('PARTNER_LICENCE_VERIFICATION', true),
+        'tesseract' => env('TESSERACT_PATH', 'tesseract'),
+        'pdftoppm' => env('PDFTOPPM_PATH', 'pdftoppm'),
+        // Seconds one OCR run may take before the check is left for the next try.
+        'timeout' => (int) env('PARTNER_LICENCE_OCR_TIMEOUT', 60),
+        // Failed checks allowed; one more puts the account on hold for a person to review.
+        'max_failed_attempts' => 5,
+        // Licence dates are Tanzanian dates: "today" and the 08:00 reminder run use this zone.
+        'timezone' => 'Africa/Dar_es_Salaam',
+        'reminder_days' => [30, 14, 7],
+        // A licence runs one year; more than this many days either way is flagged for review.
+        'term_tolerance_days' => 31,
+    ],
+
     // Suggested when the RAVU app has no partner categories set up yet.
     'default_categories' => ['Insurance', 'Spare parts', 'Garage and repairs', 'Tyres and batteries', 'Fuel station', 'Lender'],
 ];

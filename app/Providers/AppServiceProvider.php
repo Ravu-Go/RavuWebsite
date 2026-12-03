@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Services\Membership\ApiMembershipRevenueSource;
 use App\Services\Membership\DatabaseMembershipRevenueSource;
 use App\Services\Membership\DemoMembershipRevenueSource;
+use App\Services\LicenceVerification\LicenceTextReader;
+use App\Services\LicenceVerification\TesseractLicenceReader;
 use App\Services\MembershipPlanService;
 use App\Services\RavuApp\AppDatabase;
 use App\Support\AuthActivitySubscriber;
@@ -24,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Business licence checks read licences with Tesseract on this server.
+        $this->app->bind(LicenceTextReader::class, TesseractLicenceReader::class);
+
         // Membership revenue: sample payments until the memberships API is connected,
         // generated for the plans in the admin catalogue (or the config fallback).
         $this->app->bind(AppDatabase::class, fn () => new AppDatabase((array) config('membership.database')));
