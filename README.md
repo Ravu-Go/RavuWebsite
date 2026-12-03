@@ -87,6 +87,39 @@ dashboard; full review (documents, benefits, decisions) happens at
 `/partner-management`, which `partner_reviewer` staff can also use without
 access to website content.
 
+## Business licence checks
+
+Every business licence a partner uploads (the business's and each branch's own) is checked
+automatically on the server (`App\Services\LicenceVerification`):
+
+1. **Hold gate:** an account `ON_HOLD` gets no automatic decision; a super admin reviews it.
+2. **Layout:** the page must match one of the two Tanzanian layouts: the digital
+   *BUSINESS LICENSE* or the paper *LESENI YA BIASHARA* (TFN 226). Otherwise
+   `AUTO_REJECTED_LAYOUT_MISMATCH`.
+3. **Business active:** not suspended or archived, owner account open (`REJECTED_INACTIVE_BUSINESS`).
+4. **Licence number and TIN:** number readable and equal to the one entered; TIN equal to
+   the business's (or the branch's own) TIN (`REJECTED_INVALID_LICENSE_NUMBER`, `REJECTED_TIN_MISMATCH`).
+5. **Dates:** expiry readable and not before today, Dar es Salaam time (`REJECTED_INVALID_DATE`,
+   `REJECTED_EXPIRED_LICENSE`). A term far from one year is flagged for staff, not rejected.
+
+Each failed check counts. The sixth (`max_failed_attempts` + 1) puts the account `ON_HOLD`;
+super admins release it under **Partners**. The paper form is filled in by hand, so when OCR
+cannot read its TIN or expiry it goes to a super admin, who types them in and verifies it.
+Reminders go out 30, 14 and 7 days before expiry; the day after expiry the licence is
+marked `EXPIRED`. Records live in `system_settings` (`website.partner.licence.*`,
+`website.partner.licence-account.*`).
+
+**Server setup (once):**
+
+- Install Tesseract with its orientation data and Poppler, e.g.
+  `apt-get install tesseract-ocr tesseract-ocr-osd poppler-utils`. Set `TESSERACT_PATH` /
+  `PDFTOPPM_PATH` if they are not on the `PATH`. Licences never leave the server.
+- Run the scheduler: cron `* * * * * php /path/to/artisan schedule:run`. It sends the 08:00
+  reminders (`partner:licence-reminders`) and retries checks that did not finish
+  (`partner:verify-licences`, every 10 minutes).
+- Checks run right after the upload response, in the web process, so no queue worker is needed.
+- `PARTNER_LICENCE_VERIFICATION=false` turns the checks off.
+
 ## Cloudflare Deployment (Workers + Pages)
 
 Production runs **Laravel as the origin** with Cloudflare in front:

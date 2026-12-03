@@ -3,6 +3,7 @@ import {
     Building2,
     CheckCircle2,
     CircleAlert,
+    Clock,
     Eye,
     FileText,
     Loader2,
@@ -10,11 +11,13 @@ import {
     MapPin,
     Plus,
     Save,
+    ShieldAlert,
+    ShieldCheck,
     Star,
     Trash2,
     Upload,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 export const card = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-6";
@@ -394,6 +397,8 @@ function DocumentsCard({ business, documents, locked, progress, limitKb, goToBra
                 </p>
             </div>
 
+            <LicenceHold />
+
             {!business ? (
                 <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center">
                     <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400">
@@ -451,7 +456,7 @@ function useDocumentUpload(url, limitKb, doneMessage) {
                 onUploadProgress: (p) => setProgress(p.total ? Math.round((p.loaded / p.total) * 100) : 0),
             });
             toast.success(data?.message || doneMessage);
-            router.reload({ only: ["business", "documents"] });
+            router.reload({ only: ["business", "documents", "licence_account"] });
         } catch (err) {
             setError(uploadError(err));
         } finally {
@@ -508,6 +513,7 @@ function DocumentRow({ doc, locked, limitKb }) {
                 </div>
             </div>
 
+            {doc.file && doc.licence_check && !uploading && <LicenceCheck check={doc.licence_check} />}
             {uploading && <UploadProgress progress={progress} label={doc.label} />}
             {error && <UploadError error={error} />}
 
@@ -566,7 +572,7 @@ export function BranchesPanel({ business, areas, documentLimitKb = 5120, goToBus
 /** The saved branches as form rows: empty strings for blanks, without the attached file. */
 const branchRows = (locations) =>
     locations?.length
-        ? locations.map(({ licence_file, ...l }) => ({ ...emptyBranch(), ...Object.fromEntries(Object.entries(l).map(([k, v]) => [k, v ?? ""])) }))
+        ? locations.map(({ licence_file, licence_check, ...l }) => ({ ...emptyBranch(), ...Object.fromEntries(Object.entries(l).map(([k, v]) => [k, v ?? ""])) }))
         : [emptyBranch(true)];
 
 function BranchesForm({ business, areas, limitKb }) {
@@ -848,6 +854,105 @@ function BranchLicence({ index: i, branch, saved, business, locked, limitKb, onC
 }
 
 /** The licence document of a branch with its own licence; it can be attached once that choice is saved. */
+const daysUntil = (isoDate) => Math.round((new Date(`${isoDate}T00:00:00`) - new Date(new Date().toDateString())) / 86400000);
+
+/**
+ * The automatic check of an uploaded licence. While it runs (a few seconds to a minute) the
+ * portal looks again every few seconds.
+ */
+function LicenceCheck({ check }) {
+    const account = usePage().props.licence_account;
+    const pending = check.status === "PENDING";
+
+    useEffect(() => {
+        if (!pending) return undefined;
+        let tries = 0;
+        const timer = setInterval(() => {
+            tries += 1;
+            if (tries > 24) clearInterval(timer);
+            router.reload({ only: ["business", "documents", "licence_account"] });
+        }, 5000);
+        return () => clearInterval(timer);
+    }, [pending]);
+
+    const expiresIn = check.expiry_date ? daysUntil(check.expiry_date) : null;
+    const view = {
+        PENDING: {
+            tone: "border-slate-200 bg-white text-slate-700",
+            icon: <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin text-[#00289a]" />,
+            title: "Checking the licence…",
+            text: "We read the licence and match it with your business. This takes up to a minute.",
+        },
+        VERIFIED:
+            expiresIn !== null && expiresIn <= 30
+                ? {
+                      tone: "border-amber-200 bg-amber-50 text-amber-900",
+                      icon: <ShieldAlert size={14} className="mt-0.5 shrink-0 text-amber-600" />,
+                      title: `Verified · expires ${expiresIn === 0 ? "today" : `in ${expiresIn} day${expiresIn === 1 ? "" : "s"}`}`,
+                      text: "Renew it and upload the new licence here.",
+                  }
+                : {
+                      tone: "border-emerald-200 bg-white text-emerald-900",
+                      icon: <ShieldCheck size={14} className="mt-0.5 shrink-0 text-emerald-600" />,
+                      title: `Verified${check.expiry_date ? ` · valid until ${formatDate(check.expiry_date)}` : ""}`,
+                      text: check.license_number ? `Licence ${check.license_number}` : null,
+                  },
+        REJECTED: {
+            tone: "border-rose-200 bg-rose-50 text-rose-900",
+            icon: <ShieldAlert size={14} className="mt-0.5 shrink-0 text-rose-600" />,
+            title: "Not accepted",
+            text: [
+                check.reason,
+                account && account.state !== "ON_HOLD" && check.reason_code !== "REJECTED_BY_REVIEWER"
+                    ? account.attempts_left === 1
+                        ? "One more failed check puts your account on hold."
+                        : `${account.attempts_left} more failed checks put your account on hold.`
+                    : null,
+            ]
+                .filter(Boolean)
+                .join(" "),
+        },
+        MANUAL_REVIEW: {
+            tone: "border-sky-200 bg-sky-50 text-sky-950",
+            icon: <Clock size={14} className="mt-0.5 shrink-0 text-sky-700" />,
+            title: "With a RAVU reviewer",
+            text: check.reason,
+        },
+        EXPIRED: {
+            tone: "border-rose-200 bg-rose-50 text-rose-900",
+            icon: <ShieldAlert size={14} className="mt-0.5 shrink-0 text-rose-600" />,
+            title: `Expired${check.expiry_date ? ` on ${formatDate(check.expiry_date)}` : ""}`,
+            text: "Upload your renewed licence.",
+        },
+    }[check.status];
+    if (!view) return null;
+
+    return (
+        <div className={`mt-3 flex items-start gap-2 rounded-lg border px-3 py-2 text-[11.5px] leading-relaxed ${view.tone}`} role="status">
+            {view.icon}
+            <p className="min-w-0">
+                <span className="font-bold">{view.title}</span>
+                {view.text && <span className="block opacity-90">{view.text}</span>}
+            </p>
+        </div>
+    );
+}
+
+/** Shown while too many failed checks have put the account on hold. */
+function LicenceHold() {
+    const account = usePage().props.licence_account;
+    if (account?.state !== "ON_HOLD") return null;
+
+    return (
+        <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs leading-relaxed text-rose-900">
+            <Lock size={15} className="mt-0.5 shrink-0 text-rose-600" />
+            <p>
+                <span className="font-bold">Licence checks on hold.</span> Your licence failed the automatic check too many times. A RAVU reviewer will look at it and contact you. You can still upload a corrected licence for them.
+            </p>
+        </div>
+    );
+}
+
 function BranchLicenceFile({ branch, saved, locked, limitKb }) {
     const input = useRef(null);
     const name = branch.label || saved?.label || "this location";
@@ -881,6 +986,7 @@ function BranchLicenceFile({ branch, saved, locked, limitKb }) {
                     </p>
                 </div>
             </div>
+            {file && saved.licence_check && !uploading && <LicenceCheck check={saved.licence_check} />}
             {uploading && <UploadProgress progress={progress} label={`licence for ${name}`} />}
             {error && <UploadError error={error} />}
             <div className="mt-3 flex flex-wrap gap-2">

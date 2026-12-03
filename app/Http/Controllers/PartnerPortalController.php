@@ -6,6 +6,8 @@ use App\Models\ActivityLog;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
 use App\Models\PartnerDocument;
+use App\Models\PartnerLicence;
+use App\Models\PartnerLicenceAccount;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\RavuApp\AppDatabase;
@@ -65,6 +67,7 @@ class PartnerPortalController extends Controller
         $files = $business ? PartnerDocument::forBusinesses([$business->id])->get() : collect();
         $documents = $files->whereNull('location_id')->keyBy('type');
         $branchLicences = $files->whereNotNull('location_id')->keyBy('location_id');
+        $checks = $business ? PartnerLicence::forBusinesses([$business->id])->get()->keyBy(fn (PartnerLicence $licence) => $licence->location_id ?: 'main') : collect();
 
         return [
             'business' => $business ? [
@@ -96,14 +99,17 @@ class PartnerPortalController extends Controller
                     'business_licence_expires_on' => $location->business_licence_expires_on?->format('Y-m-d'),
                     // A branch with its own licence attaches that licence too.
                     'licence_file' => $location->uses_business_licence ? null : $branchLicences->get($location->id)?->summary(),
+                    'licence_check' => $location->uses_business_licence ? null : $checks->get($location->id)?->summary(),
                 ])->values(),
             ] : null,
+            'licence_account' => $business ? PartnerLicenceAccount::forBusiness($business->id)->summary() : null,
             'documents' => collect(config('partner.documents'))->map(fn (array $type, string $key) => [
                 'type' => $key,
                 'label' => $type['label'],
                 'hint' => $type['hint'],
                 'required' => (bool) $type['required'],
                 'file' => $documents->get($key)?->summary(),
+                'licence_check' => $key === 'business_licence' ? $checks->get('main')?->summary() : null,
             ])->values(),
             'document_limit_kb' => PartnerBusinessController::uploadLimitKb(),
             'categories' => PartnerBusinessController::categoryOptions(),

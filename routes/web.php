@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MobileAppController;
 use App\Http\Controllers\PartnerBusinessController;
+use App\Http\Controllers\PartnerLicenceReviewController;
 use App\Http\Controllers\PartnerPortalController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\EnsurePartnerPortalUser;
@@ -113,6 +114,9 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
         Route::get('/activity/export', [SuperAdminController::class, 'exportActivity'])->name('activity.export');
         Route::get('/partner-businesses/{business}/documents/{type}', [PartnerBusinessController::class, 'showForAdmin'])->name('partner-businesses.documents.show');
         Route::get('/partner-businesses/{business}/branches/{location}/licence', [PartnerBusinessController::class, 'showBranchLicenceForAdmin'])->whereNumber('location')->name('partner-businesses.branches.licence.show');
+        Route::post('/partner-businesses/{business}/licences/{licence}/verify', [PartnerLicenceReviewController::class, 'verify'])->whereNumber('licence')->name('partner-businesses.licences.verify');
+        Route::post('/partner-businesses/{business}/licences/{licence}/reject', [PartnerLicenceReviewController::class, 'reject'])->whereNumber('licence')->name('partner-businesses.licences.reject');
+        Route::post('/partner-businesses/{business}/licence-hold/release', [PartnerLicenceReviewController::class, 'release'])->name('partner-businesses.licence-hold.release');
 
         Route::prefix('mobile')->name('mobile.')->controller(MobileAppController::class)->group(function () {
             Route::put('/versions', 'updateVersions')->name('versions');

@@ -956,6 +956,7 @@ function PartnerBusiness({ business }) {
                     ),
                 )}
             </div>
+            <LicenceChecks business={business} />
             {business.branch_licences?.length > 0 && (
                 <div className="mt-2.5 border-t border-slate-200/80 pt-2.5">
                     <p className="text-[11.5px] font-medium text-slate-500">
@@ -989,6 +990,136 @@ function PartnerBusiness({ business }) {
                 </div>
             )}
         </div>
+    );
+}
+
+const LICENCE_CHECK = {
+    PENDING: ["Checking", "bg-slate-100 text-slate-600"],
+    VERIFIED: ["Verified", "bg-emerald-50 text-emerald-700"],
+    REJECTED: ["Rejected", "bg-rose-50 text-rose-700"],
+    MANUAL_REVIEW: ["Needs review", "bg-amber-50 text-amber-800"],
+    EXPIRED: ["Expired", "bg-rose-50 text-rose-700"],
+};
+
+/**
+ * The automatic licence checks of one business: what was read, the outcome, and for a licence
+ * a person has to finish (handwritten paper licence, account on hold) a form to record it.
+ */
+function LicenceChecks({ business }) {
+    const account = business.licence_account;
+    const checks = business.licence_checks || [];
+    const [releasing, setReleasing] = useState(false);
+    if (!checks.length && account?.state !== "ON_HOLD") return null;
+
+    const release = () => {
+        if (!window.confirm(`Take ${business.name} off hold? Its failed-check count starts again and waiting licences are checked automatically.`)) return;
+        router.post(`/super-admin/partner-businesses/${business.id}/licence-hold/release`, {}, {
+            preserveScroll: true,
+            onStart: () => setReleasing(true),
+            onFinish: () => setReleasing(false),
+        });
+    };
+
+    return (
+        <div className="mt-2.5 space-y-2 border-t border-slate-200/80 pt-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[11.5px] font-medium text-slate-500">Licence check</p>
+                {account?.state === "ON_HOLD" ? (
+                    <>
+                        <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">On hold · {account.failed_retry_count} failed</span>
+                        <button
+                            type="button"
+                            onClick={release}
+                            disabled={releasing}
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11.5px] font-medium text-slate-700 hover:border-slate-300 hover:text-slate-950 disabled:opacity-60"
+                        >
+                            {releasing ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-3 w-3" />}
+                            Release hold
+                        </button>
+                    </>
+                ) : (
+                    account?.failed_retry_count > 0 && <span className="text-[11.5px] text-slate-500">{account.failed_retry_count} failed, {account.attempts_left} left before hold</span>
+                )}
+            </div>
+            {checks.map((check) => (
+                <LicenceCheckRow key={check.id} business={business} check={check} />
+            ))}
+        </div>
+    );
+}
+
+function LicenceCheckRow({ business, check }) {
+    const [label, tone] = LICENCE_CHECK[check.status] || [check.status, "bg-slate-100 text-slate-600"];
+    const read = [
+        check.license_number && `No. ${check.license_number}`,
+        check.license_tin && `TIN ${check.license_tin}${check.tin && check.license_tin !== check.tin ? ` (business: ${check.tin})` : ""}`,
+        check.expiry_date && `expires ${check.expiry_date}`,
+        check.layout && `${check.layout} layout`,
+    ].filter(Boolean);
+
+    return (
+        <div className="rounded-md border border-slate-200/80 bg-white px-2.5 py-2 text-[12px] text-slate-600">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="font-medium text-slate-800">{check.label}</span>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${tone}`}>{label}</span>
+                {check.version_number > 0 && <span className="text-[11px] text-slate-400">v{check.version_number}</span>}
+            </div>
+            {read.length > 0 && <p className="mt-1">{read.join(" · ")}</p>}
+            {check.reason && check.status !== "VERIFIED" && <p className="mt-1 text-slate-500">{check.reason}</p>}
+            {check.anomalies?.length > 0 && <p className="mt-1 text-amber-700">Check: {check.anomalies.join(" ")}</p>}
+            {check.last_error && check.status === "PENDING" && <p className="mt-1 text-rose-700">Reader error, will retry: {check.last_error}</p>}
+            {check.status === "MANUAL_REVIEW" && <LicenceReviewForm business={business} check={check} />}
+        </div>
+    );
+}
+
+function LicenceReviewForm({ business, check }) {
+    const form = useForm({
+        license_number: check.license_number || "",
+        license_tin: check.license_tin || "",
+        issue_date: check.issue_date || "",
+        expiry_date: check.expiry_date || "",
+    });
+    const base = `/super-admin/partner-businesses/${business.id}/licences/${check.id}`;
+    const input = "mt-0.5 w-full rounded-md border border-slate-200 px-2 py-1 text-[12px] text-slate-900 focus:border-[#00289a] focus:outline-none";
+    const reject = () => {
+        const note = window.prompt("Why can't this licence be accepted? The partner sees this note.", "");
+        if (note === null) return;
+        router.post(`${base}/reject`, { note }, { preserveScroll: true });
+    };
+
+    return (
+        <form
+            className="mt-2 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2 sm:grid-cols-4"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.post(`${base}/verify`, { preserveScroll: true });
+            }}
+        >
+            <p className="col-span-full text-[11.5px] text-slate-500">Open the licence, type what it shows, and verify. The same TIN and date checks apply.</p>
+            {[
+                ["license_number", "Licence number", "text"],
+                ["license_tin", "TIN on licence", "text"],
+                ["issue_date", "Issue date", "date"],
+                ["expiry_date", "Expiry date", "date"],
+            ].map(([field, text, type]) => (
+                <label key={field} className="block text-[11px] font-medium text-slate-500">
+                    {text}
+                    <input type={type} value={form.data[field]} onChange={(e) => form.setData(field, e.target.value)} className={input} />
+                    {form.errors[field] && <span className="mt-0.5 block text-rose-700">{form.errors[field]}</span>}
+                </label>
+            ))}
+            <div className="col-span-full flex flex-wrap gap-1.5">
+                <button type="submit" disabled={form.processing} className="inline-flex items-center gap-1 rounded-md bg-[#00289a] px-2.5 py-1 text-[11.5px] font-medium text-white hover:bg-[#001f78] disabled:opacity-60">
+                    {form.processing ? <Loader2 className="h-3 w-3 animate-spin" /> : <ShieldCheck className="h-3 w-3" />}
+                    Verify licence
+                </button>
+                <button type="button" onClick={reject} className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-medium text-rose-700 hover:border-rose-200">
+                    <X className="h-3 w-3" />
+                    Reject
+                </button>
+            </div>
+        </form>
     );
 }
 
@@ -1034,12 +1165,13 @@ function PartnersPanel({ summary }) {
                 title="Partner accounts"
                 description="A partner is a RAVU app account with the merchant role. Partners register their business and upload documents from their dashboard; review the business in the RAVU Admin console. Documents open here and each opening is logged."
             />
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {[
                     ["Accounts", summary?.total || 0],
                     ["Active", summary?.active || 0],
                     ["New this month", summary?.new_this_month || 0],
                     ["Businesses awaiting review", summary?.businesses_pending || 0],
+                    ["Licences needing a person", summary?.licences_to_review || 0],
                 ].map(([label, value]) => (
                     <div key={label} className="rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
                         <span className="text-[12px] font-medium text-slate-500">{label}</span>
@@ -1047,7 +1179,7 @@ function PartnersPanel({ summary }) {
                     </div>
                 ))}
             </div>
-            <Card title="Newest accounts" description="The 12 most recent partner sign-ups, with their business and documents.">
+            <Card title="Newest accounts" description="Partners whose licence needs a person first, then the 12 most recent sign-ups, with their business and documents.">
                 <PartnerList items={summary?.recent || []} detailed />
             </Card>
         </div>
@@ -1236,6 +1368,9 @@ function ContentWorkspace({ page, pages, draft, media, mediaMaxKb, onDirtyChange
 }
 
 /* ---------------------------- Media & history ----------------------------- */
+
+const inputClass =
+    "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.05)] placeholder:text-slate-400 focus:border-[#00289a] focus:outline-none focus:ring-4 focus:ring-[#00289a]/10";
 
 function Field({ label, error, hint, ...props }) {
     return (
