@@ -62,7 +62,9 @@ class PartnerPortalController extends Controller
     private function businessProps(User $user): array
     {
         $business = PartnerBusiness::ownedBy($user);
-        $documents = $business ? PartnerDocument::forBusinesses([$business->id])->get()->keyBy('type') : collect();
+        $files = $business ? PartnerDocument::forBusinesses([$business->id])->get() : collect();
+        $documents = $files->whereNull('location_id')->keyBy('type');
+        $branchLicences = $files->whereNotNull('location_id')->keyBy('location_id');
 
         return [
             'business' => $business ? [
@@ -81,6 +83,7 @@ class PartnerPortalController extends Controller
                 'locked' => $business->isLocked(),
                 'submitted_at' => $business->created_at?->toIso8601String(),
                 'locations' => $business->locations->map(fn (PartnerBusinessLocation $location) => [
+                    'id' => $location->id,
                     'label' => $location->label,
                     'address' => $location->address,
                     'area_code' => $location->area_code,
@@ -91,6 +94,8 @@ class PartnerPortalController extends Controller
                     'uses_business_licence' => $location->uses_business_licence,
                     'business_licence_number' => $location->business_licence_number,
                     'business_licence_expires_on' => $location->business_licence_expires_on?->format('Y-m-d'),
+                    // A branch with its own licence attaches that licence too.
+                    'licence_file' => $location->uses_business_licence ? null : $branchLicences->get($location->id)?->summary(),
                 ])->values(),
             ] : null,
             'documents' => collect(config('partner.documents'))->map(fn (array $type, string $key) => [

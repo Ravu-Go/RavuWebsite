@@ -161,13 +161,15 @@ class SuperAdminController extends Controller
      */
     private function withBusinesses(\Illuminate\Support\Collection $users): \Illuminate\Support\Collection
     {
-        $businesses = PartnerBusiness::whereIn('owner_id', $users->pluck('id'))->orderBy('id')->get()->keyBy('owner_id');
+        $businesses = PartnerBusiness::with('locations')->whereIn('owner_id', $users->pluck('id'))->orderBy('id')->get()->keyBy('owner_id');
         $documents = PartnerDocument::forBusinesses($businesses->pluck('id')->all())->get()->groupBy('business_id');
         $types = config('partner.documents');
 
         return $users->map(function (User $user) use ($businesses, $documents, $types) {
             $business = $businesses->get($user->id);
-            $files = $business ? $documents->get($business->id, collect())->keyBy('type') : collect();
+            $all = $business ? $documents->get($business->id, collect()) : collect();
+            $files = $all->whereNull('location_id')->keyBy('type');
+            $branchFiles = $all->whereNotNull('location_id')->keyBy('location_id');
 
             return [
                 'id' => $user->id,
@@ -189,6 +191,15 @@ class SuperAdminController extends Controller
                         'required' => (bool) $type['required'],
                         'uploaded_at' => $files->get($key)?->uploaded_at?->toIso8601String(),
                         'url' => $files->has($key) ? route('super-admin.partner-businesses.documents.show', [$business->id, $key], false) : null,
+                    ])->values(),
+                    'branches' => $business->locations->count(),
+                    // Branches with their own licence, each with its licence document.
+                    'branch_licences' => $business->locations->where('uses_business_licence', false)->map(fn ($location) => [
+                        'label' => $location->label,
+                        'licence' => $location->business_licence_number,
+                        'licence_expires_on' => $location->business_licence_expires_on?->format('Y-m-d'),
+                        'url' => $branchFiles->has($location->id)
+                            ? route('super-admin.partner-businesses.branches.licence.show', [$business->id, $location->id], false) : null,
                     ])->values(),
                 ] : null,
             ];

@@ -87,6 +87,8 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::put('/partner/business/branches', [PartnerBusinessController::class, 'saveLocations'])->middleware('throttle:20,1')->name('partner.business.branches');
     Route::post('/partner/business/documents/{type}', [PartnerBusinessController::class, 'upload'])->middleware('throttle:20,1')->name('partner.business.documents.upload');
     Route::get('/partner/business/documents/{type}', [PartnerBusinessController::class, 'show'])->name('partner.business.documents.show');
+    Route::post('/partner/business/branches/{location}/licence', [PartnerBusinessController::class, 'uploadBranchLicence'])->whereNumber('location')->middleware('throttle:20,1')->name('partner.business.branches.licence.upload');
+    Route::get('/partner/business/branches/{location}/licence', [PartnerBusinessController::class, 'showBranchLicence'])->whereNumber('location')->name('partner.business.branches.licence.show');
     Route::post('/partner/notifications/{notification}/read', [PartnerPortalController::class, 'markNotificationRead'])->name('partner.notifications.read');
 });
 
@@ -110,6 +112,7 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
         Route::get('/preview-exit', [SuperAdminController::class, 'stopPreview'])->name('preview.stop');
         Route::get('/activity/export', [SuperAdminController::class, 'exportActivity'])->name('activity.export');
         Route::get('/partner-businesses/{business}/documents/{type}', [PartnerBusinessController::class, 'showForAdmin'])->name('partner-businesses.documents.show');
+        Route::get('/partner-businesses/{business}/branches/{location}/licence', [PartnerBusinessController::class, 'showBranchLicenceForAdmin'])->whereNumber('location')->name('partner-businesses.branches.licence.show');
 
         Route::prefix('mobile')->name('mobile.')->controller(MobileAppController::class)->group(function () {
             Route::put('/versions', 'updateVersions')->name('versions');
