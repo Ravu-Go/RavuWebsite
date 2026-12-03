@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MobileAppController;
+use App\Http\Controllers\PartnerBusinessController;
 use App\Http\Controllers\PartnerPortalController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\EnsurePartnerPortalUser;
@@ -81,6 +82,11 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::get('/partner-portal', [PartnerPortalController::class, 'index'])->name('partner-portal');
     Route::patch('/partner/account', [PartnerPortalController::class, 'saveAccount'])->name('partner.account.update');
     Route::post('/partner/members/verify', [PartnerPortalController::class, 'verifyMember'])->middleware('throttle:30,1')->name('partner.members.verify');
+    // Business registration: details and branches in the RAVU app's shops tables, documents on the website.
+    Route::post('/partner/business', [PartnerBusinessController::class, 'save'])->middleware('throttle:20,1')->name('partner.business.save');
+    Route::put('/partner/business/branches', [PartnerBusinessController::class, 'saveLocations'])->middleware('throttle:20,1')->name('partner.business.branches');
+    Route::post('/partner/business/documents/{type}', [PartnerBusinessController::class, 'upload'])->middleware('throttle:20,1')->name('partner.business.documents.upload');
+    Route::get('/partner/business/documents/{type}', [PartnerBusinessController::class, 'show'])->name('partner.business.documents.show');
     Route::post('/partner/notifications/{notification}/read', [PartnerPortalController::class, 'markNotificationRead'])->name('partner.notifications.read');
 });
 
@@ -103,6 +109,7 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
         Route::get('/preview/{key}', [SuperAdminController::class, 'startPreview'])->whereIn('key', $contentKeys)->name('preview.start');
         Route::get('/preview-exit', [SuperAdminController::class, 'stopPreview'])->name('preview.stop');
         Route::get('/activity/export', [SuperAdminController::class, 'exportActivity'])->name('activity.export');
+        Route::get('/partner-businesses/{business}/documents/{type}', [PartnerBusinessController::class, 'showForAdmin'])->name('partner-businesses.documents.show');
 
         Route::prefix('mobile')->name('mobile.')->controller(MobileAppController::class)->group(function () {
             Route::put('/versions', 'updateVersions')->name('versions');

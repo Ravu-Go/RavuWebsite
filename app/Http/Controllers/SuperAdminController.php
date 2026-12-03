@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\PartnerBusiness;
+use App\Models\PartnerDocument;
 use App\Models\SiteContent;
 use App\Models\User;
 use App\Services\ActivityLogService;
@@ -147,16 +149,49 @@ class SuperAdminController extends Controller
             'total' => (clone $partners)->count(),
             'active' => (clone $partners)->where('status', 'active')->whereNull('closed_at')->count(),
             'new_this_month' => (clone $partners)->where('created_at', '>=', now()->startOfMonth())->count(),
-            'recent' => (clone $partners)->latest('created_at')->latest('id')->limit(12)
-                ->get(['id', 'name', 'email', 'phone', 'status', 'created_at'])
-                ->map(fn (User $user) => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'phone' => $user->phone,
-                    'status' => $user->getAttributes()['status'] ?? 'active',
-                    'created_at' => $user->created_at?->toIso8601String(),
-                ])->all(),
+            'businesses_pending' => PartnerBusiness::whereIn('owner_id', (clone $partners)->select('id'))->where('status', 'pending')->count(),
+            'recent' => $this->withBusinesses((clone $partners)->latest('created_at')->latest('id')->limit(12)
+                ->get(['id', 'name', 'email', 'phone', 'status', 'created_at']))->all(),
         ];
+    }
+
+    /**
+     * Each partner with the business they registered (the newest) and its documents, so
+     * staff can open the files the RAVU Admin console has no copy of.
+     */
+    private function withBusinesses(\Illuminate\Support\Collection $users): \Illuminate\Support\Collection
+    {
+        $businesses = PartnerBusiness::whereIn('owner_id', $users->pluck('id'))->orderBy('id')->get()->keyBy('owner_id');
+        $documents = PartnerDocument::forBusinesses($businesses->pluck('id')->all())->get()->groupBy('business_id');
+        $types = config('partner.documents');
+
+        return $users->map(function (User $user) use ($businesses, $documents, $types) {
+            $business = $businesses->get($user->id);
+            $files = $business ? $documents->get($business->id, collect())->keyBy('type') : collect();
+
+            return [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'status' => $user->getAttributes()['status'] ?? 'active',
+                'created_at' => $user->created_at?->toIso8601String(),
+                'business' => $business ? [
+                    'name' => $business->name,
+                    'category' => $business->business_category,
+                    'status' => $business->status,
+                    'tin' => PartnerBusiness::formatTin($business->tin),
+                    'licence' => $business->business_licence_number,
+                    'licence_expires_on' => $business->business_licence_expires_on?->format('Y-m-d'),
+                    'documents' => collect($types)->map(fn (array $type, string $key) => [
+                        'type' => $key,
+                        'label' => $type['label'],
+                        'required' => (bool) $type['required'],
+                        'uploaded_at' => $files->get($key)?->uploaded_at?->toIso8601String(),
+                        'url' => $files->has($key) ? route('super-admin.partner-businesses.documents.show', [$business->id, $key], false) : null,
+                    ])->values(),
+                ] : null,
+            ];
+        });
     }
 }

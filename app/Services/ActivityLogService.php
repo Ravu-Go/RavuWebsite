@@ -191,6 +191,7 @@ class ActivityLogService
             'primary_location_saved' => "{$partner} updated their business location",
             'benefit_proposal_saved' => "{$partner} updated their proposed member benefit",
             'document_uploaded' => "{$partner} uploaded ".($d['filename'] ?? 'a document'),
+            'member_checked' => "{$partner} checked member ".($d['code'] ?? '').' ('.$status($d['result'] ?? null).')',
             'document_reviewed' => "Document for {$partner} marked {$status($d['status'] ?? null)}",
             'benefit_reviewed' => "Member benefit for {$partner} marked {$status($d['status'] ?? null)}",
             // Website content
@@ -230,6 +231,7 @@ class ActivityLogService
             'application_viewed' => "Opened {$partner}'s application",
             'document_downloaded' => 'Downloaded '.($d['filename'] ?? 'a document').'',
             'activity_exported' => 'Exported the activity log',
+            'partner_document_opened' => 'Opened a partner document: '.Str::of($d['type'] ?? 'document')->replace('_', ' ').' of '.($d['business'] ?? 'a business'),
             'access_denied' => 'Blocked from '.($d['area'] ?? 'a restricted page').(isset($d['path']) ? " ({$d['path']})" : ''),
             'partner_contact_updated' => "{$partner} updated their contact details",
             // Member redemptions & payouts

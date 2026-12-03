@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\PartnerBusiness;
+use App\Models\PartnerBusinessLocation;
+use App\Models\PartnerDocument;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\RavuApp\AppDatabase;
@@ -51,7 +54,55 @@ class PartnerPortalController extends Controller
                 'checked_at' => $log->created_at?->toIso8601String(),
             ]),
             'checks_last_30_days' => $this->memberChecks($user)->where('created_at', '>=', now()->subDays(30))->count(),
+            ...$this->businessProps($user),
         ]);
+    }
+
+    /** The partner's business registration: details, branches, documents and the choices for the forms. */
+    private function businessProps(User $user): array
+    {
+        $business = PartnerBusiness::ownedBy($user);
+        $documents = $business ? PartnerDocument::forBusinesses([$business->id])->get()->keyBy('type') : collect();
+
+        return [
+            'business' => $business ? [
+                'name' => $business->name,
+                'business_category' => $business->business_category,
+                'description' => $business->description,
+                'phone' => $business->phone,
+                'address' => $business->address,
+                'area_code' => $business->area_code,
+                'tin' => PartnerBusiness::formatTin($business->tin),
+                'business_licence_number' => $business->business_licence_number,
+                'business_licence_expires_on' => $business->business_licence_expires_on?->format('Y-m-d'),
+                'status' => $business->status,
+                'review_reason' => $business->review_reason,
+                'reviewed_at' => $business->reviewed_at?->toIso8601String(),
+                'locked' => $business->isLocked(),
+                'submitted_at' => $business->created_at?->toIso8601String(),
+                'locations' => $business->locations->map(fn (PartnerBusinessLocation $location) => [
+                    'label' => $location->label,
+                    'address' => $location->address,
+                    'area_code' => $location->area_code,
+                    'phone' => $location->phone,
+                    'is_primary' => $location->is_primary,
+                    'uses_business_tin' => $location->uses_business_tin,
+                    'tin' => PartnerBusiness::formatTin($location->tin),
+                    'uses_business_licence' => $location->uses_business_licence,
+                    'business_licence_number' => $location->business_licence_number,
+                    'business_licence_expires_on' => $location->business_licence_expires_on?->format('Y-m-d'),
+                ])->values(),
+            ] : null,
+            'documents' => collect(config('partner.documents'))->map(fn (array $type, string $key) => [
+                'type' => $key,
+                'label' => $type['label'],
+                'hint' => $type['hint'],
+                'required' => (bool) $type['required'],
+                'file' => $documents->get($key)?->summary(),
+            ])->values(),
+            'categories' => PartnerBusinessController::categoryOptions(),
+            'areas' => PartnerBusinessController::areaOptions()->values(),
+        ];
     }
 
     private function memberChecks(User $user)

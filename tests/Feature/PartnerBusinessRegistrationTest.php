@@ -1,0 +1,205 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ActivityLog;
+use App\Models\PartnerBusiness;
+use App\Models\PartnerDocument;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+/**
+ * Partner business registration: the RAVU app's shop and shop_locations rows, plus documents
+ * kept privately on the website.
+ */
+class PartnerBusinessRegistrationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function details(array $overrides = []): array
+    {
+        return [
+            'name' => 'Juma Garage', 'business_category' => 'Garage and repairs', 'description' => 'Boda boda servicing',
+            'phone' => '0712 345 678', 'address' => 'Kawawa Road, Kinondoni', 'area_code' => 'Kinondoni',
+            'tin' => '123-456-789', 'business_licence_number' => 'BL-2026-0042',
+            'business_licence_expires_on' => now()->addYear()->format('Y-m-d'), 'consent_confirmed' => true,
+            ...$overrides,
+        ];
+    }
+
+    private function partner(array $attributes = []): \App\Models\User
+    {
+        return $this->makeUser(['role' => 'merchant', ...$attributes]);
+    }
+
+    public function test_a_partner_registers_their_business_with_the_apis_rules(): void
+    {
+        $partner = $this->partner();
+
+        $this->actingAs($partner)->post('/partner/business', $this->details([
+            'tin' => '12345', 'phone' => '12', 'business_licence_expires_on' => now()->subDay()->format('Y-m-d'), 'consent_confirmed' => false,
+        ]))->assertSessionHasErrors(['tin', 'phone', 'business_licence_expires_on', 'consent_confirmed']);
+        $this->assertSame(0, PartnerBusiness::count());
+
+        $this->actingAs($partner)->post('/partner/business', $this->details())->assertSessionHasNoErrors()->assertRedirect();
+
+        $business = PartnerBusiness::sole();
+        $this->assertSame($partner->id, $business->owner_id);
+        $this->assertSame('pending', $business->status);
+        $this->assertSame('123456789', $business->tin);
+        $this->assertSame('+255712345678', $business->phone);
+        $this->assertTrue($business->consent_confirmed);
+        $this->assertSame(1, $business->version);
+        // Like the API: a new business gets one primary location at its registered address.
+        $this->assertSame([['Main location', 'Kawawa Road, Kinondoni', true]], $business->locations->map(fn ($l) => [$l->label, $l->address, $l->is_primary])->all());
+
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn ($page) => $page
+            ->where('business.name', 'Juma Garage')
+            ->where('business.tin', '123-456-789')
+            ->where('business.status', 'pending')
+            ->where('documents.0.type', 'business_licence')
+            ->where('documents.0.file', null));
+    }
+
+    public function test_changing_a_reviewed_business_sends_it_back_for_review(): void
+    {
+        $partner = $this->partner();
+        $this->actingAs($partner)->post('/partner/business', $this->details());
+        $business = PartnerBusiness::sole();
+        $business->forceFill(['status' => 'approved', 'review_reason' => 'All documents checked', 'reviewed_at' => now()])->save();
+
+        $this->actingAs($partner)->post('/partner/business', $this->details())->assertSessionHas('success', 'No changes to save.');
+        $this->assertSame('approved', $business->fresh()->status);
+
+        $this->actingAs($partner)->post('/partner/business', $this->details(['address' => 'Morogoro Road']))->assertSessionHasNoErrors();
+        $business->refresh();
+        $this->assertSame('pending', $business->status);
+        $this->assertNull($business->review_reason);
+        $this->assertSame(2, $business->version);
+
+        $business->forceFill(['status' => 'suspended'])->save();
+        $this->actingAs($partner)->post('/partner/business', $this->details(['name' => 'New name']))->assertSessionHasErrors('business');
+        $this->assertSame('Juma Garage', $business->fresh()->name);
+    }
+
+    public function test_branches_share_the_business_tin_and_licence_unless_they_have_their_own(): void
+    {
+        $partner = $this->partner();
+        $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [['label' => 'Main', 'address' => 'A', 'area_code' => 'Ilala']]])
+            ->assertSessionHasErrors('business');
+        $this->actingAs($partner)->post('/partner/business', $this->details());
+
+        $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
+            ['label' => 'Kinondoni', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'uses_business_tin' => false, 'uses_business_licence' => true],
+        ]])->assertSessionHasErrors('locations.0.tin');
+        $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
+            ['label' => 'A', 'address' => 'A', 'area_code' => 'Ilala', 'is_primary' => true],
+            ['label' => 'B', 'address' => 'B', 'area_code' => 'Ilala', 'is_primary' => true],
+        ]])->assertSessionHasErrors('locations');
+
+        $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
+            ['label' => 'Kariakoo', 'address' => 'Msimbazi Street', 'area_code' => 'Ilala', 'phone' => '0754 111 222', 'is_primary' => false,
+                'uses_business_tin' => false, 'tin' => '987 654 321', 'uses_business_licence' => true, 'business_licence_number' => 'ignored'],
+            ['label' => 'Kinondoni', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'is_primary' => true, 'uses_business_tin' => true, 'uses_business_licence' => true],
+        ]])->assertSessionHasNoErrors();
+
+        $locations = PartnerBusiness::sole()->locations;
+        $this->assertSame(['Kinondoni', 'Kariakoo'], $locations->pluck('label')->all()); // primary first
+        $kariakoo = $locations->firstWhere('label', 'Kariakoo');
+        $this->assertSame('987654321', $kariakoo->tin);
+        $this->assertSame('+255754111222', $kariakoo->phone);
+        $this->assertNull($kariakoo->business_licence_number); // shares the business licence, so nothing stored twice
+        $this->assertNull($locations->firstWhere('label', 'Kinondoni')->tin);
+    }
+
+    public function test_documents_are_private_files_one_per_type(): void
+    {
+        Storage::fake('local');
+        $partner = $this->partner();
+        $pdf = fn (string $name = 'licence.pdf') => UploadedFile::fake()->create($name, 200, 'application/pdf');
+
+        $this->actingAs($partner)->post('/partner/business/documents/tin_certificate', ['file' => $pdf()])->assertSessionHasErrors('business');
+        $this->actingAs($partner)->post('/partner/business', $this->details());
+        $business = PartnerBusiness::sole();
+        $business->forceFill(['status' => 'approved'])->save();
+
+        $this->actingAs($partner)->post('/partner/business/documents/passport_photo', ['file' => $pdf()])->assertNotFound();
+        $this->actingAs($partner)->post('/partner/business/documents/tin_certificate', ['file' => UploadedFile::fake()->create('notes.txt', 5, 'text/plain')])
+            ->assertSessionHasErrors('file');
+        $this->actingAs($partner)->post('/partner/business/documents/tin_certificate', ['file' => UploadedFile::fake()->create('big.pdf', 6000, 'application/pdf')])
+            ->assertSessionHasErrors('file');
+
+        $this->actingAs($partner)->post('/partner/business/documents/tin_certificate', ['file' => $pdf('TIN cert.pdf')])->assertSessionHasNoErrors();
+        $first = PartnerDocument::sole();
+        $this->assertSame("website.partner.document.{$business->id}.tin_certificate", $first->getAttributes()['key']);
+        Storage::disk('local')->assertExists($first->path);
+        $this->assertSame('TIN cert.pdf', $first->original_name);
+        // A new document is new information for review.
+        $this->assertSame('pending', $business->fresh()->status);
+
+        // Uploading the same type again replaces the record and the file.
+        $this->actingAs($partner)->post('/partner/business/documents/tin_certificate', ['file' => $pdf('TIN cert v2.pdf')])->assertSessionHasNoErrors();
+        $second = PartnerDocument::sole();
+        Storage::disk('local')->assertMissing($first->path);
+        Storage::disk('local')->assertExists($second->path);
+
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn ($page) => $page
+            ->where('documents.1.type', 'tin_certificate')
+            ->where('documents.1.file.name', 'TIN cert v2.pdf')
+            ->missing('documents.1.file.path'));
+
+        $this->actingAs($partner)->get('/partner/business/documents/tin_certificate')->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf')->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->actingAs($partner)->get('/partner/business/documents/owner_id')->assertNotFound();
+
+        // Another partner only ever reaches their own business: they have none, so nothing.
+        $this->actingAs($this->partner())->get('/partner/business/documents/tin_certificate')->assertNotFound();
+        $this->actingAs($this->makeUser())->get('/partner/business/documents/tin_certificate')->assertForbidden();
+    }
+
+    public function test_super_admins_see_each_partners_business_and_open_its_documents(): void
+    {
+        Storage::fake('local');
+        $partner = $this->partner(['name' => 'Juma']);
+        $this->actingAs($partner)->post('/partner/business', $this->details());
+        $this->actingAs($partner)->post('/partner/business/documents/business_licence', ['file' => UploadedFile::fake()->image('licence.jpg')]);
+        $business = PartnerBusiness::sole();
+        $url = "/super-admin/partner-businesses/{$business->id}/documents/business_licence";
+
+        $this->actingAs($partner)->get($url)->assertForbidden();
+
+        $admin = $this->makeUser(['role' => 'super_admin', 'email' => 'admin@ravu.test']);
+        $this->actingAs($admin)->get('/super-admin?section=partners')->assertInertia(fn ($page) => $page
+            ->where('partnerSummary.businesses_pending', 1)
+            ->where('partnerSummary.recent.0.business.name', 'Juma Garage')
+            ->where('partnerSummary.recent.0.business.documents.0.url', $url)
+            ->where('partnerSummary.recent.0.business.documents.1.url', null));
+
+        $this->actingAs($admin)->get($url)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->assertTrue(ActivityLog::where('action', 'partner_document_opened')->exists());
+    }
+
+    public function test_active_operating_areas_and_categories_come_from_the_app(): void
+    {
+        $partner = $this->partner();
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn ($page) => $page
+            ->where('areas', [])
+            ->where('categories', config('partner.default_categories')));
+
+        DB::table('operating_areas')->insert([
+            ['code' => 'dar-kinondoni', 'name' => json_encode(['en' => 'Kinondoni', 'sw' => 'Kinondoni']), 'active' => true],
+            ['code' => 'dodoma', 'name' => json_encode(['en' => 'Dodoma']), 'active' => false],
+        ]);
+        DB::table('partner_categories')->insert(['name' => 'Fuel station']);
+
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn ($page) => $page
+            ->where('areas', [['code' => 'dar-kinondoni', 'name' => 'Kinondoni']])
+            ->where('categories', ['Fuel station']));
+        // Once the app has areas, a business must use one of them.
+        $this->actingAs($partner)->post('/partner/business', $this->details(['area_code' => 'Kinondoni']))->assertSessionHasErrors('area_code');
+        $this->actingAs($partner)->post('/partner/business', $this->details(['area_code' => 'dar-kinondoni']))->assertSessionHasNoErrors();
+    }
+}
