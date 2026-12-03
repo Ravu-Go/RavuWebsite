@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * A branch or station of a partner business (the RAVU app's "shop_locations").
- * Each one shares the business's TIN and licence unless it carries its own.
+ * Each one shares the business's TIN and licence unless it carries its own; a branch with its
+ * own licence also has its own licence document (see PartnerDocument::keyForBranch).
  */
 class PartnerBusinessLocation extends Model
 {

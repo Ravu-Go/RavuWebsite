@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\PartnerBusiness;
+use App\Models\PartnerBusinessLocation;
 use App\Models\PartnerDocument;
 use App\Models\User;
 use App\Services\RavuApp\AppDatabase;
@@ -112,6 +113,8 @@ class PartnerBusinessController extends Controller
 
         $data = $request->validate([
             'locations' => ['required', 'array', 'min:1', 'max:50'],
+            // A saved branch keeps its id, so whatever belongs to it (its licence document) stays with it.
+            'locations.*.id' => ['nullable', 'integer', 'distinct', Rule::in($business->locations->pluck('id')->all())],
             'locations.*.label' => ['required', 'string', 'max:120'],
             'locations.*.address' => ['required', 'string', 'max:255'],
             'locations.*.area_code' => $this->areaRules(),
@@ -136,6 +139,7 @@ class PartnerBusinessController extends Controller
             $sharesLicence = (bool) ($location['uses_business_licence'] ?? true);
 
             return [
+                'id' => isset($location['id']) ? (int) $location['id'] : null,
                 'label' => trim($location['label']), 'address' => trim($location['address']), 'area_code' => $location['area_code'],
                 'phone' => $location['phone'] ?? null, 'is_primary' => (bool) ($location['is_primary'] ?? false),
                 // Shared details are never stored twice: a sharing branch keeps its own fields empty.
@@ -152,13 +156,31 @@ class PartnerBusinessController extends Controller
             $rows->transform(fn ($row, $i) => $i === 0 ? ['is_primary' => true] + $row : $row);
         }
 
-        DB::transaction(function () use ($business, $rows, $user) {
-            $business->locations()->delete();
-            // The primary branch first, so the API's "one primary" index never sees two at once.
-            $business->locations()->createMany($rows->sortByDesc('is_primary')->values()->all());
+        $keptIds = $rows->pluck('id')->filter()->all();
+        $removed = $business->locations->pluck('id')->diff($keptIds)->values();
+        // A branch that now shares the business licence, or is removed, no longer has a licence document.
+        $staleDocuments = PartnerDocument::whereIn('key', $removed
+            ->merge($rows->filter(fn ($row) => $row['id'] && $row['uses_business_licence'])->pluck('id'))
+            ->map(fn ($id) => PartnerDocument::keyForBranch($business->id, (int) $id))->all())->get();
+
+        DB::transaction(function () use ($business, $rows, $removed, $staleDocuments, $user) {
+            // Clear the main flag first and save the main branch last, so the API's
+            // "one primary per business" index never sees two at once.
+            $business->locations()->update(['is_primary' => false]);
+            if ($removed->isNotEmpty()) {
+                $business->locations()->whereIn('id', $removed->all())->delete();
+            }
+            $existing = $business->locations()->get()->keyBy('id');
+            foreach ($rows->sortBy('is_primary') as $row) {
+                $attributes = collect($row)->except('id')->all();
+                $row['id'] ? $existing->get($row['id'])->fill($attributes)->save() : $business->locations()->create($attributes);
+            }
+            $staleDocuments->each->delete();
             $business->markChanged($user);
             $business->save();
         });
+        $disk = Storage::disk(config('partner.documents_disk'));
+        $staleDocuments->each(fn (PartnerDocument $document) => $document->path && $disk->delete($document->path));
         ActivityLog::record('partner', 'primary_location_saved', ['business' => $business->name, 'branches' => $rows->count()], $user);
 
         return back()->with('success', $rows->count() === 1 ? 'Branch saved.' : "{$rows->count()} branches saved.");
@@ -172,6 +194,77 @@ class PartnerBusinessController extends Controller
         /** @var User $user */
         $user = $request->user();
         $business = $this->business($user);
+        $this->validateFile($request);
+
+        $label = $types[$type]['label'];
+        $document = $this->storeDocument($request, $business, PartnerDocument::keyFor($business->id, $type), ['type' => $type], $type);
+        ActivityLog::record('partner', 'document_uploaded', ['business' => $business->name, 'type' => $type, 'filename' => $label], $user);
+
+        // The portal uploads with a plain request so it can show its own message for any
+        // server error (a web server's 413, for one); a form post still gets a redirect.
+        if ($request->wantsJson()) {
+            return response()->json(['message' => "{$label} uploaded.", 'file' => $document->summary()]);
+        }
+
+        return back()->with('success', "{$label} uploaded.");
+    }
+
+    /** Upload (or replace) the business licence of a branch that has its own licence. */
+    public function uploadBranchLicence(Request $request, int $location): RedirectResponse|JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $business = $this->business($user);
+        $branch = $business->locations->firstWhere('id', $location);
+        abort_unless($branch, 404);
+        if ($branch->uses_business_licence) {
+            throw ValidationException::withMessages(['file' => 'This branch uses the business licence. Choose “Own licence” for it and save, then attach its licence.']);
+        }
+        $this->validateFile($request);
+
+        $document = $this->storeDocument($request, $business, PartnerDocument::keyForBranch($business->id, $branch->id),
+            ['type' => PartnerDocument::BRANCH_LICENCE, 'location_id' => $branch->id], "branch-{$branch->id}-licence");
+        ActivityLog::record('partner', 'document_uploaded', ['business' => $business->name, 'type' => PartnerDocument::BRANCH_LICENCE, 'filename' => "Licence for {$branch->label}"], $user);
+
+        $message = "Licence for {$branch->label} uploaded.";
+        if ($request->wantsJson()) {
+            return response()->json(['message' => $message, 'file' => $document->summary()]);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    /** The partner opens the licence of one of their own branches. */
+    public function showBranchLicence(Request $request, int $location): StreamedResponse
+    {
+        $business = PartnerBusiness::ownedBy($request->user());
+        abort_unless($business, 404);
+        $branch = $business->locations->firstWhere('id', $location);
+        abort_unless($branch, 404);
+
+        return $this->streamBranchLicence($business, $branch);
+    }
+
+    /** A super admin opens a branch's licence; every access is logged. */
+    public function showBranchLicenceForAdmin(Request $request, PartnerBusiness $business, int $location): StreamedResponse
+    {
+        $branch = $business->locations->firstWhere('id', $location);
+        abort_unless($branch, 404);
+        $response = $this->streamBranchLicence($business, $branch);
+        ActivityLog::record('access', 'partner_document_opened', ['business' => $business->name, 'type' => PartnerDocument::BRANCH_LICENCE, 'branch' => $branch->label], $business);
+
+        return $response;
+    }
+
+    private function streamBranchLicence(PartnerBusiness $business, PartnerBusinessLocation $branch): StreamedResponse
+    {
+        $document = PartnerDocument::where('key', PartnerDocument::keyForBranch($business->id, $branch->id))->first();
+
+        return $this->streamDocument($document, "Business licence - {$branch->label}", $business->name);
+    }
+
+    private function validateFile(Request $request): void
+    {
         $limitKb = self::uploadLimitKb();
         $request->validate(['file' => ['required', 'file', self::FILE_TYPES, "max:{$limitKb}"]], [
             'file.required' => 'Choose a PDF or a photo to upload.',
@@ -179,26 +272,34 @@ class PartnerBusinessController extends Controller
             'file.mimetypes' => 'Upload a PDF or a photo (JPG, PNG or WebP).',
             'file.max' => 'This file exceeds the maximum size of '.self::formatKb($limitKb).'. Choose a smaller file.',
         ]);
+    }
 
+    /**
+     * Store the uploaded file privately and record it under $key, replacing any earlier file.
+     * A new document is new information for RAVU, so the business goes back for review.
+     */
+    private function storeDocument(Request $request, PartnerBusiness $business, string $key, array $attributes, string $fileStem): PartnerDocument
+    {
+        /** @var User $user */
+        $user = $request->user();
         $file = $request->file('file');
         $mime = $file->getMimeType();
         $disk = Storage::disk(config('partner.documents_disk'));
-        $path = $disk->putFileAs("partner-documents/{$business->id}", $file, $type.'-'.Str::lower((string) Str::ulid()).'.'.(self::EXTENSIONS[$mime] ?? 'pdf'));
+        $path = $disk->putFileAs("partner-documents/{$business->id}", $file, $fileStem.'-'.Str::lower((string) Str::ulid()).'.'.(self::EXTENSIONS[$mime] ?? 'pdf'));
         if (! $path) {
             throw ValidationException::withMessages(['file' => 'The file could not be saved. Please try again.']);
         }
 
-        $document = PartnerDocument::firstOrNew(['key' => PartnerDocument::keyFor($business->id, $type)]);
+        $document = PartnerDocument::firstOrNew(['key' => $key]);
         $previous = $document->exists ? $document->path : null;
         try {
-            DB::transaction(function () use ($document, $business, $type, $file, $path, $mime, $user) {
+            DB::transaction(function () use ($document, $business, $attributes, $file, $path, $mime, $user) {
                 $document->fill([
-                    'business_id' => $business->id, 'type' => $type, 'path' => $path, 'mime' => $mime,
+                    'business_id' => $business->id, ...$attributes, 'path' => $path, 'mime' => $mime,
                     'original_name' => Str::limit($file->getClientOriginalName(), 150, ''),
                     'size' => $file->getSize(), 'sha256' => hash_file('sha256', $file->getRealPath()),
                     'uploaded_by' => $user->id, 'uploaded_at' => now(),
                 ])->save();
-                // A new document is new information for RAVU's review.
                 $business->markChanged($user);
                 $business->save();
             });
@@ -210,16 +311,7 @@ class PartnerBusinessController extends Controller
             $disk->delete($previous);
         }
 
-        $label = $types[$type]['label'];
-        ActivityLog::record('partner', 'document_uploaded', ['business' => $business->name, 'type' => $type, 'filename' => $label], $user);
-
-        // The portal uploads with a plain request so it can show its own message for any
-        // server error (a web server's 413, for one); a form post still gets a redirect.
-        if ($request->wantsJson()) {
-            return response()->json(['message' => "{$label} uploaded.", 'file' => $document->summary()]);
-        }
-
-        return back()->with('success', "{$label} uploaded.");
+        return $document;
     }
 
     /**
@@ -263,10 +355,16 @@ class PartnerBusinessController extends Controller
         $label = config("partner.documents.{$type}.label");
         abort_unless($label, 404);
         $document = PartnerDocument::where('key', PartnerDocument::keyFor($business->id, $type))->first();
+
+        return $this->streamDocument($document, $label, $business->name);
+    }
+
+    private function streamDocument(?PartnerDocument $document, string $label, string $businessName): StreamedResponse
+    {
         $disk = Storage::disk(config('partner.documents_disk'));
         abort_unless($document && $document->path && $disk->exists($document->path), 404);
 
-        return $disk->response($document->path, $document->downloadName($label, $business->name), [
+        return $disk->response($document->path, $document->downloadName($label, $businessName), [
             'Content-Type' => $document->mime,
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => "default-src 'none'; img-src 'self'; object-src 'self'; sandbox",

@@ -115,6 +115,88 @@ class PartnerBusinessRegistrationTest extends TestCase
         $this->assertNull($locations->firstWhere('label', 'Kinondoni')->tin);
     }
 
+    public function test_branches_keep_their_ids_when_saved_again(): void
+    {
+        $partner = $this->partner();
+        $this->actingAs($partner)->post('/partner/business', $this->details());
+        $main = PartnerBusiness::sole()->locations->sole();
+
+        $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
+            ['id' => $main->id, 'label' => 'Kinondoni', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'is_primary' => false],
+            ['label' => 'Kariakoo', 'address' => 'Msimbazi Street', 'area_code' => 'Ilala', 'is_primary' => true],
+        ]])->assertSessionHasNoErrors();
+
+        $locations = PartnerBusiness::sole()->locations;
+        $this->assertSame(['Kariakoo', 'Kinondoni'], $locations->pluck('label')->all());
+        $this->assertSame($main->id, $locations->firstWhere('label', 'Kinondoni')->id); // updated in place
+        $this->assertFalse($locations->firstWhere('label', 'Kinondoni')->is_primary);
+
+        // A branch left out is removed; an id from another business is refused.
+        $kariakoo = $locations->firstWhere('label', 'Kariakoo');
+        $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
+            ['id' => $kariakoo->id, 'label' => 'Kariakoo', 'address' => 'Msimbazi Street', 'area_code' => 'Ilala', 'is_primary' => true],
+        ]])->assertSessionHasNoErrors();
+        $this->assertSame([$kariakoo->id], PartnerBusiness::sole()->locations->pluck('id')->all());
+        $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
+            ['id' => 999, 'label' => 'X', 'address' => 'X', 'area_code' => 'Ilala'],
+        ]])->assertSessionHasErrors('locations.0.id');
+    }
+
+    public function test_a_branch_with_its_own_licence_attaches_that_licence(): void
+    {
+        Storage::fake('local');
+        $partner = $this->partner(['name' => 'Juma']);
+        $this->actingAs($partner)->post('/partner/business', $this->details());
+        $main = PartnerBusiness::sole()->locations->sole();
+        $branch = fn (array $overrides = []) => ['label' => 'Mlimani', 'address' => 'Sam Nujoma Road', 'area_code' => 'Kinondoni', 'uses_business_licence' => false,
+            'business_licence_number' => 'BL-2026-0099', 'business_licence_expires_on' => now()->addYear()->format('Y-m-d'), ...$overrides];
+
+        $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
+            ['id' => $main->id, 'label' => 'Main', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'is_primary' => true],
+            $branch(),
+        ]])->assertSessionHasNoErrors();
+        $mlimani = PartnerBusiness::sole()->locations->firstWhere('label', 'Mlimani');
+
+        // Only a branch with its own licence takes a licence document, and only the owner's.
+        $this->actingAs($partner)->postJson("/partner/business/branches/{$main->id}/licence", ['file' => UploadedFile::fake()->create('l.pdf', 50, 'application/pdf')])
+            ->assertStatus(422)->assertJsonValidationErrors('file');
+        $this->actingAs($this->partner())->postJson("/partner/business/branches/{$mlimani->id}/licence", ['file' => UploadedFile::fake()->create('l.pdf', 50, 'application/pdf')])
+            ->assertStatus(422)->assertJsonValidationErrors('business');
+
+        $this->actingAs($partner)->postJson("/partner/business/branches/{$mlimani->id}/licence", ['file' => UploadedFile::fake()->create('Mlimani licence.pdf', 80, 'application/pdf')])
+            ->assertOk()->assertJsonPath('message', 'Licence for Mlimani uploaded.');
+        $document = PartnerDocument::where('key', PartnerDocument::keyForBranch($mlimani->business->id, $mlimani->id))->sole();
+        $this->assertSame(PartnerDocument::BRANCH_LICENCE, $document->type);
+        $this->assertSame($mlimani->id, $document->location_id);
+        Storage::disk('local')->assertExists($document->path);
+
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn ($page) => $page
+            ->where('business.locations.1.label', 'Mlimani')
+            ->where('business.locations.1.licence_file.name', 'Mlimani licence.pdf')
+            ->where('business.locations.0.licence_file', null)
+            ->where('documents.0.file', null)); // the business licence itself is still not uploaded
+        $this->actingAs($partner)->get("/partner/business/branches/{$mlimani->id}/licence")->assertOk()->assertHeader('Content-Type', 'application/pdf');
+
+        $admin = $this->makeUser(['role' => 'super_admin', 'email' => 'admin@ravu.test']);
+        $url = "/super-admin/partner-businesses/{$mlimani->business->id}/branches/{$mlimani->id}/licence";
+        $this->actingAs($admin)->get('/super-admin?section=partners')->assertInertia(fn ($page) => $page
+            // recent.0 is the other partner made above (newest first); Juma is next.
+            ->where('partnerSummary.recent.1.business.branches', 2)
+            ->where('partnerSummary.recent.1.business.branch_licences.0.label', 'Mlimani')
+            ->where('partnerSummary.recent.1.business.branch_licences.0.url', $url));
+        $this->actingAs($admin)->get($url)->assertOk();
+        $this->actingAs($partner)->get($url)->assertForbidden();
+
+        // Saving the branch with the business licence again drops its own licence and file.
+        $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
+            ['id' => $main->id, 'label' => 'Main', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'is_primary' => true],
+            $branch(['id' => $mlimani->id, 'uses_business_licence' => true]),
+        ]])->assertSessionHasNoErrors();
+        $this->assertSame(0, PartnerDocument::count());
+        Storage::disk('local')->assertMissing($document->path);
+        $this->assertNull($mlimani->fresh()->business_licence_number);
+    }
+
     public function test_documents_are_private_files_one_per_type(): void
     {
         Storage::fake('local');

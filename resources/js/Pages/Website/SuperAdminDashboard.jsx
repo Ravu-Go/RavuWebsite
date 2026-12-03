@@ -956,6 +956,38 @@ function PartnerBusiness({ business }) {
                     ),
                 )}
             </div>
+            {business.branch_licences?.length > 0 && (
+                <div className="mt-2.5 border-t border-slate-200/80 pt-2.5">
+                    <p className="text-[11.5px] font-medium text-slate-500">
+                        {business.branch_licences.length} of {business.branches} locations have their own licence
+                    </p>
+                    <ul className="mt-1.5 space-y-1">
+                        {business.branch_licences.map((branch) => (
+                            <li key={branch.label} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-slate-600">
+                                <span className="font-medium text-slate-800">{branch.label}</span>
+                                <span>
+                                    Licence {branch.licence}
+                                    {branch.licence_expires_on ? ` (expires ${branch.licence_expires_on})` : ""}
+                                </span>
+                                {branch.url ? (
+                                    <a
+                                        href={branch.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11.5px] font-medium text-slate-700 hover:border-slate-300 hover:text-slate-950"
+                                    >
+                                        <FileText className="h-3.5 w-3.5 text-slate-400" />
+                                        Licence
+                                        <ExternalLink className="h-3 w-3 text-slate-400" />
+                                    </a>
+                                ) : (
+                                    <span className="rounded-md border border-dashed border-slate-200 px-2 py-0.5 text-[11.5px] text-slate-400">Licence: missing</span>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
         </div>
     );
 }
