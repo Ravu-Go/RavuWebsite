@@ -149,12 +149,13 @@ class SiteContentTest extends TestCase
         $reviewer = $this->makeUser(['role' => 'rider', 'email_verified_at' => now()]);
         $partner = $this->makeUser(['role' => 'merchant', 'email_verified_at' => now()]);
 
-        foreach ([$reviewer, $partner] as $user) {
-            $this->actingAs($user)->get('/super-admin')->assertForbidden();
-            $this->actingAs($user)->put('/super-admin/content/home', ['content' => $this->homeWith('X')])->assertForbidden();
-            $this->actingAs($user)->post('/super-admin/content/home/publish')->assertForbidden();
-            $this->actingAs($user)->get('/super-admin/preview/home')->assertForbidden();
-        }
+        $this->actingAs($partner)->get('/super-admin')->assertForbidden();
+        $this->actingAs($partner)->put('/super-admin/content/home', ['content' => $this->homeWith('X')])->assertForbidden();
+        $this->actingAs($partner)->post('/super-admin/content/home/publish')->assertForbidden();
+        $this->actingAs($partner)->get('/super-admin/preview/home')->assertForbidden();
+
+        // An account with no portal role at all is signed out before it reaches anything.
+        $this->actingAs($reviewer)->put('/super-admin/content/home', ['content' => $this->homeWith('X')])->assertRedirect('/login?signed_out=role_changed');
         auth()->logout();
         $this->put('/super-admin/content/home', ['content' => $this->homeWith('X')])->assertRedirect('/login');
 

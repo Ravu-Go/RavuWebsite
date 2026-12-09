@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Models\ActivityLog;
+use App\Models\User;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
+
+/**
+ * Ends a signed-in visitor's sessions as soon as the RAVU app takes their access away.
+ *
+ * The RAVU app ends access by revoking the account's app tokens when staff suspend or close
+ * an account, change its role, or its password changes. The website never sees those tokens,
+ * so it reads the same changes from the shared users table on every request: the account's
+ * status, its role, and its password. When one of them no longer allows this session, every
+ * website session of the account is deleted (not only this one) and the visitor is sent to
+ * the sign-in page with the reason.
+ *
+ * The account row is never written to here: the app owns it, and a write would move its
+ * version number under the admin console.
+ */
+class EndRevokedSessions
+{
+    /** Session key for a fingerprint of the password the session was signed in with. */
+    public const PASSWORD_KEY = 'portal_password_fingerprint';
+
+    public const MESSAGES = [
+        'suspended' => 'Your RAVU account has been suspended, so you were signed out. Contact RAVU support if you think this is a mistake.',
+        'closed' => 'This RAVU account has been closed, so you were signed out.',
+        'inactive' => 'This RAVU account can no longer sign in, so you were signed out. Contact RAVU support.',
+        'role_changed' => 'This account no longer has access to the RAVU portals, so you were signed out.',
+        'password_changed' => 'Your password was changed, so you were signed out here. Sign in with your new password.',
+    ];
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        $user = $request->user();
+
+        if ($user instanceof User && ($reason = $this->revokedReason($request, $user))) {
+            return $this->end($request, $user, $reason);
+        }
+
+        $response = $next($request);
+
+        // Remember the password this session runs on (after the request, so a password
+        // changed by this very request keeps this session and ends the others).
+        if (($current = $request->user()) instanceof User && $request->hasSession()) {
+            $request->session()->put(self::PASSWORD_KEY, self::fingerprint($current));
+        }
+
+        return $response;
+    }
+
+    private function revokedReason(Request $request, User $user): ?string
+    {
+        $status = $user->getAttributes()['status'] ?? null;
+
+        if (($user->getAttributes()['closed_at'] ?? null) !== null || $status === 'closed') {
+            return 'closed';
+        }
+        if ($status === 'suspended') {
+            return 'suspended';
+        }
+        if (! $user->isActiveAccount()) {
+            return 'inactive';
+        }
+        if (! in_array($user->portalRole(), ['partner', 'super_admin'], true)) {
+            return 'role_changed';
+        }
+
+        $signedInWith = $request->hasSession() ? $request->session()->get(self::PASSWORD_KEY) : null;
+        if ($signedInWith !== null && ! hash_equals($signedInWith, self::fingerprint($user))) {
+            return 'password_changed';
+        }
+
+        return null;
+    }
+
+    private function end(Request $request, User $user, string $reason): Response
+    {
+        try {
+            ActivityLog::record('auth', 'session_ended', ['reason' => $reason, 'email' => $user->email], user: $user);
+        } catch (Throwable $e) {
+            report($e);
+        }
+
+        // A lost account ends every session at once. A changed password ends this one; the
+        // account's other sessions each see the change on their next request.
+        if ($reason !== 'password_changed') {
+            $this->deleteSessions($user);
+        }
+
+        // Signs this browser out and forgets its remember-me cookie without saving the account.
+        Auth::guard('web')->logoutCurrentDevice();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        $message = self::MESSAGES[$reason];
+
+        if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+            return response()->json(['message' => $message], 401);
+        }
+
+        return redirect('/login?signed_out='.$reason)->withErrors(['email' => $message]);
+    }
+
+    /** Every website session of the account, from the session store the website uses. */
+    private function deleteSessions(User $user): void
+    {
+        if (config('session.driver') !== 'database') {
+            return;
+        }
+
+        try {
+            DB::connection(config('session.connection'))
+                ->table(config('session.table', 'sessions'))
+                ->where('user_id', $user->getAuthIdentifier())
+                ->delete();
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    /** A fingerprint of the stored password hash: changes whenever the password does. */
+    public static function fingerprint(User $user): string
+    {
+        return hash_hmac('sha256', (string) $user->getAuthPassword(), (string) config('app.key'));
+    }
+}

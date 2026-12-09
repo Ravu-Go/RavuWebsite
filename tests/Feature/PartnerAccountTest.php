@@ -35,11 +35,97 @@ class PartnerAccountTest extends TestCase
         $this->actingAs($partner)->get('/login')->assertRedirect('/partner-dashboard');
         $this->actingAs($partner)->get('/register')->assertRedirect('/partner-dashboard');
 
-        // Accounts without portal access still get the form, so they can sign in as someone else.
+        // An account without portal access is signed out and gets the form, to sign in as someone else.
         $rider = User::create(['name' => 'Rider', 'email' => 'rider@example.test', 'password' => 'SecurePassword123', 'role' => 'rider']);
-        $this->actingAs($rider)->get('/login')->assertOk();
+        $this->actingAs($rider)->get('/login')->assertRedirect('/login?signed_out=role_changed');
+        $this->get('/login?signed_out=role_changed')->assertOk();
         $suspended = User::create(['name' => 'Closed Shop', 'email' => 'closed@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant', 'status' => 'suspended']);
-        $this->actingAs($suspended)->get('/register')->assertOk();
+        $this->actingAs($suspended)->get('/register')->assertRedirect('/login?signed_out=suspended');
+    }
+
+    // ------------------------------------------------------------------
+    // Sessions end when the RAVU app takes access away
+    // ------------------------------------------------------------------
+
+    /** Another website session of the same account, as the database session store keeps it. */
+    private function otherSession(User $user): void
+    {
+        DB::table('sessions')->insert(['id' => 'other-device-'.$user->id, 'user_id' => $user->id, 'ip_address' => '10.0.0.9', 'user_agent' => 'Phone', 'payload' => base64_encode(serialize([])), 'last_activity' => time()]);
+    }
+
+    public function test_a_partner_suspended_in_the_admin_console_is_signed_out_everywhere(): void
+    {
+        config(['session.driver' => 'database']);
+        $partner = $this->makeUser(['role' => 'merchant']);
+        $bystander = $this->makeUser(['role' => 'merchant']);
+        $this->otherSession($partner);
+        $this->otherSession($bystander);
+
+        $this->actingAs($partner)->get('/partner-dashboard')->assertOk();
+
+        // The admin console suspends the account (it writes the shared users table).
+        DB::table('users')->where('id', $partner->id)->update(['status' => 'suspended']);
+        $partner->refresh(); // each request loads the account afresh
+
+        $this->get('/partner-dashboard')
+            ->assertRedirect('/login?signed_out=suspended')
+            ->assertSessionHasErrors(['email' => \App\Http\Middleware\EndRevokedSessions::MESSAGES['suspended']]);
+        $this->assertGuest();
+        $this->assertDatabaseMissing('sessions', ['user_id' => $partner->id]);
+        $this->assertDatabaseHas('sessions', ['user_id' => $bystander->id]);
+        $this->assertSame('suspended', \App\Models\ActivityLog::firstWhere('action', 'session_ended')?->details['reason'] ?? null);
+
+        // The reason still shows if the flashed message was lost with the session.
+        $this->get('/login?signed_out=suspended')->assertInertia(fn ($page) => $page
+            ->where('notice', \App\Http\Middleware\EndRevokedSessions::MESSAGES['suspended']));
+        // The account row itself is left as the app wrote it.
+        $this->assertSame(1, (int) DB::table('users')->where('id', $partner->id)->value('version'));
+    }
+
+    public function test_closed_accounts_and_role_changes_end_the_session_too(): void
+    {
+        $closed = $this->makeUser(['role' => 'merchant']);
+        $this->actingAs($closed)->get('/partner-dashboard')->assertOk();
+        DB::table('users')->where('id', $closed->id)->update(['status' => 'closed', 'closed_at' => now()]);
+        $closed->refresh(); // each request loads the account afresh
+        $this->get('/partner-dashboard')->assertRedirect('/login?signed_out=closed');
+        $this->assertGuest();
+
+        $demoted = $this->makeUser(['role' => 'merchant']);
+        $this->actingAs($demoted)->get('/partner-dashboard')->assertOk();
+        DB::table('users')->where('id', $demoted->id)->update(['role' => 'rider']);
+        $demoted->refresh(); // each request loads the account afresh
+        $this->getJson('/partner-dashboard')->assertUnauthorized()
+            ->assertJson(['message' => \App\Http\Middleware\EndRevokedSessions::MESSAGES['role_changed']]);
+        $this->assertGuest();
+    }
+
+    public function test_a_password_changed_elsewhere_ends_this_session(): void
+    {
+        $partner = $this->makeUser(['role' => 'merchant']);
+        $this->actingAs($partner)->get('/partner-dashboard')->assertOk();
+
+        // Reset in the RAVU app, or on another device.
+        DB::table('users')->where('id', $partner->id)->update(['password' => \Illuminate\Support\Facades\Hash::make('A-new-password-2026')]);
+        $partner->refresh(); // each request loads the account afresh
+
+        $this->get('/partner-dashboard')->assertRedirect('/login?signed_out=password_changed');
+        $this->assertGuest();
+    }
+
+    public function test_changing_your_own_password_keeps_you_signed_in(): void
+    {
+        $admin = $this->makeUser(['role' => 'administrator', 'password' => 'OldPassword123']);
+        $this->actingAs($admin)->get('/super-admin')->assertOk();
+
+        $this->put('/super-admin/account/password', [
+            'current_password' => 'OldPassword123',
+            'password' => 'BrandNewPassword2026',
+            'password_confirmation' => 'BrandNewPassword2026',
+        ])->assertSessionHasNoErrors();
+
+        $this->get('/super-admin')->assertOk();
+        $this->assertAuthenticatedAs($admin);
     }
 
     public function test_partners_check_a_member_number_and_see_only_what_the_counter_needs(): void
@@ -80,7 +166,7 @@ class PartnerAccountTest extends TestCase
         // Only signed-in, active partners can check members.
         auth()->logout();
         $this->postJson('/partner/members/verify', ['code' => "RAVU-{$rider->id}"])->assertUnauthorized();
-        $this->actingAs($rider)->postJson('/partner/members/verify', ['code' => "RAVU-{$rider->id}"])->assertForbidden();
+        $this->actingAs($rider)->postJson('/partner/members/verify', ['code' => "RAVU-{$rider->id}"])->assertUnauthorized();
     }
 
     public function test_suspended_merchants_and_other_app_roles_cannot_open_the_portal(): void
@@ -88,10 +174,12 @@ class PartnerAccountTest extends TestCase
         $this->get('/partner-dashboard')->assertRedirect('/login');
 
         $rider = User::create(['name' => 'Rider', 'email' => 'rider@example.test', 'password' => 'SecurePassword123', 'role' => 'rider']);
-        $this->actingAs($rider)->get('/partner-dashboard')->assertForbidden();
+        $this->actingAs($rider)->get('/partner-dashboard')->assertRedirect('/login?signed_out=role_changed');
+        $this->assertGuest();
 
         $suspended = User::create(['name' => 'Closed Shop', 'email' => 'closed@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant', 'status' => 'suspended']);
-        $this->actingAs($suspended)->get('/partner-dashboard')->assertForbidden();
+        $this->actingAs($suspended)->get('/partner-dashboard')->assertRedirect('/login?signed_out=suspended');
+        $this->assertGuest();
     }
 
     public function test_a_partner_updates_contact_details_and_a_new_phone_must_be_confirmed_again(): void

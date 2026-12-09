@@ -35,6 +35,7 @@ class AuthController extends Controller
         // when the server could not finish a sign-in request.
         $notice = match (true) {
             $request->query('notice') === 'unavailable' => 'Sign-in could not be completed right now. Please try again shortly.',
+            $request->has('signed_out') => \App\Http\Middleware\EndRevokedSessions::MESSAGES[(string) $request->query('signed_out')] ?? null,
             default => \App\Http\Controllers\GoogleAuthController::FAILURES[(string) $request->query('google')] ?? null,
         };
 
