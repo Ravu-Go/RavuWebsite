@@ -1,0 +1,211 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\ActivityLog;
+use App\Models\OfferRequest;
+use App\Models\User;
+use App\Support\DiscountCode;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class PartnerOfferTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function partnerWithBusiness(string $status = 'approved', string $name = 'Juma Garage'): User
+    {
+        $partner = $this->makeUser(['role' => 'merchant']);
+        DB::table('shops')->insert(['owner_id' => $partner->id, 'name' => $name, 'business_category' => 'garages', 'phone' => '+255712345678',
+            'address' => 'Kariakoo', 'area_code' => 'DAR', 'status' => $status, 'created_at' => now(), 'updated_at' => now()]);
+
+        return $partner;
+    }
+
+    private function offer(array $extra = []): array
+    {
+        return array_replace([
+            'title_en' => 'Ten percent off servicing', 'title_sw' => 'Punguzo la asilimia kumi kwa huduma',
+            'terms_en' => 'Show your RAVU member pass before paying.', 'terms_sw' => 'Onyesha pasi yako ya RAVU kabla ya kulipa.',
+            'discount_percent' => 10, 'audience' => 'all', 'eligible_plans' => [],
+            'starts_on' => now('Africa/Dar_es_Salaam')->toDateString(), 'ends_on' => now('Africa/Dar_es_Salaam')->addMonth()->toDateString(),
+            'redemption_limit' => 100,
+        ], $extra);
+    }
+
+    public function test_codes_are_the_business_prefix_d_and_the_percentage(): void
+    {
+        $this->assertSame('JUMAD10', DiscountCode::base('Juma Garage', 10));
+        $this->assertSame('RAVUD10', DiscountCode::base('RAVU', 10));
+        $this->assertSame('ABMOTOD15', DiscountCode::base('AB Motors Ltd', 15));
+        $this->assertSame('CAFED5', DiscountCode::base('Café', 5));
+    }
+
+    public function test_an_approved_business_proposes_an_offer_and_gets_its_code(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        $this->actingAs($partner)->getJson('/partner/offers/code?percent=10')->assertOk()->assertJson(['code' => 'JUMAD10']);
+
+        $this->actingAs($partner)->post('/partner/offers', $this->offer())
+            ->assertSessionHasNoErrors()->assertSessionHas('success', 'Offer JUMAD10 sent to RAVU for review.');
+
+        $request = OfferRequest::sole();
+        $this->assertSame('JUMAD10', $request->discount_code);
+        $this->assertSame(10, $request->discount_percent);
+        $this->assertSame('submitted', $request->status);
+        $this->assertSame(['en' => 'Ten percent off servicing', 'sw' => 'Punguzo la asilimia kumi kwa huduma'], $request->title);
+        $this->assertSame($partner->id, (int) $request->requested_by);
+        // A Dar es Salaam day: the offer starts at local midnight (21:00 UTC the day before).
+        $this->assertSame('21:00:00', $request->starts_at->utc()->format('H:i:s'));
+        $this->assertSame('20:59:59', $request->ends_at->utc()->format('H:i:s'));
+        $this->assertNotNull(ActivityLog::firstWhere('action', 'offer_submitted'));
+
+        // The same percentage again gets the next code; another percentage gets its own.
+        $this->actingAs($partner)->post('/partner/offers', $this->offer())->assertSessionHasNoErrors();
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 15]))->assertSessionHasNoErrors();
+        $this->assertSame(['JUMAD10', 'JUMA2D10', 'JUMAD15'], OfferRequest::orderBy('id')->pluck('discount_code')->all());
+
+        // A code already issued on a published offer is skipped too.
+        DB::table('partner_offers')->insert(['partner_id' => 1, 'title' => '{}', 'terms' => '{}', 'starts_at' => now(), 'ends_at' => now()->addDay(),
+            'status' => 'published', 'discount_percent' => 20, 'discount_code' => 'JUMAD20', 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($partner)->getJson('/partner/offers/code?percent=20')->assertJson(['code' => 'JUMA2D20']);
+    }
+
+    public function test_offers_need_both_languages_sensible_dates_and_a_real_percentage(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['title_sw' => '', 'terms_sw' => '']))
+            ->assertSessionHasErrors(['title_sw', 'terms_sw']);
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 0]))->assertSessionHasErrors('discount_percent');
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 101]))->assertSessionHasErrors('discount_percent');
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['starts_on' => now()->subDays(3)->toDateString()]))->assertSessionHasErrors('starts_on');
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['ends_on' => now()->subDay()->toDateString()]))->assertSessionHasErrors('ends_on');
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['audience' => 'everyone']))->assertSessionHasErrors('audience');
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['eligible_plans' => ['NOPE']]))->assertSessionHasErrors('eligible_plans.0');
+        $this->assertSame(0, OfferRequest::count());
+    }
+
+    public function test_only_an_approved_business_can_propose_offers(): void
+    {
+        foreach (['pending', 'rejected', 'suspended'] as $status) {
+            $partner = $this->partnerWithBusiness($status, "Shop {$status}");
+            $this->actingAs($partner)->post('/partner/offers', $this->offer())->assertSessionHasErrors('offer');
+        }
+        $noBusiness = $this->makeUser(['role' => 'merchant']);
+        $this->actingAs($noBusiness)->post('/partner/offers', $this->offer())->assertSessionHasErrors('offer');
+        $this->assertSame(0, OfferRequest::count());
+    }
+
+    public function test_a_partner_withdraws_only_their_own_offer_and_only_while_it_waits(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        $other = $this->partnerWithBusiness('approved', 'Neema Fuel');
+        $this->actingAs($partner)->post('/partner/offers', $this->offer());
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 5]));
+        [$first, $second] = OfferRequest::orderBy('id')->get()->all();
+
+        $this->actingAs($other)->post("/partner/offers/{$first->id}/withdraw")->assertNotFound();
+        $this->actingAs($partner)->post("/partner/offers/{$first->id}/withdraw")->assertSessionHas('success');
+        $this->assertSame('withdrawn', $first->fresh()->status);
+        $this->assertSame(2, $first->fresh()->version);
+
+        // Once RAVU has acted on it, it stays.
+        $second->forceFill(['status' => 'proposed', 'draft_id' => 1, 'decided_by' => 1, 'decided_at' => now()])->save();
+        $this->actingAs($partner)->post("/partner/offers/{$second->id}/withdraw")->assertSessionHas('error');
+        $this->assertSame('proposed', $second->fresh()->status);
+        // A withdrawn code is never reissued.
+        $this->actingAs($partner)->getJson('/partner/offers/code?percent=10')->assertJson(['code' => 'JUMA2D10']);
+    }
+
+    /** A request the admin console proposed and published, with redemptions in every state. */
+    private function liveOffer(User $partner): int
+    {
+        $this->actingAs($partner)->post('/partner/offers', $this->offer());
+        $request = OfferRequest::sole();
+        $partnerId = DB::table('partners')->insertGetId(['name' => 'Juma Garage Ltd', 'status' => 'published', 'shop_id' => $request->shop_id, 'created_at' => now(), 'updated_at' => now()]);
+        $offerId = DB::table('partner_offers')->insertGetId(['partner_id' => $partnerId, 'title' => json_encode($request->title), 'terms' => json_encode($request->terms),
+            'audience' => 'both', 'starts_at' => now()->subDay(), 'ends_at' => now()->addMonth(), 'status' => 'published',
+            'discount_percent' => 10, 'discount_code' => 'JUMAD10', 'created_at' => now(), 'updated_at' => now()]);
+        $draftId = DB::table('offer_drafts')->insertGetId(['partner_id' => $partnerId, 'payload' => '{}', 'status' => 'published', 'published_offer_id' => $offerId, 'created_at' => now(), 'updated_at' => now()]);
+        $request->forceFill(['status' => 'proposed', 'partner_id' => $partnerId, 'draft_id' => $draftId, 'decided_by' => 1, 'decided_at' => now()])->save();
+
+        $member = $this->makeUser(['role' => 'rider']);
+        foreach ([['confirmed', 2000000, 1800000], ['confirmed', 1000000, 900000], ['pending', 500000, 450000], ['rejected', 300000, 270000]] as $i => [$status, $quoted, $paid]) {
+            $pass = DB::table('member_passes')->insertGetId(['user_id' => $member->id, 'partner_offer_id' => $offerId, 'code' => 'RVU-TEST'.$i, 'expires_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+            DB::table('redemptions')->insert(['user_id' => $member->id, 'member_pass_id' => $pass, 'status' => $status,
+                'quoted_amount_minor' => $quoted, 'paid_amount_minor' => $paid, 'saving_amount_minor' => $quoted - $paid, 'created_at' => now(), 'updated_at' => now()]);
+        }
+        // A redemption written before minor units existed (whole shillings only).
+        $pass = DB::table('member_passes')->insertGetId(['user_id' => $member->id, 'partner_offer_id' => $offerId, 'code' => 'RVU-OLD', 'expires_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('redemptions')->insert(['user_id' => $member->id, 'member_pass_id' => $pass, 'status' => 'confirmed',
+            'quoted_amount' => 10000, 'paid_amount' => 9000, 'saving_amount' => 1000, 'created_at' => now(), 'updated_at' => now()]);
+
+        return $offerId;
+    }
+
+    public function test_the_partner_sees_each_offer_go_live_with_its_redemptions(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        $this->liveOffer($partner);
+
+        $this->actingAs($partner)->get('/partner-dashboard')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('can_propose_offers', true)
+            ->where('offers.0.code', 'JUMAD10')
+            ->where('offers.0.state', 'live')
+            ->where('offers.0.redemptions.counts.confirmed', 3)
+            ->where('offers.0.redemptions.counts.pending', 1)
+            ->where('offers.0.redemptions.counts.total', 5)
+            // Confirmed savings in minor units: TZS 2,000 + 1,000 + 1,000 (the older whole-shilling row).
+            ->where('offers.0.redemptions.confirmed.saving_minor', 200000 + 100000 + 100000)
+            ->where('offers.0.redemptions.claimed.saving_minor', 50000 + 30000));
+    }
+
+    public function test_super_admin_tracks_and_exports_offer_redemptions_by_code(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        $this->liveOffer($partner);
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 25]));
+        $admin = $this->makeUser(['role' => 'administrator']);
+
+        $this->actingAs($admin)->get('/super-admin?section=offers')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('offers.summary.awaiting_review', 1)
+            ->where('offers.summary.live', 1)
+            ->where('offers.offers.0.code', 'JUMAD10')
+            ->where('offers.offers.0.business', 'Juma Garage')
+            ->where('offers.offers.0.redemptions.confirmed.paid_minor', 1800000 + 900000 + 900000)
+            ->where('offers.totals.counts.total', 5)
+            ->where('offers.requests.0.code', 'JUMAD25')
+            ->where('offers.requests.0.state', 'submitted')
+            ->where('offers.requests.1.state', 'live'));
+
+        $this->actingAs($admin)->get('/super-admin?section=offers&q=jumad')->assertInertia(fn (Assert $page) => $page->has('offers.offers', 1));
+        $this->actingAs($admin)->get('/super-admin?section=offers&q=nothing-like-this')->assertInertia(fn (Assert $page) => $page->has('offers.offers', 0));
+
+        $csv = $this->actingAs($admin)->get('/super-admin/offers/export')->assertOk()->streamedContent();
+        $lines = array_values(array_filter(explode("\n", $csv)));
+        $this->assertCount(6, $lines); // header + 5 redemptions
+        $this->assertStringContainsString('JUMAD10,10,"Ten percent off servicing","Juma Garage"', $csv);
+        $this->assertStringContainsString(',confirmed,20000.00,18000.00,2000.00,yes', $csv);
+        $this->assertStringContainsString(',confirmed,10000.00,9000.00,1000.00,yes', $csv);
+        $this->assertNotNull(ActivityLog::firstWhere('action', 'offers_exported'));
+
+        // Partners cannot see it.
+        $this->actingAs($partner)->get('/super-admin/offers/export')->assertForbidden();
+    }
+
+    public function test_before_the_app_has_the_offer_tables_offers_show_as_not_available(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        \Illuminate\Support\Facades\Schema::drop('offer_requests');
+
+        $this->actingAs($partner)->get('/partner-dashboard')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('offers_available', false)->where('can_propose_offers', false)->where('offers', []));
+        $this->actingAs($partner)->post('/partner/offers', $this->offer())->assertSessionHasErrors('offer');
+
+        $admin = $this->makeUser(['role' => 'administrator']);
+        $this->actingAs($admin)->get('/super-admin?section=offers')->assertOk()->assertInertia(fn (Assert $page) => $page->where('offers.available', false));
+        $this->actingAs($admin)->get('/super-admin/offers/export')->assertNotFound();
+    }
+}

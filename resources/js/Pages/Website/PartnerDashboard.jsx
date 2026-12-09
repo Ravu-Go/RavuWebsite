@@ -11,7 +11,6 @@ import {
     CircleAlert,
     Clock,
     ExternalLink,
-    Fuel,
     LayoutDashboard,
     Loader2,
     LogOut,
@@ -29,7 +28,6 @@ import {
     Sparkles,
     Tag,
     UserRound,
-    Wrench,
     X,
     XCircle,
 } from "lucide-react";
@@ -38,6 +36,7 @@ import toast from "react-hot-toast";
 import logoImg from "../../../imgs/Logo.png";
 import { useSiteContent } from "../../content";
 import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, registrationProgress } from "../../Components/partner/BusinessRegistration";
+import MemberOffers from "../../Components/partner/MemberOffers";
 
 /* --------------------------------- Helpers -------------------------------- */
 
@@ -126,16 +125,10 @@ const TONES = {
     },
 };
 
-const OFFER_CATEGORIES = [
-    { icon: Fuel, title: "Fuel & Energy", note: "Per-litre pump savings for active riders" },
-    { icon: Wrench, title: "Garage & Servicing", note: "Discounted labour, oil changes & tyres" },
-    { icon: ShieldCheck, title: "Insurance & Compliance", note: "Member rates on covers and renewals" },
-];
-
 /**
  * Partner portal: a RAVU app account with the partner (merchant) role.
  * Member ID checks, business registration (details, documents, branches), contact details and
- * updates are live; member offers are agreed with the RAVU team and show here once that exists.
+ * updates are live, and member offers are proposed here with their discount codes and tracked to redemption.
  */
 export default function PartnerDashboard({
     account,
@@ -147,6 +140,11 @@ export default function PartnerDashboard({
     categories = [],
     areas = [],
     document_limit_kb: documentLimitKb = 5120,
+    offers = [],
+    offer_plans: offerPlans = [],
+    offer_audiences: offerAudiences = [],
+    can_propose_offers: canProposeOffers = false,
+    offers_available: offersAvailable = true,
     flash,
 }) {
     const global = useSiteContent("global");
@@ -207,7 +205,7 @@ export default function PartnerDashboard({
             : []),
         { label: "Phone number added", done: Boolean(account.phone), tab: "settings", cta: "Add your phone number" },
         { label: "Business approved by RAVU", done: registration.status === "approved" },
-        { label: "Member offers agreed with RAVU", done: false },
+        { label: "First member offer live", done: offers.some((o) => o.state === "live"), tab: "offers", cta: "Propose a member offer" },
     ];
     const completedSteps = setupSteps.filter((s) => s.done).length;
     const nextStep = setupSteps.find((step) => !step.done && step.tab);
@@ -259,7 +257,7 @@ export default function PartnerDashboard({
             items: [
                 { id: "overview", label: "Partner Overview", icon: LayoutDashboard },
                 { id: "verify", label: "Verify Member ID", icon: QrCode, pill: "Live", pillTone: "emerald" },
-                { id: "offers", label: "Member Offers", icon: Tag },
+                { id: "offers", label: "Member Offers", icon: Tag, pill: offers.some((o) => o.state === "live") ? `${offers.filter((o) => o.state === "live").length} live` : undefined, pillTone: "emerald" },
             ],
         },
         {
@@ -945,61 +943,15 @@ export default function PartnerDashboard({
 
                     {/* ============================ MEMBER OFFERS =========================== */}
                     {activeTab === "offers" && (
-                        <div className="space-y-6">
-                            <section className={`${cardClass} overflow-hidden`}>
-                                <div className="grid lg:grid-cols-12">
-                                    <div className="p-6 sm:p-10 lg:col-span-7">
-                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00289a]/10 px-3 py-1 text-[11px] font-bold text-[#00289a]">
-                                            <Tag size={12} />
-                                            Member Benefits &amp; Offers
-                                        </span>
-                                        <h2 className="mt-4 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
-                                            No member offers published yet
-                                        </h2>
-                                        <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-600">
-                                            Member offers are agreed directly with the RAVU team: what members pay less on, by how much, and at which branches. Once agreed and your business is approved, your active offers appear here and in the RAVU mobile app.
-                                        </p>
-
-                                        <div className="mt-6 flex flex-wrap items-center gap-3">
-                                            {whatsappHref && (
-                                                <a href={whatsappHref} target="_blank" rel="noreferrer" className={primaryButton}>
-                                                    <MessageCircle size={15} />
-                                                    Talk to RAVU about offers
-                                                </a>
-                                            )}
-                                            {!registration.detailsDone || !registration.documentsDone ? (
-                                                <button type="button" onClick={() => go("business")} className={secondaryButton}>
-                                                    <Building2 size={15} />
-                                                    Complete business registration
-                                                </button>
-                                            ) : null}
-                                        </div>
-                                    </div>
-
-                                    <div className="border-t border-slate-100 bg-slate-50/70 p-6 sm:p-8 lg:col-span-5 lg:border-l lg:border-t-0">
-                                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                                            Supported offer types
-                                        </p>
-                                        <ul className="mt-4 space-y-3">
-                                            {OFFER_CATEGORIES.map((item) => {
-                                                const Icon = item.icon;
-                                                return (
-                                                    <li key={item.title} className="flex items-start gap-3 rounded-xl border border-slate-200/70 bg-white p-3.5 shadow-2xs">
-                                                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#00289a]/10 text-[#00289a]">
-                                                            <Icon size={17} />
-                                                        </span>
-                                                        <div>
-                                                            <p className="text-xs font-bold text-slate-900">{item.title}</p>
-                                                            <p className="mt-0.5 text-[11.5px] text-slate-500">{item.note}</p>
-                                                        </div>
-                                                    </li>
-                                                );
-                                            })}
-                                        </ul>
-                                    </div>
-                                </div>
-                            </section>
-                        </div>
+                        <MemberOffers
+                            offers={offers}
+                            plans={offerPlans}
+                            audiences={offerAudiences}
+                            canPropose={canProposeOffers}
+                            available={offersAvailable}
+                            businessStatus={business?.status}
+                            goToBusiness={() => go("business")}
+                        />
                     )}
 
                     {/* ======================== BUSINESS REGISTRATION ======================= */}

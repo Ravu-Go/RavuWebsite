@@ -218,6 +218,9 @@ class ActivityLogService
                 default => 'Signed in',
             },
             'signed_out' => 'Signed out',
+            'offer_submitted' => 'Proposed member offer '.($d['code'] ?? ''),
+            'offer_withdrawn' => 'Withdrew member offer '.($d['code'] ?? ''),
+            'offers_exported' => 'Exported offer redemptions',
             'session_ended' => 'Signed out by RAVU: '.match ($d['reason'] ?? null) {
                 'suspended' => 'account suspended',
                 'closed' => 'account closed',

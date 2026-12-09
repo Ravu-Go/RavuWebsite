@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\OfferRequest;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
@@ -13,7 +14,9 @@ use App\Services\ActivityLogService;
 use App\Services\Membership\MembershipRevenueService;
 use App\Services\MembershipPlanService;
 use App\Services\MobileAppConfigService;
+use App\Services\OfferTrackingService;
 use App\Services\SiteContentService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -46,6 +49,7 @@ class SuperAdminController extends Controller
             'plans' => fn () => $section === 'plans' ? app(MembershipPlanService::class)->admin() : null,
             'mobile' => fn () => $section === 'mobile' ? app(MobileAppConfigService::class)->admin() : null,
             'activityLog' => fn () => $section === 'activity' ? app(ActivityLogService::class)->page($request) : null,
+            'offers' => fn () => $section === 'offers' ? $this->offerTracking($request) : null,
         ]);
     }
 
@@ -140,6 +144,55 @@ class SuperAdminController extends Controller
             });
             fclose($out);
         }, 'ravu-activity-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    /** Offer requests, offers by code and their redemptions, within the chosen period (by redemption date). */
+    private function offerTracking(Request $request): array
+    {
+        [$from, $to, $period] = $this->offerPeriod($request);
+        $search = trim((string) $request->query('q', '')) ?: null;
+        if (! OfferRequest::available()) {
+            return ['available' => false, 'filters' => ['period' => $period, 'q' => $search]];
+        }
+
+        return app(OfferTrackingService::class)->admin($from, $to, $search) + ['available' => true, 'filters' => ['period' => $period, 'q' => $search]];
+    }
+
+    /** @return array{0: ?CarbonImmutable, 1: ?CarbonImmutable, 2: string} */
+    private function offerPeriod(Request $request): array
+    {
+        $period = (string) $request->query('period', 'all');
+        $now = CarbonImmutable::now('Africa/Dar_es_Salaam');
+
+        return match ($period) {
+            'this_month' => [$now->startOfMonth()->utc(), null, $period],
+            'last_month' => [$now->subMonthNoOverflow()->startOfMonth()->utc(), $now->startOfMonth()->utc(), $period],
+            '30_days' => [$now->subDays(30)->utc(), null, $period],
+            default => [null, null, 'all'],
+        };
+    }
+
+    /** One row per redemption with its offer code and amounts in TZS, for reconciliation. */
+    public function exportOffers(Request $request, OfferTrackingService $tracking): StreamedResponse
+    {
+        [$from, $to, $period] = $this->offerPeriod($request);
+        abort_unless(OfferRequest::available(), 404);
+        ActivityLog::record('access', 'offers_exported', ['period' => $period]);
+        $rows = $tracking->redemptionRows($from, $to);
+        $tzs = fn ($minor) => $minor === null ? '' : number_format(((int) $minor) / 100, 2, '.', '');
+
+        return response()->streamDownload(function () use ($rows, $tzs) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Redemption ID', 'Date (UTC)', 'Discount code', 'Discount %', 'Offer', 'Business', 'Member account', 'Status',
+                'Quoted (TZS)', 'Paid (TZS)', 'Saving (TZS)', 'Counts as confirmed saving']);
+            foreach ($rows as $row) {
+                $title = json_decode((string) $row->title, true);
+                fputcsv($out, [$row->id, CarbonImmutable::parse($row->created_at)->toDateTimeString(), $row->discount_code ?? '', $row->discount_percent ?? '',
+                    $title['en'] ?? '', $row->shop_name ?: $row->partner_name, $row->user_id, $row->status,
+                    $tzs($row->quoted_minor), $tzs($row->paid_minor), $tzs($row->saving_minor), $row->status === 'confirmed' ? 'yes' : 'no']);
+            }
+            fclose($out);
+        }, 'ravu-offer-redemptions-'.$period.'-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv']);
     }
 
     /** Partner accounts (app users with the merchant role), newest first. */
