@@ -239,7 +239,7 @@ class PartnerBusinessRegistrationTest extends TestCase
 
         // Another partner only ever reaches their own business: they have none, so nothing.
         $this->actingAs($this->partner())->get('/partner/business/documents/tin_certificate')->assertNotFound();
-        $this->actingAs($this->makeUser())->get('/partner/business/documents/tin_certificate')->assertForbidden();
+        $this->actingAs($this->makeUser())->get('/partner/business/documents/tin_certificate')->assertRedirect('/login?signed_out=role_changed');
     }
 
     public function test_the_portal_uploads_documents_as_json_within_the_servers_limit(): void

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EndRevokedSessions;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\LocalSessionCookies;
 use App\Http\Middleware\ResolveClientIp;
@@ -27,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(LocalSessionCookies::class);
 
         $middleware->web(append: [
+            // Before Inertia shares the signed-in user with the page.
+            EndRevokedSessions::class,
             HandleInertiaRequests::class,
         ]);
     })
