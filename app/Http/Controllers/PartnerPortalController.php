@@ -18,6 +18,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -83,7 +84,11 @@ class PartnerPortalController extends Controller
     /** The partner's business registration: details, branches, documents and the choices for the forms. */
     private function businessProps(User $user): array
     {
-        $business = PartnerBusiness::ownedBy($user);
+        // Business registration lives in the RAVU app's shops/shop_locations tables. When its
+        // database is behind this release those are absent, so skip the business reads (they would
+        // hit a missing table) and let the partner see the rest of the portal.
+        $registrationReady = Schema::hasTable('shop_locations') && Schema::hasColumn('shops', 'tin');
+        $business = $registrationReady ? PartnerBusiness::ownedBy($user) : null;
         $files = $business ? PartnerDocument::forBusinesses([$business->id])->get() : collect();
         $documents = $files->whereNull('location_id')->keyBy('type');
         $branchLicences = $files->whereNotNull('location_id')->keyBy('location_id');
