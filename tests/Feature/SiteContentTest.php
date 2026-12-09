@@ -167,8 +167,8 @@ class SiteContentTest extends TestCase
         $admin = $this->superAdmin();
         $this->actingAs($admin)->put('/super-admin/content/home', ['content' => $this->homeWith('SECRET DRAFT')]);
 
-        $reviewer = $this->makeUser(['role' => 'rider', 'email_verified_at' => now()]);
-        $this->actingAs($reviewer)
+        $partner = $this->makeUser(['role' => 'merchant', 'email_verified_at' => now()]);
+        $this->actingAs($partner)
             ->withSession([SiteContentService::PREVIEW_SESSION_KEY => true])
             ->get('/')
             ->assertInertia(fn (Assert $page) => $page->where('content.hero.eyebrow', 'PILOTING IN DAR ES SALAAM'));

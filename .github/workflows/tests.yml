@@ -2,6 +2,7 @@ name: Tests
 
 # Build the site and run the Laravel test suite on every pull request and push to staging/main.
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [staging, main]
