@@ -21,6 +21,7 @@ import {
     Inbox,
     KeyRound,
     Layers,
+    TicketPercent,
     Loader2,
     LogOut,
     Menu,
@@ -50,6 +51,7 @@ import ActivityLog, { categoryStyle } from "../../Components/admin/ActivityLog";
 import MembershipPlans from "../../Components/admin/MembershipPlans";
 import MembershipRevenue from "../../Components/admin/MembershipRevenue";
 import MobileApp from "../../Components/admin/MobileApp";
+import OfferTracking from "../../Components/admin/OfferTracking";
 import { BUNDLED_MEDIA, CONTENT_DEFAULTS, thumbFor } from "../../content";
 
 /* ==========================================================================
@@ -204,6 +206,7 @@ export default function SuperAdminDashboard({
     plans = null,
     mobile = null,
     activityLog = null,
+    offers = null,
     activity = [],
     mediaMaxKb,
 }) {
@@ -219,6 +222,7 @@ export default function SuperAdminDashboard({
     const [loadingKey, setLoadingKey] = useState(null);
     const [insightsLoading, setInsightsLoading] = useState(false);
     const [activityLoading, setActivityLoading] = useState(false);
+    const [offersLoading, setOffersLoading] = useState(false);
     const [revenueLoading, setRevenueLoading] = useState(false);
     const [performanceLoading, setPerformanceLoading] = useState(false);
     const [payoutsLoading, setPayoutsLoading] = useState(false);
@@ -275,6 +279,16 @@ export default function SuperAdminDashboard({
                     window.history.replaceState(window.history.state, "", `/super-admin?section=insights&range=${insights.range}`);
                 } else {
                     router.get("/super-admin", { section: "insights" }, { only: ["insights"], preserveState: true, preserveScroll: true, replace: true });
+                }
+                return;
+            }
+
+            if (nextSection === "offers") {
+                if (offers) {
+                    const q = offers.filters?.q ? `&q=${encodeURIComponent(offers.filters.q)}` : "";
+                    window.history.replaceState(window.history.state, "", `/super-admin?section=offers&period=${offers.filters?.period || "all"}${q}`);
+                } else {
+                    router.get("/super-admin", { section: "offers" }, { only: ["offers"], preserveState: true, preserveScroll: true, replace: true });
                 }
                 return;
             }
@@ -378,6 +392,16 @@ export default function SuperAdminDashboard({
         changePayoutMonth(period);
     };
 
+    // Period and search refetch only the offers; the current numbers stay up, dimmed.
+    const changeOffers = (filters) => {
+        setOffersLoading(true);
+        router.get(
+            "/super-admin",
+            Object.fromEntries(Object.entries({ section: "offers", ...filters }).filter(([, v]) => v !== undefined && v !== "")),
+            { only: ["offers"], preserveState: true, preserveScroll: true, replace: true, onFinish: () => setOffersLoading(false) },
+        );
+    };
+
     const changeRevenueRange = (range) => {
         setRevenueLoading(true);
         router.get(
@@ -428,6 +452,7 @@ export default function SuperAdminDashboard({
         {
             label: "Ecosystem",
             items: [
+                { id: "offers", label: "Offers & codes", icon: TicketPercent },
                 { id: "plans", label: "Memberships", icon: Layers },
                 { id: "revenue", label: "Revenue", icon: CircleDollarSign },
                 { id: "mobile", label: "Mobile app", icon: Smartphone },
@@ -624,6 +649,7 @@ export default function SuperAdminDashboard({
                         ) : (
                             <EditorSkeleton label={pages.find((p) => p.key === selectedKey)?.label} />
                         ))}
+                    {section === "offers" && <OfferTracking data={offers} loading={offersLoading} onChange={changeOffers} />}
                     {section === "revenue" && <MembershipRevenue revenue={revenue} loading={revenueLoading} onRangeChange={changeRevenueRange} />}
                     {section === "plans" && <MembershipPlans data={plans} onViewRevenue={() => go("revenue")} />}
                     {section === "mobile" && <MobileApp mobile={mobile} />}
