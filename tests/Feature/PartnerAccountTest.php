@@ -48,6 +48,20 @@ class PartnerAccountTest extends TestCase
             ->where('areas', []));
     }
 
+    public function test_partner_dashboard_renders_when_a_single_panel_fails(): void
+    {
+        // A failing panel (here: the notifications source table is gone) must degrade to an empty
+        // panel, not 500 the whole dashboard.
+        Schema::dropIfExists('user_notifications');
+
+        $merchant = User::create(['name' => 'Shop Owner', 'email' => 'merchant@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant']);
+
+        $this->actingAs($merchant)->get('/partner-dashboard')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Website/PartnerDashboard')
+            ->where('account.name', 'Shop Owner')
+            ->where('notifications', []));
+    }
+
     public function test_signed_in_partners_opening_sign_in_or_sign_up_go_to_the_partner_dashboard(): void
     {
         $partner = User::create(['name' => 'Shop Owner', 'email' => 'merchant@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant']);

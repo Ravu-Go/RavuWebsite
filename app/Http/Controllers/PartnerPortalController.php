@@ -45,24 +45,67 @@ class PartnerPortalController extends Controller
                 'status' => $user->getAttributes()['status'] ?? 'active',
                 'member_since' => $user->created_at?->toIso8601String(),
             ],
-            'notifications' => $user->notifications()->limit(20)->get()->map(fn (UserNotification $notification) => [
+            'notifications' => $this->panel('notifications', fn () => $user->notifications()->limit(20)->get()->map(fn (UserNotification $notification) => [
                 'id' => $notification->id,
                 'data' => $notification->portalData(),
                 'read_at' => $notification->read_at?->toIso8601String(),
                 'created_at' => $notification->created_at?->toIso8601String(),
-            ]),
+            ]), []),
             // This partner's own Member ID checks, from the activity log.
-            'checks' => $this->memberChecks($user)->latest('id')->limit(12)->get()->map(fn (ActivityLog $log) => [
+            'checks' => $this->panel('checks', fn () => $this->memberChecks($user)->latest('id')->limit(12)->get()->map(fn (ActivityLog $log) => [
                 'id' => $log->id,
                 'code' => $log->details['code'] ?? null,
                 'name' => $log->details['name'] ?? null,
                 'result' => $log->details['result'] ?? 'not_found',
                 'checked_at' => $log->created_at?->toIso8601String(),
+            ]), []),
+            'checks_last_30_days' => $this->panel('checks_last_30_days', fn () => $this->memberChecks($user)->where('created_at', '>=', now()->subDays(30))->count(), 0),
+            ...$this->panel('offers', fn () => $this->offerProps($user), [
+                'offers_available' => false,
+                'offers' => [],
+                'offer_plans' => [],
+                'offer_audiences' => [],
+                'can_propose_offers' => false,
             ]),
-            'checks_last_30_days' => $this->memberChecks($user)->where('created_at', '>=', now()->subDays(30))->count(),
-            ...$this->offerProps($user),
-            ...$this->businessProps($user),
+            ...$this->panel('business', fn () => $this->businessProps($user), [
+                'business' => null,
+                'licence_account' => null,
+                'documents' => [],
+                'document_limit_kb' => 2048,
+                'categories' => [],
+                'areas' => [],
+            ]),
         ]);
+    }
+
+    /**
+     * Build one dashboard panel without letting a single failing panel return a 500 for the
+     * whole page. Any failure is reported to the log channel and also written to stderr (so it
+     * reaches the container logs even when the configured channel is a file), and the panel
+     * falls back to a safe, empty value.
+     *
+     * @template TValue
+     * @param  \Closure():TValue  $build
+     * @param  TValue  $fallback
+     * @return TValue
+     */
+    private function panel(string $name, \Closure $build, mixed $fallback): mixed
+    {
+        try {
+            return $build();
+        } catch (\Throwable $e) {
+            error_log(sprintf(
+                'RAVU_PORTAL_ERROR panel=%s %s: %s in %s:%d',
+                $name,
+                $e::class,
+                $e->getMessage(),
+                $e->getFile(),
+                $e->getLine(),
+            ));
+            report($e);
+
+            return $fallback;
+        }
     }
 
     /** The business's offers with their codes and redemptions, and the choices for the offer form. */
