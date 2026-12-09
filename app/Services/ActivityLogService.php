@@ -218,6 +218,10 @@ class ActivityLogService
                 default => 'Signed in',
             },
             'signed_out' => 'Signed out',
+            'sessions_ended' => ($d['scope'] ?? null) === 'one'
+                ? 'Signed out one of their devices'.(isset($d['device']) ? " ({$d['device']})" : '')
+                : 'Signed out their other devices'.(isset($d['count']) ? " ({$d['count']})" : ''),
+            'partner_sessions_ended' => 'Signed '.($d['email'] ?? 'a partner').' out of every device'.(isset($d['count']) ? " ({$d['count']} active)" : ''),
             'sign_in_failed' => (($d['method'] ?? null) === 'google' ? 'Failed Google sign-in' : 'Failed sign-in attempt')
                 .(isset($d['email']) && $d['email'] !== '' ? " for {$d['email']}" : '')
                 .(isset($d['attempt']) && $d['attempt'] > 1 ? " (attempt {$d['attempt']})" : ''),
