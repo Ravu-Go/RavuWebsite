@@ -113,6 +113,16 @@ class PartnerAccountTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_signing_in_as_another_account_in_the_same_browser_is_not_a_password_change(): void
+    {
+        $first = $this->makeUser(['role' => 'merchant']);
+        $second = $this->makeUser(['role' => 'merchant']);
+
+        $this->actingAs($first)->get('/partner-dashboard')->assertOk();
+        $this->actingAs($second)->get('/partner-dashboard')->assertOk();
+        $this->assertAuthenticatedAs($second);
+    }
+
     public function test_changing_your_own_password_keeps_you_signed_in(): void
     {
         $admin = $this->makeUser(['role' => 'administrator', 'password' => 'OldPassword123']);

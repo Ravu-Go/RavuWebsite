@@ -73,8 +73,12 @@ class EndRevokedSessions
             return 'role_changed';
         }
 
+        // Only a fingerprint taken for this same account counts: a session that now holds a
+        // different account (signed in as someone else) simply starts a new fingerprint.
         $signedInWith = $request->hasSession() ? $request->session()->get(self::PASSWORD_KEY) : null;
-        if ($signedInWith !== null && ! hash_equals($signedInWith, self::fingerprint($user))) {
+        $current = self::fingerprint($user);
+        if (is_string($signedInWith) && str_starts_with($signedInWith, $user->getAuthIdentifier().':')
+            && ! hash_equals($signedInWith, $current)) {
             return 'password_changed';
         }
 
@@ -126,9 +130,9 @@ class EndRevokedSessions
         }
     }
 
-    /** A fingerprint of the stored password hash: changes whenever the password does. */
+    /** "<account id>:<keyed hash of the stored password hash>": changes whenever the password does. */
     public static function fingerprint(User $user): string
     {
-        return hash_hmac('sha256', (string) $user->getAuthPassword(), (string) config('app.key'));
+        return $user->getAuthIdentifier().':'.hash_hmac('sha256', (string) $user->getAuthPassword(), (string) config('app.key'));
     }
 }
