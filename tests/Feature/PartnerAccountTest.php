@@ -7,6 +7,7 @@ use App\Models\UserNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
@@ -27,6 +28,24 @@ class PartnerAccountTest extends TestCase
             ->component('Website/PartnerDashboard')
             ->where('account.name', 'Shop Owner')
             ->where('account.status', 'active'));
+    }
+
+    public function test_partner_dashboard_renders_when_the_app_database_is_behind_this_release(): void
+    {
+        // The RAVU app owns the business-registration and partner-category tables. When its
+        // database has not yet run those migrations the tables are missing; the portal must
+        // degrade gracefully (default categories, no business) rather than returning a 500.
+        Schema::dropIfExists('shop_locations');
+        Schema::dropIfExists('partner_categories');
+        Schema::dropIfExists('operating_areas');
+
+        $merchant = User::create(['name' => 'Shop Owner', 'email' => 'merchant@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant']);
+
+        $this->actingAs($merchant)->get('/partner-dashboard')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Website/PartnerDashboard')
+            ->where('business', null)
+            ->where('categories', config('partner.default_categories'))
+            ->where('areas', []));
     }
 
     public function test_signed_in_partners_opening_sign_in_or_sign_up_go_to_the_partner_dashboard(): void

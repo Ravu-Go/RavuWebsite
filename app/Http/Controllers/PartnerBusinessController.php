@@ -15,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -407,6 +408,12 @@ class PartnerBusinessController extends Controller
     /** @return \Illuminate\Support\Collection<int, array{code: string, name: string}> */
     public static function areaOptions(): \Illuminate\Support\Collection
     {
+        // The RAVU app owns operating_areas. If its database is behind this release and the
+        // table is not there yet, offer no areas rather than failing the whole page.
+        if (! Schema::hasTable('operating_areas')) {
+            return collect();
+        }
+
         return DB::table('operating_areas')->where('active', true)->orderBy('code')->get(['code', 'name'])
             ->map(function ($area) {
                 $name = json_decode((string) $area->name, true);
@@ -418,6 +425,12 @@ class PartnerBusinessController extends Controller
     /** @return list<string> */
     public static function categoryOptions(): array
     {
+        // partner_categories is the RAVU app's table. When its database is behind this release
+        // the table is missing, so fall back to the configured defaults instead of throwing.
+        if (! Schema::hasTable('partner_categories')) {
+            return config('partner.default_categories', []);
+        }
+
         $names = DB::table('partner_categories')->orderBy('name')->pluck('name')->all();
 
         return $names ?: config('partner.default_categories', []);
