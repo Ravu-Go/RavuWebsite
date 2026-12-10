@@ -40,7 +40,7 @@ export default function MemberOffers({ offers = [], plans = [], audiences = [], 
             <section className={`${cardClass} p-5 sm:p-8`}>
                 <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                     <div className="max-w-xl">
-                        <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">Member offers</h2>
+                        <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">Partner offers</h2>
                         <p className="mt-2 text-sm leading-relaxed text-slate-600">
                             Propose a discount for RAVU members. Each offer gets its own code from your business name and the percentage, like{" "}
                             <span className="font-semibold text-slate-900">JUMAD10</span> for 10% off at Juma Garage. RAVU reviews the wording in English
@@ -67,10 +67,10 @@ export default function MemberOffers({ offers = [], plans = [], audiences = [], 
                         <p className="flex items-start gap-2.5 text-sm text-slate-700">
                             <CircleAlert size={16} className="mt-0.5 shrink-0 text-slate-500" />
                             {!available
-                                ? "Member offers open here shortly. Talk to the RAVU team in the meantime."
+                                ? "Partner offers open here shortly. Talk to the RAVU team in the meantime."
                                 : businessStatus === "suspended" || businessStatus === "archived"
                                 ? `Your business is ${businessStatus}, so it cannot propose offers. Contact RAVU support.`
-                                : "RAVU needs to approve your business registration before you can propose member offers."}
+                                : "RAVU needs to approve your business registration before you can propose partner offers."}
                         </p>
                         {available && businessStatus !== "suspended" && businessStatus !== "archived" && (
                             <button type="button" onClick={goToBusiness} className={`${secondaryButton} shrink-0`}>

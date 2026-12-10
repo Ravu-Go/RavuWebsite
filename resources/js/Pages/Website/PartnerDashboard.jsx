@@ -37,6 +37,7 @@ import logoImg from "../../../imgs/Logo.png";
 import { useSiteContent } from "../../content";
 import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, registrationProgress } from "../../Components/partner/BusinessRegistration";
 import MemberOffers from "../../Components/partner/MemberOffers";
+import SessionTimeoutWarning from "../../Components/partner/SessionTimeoutWarning";
 
 /* --------------------------------- Helpers -------------------------------- */
 
@@ -128,7 +129,7 @@ const TONES = {
 /**
  * Partner portal: a RAVU app account with the partner (merchant) role.
  * Member ID checks, business registration (details, documents, branches), contact details and
- * updates are live, and member offers are proposed here with their discount codes and tracked to redemption.
+ * updates are live, and partner offers are proposed here with their discount codes and tracked to redemption.
  */
 export default function PartnerDashboard({
     account,
@@ -206,7 +207,7 @@ export default function PartnerDashboard({
             : []),
         { label: "Phone number added", done: Boolean(account.phone), tab: "settings", cta: "Add your phone number" },
         { label: "Business approved by RAVU", done: registration.status === "approved" },
-        { label: "First member offer live", done: offers.some((o) => o.state === "live"), tab: "offers", cta: "Propose a member offer" },
+        { label: "First partner offer live", done: offers.some((o) => o.state === "live"), tab: "offers", cta: "Propose a partner offer" },
     ];
     const completedSteps = setupSteps.filter((s) => s.done).length;
     const nextStep = setupSteps.find((step) => !step.done && step.tab);
@@ -258,7 +259,7 @@ export default function PartnerDashboard({
             items: [
                 { id: "overview", label: "Partner Overview", icon: LayoutDashboard },
                 { id: "verify", label: "Verify Member ID", icon: QrCode, pill: "Live", pillTone: "emerald" },
-                { id: "offers", label: "Member Offers", icon: Tag, pill: offers.some((o) => o.state === "live") ? `${offers.filter((o) => o.state === "live").length} live` : undefined, pillTone: "emerald" },
+                { id: "offers", label: "Partner Offers", icon: Tag, pill: offers.some((o) => o.state === "live") ? `${offers.filter((o) => o.state === "live").length} live` : undefined, pillTone: "emerald" },
             ],
         },
         {
@@ -295,6 +296,7 @@ export default function PartnerDashboard({
     return (
         <div className="flex min-h-screen w-full bg-[#f5f7fb] font-sans text-slate-800 antialiased">
             <Head title={`${current?.label || "Partner Portal"} — RAVU Partner`} />
+            <SessionTimeoutWarning />
 
             {mobileMenuOpen && (
                 <button
@@ -567,7 +569,7 @@ export default function PartnerDashboard({
                                         <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-100/80">
                                             {registration.detailsDone
                                                 ? "Verify any member's RAVU ID in seconds before applying your member discount, or manage your branches and documents."
-                                                : "Add your business details, TIN and licence, then upload your documents. RAVU reviews them before agreeing your member offers."}
+                                                : "Add your business details, TIN and licence, then upload your documents. RAVU reviews them before agreeing your partner offers."}
                                         </p>
 
                                         {/* Inline readiness meter */}
@@ -942,7 +944,7 @@ export default function PartnerDashboard({
                         </div>
                     )}
 
-                    {/* ============================ MEMBER OFFERS =========================== */}
+                    {/* ============================ PARTNER OFFERS =========================== */}
                     {activeTab === "offers" && (
                         <MemberOffers
                             offers={offers}

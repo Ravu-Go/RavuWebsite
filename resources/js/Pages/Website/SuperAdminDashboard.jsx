@@ -948,15 +948,20 @@ function PartnerBusiness({ business }) {
                     {BUSINESS_LABELS[business.status] || business.status}
                 </span>
                 <span className="text-[11.5px] text-slate-500">
-                    Documents {uploaded}/{required.length}
+                    Required documents {uploaded}/{required.length}
                 </span>
             </div>
             <p className="mt-1 text-[12px] text-slate-500">
                 {[business.category, business.tin && `TIN ${business.tin}`, business.licence && `Licence ${business.licence}`].filter(Boolean).join(" · ")}
                 {business.licence_expires_on ? ` (expires ${business.licence_expires_on})` : ""}
             </p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-                {business.documents.map((doc) =>
+            {[true, false].map((isRequired) => (
+            <div key={String(isRequired)} className="mt-3">
+                <p className="mb-1 text-[11.5px] font-semibold text-slate-600">
+                    {isRequired ? "Required for initial verification" : `Other documents — optional initially${business.supporting_documents_due_at ? `, due ${business.supporting_documents_due_at}` : ", upload within 7 days"}`}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                {business.documents.filter((doc) => doc.required === isRequired).map((doc) =>
                     doc.url ? (
                         <a
                             key={doc.type}
@@ -975,7 +980,9 @@ function PartnerBusiness({ business }) {
                         </span>
                     ),
                 )}
+                </div>
             </div>
+            ))}
             <LicenceChecks business={business} />
             {business.branch_licences?.length > 0 && (
                 <div className="mt-2.5 border-t border-slate-200/80 pt-2.5">

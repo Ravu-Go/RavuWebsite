@@ -35,6 +35,36 @@ class PartnerBusinessRegistrationTest extends TestCase
         return $this->makeUser(['role' => 'merchant', ...$attributes]);
     }
 
+    public function test_only_the_licence_and_tin_are_required_for_initial_verification(): void
+    {
+        $partner = $this->partner();
+        $this->actingAs($partner)->post('/partner/business', $this->details())->assertSessionHasNoErrors();
+        $business = PartnerBusiness::sole();
+        $due = $business->created_at->copy()->addWeek()->toIso8601String();
+
+        $this->get('/partner-dashboard')->assertInertia(fn ($page) => $page
+            ->where('documents.0.type', 'business_licence')
+            ->where('documents.0.required', true)
+            ->where('documents.1.type', 'tin_certificate')
+            ->where('documents.1.required', true)
+            ->where('documents.2.type', 'brela_registration')
+            ->where('documents.2.required', false)
+            ->where('documents.3.type', 'owner_id')
+            ->where('documents.3.required', false)
+            ->where('business.supporting_documents_due_at', $due));
+
+        // The date is anchored to registration, not moved by edits or follow-up uploads.
+        $this->travel(8)->days();
+        Storage::fake('local');
+        $this->withSession([\App\Http\Middleware\EndRevokedSessions::IDLE_KEY => now()->timestamp])
+            ->post('/partner/business/documents/owner_id', [
+            'file' => UploadedFile::fake()->create('owner-id.pdf', 100, 'application/pdf'),
+        ])->assertSessionHasNoErrors();
+        $this->get('/partner-dashboard')->assertInertia(fn ($page) => $page
+            ->where('business.supporting_documents_due_at', $due)
+            ->where('documents.3.file.name', 'owner-id.pdf'));
+    }
+
     public function test_a_partner_registers_their_business_with_the_apis_rules(): void
     {
         $partner = $this->partner();

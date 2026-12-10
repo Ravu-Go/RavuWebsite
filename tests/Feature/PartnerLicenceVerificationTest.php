@@ -349,6 +349,11 @@ class PartnerLicenceVerificationTest extends TestCase
 
     public function test_reminders_go_out_once_per_threshold_and_version_then_the_licence_expires(): void
     {
+        // This test moves the clock forward by weeks between partner uploads. The partner idle
+        // timeout measures the gap between requests, so leave it off here: it isn't what this
+        // test exercises, and the jumps would otherwise read as inactivity.
+        config(['partner.idle_minutes' => 0]);
+
         $partner = $this->partnerWithBusiness(['business_licence_expires_on' => '2027-01-02']);
         $licence = $this->upload($partner, self::digital(['issue' => '2026-01-03', 'expiry' => '2027-01-02']));
         $this->assertSame(PartnerLicence::VERIFIED, $licence->status);

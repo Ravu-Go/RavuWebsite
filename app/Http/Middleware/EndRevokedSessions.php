@@ -29,12 +29,19 @@ class EndRevokedSessions
     /** Session key for a fingerprint of the password the session was signed in with. */
     public const PASSWORD_KEY = 'portal_password_fingerprint';
 
+    /** Session key for the Unix time of this session's last request, for the idle timeout. */
+    public const IDLE_KEY = 'portal_idle_last_seen';
+
+    /** Reasons that end every session of the account, not just this one. */
+    private const ACCOUNT_LOST = ['suspended', 'closed', 'inactive', 'role_changed'];
+
     public const MESSAGES = [
         'suspended' => 'Your RAVU account has been suspended, so you were signed out. Contact RAVU support if you think this is a mistake.',
         'closed' => 'This RAVU account has been closed, so you were signed out.',
         'inactive' => 'This RAVU account can no longer sign in, so you were signed out. Contact RAVU support.',
         'role_changed' => 'This account no longer has access to the RAVU portals, so you were signed out.',
         'password_changed' => 'Your password was changed, so you were signed out here. Sign in with your new password.',
+        'idle' => 'You were signed out after a period of inactivity. Please sign in again.',
     ];
 
     public function handle(Request $request, Closure $next): Response
@@ -45,15 +52,49 @@ class EndRevokedSessions
             return $this->end($request, $user, $reason);
         }
 
+        if ($user instanceof User && $this->idleTimedOut($request, $user)) {
+            return $this->end($request, $user, 'idle');
+        }
+
         $response = $next($request);
 
         // Remember the password this session runs on (after the request, so a password
         // changed by this very request keeps this session and ends the others).
         if (($current = $request->user()) instanceof User && $request->hasSession()) {
             $request->session()->put(self::PASSWORD_KEY, self::fingerprint($current));
+
+            // Stamp this request's time so the next one can measure how long the partner was away.
+            if ($current->portalRole() === 'partner') {
+                $request->session()->put(self::IDLE_KEY, now()->timestamp);
+                $minutes = (int) config('partner.idle_minutes', 10);
+                if ($minutes > 0) {
+                    $response->headers->set('X-Session-Expires-In', (string) ($minutes * 60));
+                }
+            }
         }
 
         return $response;
+    }
+
+    /**
+     * Whether a partner's session has been idle past the configured limit. Super Admins and other
+     * roles are never timed out this way, and a limit of 0 disables it. The first request after
+     * sign-in has no stamp yet, so it is never counted as idle.
+     */
+    private function idleTimedOut(Request $request, User $user): bool
+    {
+        if ($user->portalRole() !== 'partner' || ! $request->hasSession()) {
+            return false;
+        }
+
+        $minutes = (int) config('partner.idle_minutes', 10);
+        if ($minutes <= 0) {
+            return false;
+        }
+
+        $lastSeen = $request->session()->get(self::IDLE_KEY);
+
+        return is_int($lastSeen) && (now()->timestamp - $lastSeen) >= $minutes * 60;
     }
 
     private function revokedReason(Request $request, User $user): ?string
@@ -93,9 +134,9 @@ class EndRevokedSessions
             report($e);
         }
 
-        // A lost account ends every session at once. A changed password ends this one; the
-        // account's other sessions each see the change on their next request.
-        if ($reason !== 'password_changed') {
+        // A lost account ends every session at once. A changed password or an idle timeout ends
+        // only this one; the account's other sessions each see a change on their next request.
+        if (in_array($reason, self::ACCOUNT_LOST, true)) {
             $this->deleteSessions($user);
         }
 

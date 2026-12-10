@@ -8,6 +8,7 @@ use App\Http\Controllers\PartnerBusinessController;
 use App\Http\Controllers\PartnerLicenceReviewController;
 use App\Http\Controllers\PartnerOfferController;
 use App\Http\Controllers\PartnerPortalController;
+use App\Http\Controllers\PartnerSessionController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\EnsurePartnerPortalUser;
 use App\Http\Middleware\EnsurePasswordChanged;
@@ -80,6 +81,7 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->
 
 // Partner portal: RAVU app accounts with the partner (merchant) role.
 Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
+    Route::post('/partner/session/keep-alive', fn () => response()->noContent())->name('partner.session.keep-alive');
     Route::get('/partner-dashboard', [PartnerPortalController::class, 'index'])->name('partner-dashboard');
     Route::get('/partner-portal', [PartnerPortalController::class, 'index'])->name('partner-portal');
     Route::patch('/partner/account', [PartnerPortalController::class, 'saveAccount'])->name('partner.account.update');
@@ -92,6 +94,11 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::post('/partner/business/branches/{location}/licence', [PartnerBusinessController::class, 'uploadBranchLicence'])->whereNumber('location')->middleware('throttle:20,1')->name('partner.business.branches.licence.upload');
     Route::get('/partner/business/branches/{location}/licence', [PartnerBusinessController::class, 'showBranchLicence'])->whereNumber('location')->name('partner.business.branches.licence.show');
     Route::post('/partner/notifications/{notification}/read', [PartnerPortalController::class, 'markNotificationRead'])->name('partner.notifications.read');
+
+    // Partner ending their own device sessions.
+    Route::delete('/partner/sessions/others', [PartnerSessionController::class, 'destroyOthers'])->name('partner.sessions.others');
+    Route::delete('/partner/sessions/{key}', [PartnerSessionController::class, 'destroy'])->name('partner.sessions.destroy');
+
     Route::get('/partner/offers/code', [PartnerOfferController::class, 'preview'])->middleware('throttle:60,1')->name('partner.offers.code');
     Route::post('/partner/offers', [PartnerOfferController::class, 'store'])->middleware('throttle:10,1')->name('partner.offers.store');
     Route::post('/partner/offers/{offer}/withdraw', [PartnerOfferController::class, 'withdraw'])->whereNumber('offer')->middleware('throttle:20,1')->name('partner.offers.withdraw');
@@ -122,6 +129,9 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
         Route::post('/partner-businesses/{business}/licences/{licence}/verify', [PartnerLicenceReviewController::class, 'verify'])->whereNumber('licence')->name('partner-businesses.licences.verify');
         Route::post('/partner-businesses/{business}/licences/{licence}/reject', [PartnerLicenceReviewController::class, 'reject'])->whereNumber('licence')->name('partner-businesses.licences.reject');
         Route::post('/partner-businesses/{business}/licence-hold/release', [PartnerLicenceReviewController::class, 'release'])->name('partner-businesses.licence-hold.release');
+
+        // Sign a partner out of every device (lost phone, shared login, suspension).
+        Route::delete('/partner-businesses/{partner}/sessions', [PartnerSessionController::class, 'destroyForPartner'])->whereNumber('partner')->name('partner-businesses.sessions.destroy');
 
         Route::prefix('mobile')->name('mobile.')->controller(MobileAppController::class)->group(function () {
             Route::put('/versions', 'updateVersions')->name('versions');

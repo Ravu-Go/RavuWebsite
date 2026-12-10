@@ -10,12 +10,12 @@ use App\Models\PartnerLicence;
 use App\Services\LicenceVerification\LicenceVerifier;
 use App\Models\User;
 use App\Services\RavuApp\AppDatabase;
+use App\Support\AppSchema;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -408,9 +408,10 @@ class PartnerBusinessController extends Controller
     /** @return \Illuminate\Support\Collection<int, array{code: string, name: string}> */
     public static function areaOptions(): \Illuminate\Support\Collection
     {
-        // The RAVU app owns operating_areas. If its database is behind this release and the
-        // table is not there yet, offer no areas rather than failing the whole page.
-        if (! Schema::hasTable('operating_areas')) {
+        // The RAVU app owns operating_areas (in the `public` schema; AppSchema resolves it across
+        // the search_path). If its database is behind this release and the table is not there yet,
+        // offer no areas rather than failing the whole page.
+        if (! AppSchema::hasTable('operating_areas')) {
             return collect();
         }
 
@@ -427,15 +428,16 @@ class PartnerBusinessController extends Controller
     {
         // Business categories come from the partners' own categories: the RAVU app's managed
         // partner_categories list, plus any category the app's partners are actually using (in
-        // case the managed list is behind). Each table is the app's and may be missing when this
-        // site's database is ahead of a release, so guard both and fall back to the defaults.
+        // case the managed list is behind). Both tables are the app's — in the `public` schema,
+        // which AppSchema resolves across the search_path — and may be missing when this site is
+        // ahead of the app's database, so guard both and fall back to the configured defaults.
         $names = collect();
 
-        if (Schema::hasTable('partner_categories')) {
+        if (AppSchema::hasTable('partner_categories')) {
             $names = $names->merge(DB::table('partner_categories')->pluck('name'));
         }
 
-        if (Schema::hasTable('partners') && Schema::hasColumn('partners', 'category')) {
+        if (AppSchema::hasColumn('partners', 'category')) {
             $names = $names->merge(
                 DB::table('partners')->whereNotNull('category')->distinct()->pluck('category')
             );

@@ -5,6 +5,10 @@ return [
     'terms_url' => env('PARTNER_TERMS_URL'),
     'privacy_url' => env('PARTNER_PRIVACY_URL'),
 
+    // Sign a partner out after this many minutes with no request. 0 disables it.
+    // Super Admin sessions are not affected.
+    'idle_minutes' => (int) env('PARTNER_IDLE_TIMEOUT', 10),
+
     /*
     | Business registration documents partners upload in the portal. They are private:
     | only the partner and super admins can open them. Use an S3-compatible disk when the
@@ -20,8 +24,8 @@ return [
     'documents' => [
         'business_licence' => ['label' => 'Business licence', 'hint' => 'The current licence for the business (the number and expiry date you entered).', 'required' => true],
         'tin_certificate' => ['label' => 'TIN certificate', 'hint' => 'The TRA certificate showing your 9-digit TIN.', 'required' => true],
-        'brela_registration' => ['label' => 'BRELA registration', 'hint' => 'Certificate of incorporation or business name registration.', 'required' => true],
-        'owner_id' => ['label' => "Owner's ID", 'hint' => 'NIDA ID or passport of the owner or a director.', 'required' => true],
+        'brela_registration' => ['label' => 'BRELA registration', 'hint' => 'Certificate of incorporation or business name registration.', 'required' => false],
+        'owner_id' => ['label' => "Owner's ID", 'hint' => 'NIDA ID or passport of the owner or a director.', 'required' => false],
     ],
 
     /*
