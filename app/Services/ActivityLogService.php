@@ -221,13 +221,15 @@ class ActivityLogService
             'offer_submitted' => 'Proposed partner offer '.($d['code'] ?? ''),
             'offer_withdrawn' => 'Withdrew partner offer '.($d['code'] ?? ''),
             'offers_exported' => 'Exported offer redemptions',
-            'session_ended' => 'Signed out by RAVU: '.match ($d['reason'] ?? null) {
-                'suspended' => 'account suspended',
-                'closed' => 'account closed',
-                'role_changed' => 'role changed',
-                'password_changed' => 'password changed',
-                default => 'account can no longer sign in',
-            },
+            'session_ended' => ($d['reason'] ?? null) === 'idle'
+                ? 'Signed out after inactivity'
+                : 'Signed out by RAVU: '.match ($d['reason'] ?? null) {
+                    'suspended' => 'account suspended',
+                    'closed' => 'account closed',
+                    'role_changed' => 'role changed',
+                    'password_changed' => 'password changed',
+                    default => 'account can no longer sign in',
+                },
             'sign_in_failed' => (($d['method'] ?? null) === 'google' ? 'Failed Google sign-in' : 'Failed sign-in attempt')
                 .(isset($d['email']) && $d['email'] !== '' ? " for {$d['email']}" : '')
                 .(isset($d['attempt']) && $d['attempt'] > 1 ? " (attempt {$d['attempt']})" : ''),

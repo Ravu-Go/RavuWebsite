@@ -5,6 +5,10 @@ return [
     'terms_url' => env('PARTNER_TERMS_URL'),
     'privacy_url' => env('PARTNER_PRIVACY_URL'),
 
+    // Sign a partner out after this many minutes with no request. 0 disables it.
+    // Super Admin sessions are not affected.
+    'idle_minutes' => (int) env('PARTNER_IDLE_TIMEOUT', 10),
+
     /*
     | Business registration documents partners upload in the portal. They are private:
     | only the partner and super admins can open them. Use an S3-compatible disk when the
