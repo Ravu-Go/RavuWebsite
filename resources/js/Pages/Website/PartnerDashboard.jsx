@@ -37,6 +37,7 @@ import logoImg from "../../../imgs/Logo.png";
 import { useSiteContent } from "../../content";
 import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, registrationProgress } from "../../Components/partner/BusinessRegistration";
 import MemberOffers from "../../Components/partner/MemberOffers";
+import SessionTimeoutWarning from "../../Components/partner/SessionTimeoutWarning";
 
 /* --------------------------------- Helpers -------------------------------- */
 
@@ -295,6 +296,7 @@ export default function PartnerDashboard({
     return (
         <div className="flex min-h-screen w-full bg-[#f5f7fb] font-sans text-slate-800 antialiased">
             <Head title={`${current?.label || "Partner Portal"} — RAVU Partner`} />
+            <SessionTimeoutWarning />
 
             {mobileMenuOpen && (
                 <button

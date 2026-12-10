@@ -81,6 +81,7 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->
 
 // Partner portal: RAVU app accounts with the partner (merchant) role.
 Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
+    Route::post('/partner/session/keep-alive', fn () => response()->noContent())->name('partner.session.keep-alive');
     Route::get('/partner-dashboard', [PartnerPortalController::class, 'index'])->name('partner-dashboard');
     Route::get('/partner-portal', [PartnerPortalController::class, 'index'])->name('partner-portal');
     Route::patch('/partner/account', [PartnerPortalController::class, 'saveAccount'])->name('partner.account.update');

@@ -66,6 +66,10 @@ class EndRevokedSessions
             // Stamp this request's time so the next one can measure how long the partner was away.
             if ($current->portalRole() === 'partner') {
                 $request->session()->put(self::IDLE_KEY, now()->timestamp);
+                $minutes = (int) config('partner.idle_minutes', 10);
+                if ($minutes > 0) {
+                    $response->headers->set('X-Session-Expires-In', (string) ($minutes * 60));
+                }
             }
         }
 
@@ -90,7 +94,7 @@ class EndRevokedSessions
 
         $lastSeen = $request->session()->get(self::IDLE_KEY);
 
-        return is_int($lastSeen) && (now()->timestamp - $lastSeen) > $minutes * 60;
+        return is_int($lastSeen) && (now()->timestamp - $lastSeen) >= $minutes * 60;
     }
 
     private function revokedReason(Request $request, User $user): ?string

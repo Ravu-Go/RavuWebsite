@@ -11,6 +11,56 @@ class IdleTimeoutTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_a_partner_can_extend_the_session_before_expiry(): void
+    {
+        $partner = $this->makeUser(['role' => 'merchant']);
+        $this->actingAs($partner)
+            ->withSession([EndRevokedSessions::IDLE_KEY => now()->subMinutes(9)->timestamp])
+            ->postJson('/partner/session/keep-alive')
+            ->assertNoContent()
+            ->assertHeader('X-Session-Expires-In', '600')
+            ->assertSessionHas(EndRevokedSessions::IDLE_KEY, now()->timestamp);
+        $this->assertAuthenticatedAs($partner);
+    }
+
+    public function test_an_expired_session_cannot_be_extended(): void
+    {
+        $partner = $this->makeUser(['role' => 'merchant']);
+        $this->actingAs($partner)
+            ->withSession([EndRevokedSessions::IDLE_KEY => now()->subMinutes(10)->timestamp])
+            ->postJson('/partner/session/keep-alive')
+            ->assertUnauthorized();
+        $this->assertGuest();
+    }
+
+    public function test_the_dashboard_exposes_the_configured_timeout(): void
+    {
+        config(['partner.idle_minutes' => 5]);
+        $this->actingAs($this->makeUser(['role' => 'merchant']))
+            ->get('/partner-dashboard')
+            ->assertInertia(fn (Assert $page) => $page->where('auth.idleSeconds', 300));
+    }
+
+    public function test_keep_alive_does_not_bypass_account_revocation(): void
+    {
+        $partner = $this->makeUser(['role' => 'merchant', 'status' => 'suspended']);
+        $this->actingAs($partner)->postJson('/partner/session/keep-alive')
+            ->assertUnauthorized()
+            ->assertJsonPath('message', EndRevokedSessions::MESSAGES['suspended']);
+        $this->assertGuest();
+    }
+
+    public function test_the_timeout_can_be_disabled(): void
+    {
+        config(['partner.idle_minutes' => 0]);
+        $this->actingAs($this->makeUser(['role' => 'merchant']))
+            ->withSession([EndRevokedSessions::IDLE_KEY => now()->subHour()->timestamp])
+            ->get('/partner-dashboard')
+            ->assertOk()
+            ->assertHeaderMissing('X-Session-Expires-In')
+            ->assertInertia(fn (Assert $page) => $page->where('auth.idleSeconds', 0));
+    }
+
     public function test_a_partner_idle_past_the_limit_is_signed_out(): void
     {
         $partner = $this->makeUser(['role' => 'merchant']);
