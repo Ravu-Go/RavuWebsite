@@ -65,6 +65,7 @@ class PartnerPortalController extends Controller
                 'offers' => [],
                 'offer_plans' => [],
                 'offer_audiences' => [],
+                'offer_vehicle_types' => [],
                 'can_propose_offers' => false,
             ]),
             ...$this->panel('business', fn () => $this->businessProps($user), [
@@ -120,6 +121,7 @@ class PartnerPortalController extends Controller
             'offer_plans' => MembershipPlan::where('active', true)->orderBy('code')->get(['code', 'name'])
                 ->map(fn (MembershipPlan $plan) => ['code' => $plan->code, 'name' => $plan->name])->values(),
             'offer_audiences' => collect(OfferRequest::AUDIENCES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
+            'offer_vehicle_types' => collect(OfferRequest::VEHICLE_TYPES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
             'can_propose_offers' => $available && $business !== null && $business->status === 'approved' && ! $business->isLocked(),
         ];
     }

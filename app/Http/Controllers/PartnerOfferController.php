@@ -50,6 +50,8 @@ class PartnerOfferController extends Controller
             'terms_sw' => ['required', 'string', 'max:4000'],
             'discount_percent' => ['required', 'integer', 'between:1,100'],
             'audience' => ['required', Rule::in(array_keys(OfferRequest::AUDIENCES))],
+            'vehicle_types' => ['nullable', 'array'],
+            'vehicle_types.*' => ['string', 'distinct', Rule::in(array_keys(OfferRequest::VEHICLE_TYPES))],
             'eligible_plans' => ['present', 'array', 'max:50'],
             'eligible_plans.*' => ['string', 'distinct', Rule::in($plans)],
             'starts_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$today],
@@ -64,6 +66,8 @@ class PartnerOfferController extends Controller
         ]);
 
         $percent = (int) $data['discount_percent'];
+        // Driver targeting only makes sense when drivers can use the offer; riders have no vehicle type.
+        $vehicleTypes = $data['audience'] === 'clients' ? null : (array_values($data['vehicle_types'] ?? []) ?: null);
         $offer = null;
         // Two partners can reach the same code at the same moment; the unique code decides, then we take the next.
         for ($attempt = 0; $attempt < 3 && ! $offer; $attempt++) {
@@ -74,6 +78,7 @@ class PartnerOfferController extends Controller
                     'title' => ['en' => trim($data['title_en']), 'sw' => trim($data['title_sw'])],
                     'terms' => ['en' => trim($data['terms_en']), 'sw' => trim($data['terms_sw'])],
                     'audience' => $data['audience'],
+                    'vehicle_types' => $vehicleTypes,
                     'eligible_plans' => array_values($data['eligible_plans']),
                     'discount_percent' => $percent,
                     'discount_code' => DiscountCode::generate($business->name, $percent),
