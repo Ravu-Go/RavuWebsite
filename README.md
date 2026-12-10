@@ -117,6 +117,11 @@ marked `EXPIRED`. Records live in `system_settings` (`website.partner.licence.*`
 - Run the scheduler: cron `* * * * * php /path/to/artisan schedule:run`. It sends the 08:00
   reminders (`partner:licence-reminders`) and retries checks that did not finish
   (`partner:verify-licences`, every 10 minutes).
+- The same scheduler runs `partner:document-reminders` hourly. It sends a portal notification
+  and email for missing supporting documents three days and one day before the seven-day
+  registration deadline. Completed uploads, inactive partners and locked businesses are
+  skipped. Repeated runs send each milestone once; a missed run sends only the nearest
+  reminder still due before the deadline. Email failures are logged; the portal notice remains.
 - Checks run right after the upload response, in the web process, so no queue worker is needed.
 - `PARTNER_LICENCE_VERIFICATION=false` turns the checks off.
 

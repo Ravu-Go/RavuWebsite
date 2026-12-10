@@ -13,3 +13,5 @@ Artisan::command('inspire', function () {
 // twice (reminders are recorded before they are sent), so they need no cache locks.
 Schedule::command('partner:licence-reminders')->dailyAt('08:00')->timezone(config('partner.licence_verification.timezone'));
 Schedule::command('partner:verify-licences')->everyTenMinutes();
+// Three days and one day before the seven-day supporting-document deadline.
+Schedule::command('partner:document-reminders')->hourly();
