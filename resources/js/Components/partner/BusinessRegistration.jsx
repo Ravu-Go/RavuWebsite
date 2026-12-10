@@ -84,10 +84,10 @@ const tomorrow = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10
 
 /** Review states, as RAVU staff set them in the RAVU Admin console. */
 export const BUSINESS_STATUS = {
-    none: { label: "Not registered", short: "To do", pill: "bg-slate-100 text-slate-700 ring-slate-500/15", box: "border-slate-200/90 bg-white", text: "Register your business so RAVU can review it and set up your member offers." },
+    none: { label: "Not registered", short: "To do", pill: "bg-slate-100 text-slate-700 ring-slate-500/15", box: "border-slate-200/90 bg-white", text: "Register your business so RAVU can review it and set up your partner offers." },
     incomplete: { label: "Documents needed", short: "Add docs", pill: "bg-sky-50 text-sky-700 ring-sky-600/20", box: "border-sky-200/80 bg-sky-50/50", text: "Your details are saved. Upload every required document, and the licence of each branch that has its own, and RAVU will start the review." },
     pending: { label: "Waiting for RAVU review", short: "In review", pill: "bg-amber-50 text-amber-800 ring-amber-600/20", box: "border-amber-200/80 bg-amber-50/50", text: "RAVU is checking your details and documents. Keep them up to date: any change goes back for review." },
-    approved: { label: "Approved", short: "Approved", pill: "bg-emerald-50 text-emerald-700 ring-emerald-600/20", box: "border-emerald-200/80 bg-emerald-50/50", text: "Your business is approved. RAVU will agree your member offers with you." },
+    approved: { label: "Approved", short: "Approved", pill: "bg-emerald-50 text-emerald-700 ring-emerald-600/20", box: "border-emerald-200/80 bg-emerald-50/50", text: "Your business is approved. RAVU will agree your partner offers with you." },
     rejected: { label: "Changes needed", short: "Changes needed", pill: "bg-rose-50 text-rose-700 ring-rose-600/20", box: "border-rose-200/80 bg-rose-50/50", text: "RAVU could not approve the business yet. Fix what is noted below, then save to send it for review again." },
     suspended: { label: "Suspended", short: "Suspended", pill: "bg-slate-100 text-slate-800 ring-slate-600/20", box: "border-slate-300 bg-slate-100/70", text: "This business is suspended. Contact RAVU to make changes." },
     archived: { label: "Archived", short: "Archived", pill: "bg-slate-100 text-slate-800 ring-slate-600/20", box: "border-slate-300 bg-slate-100/70", text: "This business is archived. Contact RAVU to make changes." },
