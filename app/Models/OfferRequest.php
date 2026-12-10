@@ -45,10 +45,14 @@ class OfferRequest extends Model
     /**
      * Whether the RAVU app's database has the offer tables yet (RAVU API migration 2026_12_13_000001).
      * Until it does, the portal and Super Admin show offers as not available instead of failing.
+     *
+     * The RAVU app's tables live in the `public` schema; this connection's search_path is
+     * `website,public`, and Schema::has* only inspects the first schema on it. The tables must
+     * therefore be named with their `public.` schema or these checks miss them and offers never show.
      */
     public static function available(): bool
     {
-        return Schema::hasTable('offer_requests') && Schema::hasColumn('partner_offers', 'discount_code');
+        return Schema::hasTable('public.offer_requests') && Schema::hasColumn('public.partner_offers', 'discount_code');
     }
 
     public function business()

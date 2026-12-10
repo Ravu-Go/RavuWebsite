@@ -408,9 +408,11 @@ class PartnerBusinessController extends Controller
     /** @return \Illuminate\Support\Collection<int, array{code: string, name: string}> */
     public static function areaOptions(): \Illuminate\Support\Collection
     {
-        // The RAVU app owns operating_areas. If its database is behind this release and the
-        // table is not there yet, offer no areas rather than failing the whole page.
-        if (! Schema::hasTable('operating_areas')) {
+        // The RAVU app owns operating_areas, in the `public` schema. Schema::has* only inspects
+        // the first schema on this connection's search_path (`website`), so name it `public.`
+        // explicitly. If its database is behind this release and the table is not there yet,
+        // offer no areas rather than failing the whole page.
+        if (! Schema::hasTable('public.operating_areas')) {
             return collect();
         }
 
@@ -425,9 +427,11 @@ class PartnerBusinessController extends Controller
     /** @return list<string> */
     public static function categoryOptions(): array
     {
-        // partner_categories is the RAVU app's table. When its database is behind this release
-        // the table is missing, so fall back to the configured defaults instead of throwing.
-        if (! Schema::hasTable('partner_categories')) {
+        // partner_categories is the RAVU app's table, in the `public` schema. Schema::has* only
+        // inspects the first schema on this connection's search_path (`website`), so name it
+        // `public.` explicitly. When its database is behind this release the table is missing, so
+        // fall back to the configured defaults instead of throwing.
+        if (! Schema::hasTable('public.partner_categories')) {
             return config('partner.default_categories', []);
         }
 
