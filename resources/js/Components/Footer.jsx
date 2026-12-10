@@ -69,7 +69,7 @@ export default function Footer() {
                             {close.primaryCta?.label && (
                                 <Link
                                     href={close.primaryCta.href}
-                                    className="inline-flex items-center gap-2 rounded-full bg-[#1864E8] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#2F76F0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
+                                    className="inline-flex items-center gap-2 rounded-full bg-[#111D38] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#2F76F0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
                                 >
                                     {close.primaryCta.label}
                                     <ArrowRight size={18} aria-hidden="true" />

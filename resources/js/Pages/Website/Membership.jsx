@@ -47,7 +47,7 @@ export default function Membership() {
             <section className="bg-white py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="max-w-2xl">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#1864E8]">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#111D38]">
                             {categories.eyebrow}
                         </p>
                         <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
@@ -69,7 +69,7 @@ export default function Membership() {
                                     key={keyFor(cat, index)}
                                     className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs transition-all hover:border-slate-300 hover:shadow-md"
                                 >
-                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#00289A]">
+                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#111D38]">
                                         <Icon size={20} />
                                     </div>
                                     <h3 className="mt-5 text-base font-bold text-slate-950">
@@ -109,7 +109,7 @@ export default function Membership() {
                                         key={keyFor(item, index)}
                                         className="flex items-start gap-3 text-sm text-slate-700"
                                     >
-                                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[#1864E8]">
+                                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[#111D38]">
                                             <Check size={12} strokeWidth={3} />
                                         </span>
                                         <span>{item}</span>
@@ -126,7 +126,7 @@ export default function Membership() {
                                         key={keyFor(card, index)}
                                         className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs sm:p-7"
                                     >
-                                        <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#00289A]">
+                                        <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#111D38]">
                                             <Icon size={20} />
                                         </div>
                                         <h3 className="mt-5 text-lg font-bold text-slate-950">
@@ -167,7 +167,7 @@ export default function Membership() {
                                 key={keyFor(step, index)}
                                 className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs transition-all hover:border-slate-300 hover:shadow-md sm:p-7"
                             >
-                                <span className="inline-flex text-sm font-semibold tabular-nums text-[#1864E8]">
+                                <span className="inline-flex text-sm font-semibold tabular-nums text-[#111D38]">
                                     {String(index + 1).padStart(2, "0")}
                                 </span>
                                 <h3 className="mt-5 text-base font-bold text-slate-950">
@@ -183,7 +183,7 @@ export default function Membership() {
                     {/* Dar es Salaam Pilot Rollout Banner */}
                     <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs sm:flex-row sm:items-center sm:p-8">
                         <div className="flex items-start gap-4">
-                            <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#00289A]">
+                            <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#111D38]">
                                 <UsersRound size={20} />
                             </div>
                             <div>

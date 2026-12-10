@@ -129,7 +129,7 @@ export default function Navigation({
                                 {link.label}
                                 {active && (
                                     <span
-                                        className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#00289a]"
+                                        className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#111D38]"
                                         aria-hidden="true"
                                     />
                                 )}
@@ -247,7 +247,7 @@ export default function Navigation({
                                                                 {item.label}
                                                                 {active ? (
                                                                     <span
-                                                                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00289a]"
+                                                                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#111D38]"
                                                                         aria-hidden="true"
                                                                     />
                                                                 ) : (
