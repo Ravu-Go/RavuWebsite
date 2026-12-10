@@ -64,21 +64,21 @@ class OfferRequest extends Model
      */
     public function progress(): array
     {
-        if ($this->status !== self::PROPOSED || ! $this->draft_id) {
+        if ($this->status === self::WITHDRAWN) {
+            return ['state' => 'withdrawn', 'offer_id' => null];
+        }
+        // Offers go live on submit, so the live offer is found by its unique code (this also covers an
+        // offer the admin console published through the governed pipeline, which carries the same code).
+        $offer = DB::table('partner_offers')->where('discount_code', $this->discount_code)->first(['id', 'status', 'ends_at']);
+        if (! $offer) {
             return ['state' => $this->status, 'offer_id' => null];
         }
-        $draft = DB::table('offer_drafts')->where('id', $this->draft_id)->first(['status', 'published_offer_id']);
-        if (! $draft || ! $draft->published_offer_id) {
-            return ['state' => ($draft->status ?? null) === 'rejected' ? 'declined' : 'in_review', 'offer_id' => null];
-        }
-        $offer = DB::table('partner_offers')->where('id', $draft->published_offer_id)->first(['status', 'ends_at']);
 
         return ['state' => match (true) {
-            ! $offer => 'in_review',
             $offer->status === 'paused' => 'paused',
             $offer->status === 'published' && now()->greaterThanOrEqualTo($offer->ends_at) => 'ended',
             $offer->status === 'published' => 'live',
             default => 'in_review',
-        }, 'offer_id' => (int) $draft->published_offer_id];
+        }, 'offer_id' => (int) $offer->id];
     }
 }

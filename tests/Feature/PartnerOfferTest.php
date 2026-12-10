@@ -49,7 +49,7 @@ class PartnerOfferTest extends TestCase
         $this->actingAs($partner)->getJson('/partner/offers/code?percent=10')->assertOk()->assertJson(['code' => 'JUMAD10']);
 
         $this->actingAs($partner)->post('/partner/offers', $this->offer())
-            ->assertSessionHasNoErrors()->assertSessionHas('success', 'Offer JUMAD10 sent to RAVU for review.');
+            ->assertSessionHasNoErrors()->assertSessionHas('success', 'Offer JUMAD10 is now live for members.');
 
         $request = OfferRequest::sole();
         $this->assertSame('JUMAD10', $request->discount_code);
@@ -60,7 +60,17 @@ class PartnerOfferTest extends TestCase
         // A Dar es Salaam day: the offer starts at local midnight (21:00 UTC the day before).
         $this->assertSame('21:00:00', $request->starts_at->utc()->format('H:i:s'));
         $this->assertSame('20:59:59', $request->ends_at->utc()->format('H:i:s'));
-        $this->assertNotNull(ActivityLog::firstWhere('action', 'offer_submitted'));
+        $this->assertNotNull(ActivityLog::firstWhere('action', 'offer_published'));
+
+        // The offer is live immediately: a marketplace partner is created for the shop and the offer issued.
+        $partnerRow = DB::table('partners')->where('shop_id', $request->shop_id)->first();
+        $this->assertNotNull($partnerRow);
+        $this->assertSame('Juma Garage', $partnerRow->name);
+        $live = DB::table('partner_offers')->where('discount_code', 'JUMAD10')->first();
+        $this->assertNotNull($live);
+        $this->assertSame('published', $live->status);
+        $this->assertSame((int) $partnerRow->id, (int) $live->partner_id);
+        $this->assertSame('live', $request->progress()['state']);
 
         // The same percentage again gets the next code; another percentage gets its own.
         $this->actingAs($partner)->post('/partner/offers', $this->offer())->assertSessionHasNoErrors();
@@ -137,17 +147,11 @@ class PartnerOfferTest extends TestCase
         $this->actingAs($partner)->getJson('/partner/offers/code?percent=10')->assertJson(['code' => 'JUMA2D10']);
     }
 
-    /** A request the admin console proposed and published, with redemptions in every state. */
+    /** A live offer (published on submit) with redemptions in every state. */
     private function liveOffer(User $partner): int
     {
         $this->actingAs($partner)->post('/partner/offers', $this->offer());
-        $request = OfferRequest::sole();
-        $partnerId = DB::table('partners')->insertGetId(['name' => 'Juma Garage Ltd', 'status' => 'published', 'shop_id' => $request->shop_id, 'created_at' => now(), 'updated_at' => now()]);
-        $offerId = DB::table('partner_offers')->insertGetId(['partner_id' => $partnerId, 'title' => json_encode($request->title), 'terms' => json_encode($request->terms),
-            'audience' => 'both', 'starts_at' => now()->subDay(), 'ends_at' => now()->addMonth(), 'status' => 'published',
-            'discount_percent' => 10, 'discount_code' => 'JUMAD10', 'created_at' => now(), 'updated_at' => now()]);
-        $draftId = DB::table('offer_drafts')->insertGetId(['partner_id' => $partnerId, 'payload' => '{}', 'status' => 'published', 'published_offer_id' => $offerId, 'created_at' => now(), 'updated_at' => now()]);
-        $request->forceFill(['status' => 'proposed', 'partner_id' => $partnerId, 'draft_id' => $draftId, 'decided_by' => 1, 'decided_at' => now()])->save();
+        $offerId = (int) DB::table('partner_offers')->where('discount_code', 'JUMAD10')->value('id');
 
         $member = $this->makeUser(['role' => 'rider']);
         foreach ([['confirmed', 2000000, 1800000], ['confirmed', 1000000, 900000], ['pending', 500000, 450000], ['rejected', 300000, 270000]] as $i => [$status, $quoted, $paid]) {
@@ -188,14 +192,15 @@ class PartnerOfferTest extends TestCase
         $admin = $this->makeUser(['role' => 'administrator']);
 
         $this->actingAs($admin)->get('/super-admin?section=offers')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->where('offers.summary.awaiting_review', 1)
-            ->where('offers.summary.live', 1)
+            // Offers go live on submit, so both are live and none is awaiting review.
+            ->where('offers.summary.awaiting_review', 0)
+            ->where('offers.summary.live', 2)
             ->where('offers.offers.0.code', 'JUMAD10')
             ->where('offers.offers.0.business', 'Juma Garage')
             ->where('offers.offers.0.redemptions.confirmed.paid_minor', 1800000 + 900000 + 900000)
             ->where('offers.totals.counts.total', 5)
             ->where('offers.requests.0.code', 'JUMAD25')
-            ->where('offers.requests.0.state', 'submitted')
+            ->where('offers.requests.0.state', 'live')
             ->where('offers.requests.1.state', 'live'));
 
         $this->actingAs($admin)->get('/super-admin?section=offers&q=jumad')->assertInertia(fn (Assert $page) => $page->has('offers.offers', 1));
