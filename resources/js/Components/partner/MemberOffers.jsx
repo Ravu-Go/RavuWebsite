@@ -30,7 +30,7 @@ const plusDays = (date, n) => {
     return d.toISOString().slice(0, 10);
 };
 
-export default function MemberOffers({ offers = [], plans = [], audiences = [], canPropose, available = true, businessStatus, goToBusiness }) {
+export default function MemberOffers({ offers = [], plans = [], audiences = [], vehicleTypes = [], canPropose, available = true, businessStatus, goToBusiness }) {
     const [composing, setComposing] = useState(false);
     const live = offers.filter((o) => o.state === "live").length;
     const waiting = offers.filter((o) => o.state === "submitted" || o.state === "in_review").length;
@@ -40,7 +40,7 @@ export default function MemberOffers({ offers = [], plans = [], audiences = [], 
             <section className={`${cardClass} p-5 sm:p-8`}>
                 <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                     <div className="max-w-xl">
-                        <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">Member offers</h2>
+                        <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">Partner offers</h2>
                         <p className="mt-2 text-sm leading-relaxed text-slate-600">
                             Propose a discount for RAVU members. Each offer gets its own code from your business name and the percentage, like{" "}
                             <span className="font-semibold text-slate-900">JUMAD10</span> for 10% off at Juma Garage. RAVU reviews the wording in English
@@ -67,10 +67,10 @@ export default function MemberOffers({ offers = [], plans = [], audiences = [], 
                         <p className="flex items-start gap-2.5 text-sm text-slate-700">
                             <CircleAlert size={16} className="mt-0.5 shrink-0 text-slate-500" />
                             {!available
-                                ? "Member offers open here shortly. Talk to the RAVU team in the meantime."
+                                ? "Partner offers open here shortly. Talk to the RAVU team in the meantime."
                                 : businessStatus === "suspended" || businessStatus === "archived"
                                 ? `Your business is ${businessStatus}, so it cannot propose offers. Contact RAVU support.`
-                                : "RAVU needs to approve your business registration before you can propose member offers."}
+                                : "RAVU needs to approve your business registration before you can propose partner offers."}
                         </p>
                         {available && businessStatus !== "suspended" && businessStatus !== "archived" && (
                             <button type="button" onClick={goToBusiness} className={`${secondaryButton} shrink-0`}>
@@ -81,7 +81,7 @@ export default function MemberOffers({ offers = [], plans = [], audiences = [], 
                 )}
             </section>
 
-            {composing && <OfferForm plans={plans} audiences={audiences} onClose={() => setComposing(false)} />}
+            {composing && <OfferForm plans={plans} audiences={audiences} vehicleTypes={vehicleTypes} onClose={() => setComposing(false)} />}
 
             {offers.length === 0 && !composing ? (
                 <section className={`${cardClass} flex flex-col items-center px-6 py-14 text-center`}>
@@ -187,7 +187,7 @@ function Field({ id, label, hint, error, children }) {
     );
 }
 
-function OfferForm({ plans, audiences, onClose }) {
+function OfferForm({ plans, audiences, vehicleTypes = [], onClose }) {
     const today = todayInDar();
     const { data, setData, post, processing, errors, reset } = useForm({
         discount_percent: "",
@@ -196,11 +196,14 @@ function OfferForm({ plans, audiences, onClose }) {
         terms_en: "",
         terms_sw: "",
         audience: "all",
+        vehicle_types: [],
         eligible_plans: [],
         starts_on: today,
         ends_on: plusDays(today, 30),
         redemption_limit: "",
     });
+    // Driver targeting only applies when drivers can use the offer.
+    const driversTargeted = data.audience === "all" || data.audience === "drivers";
     const [code, setCode] = useState(null);
     const firstField = useRef(null);
     const percent = Number(data.discount_percent);
@@ -222,6 +225,13 @@ function OfferForm({ plans, audiences, onClose }) {
 
     const togglePlan = (codeValue) =>
         setData("eligible_plans", data.eligible_plans.includes(codeValue) ? data.eligible_plans.filter((c) => c !== codeValue) : [...data.eligible_plans, codeValue]);
+
+    const toggleVehicle = (value) =>
+        setData("vehicle_types", data.vehicle_types.includes(value) ? data.vehicle_types.filter((v) => v !== value) : [...data.vehicle_types, value]);
+
+    const changeAudience = (value) => {
+        setData((current) => ({ ...current, audience: value, vehicle_types: value === "clients" ? [] : current.vehicle_types }));
+    };
 
     const submit = (e) => {
         e.preventDefault();
@@ -307,7 +317,7 @@ function OfferForm({ plans, audiences, onClose }) {
                     </div>
 
                     <Field id="offer-audience" label="Who can use it" error={errors.audience}>
-                        <select id="offer-audience" value={data.audience} onChange={(e) => setData("audience", e.target.value)} className={`${inputClass} max-w-xs`}>
+                        <select id="offer-audience" value={data.audience} onChange={(e) => changeAudience(e.target.value)} className={`${inputClass} max-w-xs`}>
                             {audiences.map((a) => (
                                 <option key={a.value} value={a.value}>
                                     {a.label}
@@ -315,6 +325,27 @@ function OfferForm({ plans, audiences, onClose }) {
                             ))}
                         </select>
                     </Field>
+
+                    {driversTargeted && vehicleTypes.length > 0 && (
+                        <fieldset>
+                            <legend className="text-[13px] font-semibold text-slate-800">Driver vehicle types</legend>
+                            <p className="mt-0.5 text-xs text-slate-500">
+                                {data.vehicle_types.length === 0 ? "None ticked: every driver." : "Only drivers of the ticked types can use this offer."}
+                            </p>
+                            <div className="mt-2 flex flex-wrap gap-2">
+                                {vehicleTypes.map((vehicle) => {
+                                    const on = data.vehicle_types.includes(vehicle.value);
+                                    return (
+                                        <label key={vehicle.value} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${on ? "border-[#00289a] bg-[#00289a]/5 font-semibold text-[#00289a]" : "border-slate-200 text-slate-700"}`}>
+                                            <input type="checkbox" className="accent-[#00289a]" checked={on} onChange={() => toggleVehicle(vehicle.value)} />
+                                            {vehicle.label}
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                            {errors.vehicle_types && <p className="mt-1.5 text-xs font-medium text-rose-700">{errors.vehicle_types}</p>}
+                        </fieldset>
+                    )}
 
                     {plans.length > 0 && (
                         <fieldset>

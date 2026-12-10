@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\AppSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * An offer a partner proposes from the portal, with its discount code (e.g. JUMAD10).
@@ -28,12 +28,15 @@ class OfferRequest extends Model
     /** Who an offer is for, in the API's words: clients (riders), drivers, or all members. */
     public const AUDIENCES = ['all' => 'All members', 'clients' => 'Riders (clients)', 'drivers' => 'Drivers'];
 
+    /** Optional driver targeting, keyed by the RAVU app's vehicle_type. Empty means every driver. */
+    public const VEHICLE_TYPES = ['motorcycle' => 'Boda boda', 'tuktuk' => 'Bajaji', 'car' => 'Taxi / private car'];
+
     protected $guarded = ['id'];
 
     protected function casts(): array
     {
         return [
-            'title' => 'array', 'terms' => 'array', 'eligible_plans' => 'array',
+            'title' => 'array', 'terms' => 'array', 'eligible_plans' => 'array', 'vehicle_types' => 'array',
             'discount_percent' => 'integer', 'redemption_limit' => 'integer', 'version' => 'integer',
             'starts_at' => 'immutable_datetime', 'ends_at' => 'immutable_datetime', 'decided_at' => 'immutable_datetime',
         ];
@@ -42,10 +45,13 @@ class OfferRequest extends Model
     /**
      * Whether the RAVU app's database has the offer tables yet (RAVU API migration 2026_12_13_000001).
      * Until it does, the portal and Super Admin show offers as not available instead of failing.
+     *
+     * AppSchema resolves these across the connection's search_path (the tables live in `public`,
+     * which plain Schema::has* checks miss here); see App\Support\AppSchema.
      */
     public static function available(): bool
     {
-        return Schema::hasTable('offer_requests') && Schema::hasColumn('partner_offers', 'discount_code');
+        return AppSchema::hasTable('offer_requests') && AppSchema::hasColumn('partner_offers', 'discount_code');
     }
 
     public function business()
@@ -61,21 +67,21 @@ class OfferRequest extends Model
      */
     public function progress(): array
     {
-        if ($this->status !== self::PROPOSED || ! $this->draft_id) {
+        if ($this->status === self::WITHDRAWN) {
+            return ['state' => 'withdrawn', 'offer_id' => null];
+        }
+        // Offers go live on submit, so the live offer is found by its unique code (this also covers an
+        // offer the admin console published through the governed pipeline, which carries the same code).
+        $offer = DB::table('partner_offers')->where('discount_code', $this->discount_code)->first(['id', 'status', 'ends_at']);
+        if (! $offer) {
             return ['state' => $this->status, 'offer_id' => null];
         }
-        $draft = DB::table('offer_drafts')->where('id', $this->draft_id)->first(['status', 'published_offer_id']);
-        if (! $draft || ! $draft->published_offer_id) {
-            return ['state' => ($draft->status ?? null) === 'rejected' ? 'declined' : 'in_review', 'offer_id' => null];
-        }
-        $offer = DB::table('partner_offers')->where('id', $draft->published_offer_id)->first(['status', 'ends_at']);
 
         return ['state' => match (true) {
-            ! $offer => 'in_review',
             $offer->status === 'paused' => 'paused',
             $offer->status === 'published' && now()->greaterThanOrEqualTo($offer->ends_at) => 'ended',
             $offer->status === 'published' => 'live',
             default => 'in_review',
-        }, 'offer_id' => (int) $draft->published_offer_id];
+        }, 'offer_id' => (int) $offer->id];
     }
 }

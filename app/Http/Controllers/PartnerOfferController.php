@@ -13,11 +13,12 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Member offers from the partner portal.
+ * Partner offers from the partner portal.
  *
  * A partner proposes an offer for their approved business. The website gives it a discount code from the
  * business name and percentage (JUMAD10) and saves it as an offer request in the RAVU app's database. From
@@ -50,6 +51,8 @@ class PartnerOfferController extends Controller
             'terms_sw' => ['required', 'string', 'max:4000'],
             'discount_percent' => ['required', 'integer', 'between:1,100'],
             'audience' => ['required', Rule::in(array_keys(OfferRequest::AUDIENCES))],
+            'vehicle_types' => ['nullable', 'array'],
+            'vehicle_types.*' => ['string', 'distinct', Rule::in(array_keys(OfferRequest::VEHICLE_TYPES))],
             'eligible_plans' => ['present', 'array', 'max:50'],
             'eligible_plans.*' => ['string', 'distinct', Rule::in($plans)],
             'starts_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$today],
@@ -64,68 +67,125 @@ class PartnerOfferController extends Controller
         ]);
 
         $percent = (int) $data['discount_percent'];
+        // Driver targeting only makes sense when drivers can use the offer; riders have no vehicle type.
+        $vehicleTypes = $data['audience'] === 'clients' ? null : (array_values($data['vehicle_types'] ?? []) ?: null);
         $offer = null;
         // Two partners can reach the same code at the same moment; the unique code decides, then we take the next.
         for ($attempt = 0; $attempt < 3 && ! $offer; $attempt++) {
+            $code = DiscountCode::generate($business->name, $percent);
             try {
-                $offer = OfferRequest::create([
-                    'shop_id' => $business->id,
-                    'requested_by' => $request->user()->id,
-                    'title' => ['en' => trim($data['title_en']), 'sw' => trim($data['title_sw'])],
-                    'terms' => ['en' => trim($data['terms_en']), 'sw' => trim($data['terms_sw'])],
-                    'audience' => $data['audience'],
-                    'eligible_plans' => array_values($data['eligible_plans']),
-                    'discount_percent' => $percent,
-                    'discount_code' => DiscountCode::generate($business->name, $percent),
-                    'starts_at' => CarbonImmutable::parse($data['starts_on'], self::ZONE)->startOfDay()->utc(),
-                    'ends_at' => CarbonImmutable::parse($data['ends_on'], self::ZONE)->endOfDay()->startOfSecond()->utc(),
-                    'redemption_limit' => $data['redemption_limit'] ?? null,
-                    'status' => OfferRequest::SUBMITTED,
-                    'version' => 1,
-                ]);
+                $offer = DB::transaction(function () use ($business, $request, $data, $vehicleTypes, $percent, $code) {
+                    $record = OfferRequest::create([
+                        'shop_id' => $business->id,
+                        'requested_by' => $request->user()->id,
+                        'title' => ['en' => trim($data['title_en']), 'sw' => trim($data['title_sw'])],
+                        'terms' => ['en' => trim($data['terms_en']), 'sw' => trim($data['terms_sw'])],
+                        'audience' => $data['audience'],
+                        'vehicle_types' => $vehicleTypes,
+                        'eligible_plans' => array_values($data['eligible_plans']),
+                        'discount_percent' => $percent,
+                        'discount_code' => $code,
+                        'starts_at' => CarbonImmutable::parse($data['starts_on'], self::ZONE)->startOfDay()->utc(),
+                        'ends_at' => CarbonImmutable::parse($data['ends_on'], self::ZONE)->endOfDay()->startOfSecond()->utc(),
+                        'redemption_limit' => $data['redemption_limit'] ?? null,
+                        'status' => OfferRequest::SUBMITTED,
+                        'version' => 1,
+                    ]);
+                    // Approved partners publish straight to the marketplace; the request row is the audit trail.
+                    $this->publish($business, $record, $request->user());
+
+                    return $record;
+                });
             } catch (UniqueConstraintViolationException) {
                 // Someone took this code between our check and the write: generate again.
             }
         }
         abort_unless($offer, 409, 'Could not reserve a discount code. Please try again.');
 
-        ActivityLog::record('partner', 'offer_submitted', [
+        ActivityLog::record('partner', 'offer_published', [
             'business' => $business->name, 'code' => $offer->discount_code, 'percent' => $percent,
         ], $offer);
 
-        return back()->with('success', "Offer {$offer->discount_code} sent to RAVU for review.");
+        return back()->with('success', "Offer {$offer->discount_code} is now live for members.");
     }
 
     /** A partner can take back an offer RAVU has not acted on yet. */
+    /**
+     * Publish an approved partner's offer straight to the marketplace: find or create the marketplace
+     * partner for this shop, then issue the live offer members redeem. There is no admin review step;
+     * the request row is kept as the audit trail and admins can still pause the live offer.
+     */
+    private function publish(PartnerBusiness $business, OfferRequest $record, User $user): void
+    {
+        $partnerId = DB::table('partners')->where('shop_id', $business->id)->value('id')
+            ?? DB::table('partners')->insertGetId([
+                'shop_id' => $business->id,
+                'name' => $business->name,
+                'category' => $business->business_category,
+                'address' => $business->address,
+                'phone' => $business->phone,
+                'verified' => true,
+                'consent_confirmed' => true,
+                'status' => 'published',
+                'version' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+        DB::table('partner_offers')->insert([
+            'partner_id' => $partnerId,
+            'title' => json_encode($record->title, JSON_UNESCAPED_UNICODE),
+            'terms' => json_encode($record->terms, JSON_UNESCAPED_UNICODE),
+            // The marketplace speaks 'both'/'rider'/'driver'.
+            'audience' => ['all' => 'both', 'clients' => 'rider', 'drivers' => 'driver'][$record->audience],
+            'eligible_plans' => json_encode($record->eligible_plans),
+            'vehicle_types' => $record->vehicle_types ? json_encode($record->vehicle_types) : null,
+            'discount_percent' => $record->discount_percent,
+            'discount_code' => $record->discount_code,
+            'starts_at' => $record->starts_at,
+            'ends_at' => $record->ends_at,
+            'redemption_limit' => $record->redemption_limit,
+            'status' => 'published',
+            'created_by' => $user->id,
+            'updated_by' => $user->id,
+            'version' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
     public function withdraw(Request $request, OfferRequest $offer): RedirectResponse
     {
         $business = $this->business($request->user());
         abort_unless((int) $offer->shop_id === (int) $business->id, 404);
         if ($offer->status !== OfferRequest::SUBMITTED) {
-            return back()->with('error', 'RAVU has already acted on this offer, so it can no longer be withdrawn.');
+            return back()->with('error', 'This offer can no longer be withdrawn.');
         }
         $updated = OfferRequest::whereKey($offer->id)->where('status', OfferRequest::SUBMITTED)->where('version', $offer->version)
             ->update(['status' => OfferRequest::WITHDRAWN, 'version' => $offer->version + 1, 'updated_at' => now()]);
         if (! $updated) {
             return back()->with('error', 'This offer changed while you were looking at it. Refresh and try again.');
         }
+        // Pausing the live offer stops new redemptions; the issued terms are retained.
+        DB::table('partner_offers')->where('discount_code', $offer->discount_code)->where('status', 'published')
+            ->update(['status' => 'paused', 'updated_at' => now()]);
         ActivityLog::record('partner', 'offer_withdrawn', ['business' => $business->name, 'code' => $offer->discount_code], $offer);
 
-        return back()->with('success', "Offer {$offer->discount_code} withdrawn.");
+        return back()->with('success', "Offer {$offer->discount_code} withdrawn and paused.");
     }
 
     /** Offers belong to an approved business; anything else gets a plain reason. */
     private function business(User $user): PartnerBusiness
     {
         if (! OfferRequest::available()) {
-            throw ValidationException::withMessages(['offer' => 'Member offers are not available yet. Please try again later.']);
+            throw ValidationException::withMessages(['offer' => 'Partner offers are not available yet. Please try again later.']);
         }
         $business = PartnerBusiness::ownedBy($user);
         if (! $business || $business->status !== 'approved' || $business->isLocked()) {
             throw ValidationException::withMessages([
                 'offer' => $business && $business->isLocked()
                     ? 'Your business is '.$business->status.', so it cannot propose offers.'
-                    : 'RAVU needs to approve your business registration before you can propose member offers.',
+                    : 'RAVU needs to approve your business registration before you can propose partner offers.',
             ]);
         }
 

@@ -14,11 +14,11 @@ use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\OfferTrackingService;
 use App\Services\RavuApp\AppDatabase;
+use App\Support\AppSchema;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -45,24 +45,68 @@ class PartnerPortalController extends Controller
                 'status' => $user->getAttributes()['status'] ?? 'active',
                 'member_since' => $user->created_at?->toIso8601String(),
             ],
-            'notifications' => $user->notifications()->limit(20)->get()->map(fn (UserNotification $notification) => [
+            'notifications' => $this->panel('notifications', fn () => $user->notifications()->limit(20)->get()->map(fn (UserNotification $notification) => [
                 'id' => $notification->id,
                 'data' => $notification->portalData(),
                 'read_at' => $notification->read_at?->toIso8601String(),
                 'created_at' => $notification->created_at?->toIso8601String(),
-            ]),
+            ]), []),
             // This partner's own Member ID checks, from the activity log.
-            'checks' => $this->memberChecks($user)->latest('id')->limit(12)->get()->map(fn (ActivityLog $log) => [
+            'checks' => $this->panel('checks', fn () => $this->memberChecks($user)->latest('id')->limit(12)->get()->map(fn (ActivityLog $log) => [
                 'id' => $log->id,
                 'code' => $log->details['code'] ?? null,
                 'name' => $log->details['name'] ?? null,
                 'result' => $log->details['result'] ?? 'not_found',
                 'checked_at' => $log->created_at?->toIso8601String(),
+            ]), []),
+            'checks_last_30_days' => $this->panel('checks_last_30_days', fn () => $this->memberChecks($user)->where('created_at', '>=', now()->subDays(30))->count(), 0),
+            ...$this->panel('offers', fn () => $this->offerProps($user), [
+                'offers_available' => false,
+                'offers' => [],
+                'offer_plans' => [],
+                'offer_audiences' => [],
+                'offer_vehicle_types' => [],
+                'can_propose_offers' => false,
             ]),
-            'checks_last_30_days' => $this->memberChecks($user)->where('created_at', '>=', now()->subDays(30))->count(),
-            ...$this->offerProps($user),
-            ...$this->businessProps($user),
+            ...$this->panel('business', fn () => $this->businessProps($user), [
+                'business' => null,
+                'licence_account' => null,
+                'documents' => [],
+                'document_limit_kb' => 2048,
+                'categories' => [],
+                'areas' => [],
+            ]),
         ]);
+    }
+
+    /**
+     * Build one dashboard panel without letting a single failing panel return a 500 for the
+     * whole page. Any failure is reported to the log channel and also written to stderr (so it
+     * reaches the container logs even when the configured channel is a file), and the panel
+     * falls back to a safe, empty value.
+     *
+     * @template TValue
+     * @param  \Closure():TValue  $build
+     * @param  TValue  $fallback
+     * @return TValue
+     */
+    private function panel(string $name, \Closure $build, mixed $fallback): mixed
+    {
+        try {
+            return $build();
+        } catch (\Throwable $e) {
+            error_log(sprintf(
+                'RAVU_PORTAL_ERROR panel=%s %s: %s in %s:%d',
+                $name,
+                $e::class,
+                $e->getMessage(),
+                $e->getFile(),
+                $e->getLine(),
+            ));
+            report($e);
+
+            return $fallback;
+        }
     }
 
     /** The business's offers with their codes and redemptions, and the choices for the offer form. */
@@ -77,6 +121,7 @@ class PartnerPortalController extends Controller
             'offer_plans' => MembershipPlan::where('active', true)->orderBy('code')->get(['code', 'name'])
                 ->map(fn (MembershipPlan $plan) => ['code' => $plan->code, 'name' => $plan->name])->values(),
             'offer_audiences' => collect(OfferRequest::AUDIENCES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
+            'offer_vehicle_types' => collect(OfferRequest::VEHICLE_TYPES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
             'can_propose_offers' => $available && $business !== null && $business->status === 'approved' && ! $business->isLocked(),
         ];
     }
@@ -84,10 +129,11 @@ class PartnerPortalController extends Controller
     /** The partner's business registration: details, branches, documents and the choices for the forms. */
     private function businessProps(User $user): array
     {
-        // Business registration lives in the RAVU app's shops/shop_locations tables. When its
-        // database is behind this release those are absent, so skip the business reads (they would
-        // hit a missing table) and let the partner see the rest of the portal.
-        $registrationReady = Schema::hasTable('shop_locations') && Schema::hasColumn('shops', 'tin');
+        // Business registration lives in the RAVU app's shops/shop_locations tables (in the `public`
+        // schema; AppSchema resolves them across the search_path). When its database is behind this
+        // release those are absent, so skip the business reads (they would hit a missing table) and
+        // let the partner see the rest of the portal.
+        $registrationReady = AppSchema::hasTable('shop_locations') && AppSchema::hasColumn('shops', 'tin');
         $business = $registrationReady ? PartnerBusiness::ownedBy($user) : null;
         $files = $business ? PartnerDocument::forBusinesses([$business->id])->get() : collect();
         $documents = $files->whereNull('location_id')->keyBy('type');

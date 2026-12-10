@@ -211,13 +211,21 @@ return new class extends Migration
         Schema::create('partners', function (Blueprint $t) {
             $t->id();
             $t->string('name');
+            $t->string('category')->nullable();
+            $t->string('address')->nullable();
+            $t->string('phone')->nullable();
+            $t->boolean('verified')->default(false);
+            $t->boolean('consent_confirmed')->default(false);
             $t->string('status')->default('draft');
+            $t->integer('version')->default(1);
             $t->foreignId('shop_id')->nullable()->unique();
             $t->timestamps();
         });
         Schema::create('partner_offers', function (Blueprint $t) {
             $t->id();
             $t->foreignId('partner_id');
+            $t->foreignId('created_by')->nullable();
+            $t->foreignId('updated_by')->nullable();
             $t->json('title');
             $t->json('terms');
             $t->string('audience')->default('both');
@@ -228,6 +236,7 @@ return new class extends Migration
             $t->string('status')->default('draft');
             $t->unsignedSmallInteger('discount_percent')->nullable();
             $t->string('discount_code', 24)->nullable()->unique();
+            $t->json('vehicle_types')->nullable();
             $t->unsignedInteger('version')->default(1);
             $t->timestamps();
         });
@@ -251,6 +260,7 @@ return new class extends Migration
             $t->json('eligible_plans')->nullable();
             $t->unsignedSmallInteger('discount_percent');
             $t->string('discount_code', 24)->unique();
+            $t->json('vehicle_types')->nullable();
             $t->timestamp('starts_at');
             $t->timestamp('ends_at');
             $t->unsignedInteger('redemption_limit')->nullable();
