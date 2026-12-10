@@ -426,14 +426,30 @@ class PartnerBusinessController extends Controller
     /** @return list<string> */
     public static function categoryOptions(): array
     {
-        // partner_categories is the RAVU app's table (in the `public` schema; AppSchema resolves it
-        // across the search_path). When its database is behind this release the table is missing, so
-        // fall back to the configured defaults instead of throwing.
-        if (! AppSchema::hasTable('partner_categories')) {
-            return config('partner.default_categories', []);
+        // Business categories come from the partners' own categories: the RAVU app's managed
+        // partner_categories list, plus any category the app's partners are actually using (in
+        // case the managed list is behind). Both tables are the app's — in the `public` schema,
+        // which AppSchema resolves across the search_path — and may be missing when this site is
+        // ahead of the app's database, so guard both and fall back to the configured defaults.
+        $names = collect();
+
+        if (AppSchema::hasTable('partner_categories')) {
+            $names = $names->merge(DB::table('partner_categories')->pluck('name'));
         }
 
-        $names = DB::table('partner_categories')->orderBy('name')->pluck('name')->all();
+        if (AppSchema::hasColumn('partners', 'category')) {
+            $names = $names->merge(
+                DB::table('partners')->whereNotNull('category')->distinct()->pluck('category')
+            );
+        }
+
+        $names = $names
+            ->map(fn ($name) => trim((string) $name))
+            ->filter()
+            ->unique(fn ($name) => mb_strtolower($name))
+            ->sortBy(fn ($name) => mb_strtolower($name))
+            ->values()
+            ->all();
 
         return $names ?: config('partner.default_categories', []);
     }
