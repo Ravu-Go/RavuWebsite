@@ -191,6 +191,52 @@ class PartnerLicenceVerificationTest extends TestCase
             ->where('licence_account.state', 'ACTIVE'));
     }
 
+    /** Register without typing a licence number or expiry: they are read from the uploaded licence. */
+    private function registerWithoutLicenceFields(): User
+    {
+        $partner = $this->makeUser(['role' => 'merchant', 'name' => 'Juma']);
+        $this->actingAs($partner)->post('/partner/business', [
+            'name' => 'Juma Garage', 'business_category' => 'Garage and repairs', 'description' => 'Repairs',
+            'phone' => '0712 345 678', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni',
+            'tin' => '123-456-789', 'consent_confirmed' => true,
+        ])->assertSessionHasNoErrors();
+
+        return $partner;
+    }
+
+    public function test_the_business_can_register_without_a_licence_number_or_expiry(): void
+    {
+        $this->registerWithoutLicenceFields();
+
+        $business = PartnerBusiness::sole();
+        $this->assertNull($business->business_licence_number);
+        $this->assertNull($business->business_licence_expires_on);
+    }
+
+    public function test_a_verified_licence_fills_and_locks_the_business_number_and_expiry(): void
+    {
+        $partner = $this->registerWithoutLicenceFields();
+
+        $licence = $this->upload($partner, self::digital(['expiry' => '2027-06-18']));
+
+        $this->assertSame(PartnerLicence::VERIFIED, $licence->status);
+        $business = PartnerBusiness::sole();
+        $this->assertSame(self::NUMBER, $business->business_licence_number);
+        $this->assertSame('2027-06-18', $business->business_licence_expires_on?->toDateString());
+    }
+
+    public function test_a_tin_that_does_not_match_leaves_the_business_number_and_expiry_unset(): void
+    {
+        $partner = $this->registerWithoutLicenceFields();
+
+        $licence = $this->upload($partner, self::digital(['tin' => '999-888-777']));
+
+        $this->assertNotSame(PartnerLicence::VERIFIED, $licence->status);
+        $business = PartnerBusiness::sole();
+        $this->assertNull($business->business_licence_number);
+        $this->assertNull($business->business_licence_expires_on);
+    }
+
     public function test_each_step_rejects_with_its_reason_in_order(): void
     {
         $partner = $this->partnerWithBusiness();

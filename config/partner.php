@@ -22,7 +22,7 @@ return [
 
     // The RAVU API requires the licence; the others are asked for by RAVU's partner review.
     'documents' => [
-        'business_licence' => ['label' => 'Business licence', 'hint' => 'The current licence for the business (the number and expiry date you entered).', 'required' => true],
+        'business_licence' => ['label' => 'Business licence', 'hint' => 'The current licence for the business. We read its number and expiry date from it automatically.', 'required' => true],
         'tin_certificate' => ['label' => 'TIN certificate', 'hint' => 'The TRA certificate showing your 9-digit TIN.', 'required' => true],
         'brela_registration' => ['label' => 'BRELA registration', 'hint' => 'Certificate of incorporation or business name registration.', 'required' => false],
         'owner_id' => ['label' => "Owner's ID", 'hint' => 'NIDA ID or passport of the owner or a director.', 'required' => false],

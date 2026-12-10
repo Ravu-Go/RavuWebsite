@@ -56,8 +56,10 @@ class PartnerBusinessController extends Controller
             'address' => ['required', 'string', 'max:255'],
             'area_code' => $this->areaRules(),
             'tin' => ['required', 'regex:/^[0-9]{9}$/'],
-            'business_licence_number' => ['required', 'string', 'max:50'],
-            'business_licence_expires_on' => ['required', 'date_format:Y-m-d', 'after:today'],
+            // The licence number and expiry are read from the uploaded business licence, not typed.
+            // They stay accepted as an optional pair (both or neither) for older clients and tests.
+            'business_licence_number' => ['nullable', 'required_with:business_licence_expires_on', 'string', 'max:50'],
+            'business_licence_expires_on' => ['nullable', 'required_with:business_licence_number', 'date_format:Y-m-d', 'after:today'],
             'consent_confirmed' => ['accepted'],
         ], [
             'phone.regex' => 'Enter a Tanzanian mobile number, e.g. 0712 345 678.',
@@ -66,6 +68,14 @@ class PartnerBusinessController extends Controller
             'consent_confirmed.accepted' => 'Confirm the details are correct and that RAVU may review them.',
         ]);
         $data['consent_confirmed'] = true;
+        // The partner doesn't type the licence number/expiry; an empty value means "not set", so
+        // store null (keeping the both-null pair) rather than an empty string. An absent value is
+        // left untouched, so a licence already read and locked in is not wiped on an edit.
+        foreach (['business_licence_number', 'business_licence_expires_on'] as $field) {
+            if (array_key_exists($field, $data) && $data[$field] === '') {
+                $data[$field] = null;
+            }
+        }
 
         $created = ! $business;
         $changed = false;
@@ -426,14 +436,30 @@ class PartnerBusinessController extends Controller
     /** @return list<string> */
     public static function categoryOptions(): array
     {
-        // partner_categories is the RAVU app's table (in the `public` schema; AppSchema resolves it
-        // across the search_path). When its database is behind this release the table is missing, so
-        // fall back to the configured defaults instead of throwing.
-        if (! AppSchema::hasTable('partner_categories')) {
-            return config('partner.default_categories', []);
+        // Business categories come from the partners' own categories: the RAVU app's managed
+        // partner_categories list, plus any category the app's partners are actually using (in
+        // case the managed list is behind). Both tables are the app's — in the `public` schema,
+        // which AppSchema resolves across the search_path — and may be missing when this site is
+        // ahead of the app's database, so guard both and fall back to the configured defaults.
+        $names = collect();
+
+        if (AppSchema::hasTable('partner_categories')) {
+            $names = $names->merge(DB::table('partner_categories')->pluck('name'));
         }
 
-        $names = DB::table('partner_categories')->orderBy('name')->pluck('name')->all();
+        if (AppSchema::hasColumn('partners', 'category')) {
+            $names = $names->merge(
+                DB::table('partners')->whereNotNull('category')->distinct()->pluck('category')
+            );
+        }
+
+        $names = $names
+            ->map(fn ($name) => trim((string) $name))
+            ->filter()
+            ->unique(fn ($name) => mb_strtolower($name))
+            ->sortBy(fn ($name) => mb_strtolower($name))
+            ->values()
+            ->all();
 
         return $names ?: config('partner.default_categories', []);
     }
