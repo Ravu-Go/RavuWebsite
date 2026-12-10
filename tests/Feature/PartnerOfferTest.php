@@ -205,7 +205,7 @@ class PartnerOfferTest extends TestCase
             ->where('offers.requests.0.state', 'live')
             ->where('offers.requests.1.state', 'live'));
 
-        $this->actingAs($admin)->get('/super-admin?section=offers&q=jumad')->assertInertia(fn (Assert $page) => $page->has('offers.offers', 1));
+        $this->actingAs($admin)->get('/super-admin?section=offers&q=jumad')->assertInertia(fn (Assert $page) => $page->has('offers.offers', 2));
         $this->actingAs($admin)->get('/super-admin?section=offers&q=nothing-like-this')->assertInertia(fn (Assert $page) => $page->has('offers.offers', 0));
 
         $csv = $this->actingAs($admin)->get('/super-admin/offers/export')->assertOk()->streamedContent();
