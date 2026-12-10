@@ -313,6 +313,17 @@ class LicenceVerifier
             }
         });
 
+        // The partner never types the licence number or expiry: they are read from the verified
+        // business licence and filled in here, then locked (a re-upload must match them). A branch
+        // keeps its own fields, and a business that already has them is left untouched.
+        if (! $licence->location_id && ! $business->business_licence_number
+            && $licence->license_number && $licence->expiry_date) {
+            $business->forceFill([
+                'business_licence_number' => $licence->license_number,
+                'business_licence_expires_on' => $licence->expiry_date,
+            ])->save();
+        }
+
         ActivityLog::record('partner', 'licence_verified', [
             'business' => $business->name, 'licence' => $which, 'license_number' => $licence->license_number,
             'license_tin' => L::maskTin($licence->license_tin), 'expiry_date' => $licence->expiry_date?->toDateString(),
