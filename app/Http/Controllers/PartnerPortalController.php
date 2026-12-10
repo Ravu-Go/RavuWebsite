@@ -14,11 +14,11 @@ use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\OfferTrackingService;
 use App\Services\RavuApp\AppDatabase;
+use App\Support\AppSchema;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -129,12 +129,11 @@ class PartnerPortalController extends Controller
     /** The partner's business registration: details, branches, documents and the choices for the forms. */
     private function businessProps(User $user): array
     {
-        // Business registration lives in the RAVU app's shops/shop_locations tables, in the `public`
-        // schema. Schema::has* only inspects the first schema on this connection's search_path
-        // (`website`), so name them `public.` explicitly. When its database is behind this release
-        // those are absent, so skip the business reads (they would hit a missing table) and let the
-        // partner see the rest of the portal.
-        $registrationReady = Schema::hasTable('public.shop_locations') && Schema::hasColumn('public.shops', 'tin');
+        // Business registration lives in the RAVU app's shops/shop_locations tables (in the `public`
+        // schema; AppSchema resolves them across the search_path). When its database is behind this
+        // release those are absent, so skip the business reads (they would hit a missing table) and
+        // let the partner see the rest of the portal.
+        $registrationReady = AppSchema::hasTable('shop_locations') && AppSchema::hasColumn('shops', 'tin');
         $business = $registrationReady ? PartnerBusiness::ownedBy($user) : null;
         $files = $business ? PartnerDocument::forBusinesses([$business->id])->get() : collect();
         $documents = $files->whereNull('location_id')->keyBy('type');

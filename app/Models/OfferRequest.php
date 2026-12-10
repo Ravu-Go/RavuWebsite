@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\AppSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * An offer a partner proposes from the portal, with its discount code (e.g. JUMAD10).
@@ -46,13 +46,12 @@ class OfferRequest extends Model
      * Whether the RAVU app's database has the offer tables yet (RAVU API migration 2026_12_13_000001).
      * Until it does, the portal and Super Admin show offers as not available instead of failing.
      *
-     * The RAVU app's tables live in the `public` schema; this connection's search_path is
-     * `website,public`, and Schema::has* only inspects the first schema on it. The tables must
-     * therefore be named with their `public.` schema or these checks miss them and offers never show.
+     * AppSchema resolves these across the connection's search_path (the tables live in `public`,
+     * which plain Schema::has* checks miss here); see App\Support\AppSchema.
      */
     public static function available(): bool
     {
-        return Schema::hasTable('public.offer_requests') && Schema::hasColumn('public.partner_offers', 'discount_code');
+        return AppSchema::hasTable('offer_requests') && AppSchema::hasColumn('partner_offers', 'discount_code');
     }
 
     public function business()
