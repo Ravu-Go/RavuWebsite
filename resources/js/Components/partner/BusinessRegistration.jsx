@@ -208,8 +208,6 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
         address: business?.address || "",
         area_code: business?.area_code || "",
         tin: business?.tin || "",
-        business_licence_number: business?.business_licence_number || "",
-        business_licence_expires_on: business?.business_licence_expires_on || "",
         consent_confirmed: Boolean(business),
     });
     const { errors } = usePage().props;
@@ -302,31 +300,15 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
                             className={`${inputClass} font-mono`}
                         />
                     </Field>
-                    <Field id="biz-licence" label="Business licence number" error={form.errors.business_licence_number}>
-                        <input
-                            id="biz-licence"
-                            type="text"
-                            autoCorrect="off"
-                            spellCheck={false}
-                            value={form.data.business_licence_number}
-                            onChange={set("business_licence_number")}
-                            aria-invalid={Boolean(form.errors.business_licence_number)}
-                            aria-describedby={form.errors.business_licence_number ? "biz-licence-error" : undefined}
-                            className={`${inputClass} font-mono`}
-                        />
-                    </Field>
-                    <Field id="biz-licence-expiry" label="Licence expiry date" error={form.errors.business_licence_expires_on}>
-                        <input
-                            id="biz-licence-expiry"
-                            type="date"
-                            min={tomorrow()}
-                            value={form.data.business_licence_expires_on}
-                            onChange={set("business_licence_expires_on")}
-                            aria-invalid={Boolean(form.errors.business_licence_expires_on)}
-                            aria-describedby={form.errors.business_licence_expires_on ? "biz-licence-expiry-error" : undefined}
-                            className={inputClass}
-                        />
-                    </Field>
+                    {business?.business_licence_number && (
+                        <Field id="biz-licence" label="Business licence">
+                            <p className="text-sm font-medium text-slate-800">
+                                <span className="font-mono">{business.business_licence_number}</span>
+                                {business.business_licence_expires_on ? ` · expires ${business.business_licence_expires_on}` : ""}
+                            </p>
+                            <p className="mt-1 text-[11px] text-slate-500">Read from your uploaded business licence. Contact RAVU if it needs correcting.</p>
+                        </Field>
+                    )}
                 </FormSection>
 
                 <FormSection title="Contact and primary address">
@@ -383,7 +365,12 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
 }
 
 function DocumentsCard({ business, documents, locked, progress, limitKb, goToBranches }) {
-    const required = documents.filter((doc) => doc.required);
+    // Show the TIN certificate first, then the business licence: the TIN is matched against the
+    // licence, so the partner uploads it first. (Display order only; the prop order is unchanged.)
+    const uploadOrder = { tin_certificate: 0, business_licence: 1 };
+    const required = documents
+        .filter((doc) => doc.required)
+        .sort((a, b) => (uploadOrder[a.type] ?? 99) - (uploadOrder[b.type] ?? 99));
     const supporting = documents.filter((doc) => !doc.required);
     const missingSupporting = supporting.filter((doc) => !doc.file).length;
     const dueAt = business?.supporting_documents_due_at;
@@ -417,7 +404,7 @@ function DocumentsCard({ business, documents, locked, progress, limitKb, goToBra
                     <section aria-labelledby="required-documents-title">
                         <h3 id="required-documents-title" className="text-sm font-bold text-slate-950">Required for initial verification</h3>
                         <p className="mt-1 mb-3 text-xs leading-relaxed text-slate-600">
-                            Upload your business licence and TIN certificate first. Our automatic system checks the licence and matches its TIN with your business details. RAVU reviews anything that needs a closer look.
+                            Upload your TIN certificate first, then your business licence. Our system reads the licence, matches its TIN to the one you entered, and fills in your licence number and expiry date automatically. RAVU reviews anything that needs a closer look.
                         </p>
                         <ul className="space-y-3">
                             {required.map((doc) => <DocumentRow key={doc.type} doc={doc} locked={locked} limitKb={limitKb} />)}
