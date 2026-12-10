@@ -87,6 +87,24 @@ class PartnerOfferTest extends TestCase
         $this->assertSame(0, OfferRequest::count());
     }
 
+    public function test_a_driver_offer_can_target_vehicle_types_and_rider_offers_ignore_them(): void
+    {
+        $partner = $this->partnerWithBusiness();
+
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['audience' => 'drivers', 'vehicle_types' => ['motorcycle', 'tuktuk']]))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(['motorcycle', 'tuktuk'], OfferRequest::latest('id')->first()->vehicle_types);
+
+        // Unknown vehicle types are rejected.
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 15, 'audience' => 'drivers', 'vehicle_types' => ['lorry']]))
+            ->assertSessionHasErrors('vehicle_types.0');
+
+        // A riders-only offer keeps no vehicle targeting even if some is sent.
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 20, 'audience' => 'clients', 'vehicle_types' => ['motorcycle']]))
+            ->assertSessionHasNoErrors();
+        $this->assertNull(OfferRequest::latest('id')->first()->vehicle_types);
+    }
+
     public function test_only_an_approved_business_can_propose_offers(): void
     {
         foreach (['pending', 'rejected', 'suspended'] as $status) {

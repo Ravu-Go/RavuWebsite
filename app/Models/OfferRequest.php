@@ -28,12 +28,15 @@ class OfferRequest extends Model
     /** Who an offer is for, in the API's words: clients (riders), drivers, or all members. */
     public const AUDIENCES = ['all' => 'All members', 'clients' => 'Riders (clients)', 'drivers' => 'Drivers'];
 
+    /** Optional driver targeting, keyed by the RAVU app's vehicle_type. Empty means every driver. */
+    public const VEHICLE_TYPES = ['motorcycle' => 'Boda boda', 'tuktuk' => 'Bajaji', 'car' => 'Taxi / private car'];
+
     protected $guarded = ['id'];
 
     protected function casts(): array
     {
         return [
-            'title' => 'array', 'terms' => 'array', 'eligible_plans' => 'array',
+            'title' => 'array', 'terms' => 'array', 'eligible_plans' => 'array', 'vehicle_types' => 'array',
             'discount_percent' => 'integer', 'redemption_limit' => 'integer', 'version' => 'integer',
             'starts_at' => 'immutable_datetime', 'ends_at' => 'immutable_datetime', 'decided_at' => 'immutable_datetime',
         ];

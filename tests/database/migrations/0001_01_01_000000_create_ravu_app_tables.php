@@ -228,6 +228,7 @@ return new class extends Migration
             $t->string('status')->default('draft');
             $t->unsignedSmallInteger('discount_percent')->nullable();
             $t->string('discount_code', 24)->nullable()->unique();
+            $t->json('vehicle_types')->nullable();
             $t->unsignedInteger('version')->default(1);
             $t->timestamps();
         });
@@ -251,6 +252,7 @@ return new class extends Migration
             $t->json('eligible_plans')->nullable();
             $t->unsignedSmallInteger('discount_percent');
             $t->string('discount_code', 24)->unique();
+            $t->json('vehicle_types')->nullable();
             $t->timestamp('starts_at');
             $t->timestamp('ends_at');
             $t->unsignedInteger('redemption_limit')->nullable();

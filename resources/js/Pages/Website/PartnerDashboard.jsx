@@ -143,6 +143,7 @@ export default function PartnerDashboard({
     offers = [],
     offer_plans: offerPlans = [],
     offer_audiences: offerAudiences = [],
+    offer_vehicle_types: offerVehicleTypes = [],
     can_propose_offers: canProposeOffers = false,
     offers_available: offersAvailable = true,
     flash,
@@ -947,6 +948,7 @@ export default function PartnerDashboard({
                             offers={offers}
                             plans={offerPlans}
                             audiences={offerAudiences}
+                            vehicleTypes={offerVehicleTypes}
                             canPropose={canProposeOffers}
                             available={offersAvailable}
                             businessStatus={business?.status}
