@@ -87,6 +87,13 @@ dashboard; full review (documents, benefits, decisions) happens at
 `/partner-management`, which `partner_reviewer` staff can also use without
 access to website content.
 
+## Business registration browser test
+
+Run `npm run build` followed by `npm run test:browser:registration` to exercise registration,
+category selection, TIN formatting, document uploads and retention after edits and reloads.
+The test uses its own temporary database and upload directory. Browser setup and artifact
+details are in [tests/Browser/README.md](tests/Browser/README.md).
+
 ## Business licence checks
 
 Every business licence a partner uploads (the business's and each branch's own) is checked

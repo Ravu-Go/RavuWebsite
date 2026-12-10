@@ -6,6 +6,7 @@
         "node": "22.x"
     },
     "scripts": {
+        "test:browser:registration": "node tests/Browser/registration.mjs",
         "build": "vite build && node scripts/build-cloudflare.mjs",
         "build:cf": "vite build && node scripts/build-cloudflare.mjs",
         "dev": "vite",

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import TinInput from "./TinInput";
 
 export const card = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-6";
 export const inputClass =
@@ -312,16 +313,11 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
                 </FormSection>
 
                 <FormSection title="Registration & compliance">
-                    <Field id="biz-tin" label="TIN" hint="9 digits from your TRA certificate" error={form.errors.tin}>
-                        <input
+                    <Field id="biz-tin" label="TIN" hint="9 digits, formatted as 123-456-789" error={form.errors.tin}>
+                        <TinInput
                             id="biz-tin"
-                            type="text"
-                            inputMode="numeric"
-                            autoCorrect="off"
-                            spellCheck={false}
-                            placeholder="123-456-789"
                             value={form.data.tin}
-                            onChange={set("tin")}
+                            onChange={(value) => form.setData('tin', value)}
                             aria-invalid={Boolean(form.errors.tin)}
                             aria-describedby={form.errors.tin ? "biz-tin-error" : undefined}
                             className={`${inputClass} font-mono`}
@@ -765,7 +761,7 @@ function BranchesForm({ business, areas, limitKb }) {
                             </label>
                             {!branch.uses_business_tin && (
                                 <Field id={`b${i}-tin`} label="Branch TIN" error={err(i, "tin")}>
-                                    <input id={`b${i}-tin`} type="text" inputMode="numeric" autoCorrect="off" spellCheck={false} placeholder="123-456-789" value={branch.tin} onChange={(e) => update(i, "tin", e.target.value)} className={`${inputClass} font-mono`} />
+                                    <TinInput id={`b${i}-tin`} value={branch.tin} onChange={(value) => update(i, "tin", value)} className={`${inputClass} font-mono`} />
                                 </Field>
                             )}
                             {licenceMode === "same" ? (
