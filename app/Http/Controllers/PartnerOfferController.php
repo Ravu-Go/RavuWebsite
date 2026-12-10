@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ActivityLog;
+use App\Models\MembershipPlan;
+use App\Models\OfferRequest;
+use App\Models\PartnerBusiness;
+use App\Models\User;
+use App\Support\DiscountCode;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Member offers from the partner portal.
+ *
+ * A partner proposes an offer for their approved business. The website gives it a discount code from the
+ * business name and percentage (JUMAD10) and saves it as an offer request in the RAVU app's database. From
+ * there it follows the app's own rules: admin console staff turn it into a governed proposal (English and
+ * Swahili review, approval, publication) or decline it. Nothing here publishes an offer.
+ */
+class PartnerOfferController extends Controller
+{
+    /** Offers run on Dar es Salaam days: a start date begins at local midnight, an end date ends at its last second. */
+    private const ZONE = 'Africa/Dar_es_Salaam';
+
+    /** The code this offer would get, so the partner sees it before submitting. */
+    public function preview(Request $request): JsonResponse
+    {
+        $data = $request->validate(['percent' => ['required', 'integer', 'between:1,100']]);
+        $business = $this->business($request->user());
+
+        return response()->json(['code' => DiscountCode::generate($business->name, (int) $data['percent'])]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $business = $this->business($request->user());
+        $plans = MembershipPlan::where('active', true)->pluck('code')->all();
+        $today = CarbonImmutable::now(self::ZONE)->toDateString();
+        $data = $request->validate([
+            'title_en' => ['required', 'string', 'max:255'],
+            'title_sw' => ['required', 'string', 'max:255'],
+            'terms_en' => ['required', 'string', 'max:4000'],
+            'terms_sw' => ['required', 'string', 'max:4000'],
+            'discount_percent' => ['required', 'integer', 'between:1,100'],
+            'audience' => ['required', Rule::in(array_keys(OfferRequest::AUDIENCES))],
+            'eligible_plans' => ['present', 'array', 'max:50'],
+            'eligible_plans.*' => ['string', 'distinct', Rule::in($plans)],
+            'starts_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$today],
+            'ends_on' => ['required', 'date_format:Y-m-d', 'after:starts_on', 'before_or_equal:'.CarbonImmutable::parse($today)->addYear()->toDateString()],
+            'redemption_limit' => ['nullable', 'integer', 'between:1,1000000'],
+        ], [
+            'title_sw.required' => 'Add the Swahili title. RAVU publishes offers in English and Swahili.',
+            'terms_sw.required' => 'Add the Swahili terms. RAVU publishes offers in English and Swahili.',
+            'starts_on.after_or_equal' => 'The offer cannot start in the past.',
+            'ends_on.after' => 'The end date must be after the start date.',
+            'ends_on.before_or_equal' => 'An offer can run for up to a year. Propose a new one after that.',
+        ]);
+
+        $percent = (int) $data['discount_percent'];
+        $offer = null;
+        // Two partners can reach the same code at the same moment; the unique code decides, then we take the next.
+        for ($attempt = 0; $attempt < 3 && ! $offer; $attempt++) {
+            try {
+                $offer = OfferRequest::create([
+                    'shop_id' => $business->id,
+                    'requested_by' => $request->user()->id,
+                    'title' => ['en' => trim($data['title_en']), 'sw' => trim($data['title_sw'])],
+                    'terms' => ['en' => trim($data['terms_en']), 'sw' => trim($data['terms_sw'])],
+                    'audience' => $data['audience'],
+                    'eligible_plans' => array_values($data['eligible_plans']),
+                    'discount_percent' => $percent,
+                    'discount_code' => DiscountCode::generate($business->name, $percent),
+                    'starts_at' => CarbonImmutable::parse($data['starts_on'], self::ZONE)->startOfDay()->utc(),
+                    'ends_at' => CarbonImmutable::parse($data['ends_on'], self::ZONE)->endOfDay()->startOfSecond()->utc(),
+                    'redemption_limit' => $data['redemption_limit'] ?? null,
+                    'status' => OfferRequest::SUBMITTED,
+                    'version' => 1,
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                // Someone took this code between our check and the write: generate again.
+            }
+        }
+        abort_unless($offer, 409, 'Could not reserve a discount code. Please try again.');
+
+        ActivityLog::record('partner', 'offer_submitted', [
+            'business' => $business->name, 'code' => $offer->discount_code, 'percent' => $percent,
+        ], $offer);
+
+        return back()->with('success', "Offer {$offer->discount_code} sent to RAVU for review.");
+    }
+
+    /** A partner can take back an offer RAVU has not acted on yet. */
+    public function withdraw(Request $request, OfferRequest $offer): RedirectResponse
+    {
+        $business = $this->business($request->user());
+        abort_unless((int) $offer->shop_id === (int) $business->id, 404);
+        if ($offer->status !== OfferRequest::SUBMITTED) {
+            return back()->with('error', 'RAVU has already acted on this offer, so it can no longer be withdrawn.');
+        }
+        $updated = OfferRequest::whereKey($offer->id)->where('status', OfferRequest::SUBMITTED)->where('version', $offer->version)
+            ->update(['status' => OfferRequest::WITHDRAWN, 'version' => $offer->version + 1, 'updated_at' => now()]);
+        if (! $updated) {
+            return back()->with('error', 'This offer changed while you were looking at it. Refresh and try again.');
+        }
+        ActivityLog::record('partner', 'offer_withdrawn', ['business' => $business->name, 'code' => $offer->discount_code], $offer);
+
+        return back()->with('success', "Offer {$offer->discount_code} withdrawn.");
+    }
+
+    /** Offers belong to an approved business; anything else gets a plain reason. */
+    private function business(User $user): PartnerBusiness
+    {
+        if (! OfferRequest::available()) {
+            throw ValidationException::withMessages(['offer' => 'Member offers are not available yet. Please try again later.']);
+        }
+        $business = PartnerBusiness::ownedBy($user);
+        if (! $business || $business->status !== 'approved' || $business->isLocked()) {
+            throw ValidationException::withMessages([
+                'offer' => $business && $business->isLocked()
+                    ? 'Your business is '.$business->status.', so it cannot propose offers.'
+                    : 'RAVU needs to approve your business registration before you can propose member offers.',
+            ]);
+        }
+
+        return $business;
+    }
+}

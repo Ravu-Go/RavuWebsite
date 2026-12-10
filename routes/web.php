@@ -6,6 +6,7 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MobileAppController;
 use App\Http\Controllers\PartnerBusinessController;
 use App\Http\Controllers\PartnerLicenceReviewController;
+use App\Http\Controllers\PartnerOfferController;
 use App\Http\Controllers\PartnerPortalController;
 use App\Http\Controllers\PartnerSessionController;
 use App\Http\Controllers\SuperAdminController;
@@ -96,6 +97,10 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     // Partner ending their own device sessions.
     Route::delete('/partner/sessions/others', [PartnerSessionController::class, 'destroyOthers'])->name('partner.sessions.others');
     Route::delete('/partner/sessions/{key}', [PartnerSessionController::class, 'destroy'])->name('partner.sessions.destroy');
+
+    Route::get('/partner/offers/code', [PartnerOfferController::class, 'preview'])->middleware('throttle:60,1')->name('partner.offers.code');
+    Route::post('/partner/offers', [PartnerOfferController::class, 'store'])->middleware('throttle:10,1')->name('partner.offers.store');
+    Route::post('/partner/offers/{offer}/withdraw', [PartnerOfferController::class, 'withdraw'])->whereNumber('offer')->middleware('throttle:20,1')->name('partner.offers.withdraw');
 });
 
 Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function () {
@@ -117,6 +122,7 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
         Route::get('/preview/{key}', [SuperAdminController::class, 'startPreview'])->whereIn('key', $contentKeys)->name('preview.start');
         Route::get('/preview-exit', [SuperAdminController::class, 'stopPreview'])->name('preview.stop');
         Route::get('/activity/export', [SuperAdminController::class, 'exportActivity'])->name('activity.export');
+        Route::get('/offers/export', [SuperAdminController::class, 'exportOffers'])->name('offers.export');
         Route::get('/partner-businesses/{business}/documents/{type}', [PartnerBusinessController::class, 'showForAdmin'])->name('partner-businesses.documents.show');
         Route::get('/partner-businesses/{business}/branches/{location}/licence', [PartnerBusinessController::class, 'showBranchLicenceForAdmin'])->whereNumber('location')->name('partner-businesses.branches.licence.show');
         Route::post('/partner-businesses/{business}/licences/{licence}/verify', [PartnerLicenceReviewController::class, 'verify'])->whereNumber('licence')->name('partner-businesses.licences.verify');

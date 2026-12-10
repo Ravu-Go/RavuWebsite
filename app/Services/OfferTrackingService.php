@@ -1,0 +1,196 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\OfferRequest;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Offer tracking and reconciliation from the RAVU app's own tables (read-only).
+ *
+ * A redemption belongs to the offer of the member pass it used (redemptions → member_passes →
+ * partner_offers). Amounts are TZS minor units (scale 100) as the app stores them, falling back to the
+ * older whole-shilling columns for rows written before minor units existed. Only confirmed redemptions
+ * count as confirmed savings, as in the admin console.
+ */
+class OfferTrackingService
+{
+    public const REDEMPTION_STATUSES = ['pending', 'confirmed', 'rejected', 'disputed'];
+
+    /** Requests for one business, newest first, each with where it stands and its offer's redemptions. */
+    public function forBusiness(int $shopId): array
+    {
+        $requests = OfferRequest::where('shop_id', $shopId)->latest('id')->limit(50)->get();
+        $progress = $requests->mapWithKeys(fn (OfferRequest $r) => [$r->id => $r->progress()]);
+        $stats = $this->statsByOffer($progress->pluck('offer_id')->filter()->values()->all());
+
+        return $requests->map(fn (OfferRequest $r) => $this->requestRow($r, $progress[$r->id], $stats))->values()->all();
+    }
+
+    /**
+     * Everything the Super Admin reconciles: every request, every offer with its code, redemption counts and
+     * amounts, and totals, optionally within a date range (by redemption date).
+     */
+    public function admin(?CarbonImmutable $from = null, ?CarbonImmutable $to = null, ?string $search = null): array
+    {
+        $requests = OfferRequest::query()->with('business:id,name')->latest('id')->limit(200)->get();
+        $progress = $requests->mapWithKeys(fn (OfferRequest $r) => [$r->id => $r->progress()]);
+
+        $offers = DB::table('partner_offers')
+            ->leftJoin('partners', 'partners.id', '=', 'partner_offers.partner_id')
+            ->leftJoin('shops', 'shops.id', '=', 'partners.shop_id')
+            ->when($search, function (Builder $q) use ($search) {
+                $like = '%'.mb_strtolower($search).'%';
+                $q->where(fn (Builder $w) => $w->whereRaw('LOWER(partner_offers.discount_code) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(partners.name) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(shops.name) LIKE ?', [$like]));
+            })
+            ->orderByDesc('partner_offers.starts_at')->orderByDesc('partner_offers.id')->limit(500)
+            ->get(['partner_offers.id', 'partner_offers.title', 'partner_offers.discount_code', 'partner_offers.discount_percent', 'partner_offers.status',
+                'partner_offers.starts_at', 'partner_offers.ends_at', 'partner_offers.redemption_limit', 'partners.name as partner_name', 'shops.name as shop_name']);
+        $stats = $this->statsByOffer($offers->pluck('id')->all(), $from, $to);
+
+        $rows = $offers->map(fn (object $o) => [
+            'id' => (int) $o->id,
+            'code' => $o->discount_code,
+            'percent' => $o->discount_percent === null ? null : (int) $o->discount_percent,
+            'title' => $this->english($o->title),
+            'business' => $o->shop_name ?: $o->partner_name,
+            'state' => $this->offerState($o->status, $o->ends_at),
+            'starts_at' => CarbonImmutable::parse($o->starts_at)->toIso8601String(),
+            'ends_at' => CarbonImmutable::parse($o->ends_at)->toIso8601String(),
+            'redemption_limit' => $o->redemption_limit === null ? null : (int) $o->redemption_limit,
+            'redemptions' => $stats[$o->id] ?? $this->emptyStats(),
+        ])->values();
+
+        return [
+            'requests' => $requests->map(fn (OfferRequest $r) => $this->requestRow($r, $progress[$r->id], [], true))->values()->all(),
+            'offers' => $rows->all(),
+            'totals' => $this->totals($rows),
+            'summary' => [
+                'awaiting_review' => $requests->where('status', OfferRequest::SUBMITTED)->count(),
+                'live' => $rows->where('state', 'live')->count(),
+                'with_code' => $rows->whereNotNull('code')->count(),
+            ],
+        ];
+    }
+
+    /** One row per redemption, for the reconciliation export. */
+    public function redemptionRows(?CarbonImmutable $from = null, ?CarbonImmutable $to = null): Collection
+    {
+        return $this->redemptions($from, $to)
+            ->join('partner_offers', 'partner_offers.id', '=', 'member_passes.partner_offer_id')
+            ->leftJoin('partners', 'partners.id', '=', 'partner_offers.partner_id')
+            ->leftJoin('shops', 'shops.id', '=', 'partners.shop_id')
+            ->orderBy('redemptions.created_at')->orderBy('redemptions.id')
+            ->get(['redemptions.id', 'redemptions.created_at', 'redemptions.status', 'redemptions.user_id', 'partner_offers.id as offer_id',
+                'partner_offers.discount_code', 'partner_offers.discount_percent', 'partner_offers.title', 'partners.name as partner_name', 'shops.name as shop_name',
+                DB::raw($this->minor('quoted_amount').' as quoted_minor'), DB::raw($this->minor('paid_amount').' as paid_minor'),
+                DB::raw($this->minor('saving_amount').' as saving_minor')]);
+    }
+
+    private function requestRow(OfferRequest $r, array $progress, array $stats, bool $admin = false): array
+    {
+        return [
+            'id' => $r->id,
+            'code' => $r->discount_code,
+            'percent' => $r->discount_percent,
+            'title' => $r->title,
+            'terms' => $r->terms,
+            'audience' => $r->audience,
+            'starts_at' => $r->starts_at?->toIso8601String(),
+            'ends_at' => $r->ends_at?->toIso8601String(),
+            'redemption_limit' => $r->redemption_limit,
+            'state' => $progress['state'],
+            'decline_reason' => $r->decline_reason,
+            'submitted_at' => $r->created_at?->toIso8601String(),
+            'redemptions' => $progress['offer_id'] ? ($stats[$progress['offer_id']] ?? $this->emptyStats()) : null,
+        ] + ($admin ? ['business' => $r->business?->name, 'offer_id' => $progress['offer_id']] : []);
+    }
+
+    /** @return array<int, array> per offer id */
+    private function statsByOffer(array $offerIds, ?CarbonImmutable $from = null, ?CarbonImmutable $to = null): array
+    {
+        if ($offerIds === []) {
+            return [];
+        }
+        $rows = $this->redemptions($from, $to)
+            ->whereIn('member_passes.partner_offer_id', $offerIds)
+            ->groupBy('member_passes.partner_offer_id', 'redemptions.status')
+            ->get(['member_passes.partner_offer_id as offer_id', 'redemptions.status', DB::raw('COUNT(*) as n'),
+                DB::raw('SUM('.$this->minor('quoted_amount').') as quoted'), DB::raw('SUM('.$this->minor('paid_amount').') as paid'),
+                DB::raw('SUM('.$this->minor('saving_amount').') as saving')]);
+
+        $stats = [];
+        foreach ($rows as $row) {
+            $s = $stats[$row->offer_id] ??= $this->emptyStats();
+            $s['counts'][$row->status] = (int) $row->n;
+            $s['counts']['total'] += (int) $row->n;
+            // Confirmed money is what was actually saved; everything else is still a claim.
+            $key = $row->status === 'confirmed' ? 'confirmed' : 'claimed';
+            $s[$key]['quoted_minor'] += (int) $row->quoted;
+            $s[$key]['paid_minor'] += (int) $row->paid;
+            $s[$key]['saving_minor'] += (int) $row->saving;
+            $stats[$row->offer_id] = $s;
+        }
+
+        return $stats;
+    }
+
+    private function redemptions(?CarbonImmutable $from, ?CarbonImmutable $to): Builder
+    {
+        return DB::table('redemptions')
+            ->join('member_passes', 'member_passes.id', '=', 'redemptions.member_pass_id')
+            ->when($from, fn (Builder $q) => $q->where('redemptions.created_at', '>=', $from))
+            ->when($to, fn (Builder $q) => $q->where('redemptions.created_at', '<', $to));
+    }
+
+    private function emptyStats(): array
+    {
+        $money = ['quoted_minor' => 0, 'paid_minor' => 0, 'saving_minor' => 0];
+
+        return ['counts' => array_fill_keys(self::REDEMPTION_STATUSES, 0) + ['total' => 0], 'confirmed' => $money, 'claimed' => $money];
+    }
+
+    private function totals(Collection $rows): array
+    {
+        $total = $this->emptyStats();
+        foreach ($rows as $row) {
+            foreach ($row['redemptions']['counts'] as $status => $n) {
+                $total['counts'][$status] += $n;
+            }
+            foreach (['confirmed', 'claimed'] as $kind) {
+                foreach ($row['redemptions'][$kind] as $field => $amount) {
+                    $total[$kind][$field] += $amount;
+                }
+            }
+        }
+
+        return $total;
+    }
+
+    private function minor(string $column): string
+    {
+        return "COALESCE(redemptions.{$column}_minor, redemptions.{$column} * 100, 0)";
+    }
+
+    private function offerState(string $status, string $endsAt): string
+    {
+        return match (true) {
+            $status === 'paused' => 'paused',
+            $status === 'published' && now()->greaterThanOrEqualTo(CarbonImmutable::parse($endsAt)) => 'ended',
+            $status === 'published' => 'live',
+            default => 'draft',
+        };
+    }
+
+    private function english(?string $json): string
+    {
+        $value = json_decode((string) $json, true);
+
+        return (string) ($value['en'] ?? '');
+    }
+}

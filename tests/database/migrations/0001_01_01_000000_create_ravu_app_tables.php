@@ -206,6 +206,76 @@ return new class extends Migration
             $t->timestamps();
         });
 
+        // Marketplace partners, their offers, governed proposals, website offer requests and redemptions
+        // (RAVU API 2026_10_30_000004, 2026_12_07_000001 and 2026_12_13_000001, the columns the website uses).
+        Schema::create('partners', function (Blueprint $t) {
+            $t->id();
+            $t->string('name');
+            $t->string('status')->default('draft');
+            $t->foreignId('shop_id')->nullable()->unique();
+            $t->timestamps();
+        });
+        Schema::create('partner_offers', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('partner_id');
+            $t->json('title');
+            $t->json('terms');
+            $t->string('audience')->default('both');
+            $t->json('eligible_plans')->nullable();
+            $t->timestamp('starts_at');
+            $t->timestamp('ends_at');
+            $t->unsignedInteger('redemption_limit')->nullable();
+            $t->string('status')->default('draft');
+            $t->unsignedSmallInteger('discount_percent')->nullable();
+            $t->string('discount_code', 24)->nullable()->unique();
+            $t->unsignedInteger('version')->default(1);
+            $t->timestamps();
+        });
+        Schema::create('offer_drafts', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('partner_id');
+            $t->json('payload');
+            $t->string('status', 16)->default('draft');
+            $t->foreignId('published_offer_id')->nullable()->unique();
+            $t->timestamps();
+        });
+        Schema::create('offer_requests', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('shop_id');
+            $t->foreignId('requested_by');
+            $t->foreignId('partner_id')->nullable();
+            $t->foreignId('draft_id')->nullable()->unique();
+            $t->json('title');
+            $t->json('terms');
+            $t->string('audience', 10);
+            $t->json('eligible_plans')->nullable();
+            $t->unsignedSmallInteger('discount_percent');
+            $t->string('discount_code', 24)->unique();
+            $t->timestamp('starts_at');
+            $t->timestamp('ends_at');
+            $t->unsignedInteger('redemption_limit')->nullable();
+            $t->string('status', 16)->default('submitted');
+            $t->foreignId('decided_by')->nullable();
+            $t->timestamp('decided_at')->nullable();
+            $t->text('decline_reason')->nullable();
+            $t->unsignedInteger('version')->default(1);
+            $t->timestamps();
+        });
+        Schema::create('redemptions', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('user_id');
+            $t->foreignId('member_pass_id')->unique();
+            $t->unsignedBigInteger('quoted_amount')->nullable();
+            $t->unsignedBigInteger('paid_amount')->nullable();
+            $t->unsignedBigInteger('saving_amount')->default(0);
+            $t->bigInteger('quoted_amount_minor')->nullable();
+            $t->bigInteger('paid_amount_minor')->nullable();
+            $t->bigInteger('saving_amount_minor')->nullable();
+            $t->string('currency', 3)->default('TZS');
+            $t->string('status')->default('pending');
+            $t->timestamps();
+        });
+
         // A merchant's business (the API's "shop") and its locations: partner business registration.
         Schema::create('shops', function (Blueprint $t) {
             $t->id();

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\MembershipPlan;
+use App\Models\OfferRequest;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
 use App\Models\PartnerDocument;
@@ -10,11 +12,13 @@ use App\Models\PartnerLicence;
 use App\Models\PartnerLicenceAccount;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Services\OfferTrackingService;
 use App\Services\RavuApp\AppDatabase;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -56,14 +60,35 @@ class PartnerPortalController extends Controller
                 'checked_at' => $log->created_at?->toIso8601String(),
             ]),
             'checks_last_30_days' => $this->memberChecks($user)->where('created_at', '>=', now()->subDays(30))->count(),
+            ...$this->offerProps($user),
             ...$this->businessProps($user),
         ]);
+    }
+
+    /** The business's offers with their codes and redemptions, and the choices for the offer form. */
+    private function offerProps(User $user): array
+    {
+        $business = PartnerBusiness::ownedBy($user);
+        $available = OfferRequest::available();
+
+        return [
+            'offers_available' => $available,
+            'offers' => $business && $available ? app(OfferTrackingService::class)->forBusiness($business->id) : [],
+            'offer_plans' => MembershipPlan::where('active', true)->orderBy('code')->get(['code', 'name'])
+                ->map(fn (MembershipPlan $plan) => ['code' => $plan->code, 'name' => $plan->name])->values(),
+            'offer_audiences' => collect(OfferRequest::AUDIENCES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
+            'can_propose_offers' => $available && $business !== null && $business->status === 'approved' && ! $business->isLocked(),
+        ];
     }
 
     /** The partner's business registration: details, branches, documents and the choices for the forms. */
     private function businessProps(User $user): array
     {
-        $business = PartnerBusiness::ownedBy($user);
+        // Business registration lives in the RAVU app's shops/shop_locations tables. When its
+        // database is behind this release those are absent, so skip the business reads (they would
+        // hit a missing table) and let the partner see the rest of the portal.
+        $registrationReady = Schema::hasTable('shop_locations') && Schema::hasColumn('shops', 'tin');
+        $business = $registrationReady ? PartnerBusiness::ownedBy($user) : null;
         $files = $business ? PartnerDocument::forBusinesses([$business->id])->get() : collect();
         $documents = $files->whereNull('location_id')->keyBy('type');
         $branchLicences = $files->whereNotNull('location_id')->keyBy('location_id');

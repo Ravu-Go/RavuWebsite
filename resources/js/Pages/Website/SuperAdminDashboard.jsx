@@ -21,7 +21,7 @@ import {
     Inbox,
     KeyRound,
     Layers,
-    LayoutDashboard,
+    TicketPercent,
     Loader2,
     LogOut,
     Menu,
@@ -51,8 +51,8 @@ import ActivityLog, { categoryStyle } from "../../Components/admin/ActivityLog";
 import MembershipPlans from "../../Components/admin/MembershipPlans";
 import MembershipRevenue from "../../Components/admin/MembershipRevenue";
 import MobileApp from "../../Components/admin/MobileApp";
+import OfferTracking from "../../Components/admin/OfferTracking";
 import { BUNDLED_MEDIA, CONTENT_DEFAULTS, thumbFor } from "../../content";
-import logoImg from "../../../imgs/Logo.png";
 
 /* ==========================================================================
    RAVU Super Admin console
@@ -206,6 +206,7 @@ export default function SuperAdminDashboard({
     plans = null,
     mobile = null,
     activityLog = null,
+    offers = null,
     activity = [],
     mediaMaxKb,
 }) {
@@ -221,6 +222,7 @@ export default function SuperAdminDashboard({
     const [loadingKey, setLoadingKey] = useState(null);
     const [insightsLoading, setInsightsLoading] = useState(false);
     const [activityLoading, setActivityLoading] = useState(false);
+    const [offersLoading, setOffersLoading] = useState(false);
     const [revenueLoading, setRevenueLoading] = useState(false);
     const [performanceLoading, setPerformanceLoading] = useState(false);
     const [payoutsLoading, setPayoutsLoading] = useState(false);
@@ -277,6 +279,16 @@ export default function SuperAdminDashboard({
                     window.history.replaceState(window.history.state, "", `/super-admin?section=insights&range=${insights.range}`);
                 } else {
                     router.get("/super-admin", { section: "insights" }, { only: ["insights"], preserveState: true, preserveScroll: true, replace: true });
+                }
+                return;
+            }
+
+            if (nextSection === "offers") {
+                if (offers) {
+                    const q = offers.filters?.q ? `&q=${encodeURIComponent(offers.filters.q)}` : "";
+                    window.history.replaceState(window.history.state, "", `/super-admin?section=offers&period=${offers.filters?.period || "all"}${q}`);
+                } else {
+                    router.get("/super-admin", { section: "offers" }, { only: ["offers"], preserveState: true, preserveScroll: true, replace: true });
                 }
                 return;
             }
@@ -380,6 +392,16 @@ export default function SuperAdminDashboard({
         changePayoutMonth(period);
     };
 
+    // Period and search refetch only the offers; the current numbers stay up, dimmed.
+    const changeOffers = (filters) => {
+        setOffersLoading(true);
+        router.get(
+            "/super-admin",
+            Object.fromEntries(Object.entries({ section: "offers", ...filters }).filter(([, v]) => v !== undefined && v !== "")),
+            { only: ["offers"], preserveState: true, preserveScroll: true, replace: true, onFinish: () => setOffersLoading(false) },
+        );
+    };
+
     const changeRevenueRange = (range) => {
         setRevenueLoading(true);
         router.get(
@@ -417,35 +439,32 @@ export default function SuperAdminDashboard({
 
     const draftPages = pages.filter((p) => p.has_draft);
 
+    // Same headings, order and look as the RAVU admin console's sidebar.
     const groups = [
         {
-            label: "Workspace",
+            label: "Operations",
             items: [
-                { id: "overview", label: "Overview", icon: LayoutDashboard },
+                { id: "overview", label: "Overview", icon: BarChart3 },
+                { id: "partners", label: "Partners", icon: Building2 },
                 { id: "activity", label: "Activity log", icon: ScrollText },
             ],
         },
         {
-            label: "Partners",
+            label: "Ecosystem",
             items: [
-                { id: "partners", label: "Partner accounts", icon: Building2 },
+                { id: "offers", label: "Offers & codes", icon: TicketPercent },
+                { id: "plans", label: "Memberships", icon: Layers },
+                { id: "revenue", label: "Revenue", icon: CircleDollarSign },
+                { id: "mobile", label: "Mobile app", icon: Smartphone },
             ],
         },
         {
-            label: "Website",
+            label: "Management",
             items: [
                 { id: "content", label: "Website content", icon: FileText, badge: draftPages.length || null },
+                { id: "account", label: "Account & security", icon: UserCog },
             ],
         },
-        {
-            label: "Membership",
-            items: [
-                { id: "plans", label: "Plans", icon: Layers },
-                { id: "revenue", label: "Revenue", icon: CircleDollarSign },
-            ],
-        },
-        { label: "Mobile app", items: [{ id: "mobile", label: "App control", icon: Smartphone }] },
-        { label: "Account", items: [{ id: "account", label: "My account", icon: UserCog }] },
     ]
         .map((group) => ({ ...group, items: group.items.filter((item) => !mustChangePassword || item.id === "account") }))
         .filter((group) => group.items.length);
@@ -460,44 +479,37 @@ export default function SuperAdminDashboard({
 
             {/* ------------------------------ Sidebar ------------------------------ */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col overflow-hidden bg-[#050b17] text-slate-300 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileNav ? "translate-x-0" : "-translate-x-full"}`}
+                className={`fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col bg-[#040D35] text-white transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileNav ? "translate-x-0" : "-translate-x-full"}`}
             >
-                {/* Brand glow */}
-                <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#1f4fe0]/25 blur-3xl" />
-                <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 h-72 w-72 rounded-full bg-[#00289a]/20 blur-3xl" />
-
-                <div className="relative flex h-16 items-center justify-between px-5">
-                    <Link href="/" className="flex items-center gap-3">
-                        <img src={logoImg} alt="" className="h-9 w-9 rounded-xl object-cover ring-1 ring-white/15" />
-                        <div className="leading-tight">
-                            <p className="text-[15px] font-semibold tracking-tight text-white">RAVU</p>
-                            <p className="text-[11px] font-medium text-slate-400">Admin console</p>
-                        </div>
+                <div className="flex items-center justify-between px-6 pb-5 pt-6">
+                    <Link href="/" className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                        <span className="text-[30px] font-bold leading-none tracking-[-0.02em] text-white">Ravu</span>
+                        <span className="rounded-full bg-white px-3 py-1 text-[11px] font-bold tracking-wide text-[#040D35]">ADMIN</span>
                     </Link>
-                    <button type="button" onClick={() => setMobileNav(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close menu">
+                    <button type="button" onClick={() => setMobileNav(false)} className="rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close menu">
                         <X size={18} />
                     </button>
                 </div>
 
                 {!mustChangePassword && (
-                    <div className="relative px-3 pb-2 pt-1">
+                    <div className="px-4 pb-1">
                         <button
                             type="button"
                             onClick={() => setPaletteOpen(true)}
-                            className="flex w-full items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[13px] text-slate-400 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-slate-200"
+                            className="flex w-full items-center gap-2.5 rounded-xl bg-white/[0.07] px-3.5 py-2.5 text-[13.5px] text-white/70 transition hover:bg-white/[0.11] hover:text-white"
                         >
-                            <Search size={15} />
+                            <Search size={16} />
                             <span className="flex-1 text-left">Jump to…</span>
                             <Kbd dark>⌘K</Kbd>
                         </button>
                     </div>
                 )}
 
-                <nav className="relative flex-1 overflow-y-auto px-3 pb-4">
+                <nav className="flex-1 overflow-y-auto px-4 pb-4" aria-label="Admin">
                     {groups.map((group) => (
-                        <div key={group.label} className="mt-4 first:mt-2">
-                            <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-slate-500">{group.label}</p>
-                            <div className="space-y-0.5">
+                        <div key={group.label} className="mt-5 first:mt-4">
+                            <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-[0.04em] text-[#5B8CFF]">{group.label}</p>
+                            <div className="space-y-1">
                                 {group.items.map((item) => {
                                     const Icon = item.icon;
                                     const active = section === item.id;
@@ -507,28 +519,28 @@ export default function SuperAdminDashboard({
                                                 type="button"
                                                 onClick={() => go(item.id)}
                                                 aria-current={active ? "page" : undefined}
-                                                className={`group relative flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13.5px] font-medium transition ${active ? "bg-white/[0.08] text-white" : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"}`}
+                                                className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-[15px] transition ${active ? "bg-white font-semibold text-[#040D35]" : "font-medium text-white/90 hover:bg-white/[0.07] hover:text-white"}`}
                                             >
-                                                {active && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-[#4f7bff]" />}
-                                                <span className="flex items-center gap-3">
-                                                    <Icon size={17} className={active ? "text-[#7d9dff]" : "text-slate-500 group-hover:text-slate-300"} />
+                                                <span className="flex items-center gap-3.5">
+                                                    <Icon size={19} strokeWidth={1.8} className={active ? "text-[#040D35]" : "text-white/85"} />
                                                     {item.label}
                                                 </span>
                                                 {item.badge && (
-                                                    <span className="min-w-5 rounded-full bg-[#4f7bff]/15 px-1.5 py-0.5 text-center text-[11px] font-semibold text-[#9db4ff] ring-1 ring-inset ring-[#4f7bff]/30">
+                                                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#2F6BFF] px-1.5 text-[12px] font-bold text-white" title="Pages with unpublished changes">
                                                         {item.badge}
                                                     </span>
                                                 )}
                                             </button>
 
                                             {item.id === "content" && active && (
-                                                <div className="relative mb-1 ml-[21px] mt-1 border-l border-white/10 pl-3">
+                                                <div className="mb-1 ml-[25px] mt-1.5 border-l border-white/15 pl-3">
                                                     {pages.map((page) => (
                                                         <button
                                                             key={page.key}
                                                             type="button"
                                                             onClick={() => go("content", page.key)}
-                                                            className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[12.5px] transition ${selectedKey === page.key ? "bg-white/[0.07] font-medium text-white" : "text-slate-400 hover:text-slate-100"}`}
+                                                            aria-current={selectedKey === page.key ? "page" : undefined}
+                                                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition ${selectedKey === page.key ? "bg-white/[0.1] font-semibold text-white" : "text-white/65 hover:text-white"}`}
                                                         >
                                                             <span className="truncate">{page.label}</span>
                                                             {page.has_draft && <span className="ml-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" title="Unpublished changes" />}
@@ -544,23 +556,30 @@ export default function SuperAdminDashboard({
                     ))}
                 </nav>
 
-                <div className="relative border-t border-white/[0.07] p-3">
-                    <a href="/" target="_blank" rel="noreferrer" className="mb-2 flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-slate-100">
-                        <Globe2 size={16} className="text-slate-500" /> View live website
-                        <ArrowUpRight size={13} className="ml-auto opacity-60" />
+                <div className="px-4 pb-5 pt-2">
+                    <button
+                        type="button"
+                        onClick={() => go("account")}
+                        className="flex w-full items-center gap-3 rounded-2xl bg-white/[0.07] p-3 text-left transition hover:bg-white/[0.11]"
+                    >
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[15px] font-bold text-[#040D35]">
+                            {(auth?.user?.name || "A").trim().charAt(0).toUpperCase()}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[14px] font-semibold text-white">{auth?.user?.name}</span>
+                            <span className="block truncate text-[12px] text-[#8FA9FF]">{auth?.user?.email}</span>
+                        </span>
+                        <ChevronRight size={16} className="shrink-0 text-white/60" />
+                    </button>
+
+                    <a href="/" target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-3.5 rounded-xl px-3.5 py-2 text-[14.5px] font-medium text-white/90 transition hover:bg-white/[0.07] hover:text-white">
+                        <Globe2 size={18} strokeWidth={1.8} className="text-white/85" /> View live website
+                        <ArrowUpRight size={14} className="ml-auto text-white/50" />
                     </a>
-                    <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] p-2">
-                        <button type="button" onClick={() => go("account")} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 text-left hover:bg-white/[0.04]">
-                            <Avatar name={auth?.user?.name} tone="brand" />
-                            <span className="min-w-0">
-                                <span className="block truncate text-[13px] font-semibold text-white">{auth?.user?.name}</span>
-                                <span className="block truncate text-[11px] text-slate-400">{auth?.user?.email}</span>
-                            </span>
-                        </button>
-                        <Link href="/logout" method="post" as="button" className="rounded-lg p-2 text-slate-400 transition hover:bg-white/[0.06] hover:text-white" aria-label="Sign out" title="Sign out">
-                            <LogOut size={16} />
-                        </Link>
-                    </div>
+                    <Link href="/logout" method="post" as="button" className="flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2 text-[14.5px] font-medium text-white/90 transition hover:bg-white/[0.07] hover:text-white">
+                        <LogOut size={18} strokeWidth={1.8} className="text-white/85" /> Sign out
+                    </Link>
+                    <p className="mt-3 px-3.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#5B8CFF]">RAVU website console</p>
                 </div>
             </aside>
 
@@ -630,6 +649,7 @@ export default function SuperAdminDashboard({
                         ) : (
                             <EditorSkeleton label={pages.find((p) => p.key === selectedKey)?.label} />
                         ))}
+                    {section === "offers" && <OfferTracking data={offers} loading={offersLoading} onChange={changeOffers} />}
                     {section === "revenue" && <MembershipRevenue revenue={revenue} loading={revenueLoading} onRangeChange={changeRevenueRange} />}
                     {section === "plans" && <MembershipPlans data={plans} onViewRevenue={() => go("revenue")} />}
                     {section === "mobile" && <MobileApp mobile={mobile} />}

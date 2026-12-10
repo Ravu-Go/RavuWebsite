@@ -222,6 +222,16 @@ class ActivityLogService
                 ? 'Signed out one of their devices'.(isset($d['device']) ? " ({$d['device']})" : '')
                 : 'Signed out their other devices'.(isset($d['count']) ? " ({$d['count']})" : ''),
             'partner_sessions_ended' => 'Signed '.($d['email'] ?? 'a partner').' out of every device'.(isset($d['count']) ? " ({$d['count']} active)" : ''),
+            'offer_submitted' => 'Proposed member offer '.($d['code'] ?? ''),
+            'offer_withdrawn' => 'Withdrew member offer '.($d['code'] ?? ''),
+            'offers_exported' => 'Exported offer redemptions',
+            'session_ended' => 'Signed out by RAVU: '.match ($d['reason'] ?? null) {
+                'suspended' => 'account suspended',
+                'closed' => 'account closed',
+                'role_changed' => 'role changed',
+                'password_changed' => 'password changed',
+                default => 'account can no longer sign in',
+            },
             'sign_in_failed' => (($d['method'] ?? null) === 'google' ? 'Failed Google sign-in' : 'Failed sign-in attempt')
                 .(isset($d['email']) && $d['email'] !== '' ? " for {$d['email']}" : '')
                 .(isset($d['attempt']) && $d['attempt'] > 1 ? " (attempt {$d['attempt']})" : ''),
