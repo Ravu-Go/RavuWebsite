@@ -18,7 +18,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Member offers from the partner portal.
+ * Partner offers from the partner portal.
  *
  * A partner proposes an offer for their approved business. The website gives it a discount code from the
  * business name and percentage (JUMAD10) and saves it as an offer request in the RAVU app's database. From
@@ -178,14 +178,14 @@ class PartnerOfferController extends Controller
     private function business(User $user): PartnerBusiness
     {
         if (! OfferRequest::available()) {
-            throw ValidationException::withMessages(['offer' => 'Member offers are not available yet. Please try again later.']);
+            throw ValidationException::withMessages(['offer' => 'Partner offers are not available yet. Please try again later.']);
         }
         $business = PartnerBusiness::ownedBy($user);
         if (! $business || $business->status !== 'approved' || $business->isLocked()) {
             throw ValidationException::withMessages([
                 'offer' => $business && $business->isLocked()
                     ? 'Your business is '.$business->status.', so it cannot propose offers.'
-                    : 'RAVU needs to approve your business registration before you can propose member offers.',
+                    : 'RAVU needs to approve your business registration before you can propose partner offers.',
             ]);
         }
 
