@@ -61,6 +61,12 @@ class PartnerBusiness extends Model
         return in_array($this->status, self::LOCKED, true);
     }
 
+    /** Supporting documents may follow within a week of business registration. */
+    public function supportingDocumentsDueAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->created_at?->copy()->addWeek();
+    }
+
     /**
      * Any change to registered details sends a reviewed business back for review, as the
      * RAVU API does for owner edits.

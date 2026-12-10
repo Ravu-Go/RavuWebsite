@@ -251,6 +251,7 @@ class SuperAdminController extends Controller
                     'tin' => PartnerBusiness::formatTin($business->tin),
                     'licence' => $business->business_licence_number,
                     'licence_expires_on' => $business->business_licence_expires_on?->format('Y-m-d'),
+                    'supporting_documents_due_at' => $business->supportingDocumentsDueAt()?->toDateString(),
                     'documents' => collect($types)->map(fn (array $type, string $key) => [
                         'type' => $key,
                         'label' => $type['label'],

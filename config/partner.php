@@ -24,8 +24,8 @@ return [
     'documents' => [
         'business_licence' => ['label' => 'Business licence', 'hint' => 'The current licence for the business (the number and expiry date you entered).', 'required' => true],
         'tin_certificate' => ['label' => 'TIN certificate', 'hint' => 'The TRA certificate showing your 9-digit TIN.', 'required' => true],
-        'brela_registration' => ['label' => 'BRELA registration', 'hint' => 'Certificate of incorporation or business name registration.', 'required' => true],
-        'owner_id' => ['label' => "Owner's ID", 'hint' => 'NIDA ID or passport of the owner or a director.', 'required' => true],
+        'brela_registration' => ['label' => 'BRELA registration', 'hint' => 'Certificate of incorporation or business name registration.', 'required' => false],
+        'owner_id' => ['label' => "Owner's ID", 'hint' => 'NIDA ID or passport of the owner or a director.', 'required' => false],
     ],
 
     /*

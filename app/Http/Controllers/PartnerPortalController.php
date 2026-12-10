@@ -156,6 +156,7 @@ class PartnerPortalController extends Controller
                 'reviewed_at' => $business->reviewed_at?->toIso8601String(),
                 'locked' => $business->isLocked(),
                 'submitted_at' => $business->created_at?->toIso8601String(),
+                'supporting_documents_due_at' => $business->supportingDocumentsDueAt()?->toIso8601String(),
                 'locations' => $business->locations->map(fn (PartnerBusinessLocation $location) => [
                     'id' => $location->id,
                     'label' => $location->label,

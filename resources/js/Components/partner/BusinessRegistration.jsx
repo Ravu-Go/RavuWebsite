@@ -85,7 +85,7 @@ const tomorrow = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10
 /** Review states, as RAVU staff set them in the RAVU Admin console. */
 export const BUSINESS_STATUS = {
     none: { label: "Not registered", short: "To do", pill: "bg-slate-100 text-slate-700 ring-slate-500/15", box: "border-slate-200/90 bg-white", text: "Register your business so RAVU can review it and set up your partner offers." },
-    incomplete: { label: "Documents needed", short: "Add docs", pill: "bg-sky-50 text-sky-700 ring-sky-600/20", box: "border-sky-200/80 bg-sky-50/50", text: "Your details are saved. Upload every required document, and the licence of each branch that has its own, and RAVU will start the review." },
+    incomplete: { label: "Documents needed", short: "Add docs", pill: "bg-sky-50 text-sky-700 ring-sky-600/20", box: "border-sky-200/80 bg-sky-50/50", text: "Your details are saved. Upload your TIN certificate and business licence, plus the licence of each branch that has its own, for initial verification. Other documents can follow within 7 days." },
     pending: { label: "Waiting for RAVU review", short: "In review", pill: "bg-amber-50 text-amber-800 ring-amber-600/20", box: "border-amber-200/80 bg-amber-50/50", text: "RAVU is checking your details and documents. Keep them up to date: any change goes back for review." },
     approved: { label: "Approved", short: "Approved", pill: "bg-emerald-50 text-emerald-700 ring-emerald-600/20", box: "border-emerald-200/80 bg-emerald-50/50", text: "Your business is approved. RAVU will agree your partner offers with you." },
     rejected: { label: "Changes needed", short: "Changes needed", pill: "bg-rose-50 text-rose-700 ring-rose-600/20", box: "border-rose-200/80 bg-rose-50/50", text: "RAVU could not approve the business yet. Fix what is noted below, then save to send it for review again." },
@@ -124,7 +124,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
 
     const steps = [
         { label: "Business details", note: progress.detailsDone ? "Saved" : "Name, TIN and licence", done: progress.detailsDone },
-        { label: "Documents", note: `${progress.uploaded} of ${progress.requiredCount} uploaded`, done: progress.businessDocumentsDone },
+        { label: "Required documents", note: `${progress.uploaded} of ${progress.requiredCount} uploaded`, done: progress.businessDocumentsDone },
         {
             label: "Branches",
             note: progress.branchLicencesMissing
@@ -383,13 +383,18 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
 }
 
 function DocumentsCard({ business, documents, locked, progress, limitKb, goToBranches }) {
+    const required = documents.filter((doc) => doc.required);
+    const supporting = documents.filter((doc) => !doc.required);
+    const missingSupporting = supporting.filter((doc) => !doc.file).length;
+    const dueAt = business?.supporting_documents_due_at;
+    const overdue = dueAt && Date.now() > new Date(dueAt).getTime();
     return (
         <div className={`${card} min-w-0 space-y-4 sm:p-7 xl:col-span-5 xl:self-start`}>
             <div>
                 <div className="flex items-center justify-between gap-3">
                     <h2 className="text-lg font-bold tracking-tight text-slate-950">Documents</h2>
                     <span className="rounded-full bg-[#00289a]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#00289a] tabular-nums">
-                        {progress.uploaded}/{progress.requiredCount} uploaded
+                        {progress.uploaded}/{progress.requiredCount} required uploaded
                     </span>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-500">
@@ -408,11 +413,33 @@ function DocumentsCard({ business, documents, locked, progress, limitKb, goToBra
                     <p className="mt-1 text-[11px] text-slate-500">Once registered, you can upload your supporting certificates here.</p>
                 </div>
             ) : (
-                <ul className="space-y-3">
-                    {documents.map((doc) => (
-                        <DocumentRow key={doc.type} doc={doc} locked={locked} limitKb={limitKb} />
-                    ))}
-                </ul>
+                <div className="space-y-6">
+                    <section aria-labelledby="required-documents-title">
+                        <h3 id="required-documents-title" className="text-sm font-bold text-slate-950">Required for initial verification</h3>
+                        <p className="mt-1 mb-3 text-xs leading-relaxed text-slate-600">
+                            Upload your business licence and TIN certificate first. Our automatic system checks the licence and matches its TIN with your business details. RAVU reviews anything that needs a closer look.
+                        </p>
+                        <ul className="space-y-3">
+                            {required.map((doc) => <DocumentRow key={doc.type} doc={doc} locked={locked} limitKb={limitKb} />)}
+                        </ul>
+                    </section>
+                    {supporting.length > 0 && (
+                        <section aria-labelledby="supporting-documents-title" className="border-t border-slate-200 pt-5">
+                            <h3 id="supporting-documents-title" className="text-sm font-bold text-slate-950">Other documents — upload within 7 days</h3>
+                            <p className="mt-1 mb-3 text-xs leading-relaxed text-slate-600">
+                                Optional for initial verification. You can continue with the required documents now, then add these within one week of registering your business.
+                            </p>
+                            {dueAt && missingSupporting > 0 && (
+                                <p role="status" className={`mb-3 rounded-xl p-3 text-xs font-medium ${overdue ? "bg-amber-50 text-amber-800" : "bg-sky-50 text-sky-800"}`}>
+                                    {overdue ? "Supporting documents overdue" : "Supporting documents due"}: {formatDate(dueAt)}. Please upload the remaining {missingSupporting} {missingSupporting === 1 ? "document" : "documents"}.
+                                </p>
+                            )}
+                            <ul className="space-y-3">
+                                {supporting.map((doc) => <DocumentRow key={doc.type} doc={doc} locked={locked} limitKb={limitKb} />)}
+                            </ul>
+                        </section>
+                    )}
+                </div>
             )}
 
             {business && progress.documentsDone && progress.branches <= 1 && (
@@ -497,11 +524,9 @@ function DocumentRow({ doc, locked, limitKb }) {
                 <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-950 sm:text-sm">
                         <span>{doc.label}</span>
-                        {doc.required && !doc.file && (
-                            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
-                                Required
-                            </span>
-                        )}
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${doc.required ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
+                            {doc.required ? "Required" : "Optional now"}
+                        </span>
                     </p>
                     {doc.file ? (
                         <p className="mt-0.5 truncate text-[11.5px] text-slate-600">
