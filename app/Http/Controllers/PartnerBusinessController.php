@@ -425,13 +425,29 @@ class PartnerBusinessController extends Controller
     /** @return list<string> */
     public static function categoryOptions(): array
     {
-        // partner_categories is the RAVU app's table. When its database is behind this release
-        // the table is missing, so fall back to the configured defaults instead of throwing.
-        if (! Schema::hasTable('partner_categories')) {
-            return config('partner.default_categories', []);
+        // Business categories come from the partners' own categories: the RAVU app's managed
+        // partner_categories list, plus any category the app's partners are actually using (in
+        // case the managed list is behind). Each table is the app's and may be missing when this
+        // site's database is ahead of a release, so guard both and fall back to the defaults.
+        $names = collect();
+
+        if (Schema::hasTable('partner_categories')) {
+            $names = $names->merge(DB::table('partner_categories')->pluck('name'));
         }
 
-        $names = DB::table('partner_categories')->orderBy('name')->pluck('name')->all();
+        if (Schema::hasTable('partners') && Schema::hasColumn('partners', 'category')) {
+            $names = $names->merge(
+                DB::table('partners')->whereNotNull('category')->distinct()->pluck('category')
+            );
+        }
+
+        $names = $names
+            ->map(fn ($name) => trim((string) $name))
+            ->filter()
+            ->unique(fn ($name) => mb_strtolower($name))
+            ->sortBy(fn ($name) => mb_strtolower($name))
+            ->values()
+            ->all();
 
         return $names ?: config('partner.default_categories', []);
     }
