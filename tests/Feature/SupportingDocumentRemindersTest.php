@@ -71,6 +71,9 @@ class SupportingDocumentRemindersTest extends TestCase
         $this->travel(2)->days();
         $this->artisan('partner:document-reminders')->assertSuccessful();
         $this->assertSame(1, UserNotification::count());
+        $this->travel(1)->days();
+        $this->artisan('partner:document-reminders')->assertSuccessful();
+        $this->assertSame(1, UserNotification::count());
     }
 
     public function test_a_missed_run_sends_only_the_nearest_reminder(): void
@@ -94,17 +97,38 @@ class SupportingDocumentRemindersTest extends TestCase
             fn ($notice, $channels) => $channels === ['mail']);
     }
 
-    public function test_reminders_skip_early_overdue_locked_inactive_and_superseded_businesses(): void
+    public function test_reminders_skip_early_locked_inactive_and_superseded_businesses(): void
     {
         $this->business(3);
-        $this->business(7);
-        $this->business(8);
         $this->business()->forceFill(['status' => 'suspended'])->save();
         $this->business()->owner->forceFill(['status' => 'suspended'])->save();
         $old = $this->business();
         $new = $old->replicate();
         $new->created_at = now();
         $new->save();
+        $this->artisan('partner:document-reminders')->assertSuccessful();
+        $this->assertSame(0, UserNotification::count());
+    }
+
+    public function test_an_overdue_reminder_is_sent_once_at_the_deadline_with_only_missing_documents(): void
+    {
+        $business = $this->business(7);
+        $this->upload($business, 'owner_id');
+        $this->artisan('partner:document-reminders')->assertSuccessful();
+        $notice = UserNotification::sole();
+        $this->assertStringContainsString('overdue', $notice->title['en']);
+        $this->assertStringContainsString('BRELA registration', $notice->body['en']);
+        $this->assertStringNotContainsString("Owner's ID", $notice->body['en']);
+        $this->travel(10)->days();
+        $this->artisan('partner:document-reminders')->assertSuccessful();
+        $this->assertSame(1, UserNotification::count());
+    }
+
+    public function test_completed_documents_do_not_trigger_an_overdue_notice(): void
+    {
+        $business = $this->business(8);
+        $this->upload($business, 'owner_id');
+        $this->upload($business, 'brela_registration');
         $this->artisan('partner:document-reminders')->assertSuccessful();
         $this->assertSame(0, UserNotification::count());
     }

@@ -11,6 +11,19 @@ class CategoryOptionsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_translated_category_names_are_shown_as_labels(): void
+    {
+        DB::table('partner_categories')->insert(['name' => json_encode(['en' => 'Insurance', 'sw' => 'Bima'])]);
+        $this->assertSame(['Insurance'], PartnerBusinessController::categoryOptions());
+    }
+
+    public function test_an_unavailable_managed_name_column_does_not_hide_partner_categories(): void
+    {
+        \Illuminate\Support\Facades\Schema::table('partner_categories', fn ($table) => $table->renameColumn('name', 'legacy_name'));
+        DB::table('partners')->insert(['name' => 'Pharmacy', 'category' => 'Pharmacy']);
+        $this->assertSame(['Pharmacy'], PartnerBusinessController::categoryOptions());
+    }
+
     public function test_it_draws_on_the_managed_list_and_the_categories_partners_use(): void
     {
         DB::table('partner_categories')->insert([

@@ -70,10 +70,13 @@ class PartnerPortalController extends Controller
             ]),
             ...$this->panel('business', fn () => $this->businessProps($user), [
                 'business' => null,
+                'business_available' => false,
+                'documents_available' => false,
+                'branches_available' => false,
                 'licence_account' => null,
-                'documents' => [],
+                'documents' => $this->documentProps(collect(), collect()),
                 'document_limit_kb' => 2048,
-                'categories' => [],
+                'categories' => config('partner.default_categories', []),
                 'areas' => [],
             ]),
         ]);
@@ -133,14 +136,23 @@ class PartnerPortalController extends Controller
         // schema; AppSchema resolves them across the search_path). When its database is behind this
         // release those are absent, so skip the business reads (they would hit a missing table) and
         // let the partner see the rest of the portal.
-        $registrationReady = AppSchema::hasTable('shop_locations') && AppSchema::hasColumn('shops', 'tin');
+        $registrationReady = AppSchema::hasTable('shops');
         $business = $registrationReady ? PartnerBusiness::ownedBy($user) : null;
-        $files = $business ? PartnerDocument::forBusinesses([$business->id])->get() : collect();
+        $files = $this->panel('business.documents', fn () => $business ? PartnerDocument::forBusinesses([$business->id])->get() : collect(), null);
+        $documentsAvailable = $files !== null;
+        $files ??= collect();
         $documents = $files->whereNull('location_id')->keyBy('type');
         $branchLicences = $files->whereNotNull('location_id')->keyBy('location_id');
-        $checks = $business ? PartnerLicence::forBusinesses([$business->id])->get()->keyBy(fn (PartnerLicence $licence) => $licence->location_id ?: 'main') : collect();
+        $checks = $this->panel('business.licence_checks', fn () => $business ? PartnerLicence::forBusinesses([$business->id])->get()->keyBy(fn (PartnerLicence $licence) => $licence->location_id ?: 'main') : collect(), collect());
+        $locations = $this->panel('business.locations', fn () => $business ? $business->locations : collect(), null);
+        $branchesAvailable = $locations !== null;
+        $locations ??= collect();
+        $documentProps = $this->panel('business.document_summaries', fn () => $this->documentProps($documents, $checks), null);
 
         return [
+            'business_available' => $registrationReady,
+            'documents_available' => $documentsAvailable && $documentProps !== null,
+            'branches_available' => $branchesAvailable,
             'business' => $business ? [
                 'name' => $business->name,
                 'business_category' => $business->business_category,
@@ -157,7 +169,7 @@ class PartnerPortalController extends Controller
                 'locked' => $business->isLocked(),
                 'submitted_at' => $business->created_at?->toIso8601String(),
                 'supporting_documents_due_at' => $business->supportingDocumentsDueAt()?->toIso8601String(),
-                'locations' => $business->locations->map(fn (PartnerBusinessLocation $location) => [
+                'locations' => $this->panel('business.location_summaries', fn () => $locations->map(fn (PartnerBusinessLocation $location) => [
                     'id' => $location->id,
                     'label' => $location->label,
                     'address' => $location->address,
@@ -172,21 +184,26 @@ class PartnerPortalController extends Controller
                     // A branch with its own licence attaches that licence too.
                     'licence_file' => $location->uses_business_licence ? null : $branchLicences->get($location->id)?->summary(),
                     'licence_check' => $location->uses_business_licence ? null : $checks->get($location->id)?->summary(),
-                ])->values(),
+                ])->values(), collect()),
             ] : null,
-            'licence_account' => $business ? PartnerLicenceAccount::forBusiness($business->id)->summary() : null,
-            'documents' => collect(config('partner.documents'))->map(fn (array $type, string $key) => [
-                'type' => $key,
-                'label' => $type['label'],
-                'hint' => $type['hint'],
-                'required' => (bool) $type['required'],
-                'file' => $documents->get($key)?->summary(),
-                'licence_check' => $key === 'business_licence' ? $checks->get('main')?->summary() : null,
-            ])->values(),
+            'licence_account' => $this->panel('business.licence_account', fn () => $business ? PartnerLicenceAccount::forBusiness($business->id)->summary() : null, null),
+            'documents' => $documentProps ?? $this->documentProps(collect(), collect()),
             'document_limit_kb' => PartnerBusinessController::uploadLimitKb(),
-            'categories' => PartnerBusinessController::categoryOptions(),
-            'areas' => PartnerBusinessController::areaOptions()->values(),
+            'categories' => $this->panel('business.categories', fn () => PartnerBusinessController::categoryOptions(), config('partner.default_categories', [])),
+            'areas' => $this->panel('business.areas', fn () => PartnerBusinessController::areaOptions()->values(), collect()),
         ];
+    }
+
+    private function documentProps(\Illuminate\Support\Collection $documents, \Illuminate\Support\Collection $checks): \Illuminate\Support\Collection
+    {
+        return collect(config('partner.documents'))->map(fn (array $type, string $key) => [
+            'type' => $key,
+            'label' => $type['label'],
+            'hint' => $type['hint'],
+            'required' => (bool) $type['required'],
+            'file' => $documents->get($key)?->summary(),
+            'licence_check' => $key === 'business_licence' ? $checks->get('main')?->summary() : null,
+        ])->values();
     }
 
     private function memberChecks(User $user)

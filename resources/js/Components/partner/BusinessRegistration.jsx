@@ -118,6 +118,7 @@ export function registrationProgress(business, documents) {
 }
 
 export function BusinessPanel({ business, documents, categories, areas, documentLimitKb = 5120, goToBranches }) {
+    const { business_available: available = true, documents_available: documentsAvailable = true } = usePage().props;
     const progress = registrationProgress(business, documents);
     const status = BUSINESS_STATUS[progress.status] || BUSINESS_STATUS.pending;
     const locked = Boolean(business?.locked);
@@ -137,6 +138,8 @@ export function BusinessPanel({ business, documents, categories, areas, document
         { label: "RAVU review", note: status.short, done: progress.status === "approved" },
     ];
     const activeStepIndex = steps.findIndex((s) => !s.done);
+
+    if (!available) return <RegistrationUnavailable />;
 
     return (
         <div className="space-y-6">
@@ -193,13 +196,24 @@ export function BusinessPanel({ business, documents, categories, areas, document
 
             <div className="grid gap-6 xl:grid-cols-12">
                 <BusinessDetailsForm business={business} categories={categories} areas={areas} locked={locked} />
-                <DocumentsCard business={business} documents={documents} locked={locked} progress={progress} limitKb={documentLimitKb} goToBranches={goToBranches} />
+                <DocumentsCard business={business} documents={documents} available={documentsAvailable} locked={locked} progress={progress} limitKb={documentLimitKb} goToBranches={goToBranches} />
             </div>
         </div>
     );
 }
 
+export function RegistrationUnavailable() {
+    return (
+        <div role="alert" className={`${card} p-6 text-sm text-slate-700`}>
+            <p className="font-semibold">Business registration could not be loaded.</p>
+            <p className="mt-2">Please retry to view your saved details and documents.</p>
+            <button type="button" className={`${secondaryButton} mt-4`} onClick={() => router.reload()}>Retry</button>
+        </div>
+    );
+}
+
 function BusinessDetailsForm({ business, categories, areas, locked }) {
+    const [customCategory, setCustomCategory] = useState(Boolean(business?.business_category && !categories.includes(business.business_category)));
     const form = useForm({
         name: business?.name || "",
         business_category: business?.business_category || "",
@@ -214,7 +228,17 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
     const set = (field) => (e) => form.setData(field, e.target.type === "checkbox" ? e.target.checked : e.target.value);
     const submit = (e) => {
         e.preventDefault();
-        form.post("/partner/business", { preserveScroll: true });
+        form.post("/partner/business", {
+            preserveScroll: true,
+            onSuccess: (page) => {
+                if (!business && page.props.business && page.props.business_available !== false) {
+                    requestAnimationFrame(() => {
+                        document.getElementById('business-documents')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        document.getElementById('business-documents-title')?.focus({ preventScroll: true });
+                    });
+                }
+            },
+        });
     };
 
     return (
@@ -253,22 +277,25 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
                         />
                     </Field>
                     <Field id="biz-category" label="Business type" error={form.errors.business_category}>
-                        <input
+                        <select
                             id="biz-category"
-                            type="text"
-                            list="biz-categories"
-                            placeholder="e.g. Garage and repairs"
-                            value={form.data.business_category}
-                            onChange={set("business_category")}
+                            value={customCategory ? '__other__' : form.data.business_category}
+                            onChange={(event) => {
+                                const other = event.target.value === '__other__';
+                                setCustomCategory(other);
+                                form.setData('business_category', other ? '' : event.target.value);
+                            }}
                             aria-invalid={Boolean(form.errors.business_category)}
                             aria-describedby={form.errors.business_category ? "biz-category-error" : undefined}
                             className={inputClass}
-                        />
-                        <datalist id="biz-categories">
+                        >
+                            <option value="">Select a business category</option>
                             {categories.map((c) => (
-                                <option key={c} value={c} />
+                                <option key={c} value={c}>{c}</option>
                             ))}
-                        </datalist>
+                            <option value="__other__">Other category</option>
+                        </select>
+                        {customCategory && <input aria-label="Other business category" className={`${inputClass} mt-2`} value={form.data.business_category} onChange={set('business_category')} placeholder="Enter your business category" />}
                     </Field>
                     <Field id="biz-description" label="What you offer (optional)" error={form.errors.description} wide>
                         <textarea
@@ -364,7 +391,7 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
     );
 }
 
-function DocumentsCard({ business, documents, locked, progress, limitKb, goToBranches }) {
+function DocumentsCard({ business, documents, available, locked, progress, limitKb, goToBranches }) {
     // Show the TIN certificate first, then the business licence: the TIN is matched against the
     // licence, so the partner uploads it first. (Display order only; the prop order is unchanged.)
     const uploadOrder = { tin_certificate: 0, business_licence: 1 };
@@ -376,12 +403,12 @@ function DocumentsCard({ business, documents, locked, progress, limitKb, goToBra
     const dueAt = business?.supporting_documents_due_at;
     const overdue = dueAt && Date.now() > new Date(dueAt).getTime();
     return (
-        <div className={`${card} min-w-0 space-y-4 sm:p-7 xl:col-span-5 xl:self-start`}>
+        <div id="business-documents" className={`${card} scroll-mt-24 min-w-0 space-y-4 sm:p-7 xl:col-span-5 xl:self-start`}>
             <div>
                 <div className="flex items-center justify-between gap-3">
-                    <h2 className="text-lg font-bold tracking-tight text-slate-950">Documents</h2>
+                    <h2 id="business-documents-title" tabIndex={-1} className="text-lg font-bold tracking-tight text-slate-950">Documents</h2>
                     <span className="rounded-full bg-[#00289a]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#00289a] tabular-nums">
-                        {progress.uploaded}/{progress.requiredCount} required uploaded
+                        {available ? `${progress.uploaded}/${progress.requiredCount} required uploaded` : 'Temporarily unavailable'}
                     </span>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-slate-500">
@@ -391,7 +418,12 @@ function DocumentsCard({ business, documents, locked, progress, limitKb, goToBra
 
             <LicenceHold />
 
-            {!business ? (
+            {!available ? (
+                <div role="alert" className="rounded-xl bg-amber-50 p-4 text-xs text-amber-900">
+                    <p>Your uploaded documents could not be loaded. Please retry before uploading replacements.</p>
+                    <button type="button" className={`${secondaryButton} mt-3`} onClick={() => router.reload()}>Retry</button>
+                </div>
+            ) : !business ? (
                 <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center">
                     <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400">
                         <FileText size={18} />

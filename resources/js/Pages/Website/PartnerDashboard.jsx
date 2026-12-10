@@ -35,7 +35,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import logoImg from "../../../imgs/Logo.png";
 import { useSiteContent } from "../../content";
-import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, registrationProgress } from "../../Components/partner/BusinessRegistration";
+import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, RegistrationUnavailable, registrationProgress } from "../../Components/partner/BusinessRegistration";
 import MemberOffers from "../../Components/partner/MemberOffers";
 import SessionTimeoutWarning from "../../Components/partner/SessionTimeoutWarning";
 
@@ -137,6 +137,8 @@ export default function PartnerDashboard({
     checks = [],
     checks_last_30_days = 0,
     business = null,
+    business_available: businessAvailable = true,
+    branches_available: branchesAvailable = true,
     documents = [],
     categories = [],
     areas = [],
@@ -972,7 +974,7 @@ export default function PartnerDashboard({
 
                     {/* ============================= BRANCHES =============================== */}
                     {activeTab === "branches" && (
-                        <BranchesPanel business={business} areas={areas} documentLimitKb={documentLimitKb} goToBusiness={() => go("business")} />
+                        businessAvailable && branchesAvailable ? <BranchesPanel business={business} areas={areas} documentLimitKb={documentLimitKb} goToBusiness={() => go("business")} /> : <RegistrationUnavailable />
                     )}
 
                     {/* ============================= SETTINGS =============================== */}

@@ -425,7 +425,15 @@ class PartnerBusinessController extends Controller
             return collect();
         }
 
-        return DB::table('operating_areas')->where('active', true)->orderBy('code')->get(['code', 'name'])
+        $query = DB::table('operating_areas');
+        // Accept either availability flag when reading the shared app's operating areas.
+        if (AppSchema::hasColumn('operating_areas', 'active')) {
+            $query->where('active', true);
+        } elseif (AppSchema::hasColumn('operating_areas', 'is_active')) {
+            $query->where('is_active', true);
+        }
+
+        return $query->orderBy('code')->get(['code', 'name'])
             ->map(function ($area) {
                 $name = json_decode((string) $area->name, true);
 
@@ -443,18 +451,23 @@ class PartnerBusinessController extends Controller
         // ahead of the app's database, so guard both and fall back to the configured defaults.
         $names = collect();
 
-        if (AppSchema::hasTable('partner_categories')) {
-            $names = $names->merge(DB::table('partner_categories')->pluck('name'));
-        }
-
-        if (AppSchema::hasColumn('partners', 'category')) {
-            $names = $names->merge(
-                DB::table('partners')->whereNotNull('category')->distinct()->pluck('category')
-            );
+        foreach (['partner_categories' => 'name', 'partners' => 'category'] as $table => $column) {
+            try {
+                if (AppSchema::hasColumn($table, $column)) {
+                    $names = $names->merge(DB::table($table)->whereNotNull($column)->distinct()->pluck($column));
+                }
+            } catch (\Throwable $exception) {
+                // One optional source must not hide categories from the other source.
+                report($exception);
+            }
         }
 
         $names = $names
-            ->map(fn ($name) => trim((string) $name))
+            ->map(function ($name) {
+                $translated = is_array($name) ? $name : json_decode((string) $name, true);
+
+                return trim((string) (is_array($translated) ? ($translated['en'] ?? reset($translated) ?: '') : $name));
+            })
             ->filter()
             ->unique(fn ($name) => mb_strtolower($name))
             ->sortBy(fn ($name) => mb_strtolower($name))

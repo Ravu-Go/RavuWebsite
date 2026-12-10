@@ -121,7 +121,9 @@ marked `EXPIRED`. Records live in `system_settings` (`website.partner.licence.*`
   and email for missing supporting documents three days and one day before the seven-day
   registration deadline. Completed uploads, inactive partners and locked businesses are
   skipped. Repeated runs send each milestone once; a missed run sends only the nearest
-  reminder still due before the deadline. Email failures are logged; the portal notice remains.
+  reminder still due before the deadline. A separate overdue reminder is sent once when the
+  seven-day deadline passes and documents are still missing, including after a missed scheduler
+  run. Email failures are logged; the portal notice remains.
 - Checks run right after the upload response, in the web process, so no queue worker is needed.
 - `PARTNER_LICENCE_VERIFICATION=false` turns the checks off.
 

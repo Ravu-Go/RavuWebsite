@@ -19,6 +19,59 @@ class PartnerBusinessRegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_missing_branch_tables_do_not_make_a_registered_business_look_unregistered(): void
+    {
+        $partner = $this->partner();
+        $this->actingAs($partner)->post('/partner/business', $this->details())->assertSessionHasNoErrors();
+        \Illuminate\Support\Facades\Schema::drop('shop_locations');
+        $this->get('/partner-dashboard')->assertInertia(fn ($page) => $page
+            ->where('business_available', true)
+            ->where('business.name', 'Juma Garage')
+            ->where('documents.0.type', 'business_licence')
+            ->where('business.locations', []));
+    }
+
+    public function test_a_failed_business_read_is_reported_as_unavailable_instead_of_a_new_registration(): void
+    {
+        $partner = $this->partner();
+        \Illuminate\Support\Facades\Schema::drop('shops');
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn ($page) => $page
+            ->where('business_available', false)
+            ->where('documents.0.type', 'business_licence')
+            ->where('documents.1.type', 'tin_certificate'));
+    }
+
+    public function test_a_failed_area_lookup_does_not_hide_the_saved_business_documents_or_categories(): void
+    {
+        Storage::fake('local');
+        $partner = $this->partner();
+        $this->actingAs($partner)->post('/partner/business', $this->details())->assertSessionHasNoErrors();
+        $this->post('/partner/business/documents/tin_certificate', [
+            'file' => UploadedFile::fake()->create('tin.pdf', 100, 'application/pdf'),
+        ])->assertSessionHasNoErrors();
+        DB::table('partner_categories')->insert(['name' => 'Database category']);
+        DB::listen(function ($query) {
+            if (str_contains($query->sql, 'from "operating_areas"')) {
+                throw new \RuntimeException('Operating area lookup unavailable');
+            }
+        });
+
+        $this->get('/partner-dashboard')->assertInertia(fn ($page) => $page
+            ->where('business.name', 'Juma Garage')
+            ->where('documents.1.file.name', 'tin.pdf')
+            ->where('categories', ['Database category']));
+    }
+
+    public function test_operating_areas_can_use_the_is_active_flag(): void
+    {
+        \Illuminate\Support\Facades\Schema::table('operating_areas', fn ($table) => $table->renameColumn('active', 'is_active'));
+        DB::table('operating_areas')->insert([
+            ['code' => 'DSM', 'name' => '{"en":"Dar es Salaam"}', 'is_active' => true],
+            ['code' => 'OLD', 'name' => '{"en":"Closed"}', 'is_active' => false],
+        ]);
+        $this->assertSame([['code' => 'DSM', 'name' => 'Dar es Salaam']], \App\Http\Controllers\PartnerBusinessController::areaOptions()->all());
+    }
+
     private function details(array $overrides = []): array
     {
         return [
