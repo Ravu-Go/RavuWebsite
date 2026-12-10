@@ -195,9 +195,11 @@ class PartnerOfferTest extends TestCase
             // Offers go live on submit, so both are live and none is awaiting review.
             ->where('offers.summary.awaiting_review', 0)
             ->where('offers.summary.live', 2)
-            ->where('offers.offers.0.code', 'JUMAD10')
-            ->where('offers.offers.0.business', 'Juma Garage')
-            ->where('offers.offers.0.redemptions.confirmed.paid_minor', 1800000 + 900000 + 900000)
+            // Offers list is newest-first, so JUMAD25 leads and JUMAD10 (with the redemptions) follows.
+            ->where('offers.offers.0.code', 'JUMAD25')
+            ->where('offers.offers.1.code', 'JUMAD10')
+            ->where('offers.offers.1.business', 'Juma Garage')
+            ->where('offers.offers.1.redemptions.confirmed.paid_minor', 1800000 + 900000 + 900000)
             ->where('offers.totals.counts.total', 5)
             ->where('offers.requests.0.code', 'JUMAD25')
             ->where('offers.requests.0.state', 'live')
