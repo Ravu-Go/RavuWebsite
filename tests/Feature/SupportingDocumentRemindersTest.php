@@ -53,7 +53,11 @@ class SupportingDocumentRemindersTest extends TestCase
         $this->assertSame($business->owner_id, $notice->user_id);
         $this->assertStringContainsString('BRELA registration', $notice->body['en']);
         $this->assertStringNotContainsString("Owner's ID", $notice->body['en']);
-        $this->assertStringContainsString($business->supportingDocumentsDueAt()->format('j M Y'), $notice->body['en']);
+        // The reminder prints the due date in the licence-verification timezone, so compare in the
+        // same zone — otherwise this flakes when the suite runs near the EAT midnight boundary.
+        $dueDate = $business->supportingDocumentsDueAt()->copy()
+            ->timezone(config('partner.licence_verification.timezone'))->format('j M Y');
+        $this->assertStringContainsString($dueDate, $notice->body['en']);
 
         $this->travel(2)->days();
         $this->artisan('partner:document-reminders')->assertSuccessful();
