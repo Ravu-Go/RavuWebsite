@@ -93,7 +93,7 @@ export default function OfferTracking({ data, loading, onChange }) {
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder="Code or business"
                             aria-label="Search offers by code or business"
-                            className="h-9 w-56 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-[13px] focus:border-[#00289a] focus:outline-none focus:ring-4 focus:ring-[#00289a]/10"
+                            className="h-9 w-56 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-[13px] focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10"
                         />
                     </form>
                     <a href={exportHref} className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">

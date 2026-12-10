@@ -49,7 +49,7 @@ export default function Support() {
                             </p>
 
                             <div className="mt-8 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-6">
-                                <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#00289A]">
+                                <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#111D38]">
                                     <MessageSquare size={18} />
                                 </div>
                                 <h3 className="mt-4 text-base font-bold text-slate-950">

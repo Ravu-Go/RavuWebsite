@@ -60,12 +60,12 @@ const getInitials = (name = "") =>
         .join("") || "R";
 
 const inputClass =
-    "min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#00289a] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#00289a]/10 sm:text-sm";
+    "min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 sm:text-sm";
 const cardClass = "rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]";
 const primaryButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#00289a] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(0,40,154,0.25),inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-[#0032bd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111D38] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25),inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-[#1c2d57] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
 
 // What a Member ID check can say about a member.
 const RESULTS = {
@@ -318,7 +318,7 @@ export default function PartnerDashboard({
             >
                 {/* Ambient brand glow */}
                 <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#1f4fe0]/25 blur-3xl" />
-                <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 h-72 w-72 rounded-full bg-[#00289a]/20 blur-3xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 h-72 w-72 rounded-full bg-[#111D38]/20 blur-3xl" />
 
                 {/* Brand Header */}
                 <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-white/[0.07] px-5">
@@ -363,7 +363,7 @@ export default function PartnerDashboard({
                     </div>
                     <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
                         <div
-                            className="h-full rounded-full bg-gradient-to-r from-[#4f7bff] to-emerald-400 transition-all duration-500"
+                            className="h-full rounded-full bg-[#111D38] transition-all duration-500"
                             style={{ width: `${Math.round((completedSteps / setupSteps.length) * 100)}%` }}
                         />
                     </div>
@@ -446,7 +446,7 @@ export default function PartnerDashboard({
                             onClick={() => go("settings")}
                             className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg p-1 text-left transition hover:bg-white/[0.04]"
                         >
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#1f4fe0] to-[#00289a] text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#111D38] text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
                                 {getInitials(account.name)}
                             </span>
                             <span className="min-w-0">
@@ -519,7 +519,7 @@ export default function PartnerDashboard({
                         >
                             <Bell size={17} />
                             {unread > 0 && (
-                                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#00289a] px-1 text-[10px] font-bold text-white ring-2 ring-white tabular-nums">
+                                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#111D38] px-1 text-[10px] font-bold text-white ring-2 ring-white tabular-nums">
                                     {unread}
                                 </span>
                             )}
@@ -542,7 +542,7 @@ export default function PartnerDashboard({
                     {activeTab === "overview" && (
                         <>
                             {/* Hero Banner */}
-                            <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#061130] via-[#00289a] to-[#1241cc] p-6 text-white shadow-[0_12px_32px_-12px_rgba(0,40,154,0.45)] sm:p-8">
+                            <section className="relative overflow-hidden rounded-2xl bg-[#111D38] p-6 text-white shadow-[0_12px_32px_-12px_rgba(17,29,56,0.45)] sm:p-8">
                                 <div aria-hidden="true" className="ravu-pattern-dark pointer-events-none absolute inset-0 opacity-80" />
                                 <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sky-400/20 blur-3xl" />
 
@@ -600,7 +600,7 @@ export default function PartnerDashboard({
                                             <button
                                                 type="button"
                                                 onClick={() => go(nextStep.tab)}
-                                                className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-bold text-[#00289a] shadow-sm transition hover:bg-sky-50"
+                                                className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-bold text-[#111D38] shadow-sm transition hover:bg-sky-50"
                                             >
                                                 {nextStep.cta}
                                                 <ArrowRight size={15} />
@@ -609,7 +609,7 @@ export default function PartnerDashboard({
                                             <button
                                                 type="button"
                                                 onClick={() => go("verify")}
-                                                className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-bold text-[#00289a] shadow-sm transition hover:bg-sky-50"
+                                                className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-bold text-[#111D38] shadow-sm transition hover:bg-sky-50"
                                             >
                                                 <QrCode size={15} />
                                                 Open Counter Terminal
@@ -648,7 +648,7 @@ export default function PartnerDashboard({
                                         value: checks_last_30_days.toLocaleString(),
                                         note: "Verified in the last 30 days",
                                         icon: ShieldCheck,
-                                        tone: "bg-blue-50 text-[#00289a] ring-[#00289a]/10",
+                                        tone: "bg-blue-50 text-[#111D38] ring-[#111D38]/10",
                                         tab: "verify",
                                     },
                                     {
@@ -708,7 +708,7 @@ export default function PartnerDashboard({
                                                 </div>
                                                 <ArrowUpRight
                                                     size={15}
-                                                    className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#00289a]"
+                                                    className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#111D38]"
                                                 />
                                             </div>
                                         </button>
@@ -762,16 +762,16 @@ export default function PartnerDashboard({
                                 {/* Right Rail: Quick Check + Setup Checklist */}
                                 <div className="space-y-6 xl:col-span-5">
                                     <section className={`${cardClass} overflow-hidden`}>
-                                        <div className="border-b border-slate-100 bg-gradient-to-r from-[#00289a]/[0.04] to-transparent px-5 py-4 sm:px-6">
+                                        <div className="border-b border-slate-100 bg-[#111D38]/[0.04] px-5 py-4 sm:px-6">
                                             <div className="flex items-center justify-between gap-2">
-                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00289a]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#00289a]">
+                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#111D38]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#111D38]">
                                                     <Sparkles size={12} />
                                                     Instant counter check
                                                 </span>
                                                 <button
                                                     type="button"
                                                     onClick={() => go("verify")}
-                                                    className="cursor-pointer text-xs font-semibold text-[#00289a] hover:underline"
+                                                    className="cursor-pointer text-xs font-semibold text-[#111D38] hover:underline"
                                                 >
                                                     Full terminal →
                                                 </button>
@@ -825,7 +825,7 @@ export default function PartnerDashboard({
                                                         <button
                                                             type="button"
                                                             onClick={() => go(step.tab)}
-                                                            className="shrink-0 cursor-pointer rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#00289a] ring-1 ring-slate-200 transition hover:bg-[#00289a] hover:text-white hover:ring-[#00289a]"
+                                                            className="shrink-0 cursor-pointer rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#111D38] ring-1 ring-slate-200 transition hover:bg-[#111D38] hover:text-white hover:ring-[#111D38]"
                                                         >
                                                             Complete
                                                         </button>
@@ -909,11 +909,11 @@ export default function PartnerDashboard({
                                                         <button
                                                             type="button"
                                                             onClick={() => verifyMember(null, { codeOverride: check.code })}
-                                                            className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/60 p-3 text-left transition hover:border-[#00289a]/30 hover:bg-white hover:shadow-xs"
+                                                            className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/60 p-3 text-left transition hover:border-[#111D38]/30 hover:bg-white hover:shadow-xs"
                                                         >
                                                             <div className="min-w-0">
                                                                 <div className="flex items-center gap-2">
-                                                                    <span className="font-mono text-xs font-bold text-[#00289a]">{check.code}</span>
+                                                                    <span className="font-mono text-xs font-bold text-[#111D38]">{check.code}</span>
                                                                     {check.name && <span className="truncate text-xs font-semibold text-slate-900">{check.name}</span>}
                                                                 </div>
                                                                 <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">
@@ -935,7 +935,7 @@ export default function PartnerDashboard({
 
                                 <div className="mt-6 rounded-xl border border-sky-200/70 bg-sky-50/70 p-4">
                                     <p className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                                        <ShieldCheck size={14} className="text-[#00289a]" />
+                                        <ShieldCheck size={14} className="text-[#111D38]" />
                                         Counter verification tip
                                     </p>
                                     <p className="mt-1 text-[11.5px] leading-relaxed text-slate-600">
@@ -983,7 +983,7 @@ export default function PartnerDashboard({
                             <form onSubmit={saveAccount} noValidate className={`${cardClass} min-w-0 space-y-6 p-5 sm:p-8 xl:col-span-7`}>
                                 <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
                                     <div className="flex items-center gap-3.5">
-                                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1f4fe0] to-[#00289a] text-sm font-bold text-white shadow-xs">
+                                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#111D38] text-sm font-bold text-white shadow-xs">
                                             {getInitials(account.name)}
                                         </span>
                                         <div>
@@ -1019,7 +1019,7 @@ export default function PartnerDashboard({
                                             as="button"
                                             method="post"
                                             href="/email/verification-notification"
-                                            className="cursor-pointer font-bold text-[#00289a] hover:underline"
+                                            className="cursor-pointer font-bold text-[#111D38] hover:underline"
                                         >
                                             Send verification link →
                                         </Link>
@@ -1068,7 +1068,7 @@ export default function PartnerDashboard({
                                                     key={value}
                                                     className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
                                                         selected
-                                                            ? "border-[#00289a] bg-[#00289a]/[0.04] ring-1 ring-[#00289a]/20"
+                                                            ? "border-[#111D38] bg-[#111D38]/[0.04] ring-1 ring-[#111D38]/20"
                                                             : "border-slate-200 bg-white hover:border-slate-300"
                                                     }`}
                                                 >
@@ -1078,11 +1078,11 @@ export default function PartnerDashboard({
                                                         value={value}
                                                         checked={selected}
                                                         onChange={() => form.setData("preferred_communication", value)}
-                                                        className="mt-1 h-4 w-4 accent-[#00289a]"
+                                                        className="mt-1 h-4 w-4 accent-[#111D38]"
                                                     />
                                                     <div className="min-w-0">
                                                         <p className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                                                            <ChannelIcon size={13} className={selected ? "text-[#00289a]" : "text-slate-400"} />
+                                                            <ChannelIcon size={13} className={selected ? "text-[#111D38]" : "text-slate-400"} />
                                                             {label}
                                                         </p>
                                                         <p className="mt-0.5 text-[11px] text-slate-500">{desc}</p>
@@ -1097,11 +1097,11 @@ export default function PartnerDashboard({
                             <aside className={`${cardClass} h-fit min-w-0 p-5 sm:p-7 xl:col-span-5`}>
                                 <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
                                     <h3 className="flex items-center gap-2 text-[15px] font-bold text-slate-950">
-                                        <Bell size={17} className="text-[#00289a]" />
+                                        <Bell size={17} className="text-[#111D38]" />
                                         Updates
                                     </h3>
                                     {unread > 0 && (
-                                        <span className="rounded-full bg-[#00289a] px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
+                                        <span className="rounded-full bg-[#111D38] px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
                                             {unread} new
                                         </span>
                                     )}
@@ -1119,7 +1119,7 @@ export default function PartnerDashboard({
                                             <li key={n.id} className="py-3.5">
                                                 <div className="flex items-start justify-between gap-3">
                                                     <p className={`flex items-center gap-2 text-sm ${n.read_at ? "font-medium text-slate-700" : "font-bold text-slate-950"}`}>
-                                                        {!n.read_at && <span className="h-2 w-2 shrink-0 rounded-full bg-[#00289a]" />}
+                                                        {!n.read_at && <span className="h-2 w-2 shrink-0 rounded-full bg-[#111D38]" />}
                                                         <span>{n.data.subject}</span>
                                                     </p>
                                                     <span className="shrink-0 text-[11px] text-slate-400">{formatDate(n.created_at)}</span>
@@ -1129,7 +1129,7 @@ export default function PartnerDashboard({
                                                     <button
                                                         type="button"
                                                         onClick={() => router.post(`/partner/notifications/${n.id}/read`, {}, { preserveScroll: true })}
-                                                        className="mt-2 cursor-pointer text-xs font-semibold text-[#00289a] hover:underline"
+                                                        className="mt-2 cursor-pointer text-xs font-semibold text-[#111D38] hover:underline"
                                                     >
                                                         Mark as read
                                                     </button>
@@ -1179,7 +1179,7 @@ function MemberCodeForm({ code, setCode, onSubmit, checking, compact = false, in
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     placeholder="RAVU ID, e.g. RAVU-00042"
-                    className="min-h-[46px] w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-9 font-mono text-base font-bold text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#00289a] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#00289a]/10 sm:text-sm"
+                    className="min-h-[46px] w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-9 font-mono text-base font-bold text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 sm:text-sm"
                 />
                 {code && (
                     <button
@@ -1298,7 +1298,7 @@ function ChecksTable({ checks, totalCount = 0, onStart, onRecheck, onClearFilter
         return (
             <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
                 <p className="text-xs font-semibold text-slate-600">No checks match this filter.</p>
-                <button type="button" onClick={onClearFilter} className="mt-2 cursor-pointer text-xs font-bold text-[#00289a] hover:underline">
+                <button type="button" onClick={onClearFilter} className="mt-2 cursor-pointer text-xs font-bold text-[#111D38] hover:underline">
                     Show all checks
                 </button>
             </div>
@@ -1315,7 +1315,7 @@ function ChecksTable({ checks, totalCount = 0, onStart, onRecheck, onClearFilter
                     return (
                         <li key={check.id} className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5">
                             <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono text-xs font-bold text-[#00289a]">{check.code}</span>
+                                <span className="font-mono text-xs font-bold text-[#111D38]">{check.code}</span>
                                 <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone.pill}`}>
                                     <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
                                     {meta.label}
@@ -1329,7 +1329,7 @@ function ChecksTable({ checks, totalCount = 0, onStart, onRecheck, onClearFilter
                                 <button
                                     type="button"
                                     onClick={() => onRecheck(check.code)}
-                                    className="mt-2.5 inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#00289a] hover:underline"
+                                    className="mt-2.5 inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#111D38] hover:underline"
                                 >
                                     <RotateCcw size={11} />
                                     Re-check ID
@@ -1358,7 +1358,7 @@ function ChecksTable({ checks, totalCount = 0, onStart, onRecheck, onClearFilter
                             const tone = TONES[meta.tone];
                             return (
                                 <tr key={check.id} className="group transition-colors hover:bg-slate-50/80">
-                                    <td className="py-3 pr-4 font-mono font-bold text-[#00289a]">{check.code}</td>
+                                    <td className="py-3 pr-4 font-mono font-bold text-[#111D38]">{check.code}</td>
                                     <td className="py-3 pr-4 font-semibold text-slate-900">{check.name || "—"}</td>
                                     <td className="whitespace-nowrap py-3 pr-4 text-slate-500">{formatTime(check.checked_at)}</td>
                                     <td className="py-3 pr-4">
@@ -1372,7 +1372,7 @@ function ChecksTable({ checks, totalCount = 0, onStart, onRecheck, onClearFilter
                                             <button
                                                 type="button"
                                                 onClick={() => onRecheck(check.code)}
-                                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-[#00289a]"
+                                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-[#111D38]"
                                             >
                                                 <RotateCcw size={12} />
                                                 Re-check

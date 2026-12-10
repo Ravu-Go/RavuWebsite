@@ -23,11 +23,11 @@ import TinInput from "./TinInput";
 
 export const card = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-6";
 export const inputClass =
-    "min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#00289a] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#00289a]/10 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+    "min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
 export const primaryButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#00289a] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(0,40,154,0.25),inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-[#0032bd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111D38] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25),inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-[#1c2d57] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const formatDate = (iso) => (iso ? dateFormat.format(new Date(iso)) : "");
@@ -154,7 +154,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
                                 key={step.label}
                                 aria-current={isCurrent ? "step" : undefined}
                                 className={`flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4 ${
-                                    isCurrent ? "bg-[#00289a]/[0.03]" : "bg-white"
+                                    isCurrent ? "bg-[#111D38]/[0.03]" : "bg-white"
                                 }`}
                             >
                                 <span
@@ -162,7 +162,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
                                         step.done
                                             ? "bg-emerald-600 text-white"
                                             : isCurrent
-                                              ? "bg-[#00289a] text-white shadow-xs"
+                                              ? "bg-[#111D38] text-white shadow-xs"
                                               : "bg-slate-100 text-slate-500"
                                     }`}
                                 >
@@ -371,7 +371,7 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
                             type="checkbox"
                             checked={form.data.consent_confirmed}
                             onChange={set("consent_confirmed")}
-                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[#00289a]"
+                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[#111D38]"
                         />
                         <span>These details are correct, and RAVU may check them and my documents with the issuing authorities.</span>
                     </label>
@@ -403,7 +403,7 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
             <div>
                 <div className="flex items-center justify-between gap-3">
                     <h2 id="business-documents-title" tabIndex={-1} className="text-lg font-bold tracking-tight text-slate-950">Documents</h2>
-                    <span className="rounded-full bg-[#00289a]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#00289a] tabular-nums">
+                    <span className="rounded-full bg-[#111D38]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#111D38] tabular-nums">
                         {available ? `${progress.uploaded}/${progress.requiredCount} required uploaded` : 'Temporarily unavailable'}
                     </span>
                 </div>
@@ -464,7 +464,7 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
                     className="w-full cursor-pointer rounded-xl border border-sky-200/80 bg-sky-50/70 p-3.5 text-left text-xs text-slate-700 transition hover:bg-sky-50"
                 >
                     <span className="font-bold text-slate-900">More than one branch or station?</span>{" "}
-                    <span className="text-[#00289a] font-semibold">Add them under Branches &amp; Stations →</span>
+                    <span className="text-[#111D38] font-semibold">Add them under Branches &amp; Stations →</span>
                 </button>
             )}
         </div>
@@ -512,7 +512,7 @@ function useDocumentUpload(url, limitKb, doneMessage) {
 function UploadProgress({ progress, label }) {
     return (
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={`Uploading ${label}`}>
-            <div className="h-full rounded-full bg-[#00289a] transition-all" style={{ width: `${progress || 5}%` }} />
+            <div className="h-full rounded-full bg-[#111D38] transition-all" style={{ width: `${progress || 5}%` }} />
         </div>
     );
 }
@@ -591,7 +591,7 @@ export function BranchesPanel({ business, areas, documentLimitKb = 5120, goToBus
     if (!business) {
         return (
             <div className={`${card} flex flex-col items-center px-6 py-14 text-center sm:py-20`}>
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#00289a]/10 text-[#00289a]">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#111D38]/10 text-[#111D38]">
                     <MapPin size={26} />
                 </span>
                 <h2 className="mt-4 text-lg font-bold tracking-tight text-slate-950">Register your business first</h2>
@@ -707,7 +707,7 @@ function BranchesForm({ business, areas, limitKb }) {
             <fieldset disabled={locked} className="grid gap-5 lg:grid-cols-2">
                 <legend className="sr-only">Partner branches and stations</legend>
                 {form.data.locations.map((branch, i) => (
-                    <div key={i} className={`${card} min-w-0 space-y-4 ${branch.is_primary ? "ring-1 ring-[#00289a]/20" : ""}`}>
+                    <div key={i} className={`${card} min-w-0 space-y-4 ${branch.is_primary ? "ring-1 ring-[#111D38]/20" : ""}`}>
                         <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
                             <div className="flex items-center gap-2.5">
                                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700 tabular-nums">
@@ -719,10 +719,10 @@ function BranchesForm({ business, areas, limitKb }) {
                                         name="primary-branch"
                                         checked={branch.is_primary}
                                         onChange={() => update(i, "is_primary", true)}
-                                        className="h-4 w-4 accent-[#00289a]"
+                                        className="h-4 w-4 accent-[#111D38]"
                                     />
                                     {branch.is_primary ? (
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-[#00289a]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#00289a]">
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-[#111D38]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#111D38]">
                                             <Star size={12} className="fill-current" /> Main location
                                         </span>
                                     ) : (
@@ -756,7 +756,7 @@ function BranchesForm({ business, areas, limitKb }) {
 
                         <div className="space-y-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5">
                             <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-slate-700">
-                                <input type="checkbox" checked={branch.uses_business_tin} onChange={(e) => update(i, "uses_business_tin", e.target.checked)} className="h-4 w-4 rounded accent-[#00289a]" />
+                                <input type="checkbox" checked={branch.uses_business_tin} onChange={(e) => update(i, "uses_business_tin", e.target.checked)} className="h-4 w-4 rounded accent-[#111D38]" />
                                 Same TIN as the business
                             </label>
                             {!branch.uses_business_tin && (
@@ -818,10 +818,10 @@ function LicenceQuestion({ business, mode, onChange, locked, dropping = 0 }) {
                         <label
                             key={option.value}
                             className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
-                                active ? "border-[#00289a]/40 bg-[#00289a]/[0.04] ring-1 ring-[#00289a]/20" : "border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/70"
+                                active ? "border-[#111D38]/40 bg-[#111D38]/[0.04] ring-1 ring-[#111D38]/20" : "border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/70"
                             }`}
                         >
-                            <input type="radio" name="licence-mode" value={option.value} checked={active} onChange={() => onChange(option.value)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#00289a]" />
+                            <input type="radio" name="licence-mode" value={option.value} checked={active} onChange={() => onChange(option.value)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#111D38]" />
                             <span className="min-w-0">
                                 <span className="block text-xs font-bold text-slate-900 sm:text-[13px]">{option.title}</span>
                                 <span className="mt-0.5 block text-[11.5px] leading-relaxed text-slate-500">{option.text}</span>
@@ -863,7 +863,7 @@ function BranchLicence({ index: i, branch, saved, business, locked, limitKb, onC
                             aria-checked={own === choice.own}
                             onClick={() => onChoose(choice.own)}
                             className={`min-h-[34px] cursor-pointer rounded-[10px] px-3 text-xs font-semibold transition ${
-                                own === choice.own ? "bg-[#00289a] text-white shadow-sm" : "text-slate-600 hover:text-slate-950"
+                                own === choice.own ? "bg-[#111D38] text-white shadow-sm" : "text-slate-600 hover:text-slate-950"
                             }`}
                         >
                             {choice.label}
@@ -919,7 +919,7 @@ function LicenceCheck({ check }) {
     const view = {
         PENDING: {
             tone: "border-slate-200 bg-white text-slate-700",
-            icon: <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin text-[#00289a]" />,
+            icon: <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin text-[#111D38]" />,
             title: "Checking the licence…",
             text: "We read the licence and match it with your business. This takes up to a minute.",
         },

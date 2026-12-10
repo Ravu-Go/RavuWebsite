@@ -44,7 +44,7 @@ function Avatar({ profile }) {
     }
 
     return (
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#00289A] text-base font-semibold text-white">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#111D38] text-base font-semibold text-white">
             {initial}
         </div>
     );
@@ -121,12 +121,12 @@ export default function Login({ flash, auth, status, notice }) {
             : "Continue with Google";
 
     const inputClass =
-        "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#1864E8] focus:outline-none focus:ring-2 focus:ring-[#1864E8]/20";
+        "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#111D38] focus:outline-none focus:ring-2 focus:ring-[#111D38]/20";
 
     return (
         <WebsiteLayout>
             <AuthSplit>
-                <p className="text-sm font-medium text-[#1864E8]">
+                <p className="text-sm font-medium text-[#111D38]">
                     RAVU Partner Portal
                 </p>
                 <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-slate-950 text-balance sm:text-5xl">
@@ -142,7 +142,7 @@ export default function Login({ flash, auth, status, notice }) {
                 {status && (
                     <p
                         role="status"
-                        className="mt-6 rounded-xl bg-[#EBF3FE] px-4 py-3 text-sm text-[#00289A]"
+                        className="mt-6 rounded-xl bg-[#EBF3FE] px-4 py-3 text-sm text-[#111D38]"
                     >
                         {status}
                     </p>
@@ -165,7 +165,7 @@ export default function Login({ flash, auth, status, notice }) {
                         <button
                             type="button"
                             onClick={handleForgetProfile}
-                            className="shrink-0 cursor-pointer rounded-sm text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-[#00289A] hover:decoration-[#00289A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]"
+                            className="shrink-0 cursor-pointer rounded-sm text-sm font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-[#111D38] hover:decoration-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38]"
                         >
                             Not you?
                         </button>
@@ -185,7 +185,7 @@ export default function Login({ flash, auth, status, notice }) {
                 {/* Google sign-in is a full-page redirect, not an Inertia visit. */}
                 <a
                     href={googleHref}
-                    className="mt-8 flex w-full items-center justify-center gap-3 rounded-full border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
+                    className="mt-8 flex w-full items-center justify-center gap-3 rounded-full border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111D38]"
                 >
                     <GoogleIcon size={20} />
                     <span>{googleLabel}</span>
@@ -228,7 +228,7 @@ export default function Login({ flash, auth, status, notice }) {
                             </label>
                             <Link
                                 href="/password/forgot"
-                                className="rounded-sm text-sm font-medium text-[#00289A] underline decoration-[#00289A]/30 underline-offset-4 hover:decoration-[#00289A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]"
+                                className="rounded-sm text-sm font-medium text-[#111D38] underline decoration-[#111D38]/30 underline-offset-4 hover:decoration-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38]"
                             >
                                 Forgot password?
                             </Link>
@@ -247,7 +247,7 @@ export default function Login({ flash, auth, status, notice }) {
                             <button
                                 type="button"
                                 onClick={() => setVisible(!visible)}
-                                className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#1864E8]"
+                                className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#111D38]"
                                 aria-label={visible ? "Hide password" : "Show password"}
                             >
                                 {visible ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -260,7 +260,7 @@ export default function Login({ flash, auth, status, notice }) {
                             type="checkbox"
                             checked={data.remember}
                             onChange={(e) => setData("remember", e.target.checked)}
-                            className="h-[18px] w-[18px] rounded border-slate-300 text-[#00289A] focus:ring-[#1864E8]"
+                            className="h-[18px] w-[18px] rounded border-slate-300 text-[#111D38] focus:ring-[#111D38]"
                         />
                         <span>Keep me signed in</span>
                     </label>
@@ -268,7 +268,7 @@ export default function Login({ flash, auth, status, notice }) {
                     <button
                         type="submit"
                         disabled={processing}
-                        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#00289A] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#1864E8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8] disabled:cursor-wait disabled:opacity-70"
+                        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#111D38] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111D38] disabled:cursor-wait disabled:opacity-70"
                     >
                         {processing ? "Signing in…" : "Sign in"}
                         {!processing && <ArrowRight size={18} aria-hidden="true" />}
@@ -279,7 +279,7 @@ export default function Login({ flash, auth, status, notice }) {
                     New partner?{" "}
                     <Link
                         href="/register"
-                        className="rounded-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 hover:text-[#00289A] hover:decoration-[#00289A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]"
+                        className="rounded-sm font-semibold text-slate-900 underline decoration-slate-300 underline-offset-4 hover:text-[#111D38] hover:decoration-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38]"
                     >
                         Create a partner account
                     </Link>

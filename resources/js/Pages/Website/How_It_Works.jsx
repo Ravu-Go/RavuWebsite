@@ -64,7 +64,7 @@ export default function HowItWorks() {
                                     key={keyFor(card, index)}
                                     className="rounded-2xl border border-slate-200/80 bg-white p-7 shadow-2xs sm:p-8"
                                 >
-                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#00289A]">
+                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#111D38]">
                                         <Icon size={20} />
                                     </div>
                                     <h3 className="mt-5 text-xl font-bold text-slate-950">
