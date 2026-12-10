@@ -71,7 +71,8 @@ class OfferTrackingService
             'offers' => $rows->all(),
             'totals' => $this->totals($rows),
             'summary' => [
-                'awaiting_review' => $requests->where('status', OfferRequest::SUBMITTED)->count(),
+                // Offers go live on submit, so this counts any request not yet backed by a live offer.
+                'awaiting_review' => $requests->filter(fn (OfferRequest $r) => ! in_array($progress[$r->id]['state'], ['live', 'paused', 'ended', 'withdrawn'], true))->count(),
                 'live' => $rows->where('state', 'live')->count(),
                 'with_code' => $rows->whereNotNull('code')->count(),
             ],

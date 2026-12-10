@@ -211,13 +211,21 @@ return new class extends Migration
         Schema::create('partners', function (Blueprint $t) {
             $t->id();
             $t->string('name');
+            $t->string('category')->nullable();
+            $t->string('address')->nullable();
+            $t->string('phone')->nullable();
+            $t->boolean('verified')->default(false);
+            $t->boolean('consent_confirmed')->default(false);
             $t->string('status')->default('draft');
+            $t->integer('version')->default(1);
             $t->foreignId('shop_id')->nullable()->unique();
             $t->timestamps();
         });
         Schema::create('partner_offers', function (Blueprint $t) {
             $t->id();
             $t->foreignId('partner_id');
+            $t->foreignId('created_by')->nullable();
+            $t->foreignId('updated_by')->nullable();
             $t->json('title');
             $t->json('terms');
             $t->string('audience')->default('both');
