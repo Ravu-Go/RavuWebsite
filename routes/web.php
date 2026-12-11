@@ -124,6 +124,7 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
         Route::get('/preview-exit', [SuperAdminController::class, 'stopPreview'])->name('preview.stop');
         Route::get('/activity/export', [SuperAdminController::class, 'exportActivity'])->name('activity.export');
         Route::get('/offers/export', [SuperAdminController::class, 'exportOffers'])->name('offers.export');
+        Route::delete('/partner-businesses/{business}/uploads/{document}', [PartnerBusinessController::class, 'destroyForAdmin'])->whereNumber('document')->middleware('throttle:6,1')->name('partner-businesses.documents.destroy');
         Route::get('/partner-businesses/{business}/documents/{type}', [PartnerBusinessController::class, 'showForAdmin'])->name('partner-businesses.documents.show');
         Route::get('/partner-businesses/{business}/branches/{location}/licence', [PartnerBusinessController::class, 'showBranchLicenceForAdmin'])->whereNumber('location')->name('partner-businesses.branches.licence.show');
         Route::post('/partner-businesses/{business}/licences/{licence}/verify', [PartnerLicenceReviewController::class, 'verify'])->whereNumber('licence')->name('partner-businesses.licences.verify');

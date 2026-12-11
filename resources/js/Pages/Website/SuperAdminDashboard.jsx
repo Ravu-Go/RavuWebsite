@@ -963,17 +963,19 @@ function PartnerBusiness({ business }) {
                 <div className="flex flex-wrap gap-1.5">
                 {business.documents.filter((doc) => doc.required === isRequired).map((doc) =>
                     doc.url ? (
-                        <a
-                            key={doc.type}
-                            href={doc.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 hover:border-slate-300 hover:text-slate-950"
-                        >
-                            <FileText className="h-3.5 w-3.5 text-slate-400" />
-                            {doc.label}
-                            <ExternalLink className="h-3 w-3 text-slate-400" />
-                        </a>
+                        <div key={doc.type} className="inline-flex flex-wrap items-center gap-1">
+                            <a
+                                href={doc.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 hover:border-slate-300 hover:text-slate-950"
+                            >
+                                <FileText className="h-3.5 w-3.5 text-slate-400" />
+                                {doc.label}
+                                <ExternalLink className="h-3 w-3 text-slate-400" />
+                            </a>
+                            <DeletePartnerDocument key={doc.deletion?.version} document={doc.deletion} label={doc.label} />
+                        </div>
                     ) : (
                         <span key={doc.type} className="inline-flex items-center gap-1 rounded-md border border-dashed border-slate-200 px-2 py-1 text-[11.5px] text-slate-400">
                             {doc.label}: missing
@@ -998,16 +1000,19 @@ function PartnerBusiness({ business }) {
                                     {branch.licence_expires_on ? ` (expires ${branch.licence_expires_on})` : ""}
                                 </span>
                                 {branch.url ? (
-                                    <a
-                                        href={branch.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11.5px] font-medium text-slate-700 hover:border-slate-300 hover:text-slate-950"
-                                    >
-                                        <FileText className="h-3.5 w-3.5 text-slate-400" />
-                                        Licence
-                                        <ExternalLink className="h-3 w-3 text-slate-400" />
-                                    </a>
+                                    <div className="inline-flex flex-wrap items-center gap-1">
+                                        <a
+                                            href={branch.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11.5px] font-medium text-slate-700 hover:border-slate-300 hover:text-slate-950"
+                                        >
+                                            <FileText className="h-3.5 w-3.5 text-slate-400" />
+                                            Licence
+                                            <ExternalLink className="h-3 w-3 text-slate-400" />
+                                        </a>
+                                        <DeletePartnerDocument key={branch.deletion?.version} document={branch.deletion} label="Branch licence" />
+                                    </div>
                                 ) : (
                                     <span className="rounded-md border border-dashed border-slate-200 px-2 py-0.5 text-[11.5px] text-slate-400">Licence: missing</span>
                                 )}
@@ -1017,6 +1022,40 @@ function PartnerBusiness({ business }) {
                 </div>
             )}
         </div>
+    );
+}
+
+function DeletePartnerDocument({ document, label }) {
+    const [open, setOpen] = useState(false);
+    const form = useForm({ current_password: "", version: document?.version, confirmed: false });
+    if (!document) return null;
+
+    if (!open) return (
+        <button type="button" onClick={() => setOpen(true)} className="px-1 text-[11.5px] font-medium text-rose-700 hover:underline" aria-label={`Delete ${label}`}>
+            Delete
+        </button>
+    );
+
+    return (
+        <form className="flex flex-wrap items-center gap-2 p-1 text-[12px]" onSubmit={(event) => {
+            event.preventDefault();
+            form.delete(document.url, {
+                preserveScroll: true,
+                onFinish: () => form.reset("current_password"),
+            });
+        }}>
+            <label className="flex items-center gap-1">
+                Password
+                <input type="password" required autoComplete="current-password" value={form.data.current_password} onChange={(event) => form.setData("current_password", event.target.value)} className="w-28 rounded border border-slate-300 px-1" />
+            </label>
+            <label className="flex items-center gap-1">
+                <input type="checkbox" required checked={form.data.confirmed} onChange={(event) => form.setData("confirmed", event.target.checked)} />
+                Permanently delete {label}
+            </label>
+            <button type="submit" disabled={form.processing} className="font-semibold text-rose-700 disabled:opacity-50">Confirm deletion</button>
+            <button type="button" disabled={form.processing} onClick={() => { form.reset(); form.clearErrors(); setOpen(false); }}>Cancel</button>
+            {(form.errors.current_password || form.errors.confirmed) && <p role="alert" className="text-rose-700">{form.errors.current_password || form.errors.confirmed}</p>}
+        </form>
     );
 }
 

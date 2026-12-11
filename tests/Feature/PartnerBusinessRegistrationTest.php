@@ -338,6 +338,35 @@ class PartnerBusinessRegistrationTest extends TestCase
         $this->actingAs($this->makeUser())->get('/partner/business/documents/tin_certificate')->assertRedirect('/login?signed_out=role_changed');
     }
 
+    public function test_only_a_confirmed_super_admin_can_delete_the_current_upload_and_keep_audit_evidence(): void
+    {
+        Storage::fake('local');
+        $partner = $this->partner();
+        $this->actingAs($partner)->post('/partner/business', $this->details())->assertSessionHasNoErrors();
+        $this->post('/partner/business/documents/tin_certificate', [
+            'file' => UploadedFile::fake()->create('tin.pdf', 100, 'application/pdf'),
+        ])->assertSessionHasNoErrors();
+
+        $business = PartnerBusiness::sole();
+        $document = PartnerDocument::sole();
+        $url = "/super-admin/partner-businesses/{$business->id}/uploads/{$document->id}";
+        $payload = ['version' => $document->version, 'current_password' => 'test-password-123', 'confirmed' => true];
+        $this->delete($url, $payload)->assertForbidden();
+
+        $admin = $this->makeUser(['role' => 'super_admin', 'password' => 'test-password-123']);
+        $this->actingAs($admin)->delete($url, ['current_password' => 'invalid'] + $payload)->assertSessionHasErrors('current_password');
+        $this->delete($url, ['version' => $document->version + 1] + $payload)->assertConflict();
+        Storage::disk('local')->assertExists($document->path);
+
+        $this->from('/super-admin')->delete($url, $payload)->assertRedirect('/super-admin')->assertSessionHasNoErrors();
+        Storage::disk('local')->assertMissing($document->path);
+        $this->assertModelMissing($document);
+        $audit = ActivityLog::where('action', 'partner_document_deleted')->sole();
+        $this->assertSame($admin->id, $audit->user_id);
+        $this->assertSame($document->id, $audit->details['document_id']);
+        $this->assertArrayNotHasKey('original_name', $audit->details);
+    }
+
     public function test_the_portal_uploads_documents_as_json_within_the_servers_limit(): void
     {
         Storage::fake('local');
