@@ -233,4 +233,82 @@ class PartnerOfferTest extends TestCase
         $this->actingAs($admin)->get('/super-admin?section=offers')->assertOk()->assertInertia(fn (Assert $page) => $page->where('offers.available', false));
         $this->actingAs($admin)->get('/super-admin/offers/export')->assertNotFound();
     }
+
+    public function test_a_partner_pauses_resumes_disables_and_turns_back_on_their_live_offer(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        $other = $this->partnerWithBusiness('approved', 'Neema Fuel');
+        $this->actingAs($partner)->post('/partner/offers', $this->offer());
+        $request = OfferRequest::sole();
+        $status = fn () => DB::table('partner_offers')->where('discount_code', 'JUMAD10')->value('status');
+
+        // Only the owner can touch it.
+        $this->actingAs($other)->post("/partner/offers/{$request->id}/pause")->assertNotFound();
+        $this->assertSame('published', $status());
+
+        // Pause: the app only honours 'published' offers, so members cannot use it.
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/pause")->assertSessionHas('success');
+        $this->assertSame('paused', $status());
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('offers.0.state', 'paused')->where('offers.0.paused_by', 'partner'));
+
+        // Resume.
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/resume")->assertSessionHas('success');
+        $this->assertSame('published', $status());
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/resume")->assertSessionHas('error');
+
+        // Disable moves it to the Disabled state; turning it back on makes it live again.
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/disable")->assertSessionHas('success');
+        $this->assertSame('disabled', $status());
+        $this->assertSame('disabled', $request->fresh()->progress()['state']);
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/pause")->assertSessionHas('error');
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/resume")->assertSessionHas('error');
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/reactivate")->assertSessionHas('success');
+        $this->assertSame('published', $status());
+        $this->assertNotNull(ActivityLog::firstWhere('action', 'offer_disabled'));
+
+        $admin = $this->makeUser(['role' => 'administrator']);
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/disable");
+        $this->actingAs($admin)->get('/super-admin?section=offers')->assertInertia(fn (Assert $page) => $page
+            ->where('offers.offers.0.state', 'disabled')->where('offers.summary.live', 0));
+    }
+
+    public function test_a_partner_cannot_lift_a_pause_ravu_put_in_place(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        $this->actingAs($partner)->post('/partner/offers', $this->offer());
+        $request = OfferRequest::sole();
+        // RAVU staff pause it from the admin console.
+        DB::table('partner_offers')->where('discount_code', 'JUMAD10')->update(['status' => 'paused']);
+        $status = fn () => DB::table('partner_offers')->where('discount_code', 'JUMAD10')->value('status');
+
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page->where('offers.0.paused_by', 'ravu'));
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/resume")->assertSessionHas('error');
+        $this->assertSame('paused', $status());
+
+        // The partner can still disable it, but turning it back on keeps RAVU's pause.
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/disable")->assertSessionHas('success');
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/reactivate")->assertSessionHas('success');
+        $this->assertSame('paused', $status());
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/resume")->assertSessionHas('error');
+    }
+
+    public function test_an_ended_or_suspended_offer_is_not_turned_back_on(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        $this->actingAs($partner)->post('/partner/offers', $this->offer());
+        $request = OfferRequest::sole();
+        $status = fn () => DB::table('partner_offers')->where('discount_code', 'JUMAD10')->value('status');
+
+        // A suspended business can still switch its offer off, but not back on.
+        DB::table('shops')->update(['status' => 'suspended']);
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/pause")->assertSessionHas('success');
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/resume")->assertSessionHasErrors('offer');
+        $this->assertSame('paused', $status());
+
+        DB::table('shops')->update(['status' => 'approved']);
+        DB::table('partner_offers')->update(['ends_at' => now()->subMinute()]);
+        $this->actingAs($partner)->post("/partner/offers/{$request->id}/resume")->assertSessionHas('error');
+        $this->assertSame('paused', $status());
+    }
 }

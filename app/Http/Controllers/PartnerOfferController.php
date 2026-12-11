@@ -178,6 +178,111 @@ class PartnerOfferController extends Controller
         return back()->with('success', "Offer {$offer->discount_code} withdrawn and paused.");
     }
 
+    /**
+     * Pause a live offer: it leaves the RAVU app and new member passes and redemptions are refused (the app
+     * only honours partner_offers rows that are 'published'). The partner can resume it at any time.
+     */
+    public function pause(Request $request, OfferRequest $offer): RedirectResponse
+    {
+        [$business, $live] = $this->ownLiveOffer($request, $offer, approved: false);
+        if ($live->status !== 'published') {
+            return back()->with('error', "Offer {$offer->discount_code} is not live, so it cannot be paused.");
+        }
+
+        return $this->move($request, $business, $offer, $live, 'published', 'paused', 'offer_paused',
+            "Offer {$offer->discount_code} is paused. Members cannot use it until you resume it.");
+    }
+
+    /** Resume an offer the partner paused. An offer RAVU paused stays paused until RAVU lifts it. */
+    public function resume(Request $request, OfferRequest $offer): RedirectResponse
+    {
+        [$business, $live] = $this->ownLiveOffer($request, $offer, approved: true);
+        if ($live->status !== 'paused') {
+            return back()->with('error', "Offer {$offer->discount_code} is not paused.");
+        }
+        if ((OfferRequest::lastStatusActions([$offer->id])[$offer->id] ?? null) !== 'offer_paused') {
+            return back()->with('error', "RAVU paused offer {$offer->discount_code}. Contact RAVU support to resume it.");
+        }
+        if ($this->ended($live)) {
+            return back()->with('error', "Offer {$offer->discount_code} has reached its end date. Propose a new offer instead.");
+        }
+
+        return $this->move($request, $business, $offer, $live, 'paused', 'published', 'offer_resumed',
+            "Offer {$offer->discount_code} is live again for members.");
+    }
+
+    /**
+     * Disable an offer: it is switched off in the RAVU app like a paused one, but moves to the partner's
+     * Disabled tab instead of staying in the main list. The partner can turn it back on later.
+     */
+    public function disable(Request $request, OfferRequest $offer): RedirectResponse
+    {
+        [$business, $live] = $this->ownLiveOffer($request, $offer, approved: false);
+        if (! in_array($live->status, ['published', 'paused'], true)) {
+            return back()->with('error', "Offer {$offer->discount_code} cannot be disabled.");
+        }
+        // Remember who had it paused, so turning it back on never lifts a pause RAVU put in place.
+        $before = $live->status === 'published' ? 'live'
+            : ((OfferRequest::lastStatusActions([$offer->id])[$offer->id] ?? null) === 'offer_paused' ? 'paused_by_partner' : 'paused_by_ravu');
+
+        return $this->move($request, $business, $offer, $live, $live->status, 'disabled', 'offer_disabled',
+            "Offer {$offer->discount_code} is disabled. Members cannot use it, and you will find it under Disabled.", ['before' => $before]);
+    }
+
+    /** Turn a disabled offer back on. If RAVU had paused it before, it comes back paused. */
+    public function reactivate(Request $request, OfferRequest $offer): RedirectResponse
+    {
+        [$business, $live] = $this->ownLiveOffer($request, $offer, approved: true);
+        if ($live->status !== 'disabled') {
+            return back()->with('error', "Offer {$offer->discount_code} is not disabled.");
+        }
+        if ($this->ended($live)) {
+            return back()->with('error', "Offer {$offer->discount_code} has reached its end date. Propose a new offer instead.");
+        }
+        $ravuPaused = ($offer->lastDisable()['before'] ?? null) === 'paused_by_ravu';
+
+        return $this->move($request, $business, $offer, $live, 'disabled', $ravuPaused ? 'paused' : 'published', 'offer_reactivated',
+            $ravuPaused ? "Offer {$offer->discount_code} is back in your offers, still paused by RAVU." : "Offer {$offer->discount_code} is live again for members.");
+    }
+
+    /**
+     * The partner's own offer request and its live partner_offers row. Pausing and disabling only take
+     * members' access away, so a suspended business may still do them; resuming needs an approved one.
+     *
+     * @return array{0: PartnerBusiness, 1: object}
+     */
+    private function ownLiveOffer(Request $request, OfferRequest $offer, bool $approved): array
+    {
+        $business = $approved ? $this->business($request->user()) : PartnerBusiness::ownedBy($request->user());
+        abort_unless($business && OfferRequest::available() && (int) $offer->shop_id === (int) $business->id, 404);
+        $live = $offer->status === OfferRequest::WITHDRAWN ? null
+            : DB::table('partner_offers')->where('discount_code', $offer->discount_code)->first(['id', 'status', 'ends_at']);
+        if (! $live) {
+            throw ValidationException::withMessages(['offer' => "Offer {$offer->discount_code} is not in the RAVU app, so there is nothing to change."]);
+        }
+
+        return [$business, $live];
+    }
+
+    /** Change the live offer's status only if nobody changed it meanwhile, and log it. */
+    private function move(Request $request, PartnerBusiness $business, OfferRequest $offer, object $live, string $from, string $to, string $action, string $message, array $details = []): RedirectResponse
+    {
+        $updated = DB::table('partner_offers')->where('id', $live->id)->where('status', $from)->update([
+            'status' => $to, 'updated_by' => $request->user()->id, 'version' => DB::raw('version + 1'), 'updated_at' => now(),
+        ]);
+        if (! $updated) {
+            return back()->with('error', 'This offer changed while you were looking at it. Refresh and try again.');
+        }
+        ActivityLog::record('partner', $action, ['business' => $business->name, 'code' => $offer->discount_code, 'status' => $to] + $details, $offer);
+
+        return back()->with('success', $message);
+    }
+
+    private function ended(object $live): bool
+    {
+        return now()->greaterThanOrEqualTo(CarbonImmutable::parse($live->ends_at));
+    }
+
     /** Offers belong to an approved business; anything else gets a plain reason. */
     private function business(User $user): PartnerBusiness
     {

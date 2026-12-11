@@ -22,6 +22,7 @@ const STATE = {
     in_review: { label: "In review", tone: "bg-blue-50 text-blue-800 ring-blue-600/20" },
     live: { label: "Live", tone: "bg-emerald-50 text-emerald-700 ring-emerald-600/20" },
     paused: { label: "Paused", tone: "bg-slate-100 text-slate-700 ring-slate-500/20" },
+    disabled: { label: "Disabled by partner", tone: "bg-slate-100 text-slate-500 ring-slate-500/20" },
     ended: { label: "Ended", tone: "bg-slate-100 text-slate-600 ring-slate-500/20" },
     draft: { label: "Draft", tone: "bg-slate-100 text-slate-600 ring-slate-500/20" },
     declined: { label: "Declined", tone: "bg-rose-50 text-rose-700 ring-rose-600/20" },

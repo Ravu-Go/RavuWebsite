@@ -1,5 +1,5 @@
 import { router, useForm } from "@inertiajs/react";
-import { Building2, CalendarDays, CircleAlert, Plus, Tag, Undo2, X } from "lucide-react";
+import { Ban, Building2, CalendarDays, CircleAlert, Pause, Play, Plus, Power, Tag, Undo2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const inputClass =
@@ -15,11 +15,15 @@ export const OFFER_STATE = {
     submitted: { label: "Waiting for RAVU", tone: "bg-amber-50 text-amber-800 ring-amber-200", note: "RAVU checks the wording in English and Swahili before it goes to members." },
     in_review: { label: "In review", tone: "bg-blue-50 text-blue-800 ring-blue-200", note: "RAVU is reviewing and approving this offer." },
     live: { label: "Live", tone: "bg-emerald-50 text-emerald-800 ring-emerald-200", note: "Members can use this code in the RAVU app now." },
-    paused: { label: "Paused", tone: "bg-slate-100 text-slate-700 ring-slate-200", note: "RAVU paused this offer. Members cannot use it for now." },
+    paused: { label: "Paused", tone: "bg-amber-50 text-amber-800 ring-amber-200", note: "RAVU paused this offer. Members cannot use it for now. Contact RAVU support to resume it." },
+    disabled: { label: "Disabled", tone: "bg-slate-100 text-slate-600 ring-slate-200", note: "You disabled this offer. Members cannot see or use it in the RAVU app." },
     ended: { label: "Ended", tone: "bg-slate-100 text-slate-600 ring-slate-200", note: "The offer reached its end date." },
     declined: { label: "Not accepted", tone: "bg-rose-50 text-rose-800 ring-rose-200", note: null },
     withdrawn: { label: "Withdrawn", tone: "bg-slate-100 text-slate-500 ring-slate-200", note: "You withdrew this offer." },
 };
+
+// Offers the partner switched off for good (or withdrew) live under the Disabled tab.
+const isDisabled = (offer) => offer.state === "disabled" || offer.state === "withdrawn";
 
 const tzs = (minor) => `TSh ${Math.round((minor || 0) / 100).toLocaleString("en-GB")}`;
 const day = (iso) => (iso ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Dar_es_Salaam" }).format(new Date(iso)) : "");
@@ -32,6 +36,12 @@ const plusDays = (date, n) => {
 
 export default function MemberOffers({ offers = [], plans = [], audiences = [], vehicleTypes = [], canPropose, available = true, businessStatus, goToBusiness }) {
     const [composing, setComposing] = useState(false);
+    const [chosenTab, setTab] = useState("active");
+    const active = offers.filter((o) => !isDisabled(o));
+    const disabled = offers.filter(isDisabled);
+    // The Disabled tab only shows while there is something in it.
+    const tab = disabled.length > 0 ? chosenTab : "active";
+    const shown = tab === "disabled" ? disabled : active;
     const live = offers.filter((o) => o.state === "live").length;
     const waiting = offers.filter((o) => o.state === "submitted" || o.state === "in_review").length;
 
@@ -83,7 +93,37 @@ export default function MemberOffers({ offers = [], plans = [], audiences = [], 
 
             {composing && <OfferForm plans={plans} audiences={audiences} vehicleTypes={vehicleTypes} onClose={() => setComposing(false)} />}
 
-            {offers.length === 0 && !composing ? (
+            {disabled.length > 0 && (
+                <div role="tablist" aria-label="Offer lists" className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+                    {[
+                        ["active", "Active", active.length],
+                        ["disabled", "Disabled", disabled.length],
+                    ].map(([key, label, count]) => (
+                        <button
+                            key={key}
+                            type="button"
+                            role="tab"
+                            aria-selected={tab === key}
+                            onClick={() => setTab(key)}
+                            className={`inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-lg px-3.5 text-[13px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] ${
+                                tab === key ? "bg-[#111D38] text-white" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                            }`}
+                        >
+                            {label}
+                            <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${tab === key ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"}`}>{count}</span>
+                        </button>
+                    ))}
+                </div>
+            )}
+
+            {offers.length > 0 && shown.length === 0 && !composing ? (
+                <section className={`${cardClass} px-6 py-10 text-center`}>
+                    <p className="text-sm font-semibold text-slate-900">{tab === "disabled" ? "No disabled offers" : "No active offers"}</p>
+                    <p className="mt-1 text-sm text-slate-500">
+                        {tab === "disabled" ? "Offers you disable move here. You can turn them back on until they end." : "All your offers are disabled. Turn one back on from the Disabled tab, or propose a new one."}
+                    </p>
+                </section>
+            ) : offers.length === 0 && !composing ? (
                 <section className={`${cardClass} flex flex-col items-center px-6 py-14 text-center`}>
                     <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#111D38]/10 text-[#111D38]">
                         <Tag size={20} />
@@ -95,7 +135,7 @@ export default function MemberOffers({ offers = [], plans = [], audiences = [], 
                 </section>
             ) : (
                 <ul className="space-y-3">
-                    {offers.map((offer) => (
+                    {shown.map((offer) => (
                         <OfferRow key={offer.id} offer={offer} />
                     ))}
                 </ul>
@@ -116,10 +156,15 @@ function Stat({ label, value }) {
 function OfferRow({ offer }) {
     const state = OFFER_STATE[offer.state] || OFFER_STATE.submitted;
     const r = offer.redemptions;
-    const withdraw = () => {
-        if (!window.confirm(`Withdraw offer ${offer.code}? Its code will not be used again.`)) return;
-        router.post(`/partner/offers/${offer.id}/withdraw`, {}, { preserveScroll: true });
+    const [busy, setBusy] = useState(false);
+    const act = (action, question) => {
+        if (question && !window.confirm(question)) return;
+        router.post(`/partner/offers/${offer.id}/${action}`, {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
     };
+    const withdraw = () => act("withdraw", `Withdraw offer ${offer.code}? Its code will not be used again.`);
+    const pausedByPartner = offer.state === "paused" && offer.paused_by === "partner";
+    const ended = offer.ends_at && new Date(offer.ends_at) <= new Date();
+    const note = pausedByPartner ? "You paused this offer. Members cannot use it until you resume it." : state.note;
 
     return (
         <li className={`${cardClass} p-5 sm:p-6`}>
@@ -142,14 +187,41 @@ function OfferRow({ offer }) {
                     {(offer.state === "declined" && offer.decline_reason) ? (
                         <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-800">RAVU: {offer.decline_reason}</p>
                     ) : (
-                        state.note && <p className="mt-2 text-[13px] text-slate-500">{state.note}</p>
+                        note && <p className="mt-2 text-[13px] text-slate-500">{note}</p>
                     )}
                 </div>
-                {offer.state === "submitted" && (
-                    <button type="button" onClick={withdraw} className={`${secondaryButton} shrink-0`}>
-                        <Undo2 size={14} /> Withdraw
-                    </button>
-                )}
+                <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-stretch">
+                    {offer.state === "submitted" && (
+                        <button type="button" onClick={withdraw} disabled={busy} className={secondaryButton}>
+                            <Undo2 size={14} /> Withdraw
+                        </button>
+                    )}
+                    {offer.state === "live" && (
+                        <button type="button" onClick={() => act("pause")} disabled={busy} className={secondaryButton}>
+                            <Pause size={14} /> Pause offer
+                        </button>
+                    )}
+                    {pausedByPartner && !ended && (
+                        <button type="button" onClick={() => act("resume")} disabled={busy} className={primaryButton}>
+                            <Play size={14} /> Resume offer
+                        </button>
+                    )}
+                    {(offer.state === "live" || offer.state === "paused" || offer.state === "ended") && (
+                        <button
+                            type="button"
+                            onClick={() => act("disable", `Disable offer ${offer.code}? Members will no longer see or use it, and it moves to your Disabled tab. You can turn it back on later.`)}
+                            disabled={busy}
+                            className={secondaryButton}
+                        >
+                            <Ban size={14} /> Disable
+                        </button>
+                    )}
+                    {offer.state === "disabled" && !ended && (
+                        <button type="button" onClick={() => act("reactivate")} disabled={busy} className={secondaryButton}>
+                            <Power size={14} /> Turn back on
+                        </button>
+                    )}
+                </div>
             </div>
 
             {r && (
