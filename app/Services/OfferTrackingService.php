@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\OfferRequest;
+use App\Support\AppSchema;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -40,7 +41,7 @@ class OfferTrackingService
         $progress = $requests->mapWithKeys(fn (OfferRequest $r) => [$r->id => $r->progress()]);
 
         $offers = DB::table('partner_offers')
-            ->leftJoin('partners', 'partners.id', '=', 'partner_offers.partner_id')
+            ->leftJoin(AppSchema::publicTable('partners').' as partners', 'partners.id', '=', 'partner_offers.partner_id')
             ->leftJoin('shops', 'shops.id', '=', 'partners.shop_id')
             ->when($search, function (Builder $q) use ($search) {
                 $like = '%'.mb_strtolower($search).'%';
@@ -84,7 +85,7 @@ class OfferTrackingService
     {
         return $this->redemptions($from, $to)
             ->join('partner_offers', 'partner_offers.id', '=', 'member_passes.partner_offer_id')
-            ->leftJoin('partners', 'partners.id', '=', 'partner_offers.partner_id')
+            ->leftJoin(AppSchema::publicTable('partners').' as partners', 'partners.id', '=', 'partner_offers.partner_id')
             ->leftJoin('shops', 'shops.id', '=', 'partners.shop_id')
             ->orderBy('redemptions.created_at')->orderBy('redemptions.id')
             ->get(['redemptions.id', 'redemptions.created_at', 'redemptions.status', 'redemptions.user_id', 'partner_offers.id as offer_id',
