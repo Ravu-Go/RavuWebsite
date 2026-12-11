@@ -102,6 +102,10 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::get('/partner/offers/code', [PartnerOfferController::class, 'preview'])->middleware('throttle:60,1')->name('partner.offers.code');
     Route::post('/partner/offers', [PartnerOfferController::class, 'store'])->middleware('throttle:10,1')->name('partner.offers.store');
     Route::post('/partner/offers/{offer}/withdraw', [PartnerOfferController::class, 'withdraw'])->whereNumber('offer')->middleware('throttle:20,1')->name('partner.offers.withdraw');
+    // A partner pauses or disables their own live offer; members cannot use it until it is resumed or turned back on.
+    foreach (['pause', 'resume', 'disable', 'reactivate'] as $action) {
+        Route::post("/partner/offers/{offer}/{$action}", [PartnerOfferController::class, $action])->whereNumber('offer')->middleware('throttle:20,1')->name("partner.offers.{$action}");
+    }
 });
 
 Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function () {

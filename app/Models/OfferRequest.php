@@ -25,6 +25,9 @@ class OfferRequest extends Model
 
     public const DECLINED = 'declined';
 
+    /** Activity-log actions that change a live offer's status from the partner portal. */
+    public const STATUS_ACTIONS = ['offer_published', 'offer_paused', 'offer_resumed', 'offer_disabled', 'offer_reactivated'];
+
     /** Who an offer is for, in the API's words: clients (riders), drivers, or all members. */
     public const AUDIENCES = ['all' => 'All members', 'clients' => 'Riders (clients)', 'drivers' => 'Drivers'];
 
@@ -78,10 +81,40 @@ class OfferRequest extends Model
         }
 
         return ['state' => match (true) {
+            $offer->status === 'disabled' => 'disabled',
             $offer->status === 'paused' => 'paused',
             $offer->status === 'published' && now()->greaterThanOrEqualTo($offer->ends_at) => 'ended',
             $offer->status === 'published' => 'live',
             default => 'in_review',
         }, 'offer_id' => (int) $offer->id];
+    }
+
+    /**
+     * The partner's last status action on each offer, by request id (offer_paused, offer_disabled, ...).
+     *
+     * RAVU staff can pause a live offer from the admin console too, and that pause is theirs to lift. The
+     * app's partner_offers row does not say who paused it, so the website's own activity log does: an offer
+     * is paused by the partner only when the partner's last status action on it was offer_paused.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, string>
+     */
+    public static function lastStatusActions(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return ActivityLog::category('partner')->whereIn('subject_id', $ids)->whereIn('action', self::STATUS_ACTIONS)
+            ->orderBy('id')->get(['id', 'subject_id', 'action'])
+            ->mapWithKeys(fn (ActivityLog $log) => [(int) $log->subject_id => $log->action])->all();
+    }
+
+    /** The details of the partner's last offer_disabled entry, to restore what was there before. */
+    public function lastDisable(): array
+    {
+        $log = ActivityLog::category('partner')->where('subject_id', $this->id)->where('action', 'offer_disabled')->latest('id')->first();
+
+        return (array) ($log?->details ?? []);
     }
 }

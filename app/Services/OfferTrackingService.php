@@ -27,8 +27,12 @@ class OfferTrackingService
         $requests = OfferRequest::where('shop_id', $shopId)->latest('id')->limit(50)->get();
         $progress = $requests->mapWithKeys(fn (OfferRequest $r) => [$r->id => $r->progress()]);
         $stats = $this->statsByOffer($progress->pluck('offer_id')->filter()->values()->all());
+        $actions = OfferRequest::lastStatusActions($requests->modelKeys());
 
-        return $requests->map(fn (OfferRequest $r) => $this->requestRow($r, $progress[$r->id], $stats))->values()->all();
+        return $requests->map(fn (OfferRequest $r) => $this->requestRow($r, $progress[$r->id], $stats) + [
+            // A paused offer is the partner's to resume only if the partner paused it; otherwise RAVU did.
+            'paused_by' => $progress[$r->id]['state'] === 'paused' ? (($actions[$r->id] ?? null) === 'offer_paused' ? 'partner' : 'ravu') : null,
+        ])->values()->all();
     }
 
     /**
@@ -73,7 +77,7 @@ class OfferTrackingService
             'totals' => $this->totals($rows),
             'summary' => [
                 // Offers go live on submit, so this counts any request not yet backed by a live offer.
-                'awaiting_review' => $requests->filter(fn (OfferRequest $r) => ! in_array($progress[$r->id]['state'], ['live', 'paused', 'ended', 'withdrawn'], true))->count(),
+                'awaiting_review' => $requests->filter(fn (OfferRequest $r) => ! in_array($progress[$r->id]['state'], ['live', 'paused', 'disabled', 'ended', 'withdrawn'], true))->count(),
                 'live' => $rows->where('state', 'live')->count(),
                 'with_code' => $rows->whereNotNull('code')->count(),
             ],
@@ -182,6 +186,7 @@ class OfferTrackingService
     private function offerState(string $status, string $endsAt): string
     {
         return match (true) {
+            $status === 'disabled' => 'disabled',
             $status === 'paused' => 'paused',
             $status === 'published' && now()->greaterThanOrEqualTo(CarbonImmutable::parse($endsAt)) => 'ended',
             $status === 'published' => 'live',
