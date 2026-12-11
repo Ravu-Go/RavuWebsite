@@ -37,6 +37,16 @@ class PartnerLicenceVerificationTest extends TestCase
 
     private int $fileSize = 40;
 
+    public function test_an_ocr_directory_failure_is_a_retryable_reader_error(): void
+    {
+        \Illuminate\Support\Facades\File::shouldReceive('ensureDirectoryExists')->once()
+            ->andThrow(new \RuntimeException('Permission denied'));
+        $this->expectException(\App\Services\LicenceVerification\LicenceReadFailed::class);
+        $this->expectExceptionMessage('Could not create the temporary OCR directory.');
+
+        app(\App\Services\LicenceVerification\TesseractLicenceReader::class)->read('/unused', 'application/pdf');
+    }
+
     public function test_a_missing_saved_file_does_not_crash_retries_and_can_be_recovered(): void
     {
         $partner = $this->partnerWithBusiness();

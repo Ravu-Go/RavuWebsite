@@ -50,8 +50,12 @@ class TesseractLicenceReader implements LicenceTextReader
 
     private function workDir(): string
     {
-        $work = storage_path('app/licence-ocr/'.Str::lower((string) Str::ulid()));
-        File::ensureDirectoryExists($work);
+        $work = sys_get_temp_dir().'/ravu-licence-ocr-'.Str::lower((string) Str::ulid());
+        try {
+            File::ensureDirectoryExists($work, 0700);
+        } catch (\Throwable $e) {
+            throw new LicenceReadFailed('Could not create the temporary OCR directory.', previous: $e);
+        }
 
         return $work;
     }

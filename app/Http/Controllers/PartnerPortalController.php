@@ -121,7 +121,7 @@ class PartnerPortalController extends Controller
         return [
             'offers_available' => $available,
             'offers' => $business && $available ? app(OfferTrackingService::class)->forBusiness($business->id) : [],
-            'offer_plans' => MembershipPlan::where('active', true)->orderBy('code')->get(['code', 'name'])
+            'offer_plans' => MembershipPlan::from(AppSchema::publicTable('membership_plans'))->where('active', true)->orderBy('code')->get(['code', 'name'])
                 ->map(fn (MembershipPlan $plan) => ['code' => $plan->code, 'name' => $plan->name])->values(),
             'offer_audiences' => collect(OfferRequest::AUDIENCES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
             'offer_vehicle_types' => collect(OfferRequest::VEHICLE_TYPES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),

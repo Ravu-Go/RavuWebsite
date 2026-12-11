@@ -18,15 +18,21 @@ class CategoryOptionsTest extends TestCase
         }
 
         DB::table('public.partner_categories')->insert(['name' => 'Shared catalogue category']);
+        DB::table('public.membership_plans')->insert(['code' => 'QA', 'name' => 'Shared plan', 'annual_amount' => 1000]);
+        $partner = \App\Models\User::create(['name' => 'Partner', 'email' => 'catalogue@example.test', 'password' => 'SecurePassword123', 'role' => 'merchant']);
         DB::statement('CREATE SCHEMA website');
         DB::statement('CREATE TABLE website.partner_categories (id bigint, name text)');
         DB::statement('CREATE TABLE website.partners (id bigint, category text)');
+        DB::statement('CREATE TABLE website.membership_plans (id bigint, name text, active boolean)');
         DB::table('website.partner_categories')->insert(['id' => 1, 'name' => 'Shadow category']);
         DB::statement('SET search_path TO website, public');
         config(['database.connections.'.config('database.default').'.search_path' => 'website,public']);
 
         try {
             $this->assertSame(['Shared catalogue category'], PartnerBusinessController::categoryOptions());
+            $this->actingAs($partner)->get('/partner-dashboard')->assertOk()->assertInertia(fn ($page) => $page
+                ->where('categories', ['Shared catalogue category'])
+                ->where('offer_plans.0.code', 'QA'));
         } finally {
             DB::statement('SET search_path TO public');
             DB::statement('DROP SCHEMA website CASCADE');
