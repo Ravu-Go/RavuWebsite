@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\AppSchema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -23,7 +24,7 @@ final class BusinessIdentity
     public static function errors(Model $business, ?array $locations = null): array
     {
         $shopId = $business->getTable() === 'shops' ? $business->getKey() : $business->getAttribute('shop_id');
-        $partnerIds = DB::table('partners')->when($shopId !== null, fn ($q) => $q->where('shop_id', $shopId), fn ($q) => $q->whereRaw('1 = 0'))->pluck('id')->all();
+        $partnerIds = DB::table(AppSchema::publicTable('partners'))->when($shopId !== null, fn ($q) => $q->where('shop_id', $shopId), fn ($q) => $q->whereRaw('1 = 0'))->pluck('id')->all();
         if ($business->getTable() === 'partners' && $business->exists) {
             $partnerIds[] = $business->getKey();
         }
@@ -45,7 +46,8 @@ final class BusinessIdentity
                     foreach ($bindings as $_) {
                         $expression = "REPLACE($expression, ?, '')";
                     }
-                    $query = DB::table($table)->whereRaw("UPPER($expression) = ?", [...$bindings, $normal]);
+                    // partners and partner_locations are the app's (`public`); old website tables shadow those names.
+                    $query = DB::table(str_starts_with($table, 'partner') ? AppSchema::publicTable($table) : $table)->whereRaw("UPPER($expression) = ?", [...$bindings, $normal]);
                     if (str_starts_with($table, 'shop') && $shopId !== null) {
                         $query->where($owner, '!=', $shopId);
                     } elseif (str_starts_with($table, 'partner') && $partnerIds !== []) {

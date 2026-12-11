@@ -7,6 +7,7 @@ use App\Models\MembershipPlan;
 use App\Models\OfferRequest;
 use App\Models\PartnerBusiness;
 use App\Models\User;
+use App\Support\AppSchema;
 use App\Support\DiscountCode;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -42,7 +43,8 @@ class PartnerOfferController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $business = $this->business($request->user());
-        $plans = MembershipPlan::where('active', true)->pluck('code')->all();
+        // The app's plans live in `public`; an old website table of the same name (without `active`) shadows it.
+        $plans = MembershipPlan::from(AppSchema::publicTable('membership_plans'))->where('active', true)->pluck('code')->all();
         $today = CarbonImmutable::now(self::ZONE)->toDateString();
         $data = $request->validate([
             'title_en' => ['required', 'string', 'max:255'],
@@ -117,8 +119,10 @@ class PartnerOfferController extends Controller
      */
     private function publish(PartnerBusiness $business, OfferRequest $record, User $user): void
     {
-        $partnerId = DB::table('partners')->where('shop_id', $business->id)->value('id')
-            ?? DB::table('partners')->insertGetId([
+        // The marketplace partners table is the app's (`public`), not the old website table of the same name.
+        $partners = AppSchema::publicTable('partners');
+        $partnerId = DB::table($partners)->where('shop_id', $business->id)->value('id')
+            ?? DB::table($partners)->insertGetId([
                 'shop_id' => $business->id,
                 'name' => $business->name,
                 'category' => $business->business_category,
