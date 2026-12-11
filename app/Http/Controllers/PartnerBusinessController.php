@@ -7,14 +7,16 @@ use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
-use App\Services\LicenceVerification\LicenceVerifier;
 use App\Models\User;
+use App\Services\BusinessIdentity;
+use App\Services\LicenceVerification\LicenceVerifier;
 use App\Services\RavuApp\AppDatabase;
 use App\Support\AppSchema;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -80,8 +82,11 @@ class PartnerBusinessController extends Controller
         $created = ! $business;
         $changed = false;
         DB::transaction(function () use (&$business, &$changed, $user, $data) {
-            $business ??= new PartnerBusiness;
+            BusinessIdentity::lock();
+            $business = $business ? PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail() : new PartnerBusiness;
+            $this->ensureEditable($business);
             $business->fill($data);
+            BusinessIdentity::validate($business, []);
             if (! $business->exists) {
                 $business->forceFill(['owner_id' => $user->id, 'status' => 'pending', 'created_by' => $user->id]);
             }
@@ -177,6 +182,10 @@ class PartnerBusinessController extends Controller
             ->map(fn ($id) => PartnerDocument::keyForBranch($business->id, (int) $id))->all())->get();
 
         DB::transaction(function () use ($business, $rows, $removed, $staleDocuments, $user) {
+            BusinessIdentity::lock();
+            $business = PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail();
+            $this->ensureEditable($business);
+            BusinessIdentity::validate($business, $rows->all());
             // Clear the main flag first and save the main branch last, so the API's
             // "one primary per business" index never sees two at once.
             $business->locations()->update(['is_primary' => false]);
@@ -415,8 +424,8 @@ class PartnerBusinessController extends Controller
         return $codes ? ['required', 'string', Rule::in($codes)] : ['required', 'string', 'max:50'];
     }
 
-    /** @return \Illuminate\Support\Collection<int, array{code: string, name: string}> */
-    public static function areaOptions(): \Illuminate\Support\Collection
+    /** @return Collection<int, array{code: string, name: string}> */
+    public static function areaOptions(): Collection
     {
         // The RAVU app owns operating_areas (in the `public` schema; AppSchema resolves it across
         // the search_path). If its database is behind this release and the table is not there yet,
