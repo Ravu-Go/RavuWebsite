@@ -316,10 +316,13 @@ class PartnerBusinessController extends Controller
             throw ValidationException::withMessages(['file' => 'The file could not be saved. Please try again.']);
         }
 
-        $document = PartnerDocument::firstOrNew(['key' => $key]);
-        $previous = $document->exists ? $document->path : null;
+        $previous = null;
         try {
-            DB::transaction(function () use ($document, $business, $attributes, $file, $path, $mime, $user) {
+            $document = DB::transaction(function () use ($key, $business, $attributes, $file, $path, $mime, $user, &$previous) {
+                $business = PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail();
+                $this->ensureEditable($business);
+                $document = PartnerDocument::firstOrNew(['key' => $key]);
+                $previous = $document->path;
                 $document->fill([
                     'business_id' => $business->id, ...$attributes, 'path' => $path, 'mime' => $mime,
                     'original_name' => Str::limit($file->getClientOriginalName(), 150, ''),
@@ -328,6 +331,8 @@ class PartnerBusinessController extends Controller
                 ])->save();
                 $business->markChanged($user);
                 $business->save();
+
+                return $document;
             });
         } catch (\Throwable $e) {
             $disk->delete($path);
@@ -374,6 +379,44 @@ class PartnerBusinessController extends Controller
         ActivityLog::record('access', 'partner_document_opened', ['business' => $business->name, 'type' => $type], $business);
 
         return $response;
+    }
+
+    public function destroyForAdmin(Request $request, PartnerBusiness $business, int $document): RedirectResponse
+    {
+        $data = $request->validate([
+            'version' => ['required', 'integer', 'min:1'],
+            'current_password' => ['required', 'current_password'],
+            'confirmed' => ['accepted'],
+        ]);
+        $find = fn () => PartnerDocument::where('key', 'like', PartnerDocument::KEY_PREFIX.$business->id.'.%')->whereKey($document);
+        $entry = $find()->firstOrFail();
+        abort_unless((int) $entry->version === (int) $data['version'], 409, 'The upload changed. Refresh and select it again.');
+        $details = ['document_id' => $document, 'document_version' => (int) $entry->version, 'type' => $entry->type, 'branch_id' => $entry->location_id];
+
+        // Record the intent before touching storage so an interrupted deletion is still traceable.
+        $intent = ActivityLog::record('partner', 'partner_document_deletion_requested', $details, $business);
+        DB::transaction(function () use ($request, $business, $find, $data, $details, $intent) {
+            BusinessIdentity::lock();
+            $business = PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail();
+            $entry = $find()->lockForUpdate()->firstOrFail();
+            abort_unless((int) $entry->version === (int) $data['version'], 409, 'The upload changed. Refresh and select it again.');
+            $path = (string) $entry->path;
+            abort_unless(preg_match('~^partner-documents/'.$business->id.'/[a-z0-9_-]+\.(?:pdf|png|jpe?g|webp)$~D', $path), 409, 'This upload has an unexpected storage path.');
+
+            $disk = Storage::disk(config('partner.documents_disk'));
+            if (! $disk->delete($path)) {
+                throw ValidationException::withMessages(['confirmed' => 'The file could not be deleted. Try again.']);
+            }
+            $entry->delete();
+            if (in_array($entry->type, ['business_licence', PartnerDocument::BRANCH_LICENCE], true)) {
+                PartnerLicence::where('key', PartnerLicence::keyFor($business->id, $entry->location_id))->delete();
+            }
+            $business->markChanged($request->user());
+            $business->save();
+            ActivityLog::record('partner', 'partner_document_deleted', $details + ['request_audit_id' => $intent->id], $business);
+        });
+
+        return back()->with('success', 'Partner document deleted.');
     }
 
     private function stream(PartnerBusiness $business, string $type): StreamedResponse

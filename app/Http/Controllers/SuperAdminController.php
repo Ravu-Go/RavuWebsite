@@ -257,6 +257,7 @@ class SuperAdminController extends Controller
                         'label' => $type['label'],
                         'required' => (bool) $type['required'],
                         'uploaded_at' => $files->get($key)?->uploaded_at?->toIso8601String(),
+                        'deletion' => $this->documentDeletion($business, $files->get($key)),
                         'url' => $files->has($key) ? route('super-admin.partner-businesses.documents.show', [$business->id, $key], false) : null,
                     ])->values(),
                     'branches' => $business->locations->count(),
@@ -265,6 +266,7 @@ class SuperAdminController extends Controller
                         'label' => $location->label,
                         'licence' => $location->business_licence_number,
                         'licence_expires_on' => $location->business_licence_expires_on?->format('Y-m-d'),
+                        'deletion' => $this->documentDeletion($business, $branchFiles->get($location->id)),
                         'url' => $branchFiles->has($location->id)
                             ? route('super-admin.partner-businesses.branches.licence.show', [$business->id, $location->id], false) : null,
                     ])->values(),
@@ -282,5 +284,13 @@ class SuperAdminController extends Controller
                 ] : null,
             ];
         });
+    }
+
+    private function documentDeletion(PartnerBusiness $business, ?PartnerDocument $document): ?array
+    {
+        return $document ? [
+            'url' => route('super-admin.partner-businesses.documents.destroy', [$business->id, $document->id], false),
+            'version' => (int) $document->version,
+        ] : null;
     }
 }
