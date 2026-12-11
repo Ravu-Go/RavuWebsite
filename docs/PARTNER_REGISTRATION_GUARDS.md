@@ -14,3 +14,13 @@ TIN and licence comparison normalises separators and case across shops, partners
 The admin layout is preserved. Its legacy file row now directs staff to the actual partner uploads rather than incorrectly reporting “Not uploaded”. Private opening still requires permission, fresh authentication, purpose and an audit receipt.
 
 Release gate remains: preserve/recover existing private files and configure persistent website-RW/API-Docker-RO document storage before any deployment. SSH access was not restored to the agent in the last checked connection. Do not merge or trigger auto-deploy until recovery and mount verification are complete. No migration or dependency change is required for these follow-up code changes.
+
+
+### Follow-up local validation
+
+- Full API suite: 584 tests, 17,369 assertions, seven conditional skips; final automatic-publication regressions: seven tests / 36 assertions. PostgreSQL validation of the frozen source: 15 tests / 142 assertions in a disposable local database, which was removed afterward.
+- Full website suite: 158 tests / 1,741 assertions, one conditional skip. Tests ran from an isolated source snapshot with local dependencies and fictional data; no deployment credentials or document bytes were used.
+- Admin: all 153 unit tests, lint (zero errors; existing TanStack warning), typecheck and production build pass. The existing bundle-size warning remains. A resource-contention timeout was resolved by using one test worker, without increasing timeouts or retries.
+- Admin PHPStan and changed-file Pint pass. No new dependencies or migrations. API/admin source secret scans have no findings; the website scan has five unchanged findings in existing test fixtures and zero introduced findings.
+- Website staging's newer navy-navigation commit is preserved. Existing Figma layout and notification centre are retained.
+- Not merged or deployed. Private-file recovery, persistent website-write/API-read-only mounts and authenticated staging verification are outstanding release gates.
