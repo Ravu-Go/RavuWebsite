@@ -120,7 +120,7 @@ export default function Navigation({
                                 prefetch="click"
                                 className={`relative py-1 text-sm font-semibold transition-colors ${
                                     active
-                                        ? "text-slate-950 font-bold"
+                                        ? "text-[#111D38] font-bold"
                                         : overMedia
                                           ? "text-white/80 hover:text-white"
                                           : "text-slate-600 hover:text-slate-950"
@@ -155,7 +155,7 @@ export default function Navigation({
                     <Link
                         href={navigation.primaryCta.href}
                         prefetch="click"
-                        className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-800 active:scale-[0.98] transition-all"
+                        className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#111D38] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1c2d57] active:scale-[0.98] transition-all"
                     >
                         <span>{navigation.primaryCta.label}</span>
                         <ArrowRight size={13} />
@@ -240,7 +240,7 @@ export default function Navigation({
                                                                 }
                                                                 className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
                                                                     active
-                                                                        ? "bg-slate-100 text-slate-950 font-bold"
+                                                                        ? "bg-slate-100 text-[#111D38] font-bold"
                                                                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
                                                                 }`}
                                                             >
@@ -270,7 +270,7 @@ export default function Navigation({
                                     <Link
                                         href={navigation.primaryCta.href}
                                         onClick={() => setIsOpen(false)}
-                                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white shadow-xs hover:bg-slate-800"
+                                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#111D38] px-4 text-sm font-bold text-white shadow-xs hover:bg-[#1c2d57]"
                                     >
                                         <span>{navigation.primaryCta.label}</span>
                                         <ArrowRight size={15} />
