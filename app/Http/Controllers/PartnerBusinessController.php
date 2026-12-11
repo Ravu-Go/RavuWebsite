@@ -311,7 +311,7 @@ class PartnerBusinessController extends Controller
         $file = $request->file('file');
         $mime = $file->getMimeType();
         $disk = Storage::disk(config('partner.documents_disk'));
-        $path = $disk->putFileAs("partner-documents/{$business->id}", $file, $fileStem.'-'.Str::lower((string) Str::ulid()).'.'.(self::EXTENSIONS[$mime] ?? 'pdf'));
+        $path = $disk->putFileAs("partner-documents/{$business->id}", $file, $fileStem.'-'.Str::lower((string) Str::ulid()).'.'.(self::EXTENSIONS[$mime] ?? 'pdf'), 'private');
         if (! $path) {
             throw ValidationException::withMessages(['file' => 'The file could not be saved. Please try again.']);
         }
