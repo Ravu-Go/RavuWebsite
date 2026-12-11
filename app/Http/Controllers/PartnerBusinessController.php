@@ -444,14 +444,11 @@ class PartnerBusinessController extends Controller
     /** @return list<string> */
     public static function categoryOptions(): array
     {
-        // Business categories come from the partners' own categories: the RAVU app's managed
-        // partner_categories list, plus any category the app's partners are actually using (in
-        // case the managed list is behind). Both tables are the app's — in the `public` schema,
-        // which AppSchema resolves across the search_path — and may be missing when this site is
-        // ahead of the app's database, so guard both and fall back to the configured defaults.
+        // Read the API's public catalogue, not empty website tables shadowing the same names.
         $names = collect();
 
         foreach (['partner_categories' => 'name', 'partners' => 'category'] as $table => $column) {
+            $table = AppSchema::publicTable($table);
             try {
                 if (AppSchema::hasColumn($table, $column)) {
                     $names = $names->merge(DB::table($table)->whereNotNull($column)->distinct()->pluck($column));

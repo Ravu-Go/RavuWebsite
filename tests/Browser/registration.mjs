@@ -85,8 +85,11 @@ try {
     await openBusiness();
     await page.locator('#biz-name').fill('Browser Test Garage');
     const category = page.locator('#biz-category');
-    assert.deepEqual(await category.locator('option').allTextContents(), ['Select a business category', 'Browser database category', 'Other category']);
-    await category.selectOption('Browser database category');
+    await category.click();
+    await page.getByRole('listbox', { name: 'Business type' }).waitFor();
+    assert.deepEqual(await page.getByRole('listbox', { name: 'Business type' }).getByRole('option').allTextContents(), ['Browser database category']);
+    await page.getByPlaceholder('Search or type a type…').fill('database');
+    await page.getByRole('option', { name: 'Browser database category', exact: true }).click();
     const tin = page.locator('#biz-tin');
     await tin.pressSequentially('123456789');
     await check(tin, '123-456-789');
@@ -146,7 +149,7 @@ try {
     await verifyDocuments();
     await page.reload();
     await openBusiness();
-    await check(category, 'Browser database category');
+    assert.equal((await category.innerText()).trim(), 'Browser database category');
     await check(tin, '123-456-789');
     await verifyDocuments();
     await page.locator('#biz-name').fill('Browser Test Garage Updated');

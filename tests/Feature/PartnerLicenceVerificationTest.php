@@ -37,6 +37,38 @@ class PartnerLicenceVerificationTest extends TestCase
 
     private int $fileSize = 40;
 
+    public function test_a_missing_saved_file_does_not_crash_retries_and_can_be_recovered(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        $licence = $this->upload($partner, self::digital());
+        $document = $licence->document();
+        $contents = Storage::disk('local')->get($document->path);
+        Storage::disk('local')->delete($document->path);
+        $licence->status = PartnerLicence::PENDING;
+        $licence->save();
+
+        $verifier = app(\App\Services\LicenceVerification\LicenceVerifier::class);
+        $result = $verifier->verify($licence->fresh());
+        $this->assertSame(PartnerLicence::PENDING, $result->status);
+        $this->assertSame(PartnerLicence::FILE_UNAVAILABLE, $result->reason_code);
+        $this->assertSame(0, $this->account()->failed_retry_count);
+
+        Storage::disk('local')->put($document->path, $contents);
+        $result = $verifier->verify($licence->fresh());
+        $this->assertSame(PartnerLicence::VERIFIED, $result->status);
+        $this->assertNull($result->reason_code);
+    }
+
+    public function test_pending_ocr_errors_show_a_retry_state_without_exposing_server_errors(): void
+    {
+        $licence = new PartnerLicence;
+        $licence->forceFill(['status' => PartnerLicence::PENDING, 'last_error' => 'tesseract: Permission denied']);
+        $this->assertTrue($licence->summary()['retrying']);
+        $this->assertArrayNotHasKey('last_error', $licence->summary());
+        $licence->status = PartnerLicence::VERIFIED;
+        $this->assertFalse($licence->summary()['retrying']);
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

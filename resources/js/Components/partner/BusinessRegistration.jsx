@@ -909,9 +909,13 @@ function LicenceCheck({ check }) {
     const view = {
         PENDING: {
             tone: "border-slate-200 bg-white text-slate-700",
-            icon: <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin text-[#00289a]" />,
-            title: "Checking the licence…",
-            text: "We read the licence and match it with your business. This takes up to a minute.",
+            icon: check.reason_code === "DOCUMENT_FILE_UNAVAILABLE"
+                ? <CircleAlert size={14} className="mt-0.5 shrink-0 text-amber-600" />
+                : <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin text-[#00289a]" />,
+            title: check.reason_code === "DOCUMENT_FILE_UNAVAILABLE" ? "Upload the licence again" : check.retrying ? "Verification delayed" : "Checking the licence…",
+            text: check.reason_code === "DOCUMENT_FILE_UNAVAILABLE" ? check.reason : check.retrying
+                ? "Your document is saved. The automatic check will retry. You do not need to upload it again."
+                : "We read the licence and match it with your business. This usually takes up to a minute.",
         },
         VERIFIED:
             expiresIn !== null && expiresIn <= 30

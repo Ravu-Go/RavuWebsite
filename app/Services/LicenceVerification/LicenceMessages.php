@@ -13,6 +13,7 @@ final class LicenceMessages
     {
         $text = match ($code) {
             null => null,
+            L::FILE_UNAVAILABLE => 'Your saved licence file is unavailable. Please upload it again so verification can continue.',
             L::LAYOUT_MISMATCH => 'This file does not look like a Tanzanian business licence. Upload a clear photo or PDF of the whole licence, the right way up.',
             L::INACTIVE_BUSINESS => 'Your RAVU business is not active (suspended or archived), so the licence cannot be checked. Contact RAVU.',
             L::TIN_MISMATCH => 'The TIN on the licence does not match the TIN you entered for the business.',

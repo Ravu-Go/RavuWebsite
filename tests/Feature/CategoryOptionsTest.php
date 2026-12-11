@@ -11,6 +11,28 @@ class CategoryOptionsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_the_shared_catalogue_is_not_shadowed_by_website_tables(): void
+    {
+        if (DB::getDriverName() !== 'pgsql') {
+            $this->markTestSkipped('PostgreSQL search_path regression.');
+        }
+
+        DB::table('public.partner_categories')->insert(['name' => 'Shared catalogue category']);
+        DB::statement('CREATE SCHEMA website');
+        DB::statement('CREATE TABLE website.partner_categories (id bigint, name text)');
+        DB::statement('CREATE TABLE website.partners (id bigint, category text)');
+        DB::table('website.partner_categories')->insert(['id' => 1, 'name' => 'Shadow category']);
+        DB::statement('SET search_path TO website, public');
+        config(['database.connections.'.config('database.default').'.search_path' => 'website,public']);
+
+        try {
+            $this->assertSame(['Shared catalogue category'], PartnerBusinessController::categoryOptions());
+        } finally {
+            DB::statement('SET search_path TO public');
+            DB::statement('DROP SCHEMA website CASCADE');
+        }
+    }
+
     public function test_translated_category_names_are_shown_as_labels(): void
     {
         DB::table('partner_categories')->insert(['name' => json_encode(['en' => 'Insurance', 'sw' => 'Bima'])]);

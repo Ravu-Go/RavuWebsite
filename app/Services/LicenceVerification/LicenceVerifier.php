@@ -87,7 +87,10 @@ class LicenceVerifier
             $parsed = $this->read($document);
         } catch (LicenceReadFailed $e) {
             Log::warning('Licence OCR failed', ['licence' => $licence->key, 'error' => $e->getMessage()]);
-            $licence->fill(['last_error' => mb_substr($e->getMessage(), 0, 300), 'checked_at' => now()])->save();
+            $licence->fill([
+                'last_error' => mb_substr($e->getMessage(), 0, 300), 'checked_at' => now(),
+                'reason_code' => $e->getCode() === 404 ? L::FILE_UNAVAILABLE : null,
+            ])->save();
 
             return $licence;
         }
@@ -203,7 +206,9 @@ class LicenceVerifier
     private function read(PartnerDocument $document): ParsedLicence
     {
         $disk = Storage::disk(config('partner.documents_disk'));
-        abort_unless($disk->exists($document->path), 404);
+        if (! $disk->exists($document->path)) {
+            throw new LicenceReadFailed('The stored licence file is missing.', code: 404);
+        }
         $local = tempnam(sys_get_temp_dir(), 'licence');
         file_put_contents($local, $disk->get($document->path));
         $mime = (string) $document->mime;

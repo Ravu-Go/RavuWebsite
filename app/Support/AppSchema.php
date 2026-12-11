@@ -19,6 +19,12 @@ use Illuminate\Support\Facades\Schema;
  */
 class AppSchema
 {
+    /** The shared API catalogue must not be shadowed by website tables. */
+    public static function publicTable(string $table): string
+    {
+        return Schema::getConnection()->getDriverName() === 'pgsql' ? 'public.'.$table : $table;
+    }
+
     public static function hasTable(string $table): bool
     {
         foreach (self::candidates($table) as $name) {
@@ -49,6 +55,10 @@ class AppSchema
      */
     private static function candidates(string $table): array
     {
+        if (str_contains($table, '.')) {
+            return [$table];
+        }
+
         $connection = Schema::getConnection();
 
         if ($connection->getDriverName() !== 'pgsql') {

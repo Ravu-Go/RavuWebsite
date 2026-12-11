@@ -25,6 +25,8 @@ class PartnerLicence extends Model
     // Outcomes.
     public const PENDING = 'PENDING';
 
+    public const FILE_UNAVAILABLE = 'DOCUMENT_FILE_UNAVAILABLE';
+
     public const VERIFIED = 'VERIFIED';
 
     public const REJECTED = 'REJECTED';
@@ -141,6 +143,7 @@ class PartnerLicence extends Model
     {
         return [
             'status' => $this->status,
+            'retrying' => $this->status === self::PENDING && filled($this->last_error),
             'reason_code' => $this->reason_code,
             'reason' => \App\Services\LicenceVerification\LicenceMessages::reason($this->reason_code, $this->reason_detail),
             'layout' => $this->layout,

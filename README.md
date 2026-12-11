@@ -118,6 +118,12 @@ marked `EXPIRED`. Records live in `system_settings` (`website.partner.licence.*`
 
 **Server setup (once):**
 
+- In Dokploy, mount a persistent volume at `/app/storage/app/private` for the Website service
+  (volume name: `ravu-website-partner-documents`). Upload metadata is stored in the database,
+  but the private files must also survive container replacement. Restore existing files into
+  that volume before deploying the mount.
+- Nixpacks builds install the OCR executables from `nixpacks.toml`, so they remain available
+  after every deployment. Other images must install the packages below.
 - Install Tesseract with its orientation data and Poppler, e.g.
   `apt-get install tesseract-ocr tesseract-ocr-osd poppler-utils`. Set `TESSERACT_PATH` /
   `PDFTOPPM_PATH` if they are not on the `PATH`. Licences never leave the server.
