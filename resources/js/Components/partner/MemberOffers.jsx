@@ -1,5 +1,5 @@
 import { router, useForm } from "@inertiajs/react";
-import { Ban, Building2, CalendarDays, CircleAlert, Pause, Play, Plus, Power, Tag, Undo2, X } from "lucide-react";
+import { Ban, Building2, CalendarDays, CircleAlert, Pause, Pencil, Play, Plus, Power, Tag, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const inputClass =
@@ -36,6 +36,7 @@ const plusDays = (date, n) => {
 
 export default function MemberOffers({ offers = [], plans = [], audiences = [], vehicleTypes = [], canPropose, available = true, businessStatus, goToBusiness }) {
     const [composing, setComposing] = useState(false);
+    const [editingId, setEditingId] = useState(null);
     const [chosenTab, setTab] = useState("active");
     const active = offers.filter((o) => !isDisabled(o));
     const disabled = offers.filter(isDisabled);
@@ -135,9 +136,15 @@ export default function MemberOffers({ offers = [], plans = [], audiences = [], 
                 </section>
             ) : (
                 <ul className="space-y-3">
-                    {shown.map((offer) => (
-                        <OfferRow key={offer.id} offer={offer} />
-                    ))}
+                    {shown.map((offer) =>
+                        editingId === offer.id ? (
+                            <li key={offer.id}>
+                                <OfferForm offer={offer} plans={plans} audiences={audiences} vehicleTypes={vehicleTypes} onClose={() => setEditingId(null)} />
+                            </li>
+                        ) : (
+                            <OfferRow key={offer.id} offer={offer} canEdit={canPropose} onEdit={() => setEditingId(offer.id)} />
+                        ),
+                    )}
                 </ul>
             )}
         </div>
@@ -153,7 +160,7 @@ function Stat({ label, value }) {
     );
 }
 
-function OfferRow({ offer }) {
+function OfferRow({ offer, canEdit, onEdit }) {
     const state = OFFER_STATE[offer.state] || OFFER_STATE.submitted;
     const r = offer.redemptions;
     const [busy, setBusy] = useState(false);
@@ -161,7 +168,12 @@ function OfferRow({ offer }) {
         if (question && !window.confirm(question)) return;
         router.post(`/partner/offers/${offer.id}/${action}`, {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
     };
-    const withdraw = () => act("withdraw", `Withdraw offer ${offer.code}? Its code will not be used again.`);
+    const remove = () => {
+        if (!window.confirm(`Delete offer ${offer.code}? It is switched off in the RAVU app and removed from your offers. This cannot be undone, and the code will not be used again.`)) return;
+        router.delete(`/partner/offers/${offer.id}`, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
+    };
+    // Only an offer no member has used can change or go: used offers keep the terms members were shown.
+    const changeable = !offer.used && offer.state !== "withdrawn" && offer.state !== "declined";
     const pausedByPartner = offer.state === "paused" && offer.paused_by === "partner";
     const ended = offer.ends_at && new Date(offer.ends_at) <= new Date();
     const note = pausedByPartner ? "You paused this offer. Members cannot use it until you resume it." : state.note;
@@ -184,6 +196,9 @@ function OfferRow({ offer }) {
                         {day(offer.starts_at)} to {day(offer.ends_at)}
                         {offer.redemption_limit ? ` · up to ${offer.redemption_limit.toLocaleString("en-GB")} uses` : ""}
                     </p>
+                    {offer.used && (offer.state === "live" || offer.state === "paused") && (
+                        <p className="mt-2 text-[12.5px] text-slate-500">Members have used this code, so its terms stay as they are. To change them, disable it and propose a new offer.</p>
+                    )}
                     {(offer.state === "declined" && offer.decline_reason) ? (
                         <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-800">RAVU: {offer.decline_reason}</p>
                     ) : (
@@ -191,11 +206,6 @@ function OfferRow({ offer }) {
                     )}
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-stretch">
-                    {offer.state === "submitted" && (
-                        <button type="button" onClick={withdraw} disabled={busy} className={secondaryButton}>
-                            <Undo2 size={14} /> Withdraw
-                        </button>
-                    )}
                     {offer.state === "live" && (
                         <button type="button" onClick={() => act("pause")} disabled={busy} className={secondaryButton}>
                             <Pause size={14} /> Pause offer
@@ -219,6 +229,16 @@ function OfferRow({ offer }) {
                     {offer.state === "disabled" && !ended && (
                         <button type="button" onClick={() => act("reactivate")} disabled={busy} className={secondaryButton}>
                             <Power size={14} /> Turn back on
+                        </button>
+                    )}
+                    {changeable && canEdit && (
+                        <button type="button" onClick={onEdit} disabled={busy} className={secondaryButton}>
+                            <Pencil size={14} /> Edit
+                        </button>
+                    )}
+                    {changeable && (
+                        <button type="button" onClick={remove} disabled={busy} className={`${secondaryButton} !text-rose-700 hover:!border-rose-200 hover:!bg-rose-50`}>
+                            <Trash2 size={14} /> Delete
                         </button>
                     )}
                 </div>
@@ -259,21 +279,43 @@ function Field({ id, label, hint, error, children }) {
     );
 }
 
-function OfferForm({ plans, audiences, vehicleTypes = [], onClose }) {
+// A Dar es Salaam calendar day (YYYY-MM-DD) from an ISO time.
+const darDay = (iso) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Dar_es_Salaam" }).format(new Date(iso));
+
+function OfferForm({ offer = null, plans, audiences, vehicleTypes = [], onClose }) {
     const today = todayInDar();
-    const { data, setData, post, processing, errors, reset } = useForm({
-        discount_percent: "",
-        title_en: "",
-        title_sw: "",
-        terms_en: "",
-        terms_sw: "",
-        audience: "all",
-        vehicle_types: [],
-        eligible_plans: [],
-        starts_on: today,
-        ends_on: plusDays(today, 30),
-        redemption_limit: "",
-    });
+    const editing = offer !== null;
+    const { data, setData, post, put, transform, processing, errors, reset } = useForm(
+        editing
+            ? {
+                  discount_percent: String(offer.percent),
+                  title_en: offer.title?.en || "",
+                  title_sw: offer.title?.sw || "",
+                  terms_en: offer.terms?.en || "",
+                  terms_sw: offer.terms?.sw || "",
+                  audience: offer.audience || "all",
+                  vehicle_types: offer.vehicle_types || [],
+                  eligible_plans: offer.eligible_plans || [],
+                  starts_on: darDay(offer.starts_at),
+                  ends_on: darDay(offer.ends_at),
+                  redemption_limit: offer.redemption_limit ? String(offer.redemption_limit) : "",
+              }
+            : {
+                  discount_percent: "",
+                  title_en: "",
+                  title_sw: "",
+                  terms_en: "",
+                  terms_sw: "",
+                  audience: "all",
+                  vehicle_types: [],
+                  eligible_plans: [],
+                  starts_on: today,
+                  ends_on: plusDays(today, 30),
+                  redemption_limit: "",
+              },
+    );
+    // An offer that already started keeps its start date; a new start cannot be in the past.
+    const minStart = editing && data.starts_on < today ? data.starts_on : today;
     // Driver targeting only applies when drivers can use the offer.
     const driversTargeted = data.audience === "all" || data.audience === "drivers";
     const [code, setCode] = useState(null);
@@ -281,10 +323,16 @@ function OfferForm({ plans, audiences, vehicleTypes = [], onClose }) {
     const percent = Number(data.discount_percent);
     const validPercent = Number.isInteger(percent) && percent >= 1 && percent <= 100;
 
-    useEffect(() => firstField.current?.focus(), []);
+    useEffect(() => {
+        if (!editing) firstField.current?.focus();
+    }, [editing]);
 
     // The code this offer would get, checked against codes already in use.
     useEffect(() => {
+        if (editing) {
+            setCode(offer.code);
+            return undefined;
+        }
         if (!validPercent) {
             setCode(null);
             return undefined;
@@ -293,7 +341,7 @@ function OfferForm({ plans, audiences, vehicleTypes = [], onClose }) {
             window.axios.get("/partner/offers/code", { params: { percent } }).then(({ data: body }) => setCode(body.code)).catch(() => setCode(null));
         }, 250);
         return () => clearTimeout(timer);
-    }, [percent, validPercent]);
+    }, [percent, validPercent, editing, offer]);
 
     const togglePlan = (codeValue) =>
         setData("eligible_plans", data.eligible_plans.includes(codeValue) ? data.eligible_plans.filter((c) => c !== codeValue) : [...data.eligible_plans, codeValue]);
@@ -307,6 +355,12 @@ function OfferForm({ plans, audiences, vehicleTypes = [], onClose }) {
 
     const submit = (e) => {
         e.preventDefault();
+        if (editing) {
+            // The discount is part of the code, so an edit never sends it.
+            transform(({ discount_percent, ...rest }) => rest);
+            put(`/partner/offers/${offer.id}`, { preserveScroll: true, onSuccess: () => onClose() });
+            return;
+        }
         post("/partner/offers", {
             preserveScroll: true,
             onSuccess: () => {
@@ -322,8 +376,12 @@ function OfferForm({ plans, audiences, vehicleTypes = [], onClose }) {
         <form onSubmit={submit} noValidate className={`${cardClass} p-5 sm:p-8`}>
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
                 <div>
-                    <h3 className="text-lg font-bold text-slate-950">Propose an offer</h3>
-                    <p className="mt-1 text-sm text-slate-600">RAVU publishes offers in English and Swahili, so both are needed.</p>
+                    <h3 className="text-lg font-bold text-slate-950">{editing ? `Edit offer ${offer.code}` : "Propose an offer"}</h3>
+                    <p className="mt-1 text-sm text-slate-600">
+                        {editing
+                            ? "Changes go live for members as soon as you save. The discount stays the same because it is part of the code."
+                            : "RAVU publishes offers in English and Swahili, so both are needed."}
+                    </p>
                 </div>
                 <button type="button" onClick={onClose} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Close the offer form">
                     <X size={18} />
@@ -349,11 +407,18 @@ function OfferForm({ plans, audiences, vehicleTypes = [], onClose }) {
                                 max="100"
                                 value={data.discount_percent}
                                 onChange={(e) => setData("discount_percent", e.target.value)}
-                                className={`${inputClass} pr-9`}
+                                readOnly={editing}
+                                aria-describedby={editing ? "offer-percent-locked" : undefined}
+                                className={`${inputClass} pr-9 ${editing ? "cursor-not-allowed text-slate-500" : ""}`}
                                 placeholder="10"
                             />
                             <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm font-semibold text-slate-500">%</span>
                         </div>
+                        {editing && (
+                            <p id="offer-percent-locked" className="mt-1.5 text-xs text-slate-500">
+                                The discount is part of the code. For a different discount, propose a new offer.
+                            </p>
+                        )}
                         {validPercent && (
                             <p className="mt-2 text-sm text-slate-600 lg:hidden">
                                 Code: <span className="rounded-md bg-[#040D35] px-2 py-0.5 font-bold tracking-wide text-white">{code || "…"}</span>
@@ -378,10 +443,10 @@ function OfferForm({ plans, audiences, vehicleTypes = [], onClose }) {
 
                     <div className="grid gap-5 sm:grid-cols-3">
                         <Field id="offer-starts" label="Starts" error={errors.starts_on}>
-                            <input id="offer-starts" type="date" min={today} value={data.starts_on} onChange={(e) => setData("starts_on", e.target.value)} className={inputClass} />
+                            <input id="offer-starts" type="date" min={minStart} value={data.starts_on} onChange={(e) => setData("starts_on", e.target.value)} className={inputClass} />
                         </Field>
                         <Field id="offer-ends" label="Ends" error={errors.ends_on}>
-                            <input id="offer-ends" type="date" min={data.starts_on || today} value={data.ends_on} onChange={(e) => setData("ends_on", e.target.value)} className={inputClass} />
+                            <input id="offer-ends" type="date" min={data.starts_on > today ? data.starts_on : today} value={data.ends_on} onChange={(e) => setData("ends_on", e.target.value)} className={inputClass} />
                         </Field>
                         <Field id="offer-limit" label="Most uses (optional)" error={errors.redemption_limit}>
                             <input id="offer-limit" type="number" inputMode="numeric" min="1" value={data.redemption_limit} onChange={(e) => setData("redemption_limit", e.target.value)} className={inputClass} placeholder="No limit" />
@@ -445,7 +510,9 @@ function OfferForm({ plans, audiences, vehicleTypes = [], onClose }) {
                         {code || (validPercent ? "…" : "—")}
                     </p>
                     <p className="mt-3 text-[13px] leading-relaxed text-white/75">
-                        {validPercent
+                        {editing
+                            ? "This code stays the same when you edit the offer."
+                            : validPercent
                             ? "Members quote this code at your counter. It is confirmed when you submit and never reused."
                             : "Enter a percentage to see the code."}
                     </p>
@@ -454,7 +521,7 @@ function OfferForm({ plans, audiences, vehicleTypes = [], onClose }) {
 
             <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
                 <button type="submit" disabled={processing} className={primaryButton}>
-                    {processing ? "Sending…" : "Send to RAVU for review"}
+                    {processing ? (editing ? "Saving…" : "Sending…") : editing ? "Save changes" : "Send to RAVU for review"}
                 </button>
                 <button type="button" onClick={onClose} className={secondaryButton}>
                     Cancel

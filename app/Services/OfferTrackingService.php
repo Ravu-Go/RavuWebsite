@@ -24,12 +24,19 @@ class OfferTrackingService
     /** Requests for one business, newest first, each with where it stands and its offer's redemptions. */
     public function forBusiness(int $shopId): array
     {
-        $requests = OfferRequest::where('shop_id', $shopId)->latest('id')->limit(50)->get();
+        // A withdrawn request is one the partner deleted: the app keeps it, the partner's lists do not show it.
+        $requests = OfferRequest::where('shop_id', $shopId)->where('status', '!=', OfferRequest::WITHDRAWN)->latest('id')->limit(50)->get();
         $progress = $requests->mapWithKeys(fn (OfferRequest $r) => [$r->id => $r->progress()]);
         $stats = $this->statsByOffer($progress->pluck('offer_id')->filter()->values()->all());
         $actions = OfferRequest::lastStatusActions($requests->modelKeys());
+        // Once a member has taken a pass the offer's terms are kept: it can no longer be edited or deleted.
+        $offerIds = $progress->pluck('offer_id')->filter()->values()->all();
+        $used = $offerIds ? DB::table('member_passes')->whereIn('partner_offer_id', $offerIds)->distinct()->pluck('partner_offer_id')->map(fn ($id) => (int) $id)->all() : [];
 
         return $requests->map(fn (OfferRequest $r) => $this->requestRow($r, $progress[$r->id], $stats) + [
+            'used' => in_array($progress[$r->id]['offer_id'], $used, true),
+            'eligible_plans' => $r->eligible_plans ?? [],
+            'vehicle_types' => $r->vehicle_types ?? [],
             // A paused offer is the partner's to resume only if the partner paused it; otherwise RAVU did.
             'paused_by' => $progress[$r->id]['state'] === 'paused' ? (($actions[$r->id] ?? null) === 'offer_paused' ? 'partner' : 'ravu') : null,
         ])->values()->all();
@@ -186,6 +193,7 @@ class OfferTrackingService
     private function offerState(string $status, string $endsAt): string
     {
         return match (true) {
+            $status === 'deleted' => 'deleted',
             $status === 'disabled' => 'disabled',
             $status === 'paused' => 'paused',
             $status === 'published' && now()->greaterThanOrEqualTo(CarbonImmutable::parse($endsAt)) => 'ended',

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Support\AppSchema;
 use App\Support\DiscountCode;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -43,34 +44,10 @@ class PartnerOfferController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $business = $this->business($request->user());
-        // The app's plans live in `public`; an old website table of the same name (without `active`) shadows it.
-        $plans = MembershipPlan::from(AppSchema::publicTable('membership_plans'))->where('active', true)->pluck('code')->all();
-        $today = CarbonImmutable::now(self::ZONE)->toDateString();
-        $data = $request->validate([
-            'title_en' => ['required', 'string', 'max:255'],
-            'title_sw' => ['required', 'string', 'max:255'],
-            'terms_en' => ['required', 'string', 'max:4000'],
-            'terms_sw' => ['required', 'string', 'max:4000'],
-            'discount_percent' => ['required', 'integer', 'between:1,100'],
-            'audience' => ['required', Rule::in(array_keys(OfferRequest::AUDIENCES))],
-            'vehicle_types' => ['nullable', 'array'],
-            'vehicle_types.*' => ['string', 'distinct', Rule::in(array_keys(OfferRequest::VEHICLE_TYPES))],
-            'eligible_plans' => ['present', 'array', 'max:50'],
-            'eligible_plans.*' => ['string', 'distinct', Rule::in($plans)],
-            'starts_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$today],
-            'ends_on' => ['required', 'date_format:Y-m-d', 'after:starts_on', 'before_or_equal:'.CarbonImmutable::parse($today)->addYear()->toDateString()],
-            'redemption_limit' => ['nullable', 'integer', 'between:1,1000000'],
-        ], [
-            'title_sw.required' => 'Add the Swahili title. RAVU publishes offers in English and Swahili.',
-            'terms_sw.required' => 'Add the Swahili terms. RAVU publishes offers in English and Swahili.',
-            'starts_on.after_or_equal' => 'The offer cannot start in the past.',
-            'ends_on.after' => 'The end date must be after the start date.',
-            'ends_on.before_or_equal' => 'An offer can run for up to a year. Propose a new one after that.',
-        ]);
+        $data = $this->validated($request);
 
         $percent = (int) $data['discount_percent'];
-        // Driver targeting only makes sense when drivers can use the offer; riders have no vehicle type.
-        $vehicleTypes = $data['audience'] === 'clients' ? null : (array_values($data['vehicle_types'] ?? []) ?: null);
+        $vehicleTypes = $this->vehicleTypes($data);
         $offer = null;
         // Two partners can reach the same code at the same moment; the unique code decides, then we take the next.
         for ($attempt = 0; $attempt < 3 && ! $offer; $attempt++) {
@@ -87,8 +64,8 @@ class PartnerOfferController extends Controller
                         'eligible_plans' => array_values($data['eligible_plans']),
                         'discount_percent' => $percent,
                         'discount_code' => $code,
-                        'starts_at' => CarbonImmutable::parse($data['starts_on'], self::ZONE)->startOfDay()->utc(),
-                        'ends_at' => CarbonImmutable::parse($data['ends_on'], self::ZONE)->endOfDay()->startOfSecond()->utc(),
+                        'starts_at' => $this->startsAt($data['starts_on']),
+                        'ends_at' => $this->endsAt($data['ends_on']),
                         'redemption_limit' => $data['redemption_limit'] ?? null,
                         'status' => OfferRequest::SUBMITTED,
                         'version' => 1,
@@ -109,6 +86,182 @@ class PartnerOfferController extends Controller
         ], $offer);
 
         return back()->with('success', "Offer {$offer->discount_code} is now live for members.");
+    }
+
+
+    /**
+     * The offer form's rules, shared by proposing and editing. An edit keeps the discount (the code is made
+     * from it) and may keep a start date that has already passed; any other start must be today or later.
+     */
+    private function validated(Request $request, ?OfferRequest $editing = null): array
+    {
+        // The app's plans live in `public`; an old website table of the same name (without `active`) shadows it.
+        $plans = MembershipPlan::from(AppSchema::publicTable('membership_plans'))->where('active', true)->pluck('code')->all();
+        $today = CarbonImmutable::now(self::ZONE)->toDateString();
+        $keptStart = $editing?->starts_at?->setTimezone(self::ZONE)->toDateString();
+        $earliest = $keptStart && $keptStart < $today ? $keptStart : $today;
+
+        return $request->validate([
+            'title_en' => ['required', 'string', 'max:255'],
+            'title_sw' => ['required', 'string', 'max:255'],
+            'terms_en' => ['required', 'string', 'max:4000'],
+            'terms_sw' => ['required', 'string', 'max:4000'],
+            'discount_percent' => $editing ? ['prohibited'] : ['required', 'integer', 'between:1,100'],
+            'audience' => ['required', Rule::in(array_keys(OfferRequest::AUDIENCES))],
+            'vehicle_types' => ['nullable', 'array'],
+            'vehicle_types.*' => ['string', 'distinct', Rule::in(array_keys(OfferRequest::VEHICLE_TYPES))],
+            'eligible_plans' => ['present', 'array', 'max:50'],
+            'eligible_plans.*' => ['string', 'distinct', Rule::in($plans)],
+            'starts_on' => array_merge(['required', 'date_format:Y-m-d', 'after_or_equal:'.$earliest],
+                // A start already in the past can be kept as it is, not moved to another past day.
+                $earliest < $today ? [function ($attribute, $value, $fail) use ($earliest, $today) {
+                    if ($value !== $earliest && $value < $today) {
+                        $fail('The offer cannot start in the past.');
+                    }
+                }] : []),
+            'ends_on' => ['required', 'date_format:Y-m-d', 'after:starts_on', 'after_or_equal:'.$today, 'before_or_equal:'.CarbonImmutable::parse($today)->addYear()->toDateString()],
+            'redemption_limit' => ['nullable', 'integer', 'between:1,1000000'],
+        ], [
+            'title_sw.required' => 'Add the Swahili title. RAVU publishes offers in English and Swahili.',
+            'terms_sw.required' => 'Add the Swahili terms. RAVU publishes offers in English and Swahili.',
+            'discount_percent.prohibited' => 'The discount is part of the code, so it cannot change. Propose a new offer for a different discount.',
+            'starts_on.after_or_equal' => 'The offer cannot start in the past.',
+            'ends_on.after' => 'The end date must be after the start date.',
+            'ends_on.after_or_equal' => 'The end date cannot be in the past.',
+            'ends_on.before_or_equal' => 'An offer can run for up to a year. Propose a new one after that.',
+        ]);
+    }
+
+    /** Driver targeting only makes sense when drivers can use the offer; riders have no vehicle type. */
+    private function vehicleTypes(array $data): ?array
+    {
+        return $data['audience'] === 'clients' ? null : (array_values($data['vehicle_types'] ?? []) ?: null);
+    }
+
+    private function startsAt(string $day): CarbonImmutable
+    {
+        return CarbonImmutable::parse($day, self::ZONE)->startOfDay()->utc();
+    }
+
+    private function endsAt(string $day): CarbonImmutable
+    {
+        return CarbonImmutable::parse($day, self::ZONE)->endOfDay()->startOfSecond()->utc();
+    }
+
+    /**
+     * Edit an offer no member has used yet. Approved partners publish without a review step, so the change
+     * goes live at once, on the request and on the offer members see. The discount stays (it is in the code).
+     * Once a member has taken a pass, the terms they were shown are kept as they are, as the RAVU app
+     * requires: the partner disables the offer and proposes a new one instead.
+     */
+    public function update(Request $request, OfferRequest $offer): RedirectResponse
+    {
+        $business = $this->business($request->user());
+        abort_unless((int) $offer->shop_id === (int) $business->id, 404);
+        if ($offer->status !== OfferRequest::SUBMITTED) {
+            return back()->with('error', "Offer {$offer->discount_code} can no longer be edited.");
+        }
+        $data = $this->validated($request, $offer);
+        $title = ['en' => trim($data['title_en']), 'sw' => trim($data['title_sw'])];
+        $terms = ['en' => trim($data['terms_en']), 'sw' => trim($data['terms_sw'])];
+        $vehicleTypes = $this->vehicleTypes($data);
+        $plans = array_values($data['eligible_plans']);
+        $startsAt = $this->startsAt($data['starts_on']);
+        $endsAt = $this->endsAt($data['ends_on']);
+        $limit = $data['redemption_limit'] ?? null;
+
+        try {
+            $result = DB::transaction(function () use ($request, $offer, $title, $terms, $vehicleTypes, $plans, $startsAt, $endsAt, $limit, $data) {
+                // Locking the offer row waits out any member taking a pass right now (the app locks it too).
+                $live = DB::table('partner_offers')->where('discount_code', $offer->discount_code)->lockForUpdate()->first(['id']);
+                if ($live && DB::table('member_passes')->where('partner_offer_id', $live->id)->exists()) {
+                    return 'used';
+                }
+                $updated = OfferRequest::whereKey($offer->id)->where('status', OfferRequest::SUBMITTED)->where('version', $offer->version)->update([
+                    'title' => json_encode($title, JSON_UNESCAPED_UNICODE), 'terms' => json_encode($terms, JSON_UNESCAPED_UNICODE),
+                    'audience' => $data['audience'], 'vehicle_types' => $vehicleTypes ? json_encode($vehicleTypes) : null,
+                    'eligible_plans' => json_encode($plans), 'starts_at' => $startsAt, 'ends_at' => $endsAt,
+                    'redemption_limit' => $limit, 'version' => $offer->version + 1, 'updated_at' => now(),
+                ]);
+                if (! $updated) {
+                    return 'stale';
+                }
+                if ($live) {
+                    DB::table('partner_offers')->where('id', $live->id)->update([
+                        'title' => json_encode($title, JSON_UNESCAPED_UNICODE), 'terms' => json_encode($terms, JSON_UNESCAPED_UNICODE),
+                        'audience' => ['all' => 'both', 'clients' => 'rider', 'drivers' => 'driver'][$data['audience']],
+                        'vehicle_types' => $vehicleTypes ? json_encode($vehicleTypes) : null, 'eligible_plans' => json_encode($plans),
+                        'starts_at' => $startsAt, 'ends_at' => $endsAt, 'redemption_limit' => $limit,
+                        'updated_by' => $request->user()->id, 'version' => DB::raw('version + 1'), 'updated_at' => now(),
+                    ]);
+                }
+
+                return 'saved';
+            });
+        } catch (QueryException) {
+            // The app's database refuses changes to an offer RAVU published through its review process.
+            $result = 'frozen';
+        }
+
+        if ($result !== 'saved') {
+            return back()->with('error', match ($result) {
+                'used' => "Members have already used {$offer->discount_code}, so its terms stay as they are. Disable it and propose a new offer instead.",
+                'frozen' => "RAVU published {$offer->discount_code} after reviewing it, so it cannot be edited here. Contact RAVU support.",
+                default => 'This offer changed while you were looking at it. Refresh and try again.',
+            });
+        }
+        ActivityLog::record('partner', 'offer_edited', ['business' => $business->name, 'code' => $offer->discount_code], $offer);
+
+        return back()->with('success', "Offer {$offer->discount_code} is updated.");
+    }
+
+    /**
+     * Delete an offer no member has used. The app keeps every offer request and its code (they are never
+     * reissued), so deleting withdraws the request, switches the offer off in the app for good and takes it
+     * off the partner's lists. An offer members have used holds their savings records: it can be disabled,
+     * not deleted.
+     */
+    public function destroy(Request $request, OfferRequest $offer): RedirectResponse
+    {
+        $business = PartnerBusiness::ownedBy($request->user());
+        abort_unless($business && OfferRequest::available() && (int) $offer->shop_id === (int) $business->id, 404);
+        if ($offer->status !== OfferRequest::SUBMITTED) {
+            return back()->with('error', "Offer {$offer->discount_code} can no longer be deleted.");
+        }
+
+        try {
+            $result = DB::transaction(function () use ($request, $offer) {
+                $live = DB::table('partner_offers')->where('discount_code', $offer->discount_code)->lockForUpdate()->first(['id']);
+                if ($live && DB::table('member_passes')->where('partner_offer_id', $live->id)->exists()) {
+                    return 'used';
+                }
+                $updated = OfferRequest::whereKey($offer->id)->where('status', OfferRequest::SUBMITTED)->where('version', $offer->version)
+                    ->update(['status' => OfferRequest::WITHDRAWN, 'version' => $offer->version + 1, 'updated_at' => now()]);
+                if (! $updated) {
+                    return 'stale';
+                }
+                if ($live) {
+                    DB::table('partner_offers')->where('id', $live->id)->update([
+                        'status' => 'deleted', 'updated_by' => $request->user()->id, 'version' => DB::raw('version + 1'), 'updated_at' => now(),
+                    ]);
+                }
+
+                return 'deleted';
+            });
+        } catch (QueryException) {
+            $result = 'frozen';
+        }
+
+        if ($result !== 'deleted') {
+            return back()->with('error', match ($result) {
+                'used' => "Members have already used {$offer->discount_code}, so it is kept with their savings records. Disable it instead.",
+                'frozen' => "RAVU published {$offer->discount_code} after reviewing it, so it cannot be deleted here. Disable it or contact RAVU support.",
+                default => 'This offer changed while you were looking at it. Refresh and try again.',
+            });
+        }
+        ActivityLog::record('partner', 'offer_deleted', ['business' => $business->name, 'code' => $offer->discount_code], $offer);
+
+        return back()->with('success', "Offer {$offer->discount_code} is deleted.");
     }
 
     /** A partner can take back an offer RAVU has not acted on yet. */

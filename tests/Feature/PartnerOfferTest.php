@@ -311,4 +311,84 @@ class PartnerOfferTest extends TestCase
         $this->actingAs($partner)->post("/partner/offers/{$request->id}/resume")->assertSessionHas('error');
         $this->assertSame('paused', $status());
     }
+
+    public function test_a_partner_edits_an_unused_offer_and_it_changes_in_the_app(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        $other = $this->partnerWithBusiness('approved', 'Neema Fuel');
+        $this->actingAs($partner)->post('/partner/offers', $this->offer());
+        $request = OfferRequest::sole();
+        $edit = array_diff_key($this->offer([
+            'title_en' => 'Ten percent off tyres', 'audience' => 'drivers', 'vehicle_types' => ['motorcycle'],
+            'ends_on' => now('Africa/Dar_es_Salaam')->addMonths(2)->toDateString(), 'redemption_limit' => 50,
+        ]), ['discount_percent' => true]);
+
+        $this->actingAs($other)->put("/partner/offers/{$request->id}", $edit)->assertNotFound();
+        // The discount is part of the code, so it cannot change.
+        $this->actingAs($partner)->put("/partner/offers/{$request->id}", $edit + ['discount_percent' => 20])->assertSessionHasErrors('discount_percent');
+
+        $this->actingAs($partner)->put("/partner/offers/{$request->id}", $edit)->assertSessionHasNoErrors()->assertSessionHas('success');
+        $request->refresh();
+        $this->assertSame('Ten percent off tyres', $request->title['en']);
+        $this->assertSame(['motorcycle'], $request->vehicle_types);
+        $this->assertSame(50, $request->redemption_limit);
+        $this->assertSame('JUMAD10', $request->discount_code);
+        $live = DB::table('partner_offers')->where('discount_code', 'JUMAD10')->first();
+        $this->assertSame('Ten percent off tyres', json_decode($live->title, true)['en']);
+        $this->assertSame('driver', $live->audience);
+        $this->assertSame(50, (int) $live->redemption_limit);
+        $this->assertSame('published', $live->status);
+        $this->assertNotNull(ActivityLog::firstWhere('action', 'offer_edited'));
+
+        // Once a member has taken a pass, the terms stay.
+        DB::table('member_passes')->insert(['user_id' => $partner->id, 'partner_offer_id' => $live->id, 'code' => 'RVU-EDIT', 'expires_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page->where('offers.0.used', true));
+        $this->actingAs($partner)->put("/partner/offers/{$request->id}", array_replace($edit, ['title_en' => 'Changed again']))->assertSessionHas('error');
+        $this->assertSame('Ten percent off tyres', $request->fresh()->title['en']);
+    }
+
+    public function test_an_edit_keeps_a_start_date_that_has_passed_but_cannot_move_it_into_the_past(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        $this->actingAs($partner)->post('/partner/offers', $this->offer());
+        $request = OfferRequest::sole();
+        $started = now('Africa/Dar_es_Salaam')->subDays(5);
+        $request->forceFill(['starts_at' => $started->copy()->startOfDay()->utc()])->save();
+        $edit = array_diff_key($this->offer(), ['discount_percent' => true]);
+
+        $this->actingAs($partner)->put("/partner/offers/{$request->id}", array_replace($edit, ['starts_on' => $started->toDateString()]))->assertSessionHasNoErrors();
+        $this->actingAs($partner)->put("/partner/offers/{$request->id}", array_replace($edit, ['starts_on' => $started->copy()->subDay()->toDateString()]))->assertSessionHasErrors('starts_on');
+        $this->actingAs($partner)->put("/partner/offers/{$request->id}", array_replace($edit, ['starts_on' => $started->copy()->addDay()->toDateString()]))->assertSessionHasErrors('starts_on');
+    }
+
+    public function test_a_partner_deletes_an_unused_offer_but_not_one_members_used(): void
+    {
+        $partner = $this->partnerWithBusiness();
+        $other = $this->partnerWithBusiness('approved', 'Neema Fuel');
+        $this->actingAs($partner)->post('/partner/offers', $this->offer());
+        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 15]));
+        [$unused, $used] = OfferRequest::orderBy('id')->get()->all();
+        $usedOffer = (int) DB::table('partner_offers')->where('discount_code', 'JUMAD15')->value('id');
+        DB::table('member_passes')->insert(['user_id' => $partner->id, 'partner_offer_id' => $usedOffer, 'code' => 'RVU-DEL', 'expires_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->actingAs($other)->delete("/partner/offers/{$unused->id}")->assertNotFound();
+
+        // Deleting keeps the request and code (the app retains them) but switches the offer off and hides it.
+        $this->actingAs($partner)->delete("/partner/offers/{$unused->id}")->assertSessionHas('success');
+        $this->assertSame('withdrawn', $unused->fresh()->status);
+        $this->assertSame('deleted', DB::table('partner_offers')->where('discount_code', 'JUMAD10')->value('status'));
+        $this->assertNotNull(ActivityLog::firstWhere('action', 'offer_deleted'));
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->has('offers', 1)->where('offers.0.code', 'JUMAD15'));
+        $this->actingAs($partner)->getJson('/partner/offers/code?percent=10')->assertJson(['code' => 'JUMA2D10']);
+
+        // A used offer is kept with its savings records.
+        $this->actingAs($partner)->delete("/partner/offers/{$used->id}")->assertSessionHas('error');
+        $this->assertSame('submitted', $used->fresh()->status);
+        $this->assertSame('published', DB::table('partner_offers')->where('id', $usedOffer)->value('status'));
+
+        $admin = $this->makeUser(['role' => 'administrator']);
+        $this->actingAs($admin)->get('/super-admin?section=offers')->assertInertia(fn (Assert $page) => $page
+            ->where('offers.offers.1.code', 'JUMAD10')->where('offers.offers.1.state', 'deleted'));
+    }
 }
