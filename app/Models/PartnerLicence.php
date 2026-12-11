@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\StoredInSystemSettings;
+use App\Services\LicenceVerification\LicenceMessages;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -39,6 +40,8 @@ class PartnerLicence extends Model
     public const LAYOUT_MISMATCH = 'AUTO_REJECTED_LAYOUT_MISMATCH';
 
     public const INACTIVE_BUSINESS = 'REJECTED_INACTIVE_BUSINESS';
+
+    public const DUPLICATE_REGISTRATION = 'DUPLICATE_REGISTRATION';
 
     public const TIN_MISMATCH = 'REJECTED_TIN_MISMATCH';
 
@@ -145,7 +148,7 @@ class PartnerLicence extends Model
             'status' => $this->status,
             'retrying' => $this->status === self::PENDING && filled($this->last_error),
             'reason_code' => $this->reason_code,
-            'reason' => \App\Services\LicenceVerification\LicenceMessages::reason($this->reason_code, $this->reason_detail),
+            'reason' => LicenceMessages::reason($this->reason_code, $this->reason_detail),
             'layout' => $this->layout,
             'license_number' => $this->license_number,
             'license_tin' => $full ? PartnerBusiness::formatTin($this->license_tin) : self::maskTin($this->license_tin),

@@ -10,6 +10,7 @@ use App\Models\PartnerLicence as L;
 use App\Models\PartnerLicenceAccount;
 use App\Models\User;
 use App\Notifications\PartnerPortalNotification;
+use App\Services\BusinessIdentity;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -142,7 +143,9 @@ class LicenceVerifier
             throw ValidationException::withMessages(['license_number' => LicenceMessages::reason(L::INACTIVE_BUSINESS)]);
         }
         if ($problem = $this->fieldProblem($licence, $business, $layout, $licence->license_number, $tin, $issue, $expiry)) {
-            $field = match ($problem) { L::TIN_MISMATCH => 'license_tin', L::INVALID_LICENSE_NUMBER => 'license_number', default => 'expiry_date' };
+            $field = match ($problem) {
+                L::TIN_MISMATCH => 'license_tin', L::INVALID_LICENSE_NUMBER, L::DUPLICATE_REGISTRATION => 'license_number', default => 'expiry_date'
+            };
             throw ValidationException::withMessages([$field => LicenceMessages::reason($problem)]);
         }
 
@@ -157,6 +160,9 @@ class LicenceVerifier
         $licence->fill(['status' => L::REJECTED, 'reason_code' => L::REJECTED_BY_REVIEWER, 'reason_detail' => $note ?: null, 'checked_at' => now()]);
         $licence->remember(L::REJECTED, L::REJECTED_BY_REVIEWER, 'reviewer:'.$admin->id);
         $licence->save();
+
+        $business->markChanged($admin);
+        $business->save();
 
         $which = $this->which($licence, $business);
         ActivityLog::record('partner', 'licence_rejected_by_reviewer', ['business' => $business->name, 'licence' => $which, 'note' => $note], $business, $admin);
@@ -273,6 +279,22 @@ class LicenceVerifier
             return L::TIN_MISMATCH;
         }
 
+        $candidate = clone $business;
+        $locations = $business->locations->toArray();
+        if ($branch) {
+            foreach ($locations as &$location) {
+                if ($location['id'] === $branch->id) {
+                    $location['business_licence_number'] = $number;
+                }
+            }
+            unset($location);
+        } else {
+            $candidate->business_licence_number = $number;
+        }
+        if (BusinessIdentity::errors($candidate, $locations) !== []) {
+            return L::DUPLICATE_REGISTRATION;
+        }
+
         $today = $this->today();
         if (! $expiry || ($issue && $issue->greaterThan($expiry))) {
             return L::INVALID_DATE;
@@ -303,13 +325,38 @@ class LicenceVerifier
 
     private function pass(L $licence, PartnerBusiness $business, PartnerLicenceAccount $account, string $which, string $by): L
     {
-        DB::transaction(function () use ($licence, $account, $by) {
+        DB::transaction(function () use ($licence, $account, $by, $business) {
+            BusinessIdentity::lock();
+            $candidate = clone $business;
+            if (! $licence->location_id) {
+                $candidate->business_licence_number = $licence->license_number;
+            }
+            $locations = $business->locations->toArray();
+            foreach ($locations as &$location) {
+                if ($licence->location_id && $location['id'] === $licence->location_id) {
+                    $location['business_licence_number'] = $licence->license_number;
+                }
+            }
+            unset($location);
+            BusinessIdentity::validate($candidate, $locations);
+
             $version = (int) $licence->version_number + 1;
             $licence->fill([
                 'status' => L::VERIFIED, 'reason_code' => null, 'reason_detail' => null, 'layout_validation_status' => 'COMPLIANT',
                 'version_number' => $version, 'verified_at' => now(), 'checked_at' => now(),
                 'reminders_version' => $version, 'reminders_sent' => [],
             ]);
+            // The partner never types the licence number or expiry: they are read from the verified
+            // business licence and filled in here, then locked (a re-upload must match them). A branch
+            // keeps its own fields, and a business that already has them is left untouched.
+            if (! $licence->location_id && ! $business->business_licence_number
+                && $licence->license_number && $licence->expiry_date) {
+                $business->forceFill([
+                    'business_licence_number' => $licence->license_number,
+                    'business_licence_expires_on' => $licence->expiry_date,
+                ])->save();
+            }
+
             $licence->remember(L::VERIFIED, null, $by);
             $licence->save();
             if ((int) $account->failed_retry_count !== 0 || ! $account->exists) {
@@ -317,17 +364,6 @@ class LicenceVerifier
                 $account->save();
             }
         });
-
-        // The partner never types the licence number or expiry: they are read from the verified
-        // business licence and filled in here, then locked (a re-upload must match them). A branch
-        // keeps its own fields, and a business that already has them is left untouched.
-        if (! $licence->location_id && ! $business->business_licence_number
-            && $licence->license_number && $licence->expiry_date) {
-            $business->forceFill([
-                'business_licence_number' => $licence->license_number,
-                'business_licence_expires_on' => $licence->expiry_date,
-            ])->save();
-        }
 
         ActivityLog::record('partner', 'licence_verified', [
             'business' => $business->name, 'licence' => $which, 'license_number' => $licence->license_number,

@@ -11,10 +11,13 @@ use App\Models\UserNotification;
 use App\Services\LicenceVerification\LicenceParser;
 use App\Services\LicenceVerification\LicenceReadFailed;
 use App\Services\LicenceVerification\LicenceTextReader;
+use App\Services\LicenceVerification\LicenceVerifier;
+use App\Services\LicenceVerification\TesseractLicenceReader;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -37,14 +40,23 @@ class PartnerLicenceVerificationTest extends TestCase
 
     private int $fileSize = 40;
 
+    public function test_a_licence_number_extracted_from_another_business_is_flagged_as_duplicate(): void
+    {
+        $partner = $this->partnerWithBusiness(['business_licence_number' => null, 'business_licence_expires_on' => null]);
+        $this->partnerWithBusiness(['tin' => '987654321']);
+        $result = $this->upload($partner, self::digital());
+        $this->assertSame(PartnerLicence::DUPLICATE_REGISTRATION, $result->reason_code);
+        $this->assertNotSame(PartnerLicence::VERIFIED, $result->status);
+    }
+
     public function test_an_ocr_directory_failure_is_a_retryable_reader_error(): void
     {
-        \Illuminate\Support\Facades\File::shouldReceive('ensureDirectoryExists')->once()
+        File::shouldReceive('ensureDirectoryExists')->once()
             ->andThrow(new \RuntimeException('Permission denied'));
-        $this->expectException(\App\Services\LicenceVerification\LicenceReadFailed::class);
+        $this->expectException(LicenceReadFailed::class);
         $this->expectExceptionMessage('Could not create the temporary OCR directory.');
 
-        app(\App\Services\LicenceVerification\TesseractLicenceReader::class)->read('/unused', 'application/pdf');
+        app(TesseractLicenceReader::class)->read('/unused', 'application/pdf');
     }
 
     public function test_a_missing_saved_file_does_not_crash_retries_and_can_be_recovered(): void
@@ -57,7 +69,7 @@ class PartnerLicenceVerificationTest extends TestCase
         $licence->status = PartnerLicence::PENDING;
         $licence->save();
 
-        $verifier = app(\App\Services\LicenceVerification\LicenceVerifier::class);
+        $verifier = app(LicenceVerifier::class);
         $result = $verifier->verify($licence->fresh());
         $this->assertSame(PartnerLicence::PENDING, $result->status);
         $this->assertSame(PartnerLicence::FILE_UNAVAILABLE, $result->reason_code);
@@ -191,7 +203,7 @@ class PartnerLicenceVerificationTest extends TestCase
             : UploadedFile::fake()->image('licence.jpg', 600 + $size, 800);
         $this->actingAs($partner)->postJson('/partner/business/documents/business_licence', ['file' => $file])->assertOk();
 
-        return PartnerLicence::where('key', PartnerLicence::keyFor(PartnerBusiness::sole()->id))->sole();
+        return PartnerLicence::where('key', PartnerLicence::keyFor(PartnerBusiness::where('owner_id', $partner->id)->sole()->id))->sole();
     }
 
     private function account(): PartnerLicenceAccount
@@ -411,7 +423,7 @@ class PartnerLicenceVerificationTest extends TestCase
         $this->assertSame(PartnerLicence::TIN_MISMATCH, $this->upload($partner, self::paper('123-456-788', '16/03/2027'))->reason_code);
 
         // Other businesses' licence checks are out of reach.
-        $other = $this->partnerWithBusiness();
+        $other = $this->partnerWithBusiness(['tin' => '987654321', 'business_licence_number' => 'BL09999992026-2601010002']);
         $otherBusiness = PartnerBusiness::where('owner_id', $other->id)->sole();
         $this->actingAs($admin)->post("/super-admin/partner-businesses/{$otherBusiness->id}/licences/{$licence->id}/reject")->assertNotFound();
     }

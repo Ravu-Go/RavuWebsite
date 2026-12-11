@@ -219,7 +219,15 @@ return new class extends Migration
             $t->string('status')->default('draft');
             $t->integer('version')->default(1);
             $t->foreignId('shop_id')->nullable()->unique();
+            $t->string('tin', 9)->nullable();
+            $t->string('business_licence_number', 50)->nullable();
             $t->timestamps();
+        });
+        Schema::create('partner_locations', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('partner_id');
+            $t->string('tin', 9)->nullable();
+            $t->string('business_licence_number', 50)->nullable();
         });
         Schema::create('partner_offers', function (Blueprint $t) {
             $t->id();

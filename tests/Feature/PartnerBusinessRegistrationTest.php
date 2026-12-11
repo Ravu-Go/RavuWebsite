@@ -2,12 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\PartnerBusinessController;
+use App\Http\Middleware\EndRevokedSessions;
 use App\Models\ActivityLog;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerDocument;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -19,11 +23,20 @@ class PartnerBusinessRegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_duplicate_tin_is_rejected_without_changing_the_original_business(): void
+    {
+        $first = $this->partner();
+        $this->actingAs($first)->post('/partner/business', $this->details())->assertSessionHasNoErrors();
+        $second = $this->partner();
+        $this->actingAs($second)->post('/partner/business', $this->details())->assertSessionHasErrors('tin');
+        $this->assertSame(1, PartnerBusiness::count());
+    }
+
     public function test_missing_branch_tables_do_not_make_a_registered_business_look_unregistered(): void
     {
         $partner = $this->partner();
         $this->actingAs($partner)->post('/partner/business', $this->details())->assertSessionHasNoErrors();
-        \Illuminate\Support\Facades\Schema::drop('shop_locations');
+        Schema::drop('shop_locations');
         $this->get('/partner-dashboard')->assertInertia(fn ($page) => $page
             ->where('business_available', true)
             ->where('business.name', 'Juma Garage')
@@ -34,7 +47,7 @@ class PartnerBusinessRegistrationTest extends TestCase
     public function test_a_failed_business_read_is_reported_as_unavailable_instead_of_a_new_registration(): void
     {
         $partner = $this->partner();
-        \Illuminate\Support\Facades\Schema::drop('shops');
+        Schema::drop('shops');
         $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn ($page) => $page
             ->where('business_available', false)
             ->where('documents.0.type', 'business_licence')
@@ -64,12 +77,12 @@ class PartnerBusinessRegistrationTest extends TestCase
 
     public function test_operating_areas_can_use_the_is_active_flag(): void
     {
-        \Illuminate\Support\Facades\Schema::table('operating_areas', fn ($table) => $table->renameColumn('active', 'is_active'));
+        Schema::table('operating_areas', fn ($table) => $table->renameColumn('active', 'is_active'));
         DB::table('operating_areas')->insert([
             ['code' => 'DSM', 'name' => '{"en":"Dar es Salaam"}', 'is_active' => true],
             ['code' => 'OLD', 'name' => '{"en":"Closed"}', 'is_active' => false],
         ]);
-        $this->assertSame([['code' => 'DSM', 'name' => 'Dar es Salaam']], \App\Http\Controllers\PartnerBusinessController::areaOptions()->all());
+        $this->assertSame([['code' => 'DSM', 'name' => 'Dar es Salaam']], PartnerBusinessController::areaOptions()->all());
     }
 
     private function details(array $overrides = []): array
@@ -83,7 +96,7 @@ class PartnerBusinessRegistrationTest extends TestCase
         ];
     }
 
-    private function partner(array $attributes = []): \App\Models\User
+    private function partner(array $attributes = []): User
     {
         return $this->makeUser(['role' => 'merchant', ...$attributes]);
     }
@@ -109,10 +122,10 @@ class PartnerBusinessRegistrationTest extends TestCase
         // The date is anchored to registration, not moved by edits or follow-up uploads.
         $this->travel(8)->days();
         Storage::fake('local');
-        $this->withSession([\App\Http\Middleware\EndRevokedSessions::IDLE_KEY => now()->timestamp])
+        $this->withSession([EndRevokedSessions::IDLE_KEY => now()->timestamp])
             ->post('/partner/business/documents/owner_id', [
-            'file' => UploadedFile::fake()->create('owner-id.pdf', 100, 'application/pdf'),
-        ])->assertSessionHasNoErrors();
+                'file' => UploadedFile::fake()->create('owner-id.pdf', 100, 'application/pdf'),
+            ])->assertSessionHasNoErrors();
         $this->get('/partner-dashboard')->assertInertia(fn ($page) => $page
             ->where('business.supporting_documents_due_at', $due)
             ->where('documents.3.file.name', 'owner-id.pdf'));
@@ -344,7 +357,7 @@ class PartnerBusinessRegistrationTest extends TestCase
         $this->assertSame('owner_id', PartnerDocument::sole()->type);
 
         config(['partner.documents_max_kb' => 999999]);
-        $this->assertLessThanOrEqual((int) floor(UploadedFile::getMaxFilesize() / 1024), \App\Http\Controllers\PartnerBusinessController::uploadLimitKb());
+        $this->assertLessThanOrEqual((int) floor(UploadedFile::getMaxFilesize() / 1024), PartnerBusinessController::uploadLimitKb());
     }
 
     public function test_super_admins_see_each_partners_business_and_open_its_documents(): void
