@@ -3,27 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
-use App\Models\Partner;
-use App\Models\PartnerApplication;
+use App\Models\OfferRequest;
+use App\Models\PartnerBusiness;
+use App\Models\PartnerDocument;
+use App\Models\PartnerLicence;
+use App\Models\PartnerLicenceAccount;
 use App\Models\SiteContent;
-use App\Models\SiteContentRevision;
-use App\Models\SiteMedia;
+use App\Models\User;
 use App\Services\ActivityLogService;
 use App\Services\Membership\MembershipRevenueService;
 use App\Services\MembershipPlanService;
 use App\Services\MobileAppConfigService;
-use App\Services\PartnerInsightsService;
-use App\Services\PartnerPayoutService;
-use App\Services\PartnerPerformanceService;
-use App\Support\ReportPeriod;
+use App\Services\OfferTrackingService;
 use App\Services\SiteContentService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SuperAdminController extends Controller
 {
@@ -43,87 +41,40 @@ class SuperAdminController extends Controller
             'editor' => fn () => $section === 'content'
                 ? ['key' => $editorKey, 'draft' => $this->content->draft($editorKey)]
                 : null,
-            'revisions' => fn () => $this->revisions(),
-            'media' => fn () => SiteMedia::query()->latest('id')->limit(200)->get()->map(fn (SiteMedia $media) => [
-                'id' => $media->id,
-                'url' => $media->url,
-                'name' => $media->original_name,
-                'size' => $media->size,
-                'created_at' => $media->created_at?->toIso8601String(),
-            ]),
             'partnerSummary' => fn () => $this->partnerSummary(),
-            'insights' => fn () => $section === 'insights'
-                ? app(PartnerInsightsService::class)->build((string) $request->query('range', PartnerInsightsService::DEFAULT_RANGE))
-                : null,
             'activity' => fn () => app(ActivityLogService::class)->recent(),
             'revenue' => fn () => $section === 'revenue'
                 ? app(MembershipRevenueService::class)->build((string) $request->query('range', MembershipRevenueService::DEFAULT_RANGE))
                 : null,
             'plans' => fn () => $section === 'plans' ? app(MembershipPlanService::class)->admin() : null,
-            'partnerPerformance' => fn () => $section === 'partner-performance'
-                ? app(PartnerPerformanceService::class)->leaderboard(ReportPeriod::parse($request->query('period')))
-                : null,
-            'payouts' => fn () => $section === 'payouts'
-                ? app(PartnerPayoutService::class)->adminMonth($this->payoutMonth($request->query('period')))
-                : null,
             'mobile' => fn () => $section === 'mobile' ? app(MobileAppConfigService::class)->admin() : null,
             'activityLog' => fn () => $section === 'activity' ? app(ActivityLogService::class)->page($request) : null,
-            'mediaMaxKb' => (int) config('site_content.media_max_kb', 5120),
+            'offers' => fn () => $section === 'offers' ? $this->offerTracking($request) : null,
         ]);
-    }
-
-    /** Payouts are monthly; default to last month, the one most likely waiting for approval. */
-    private function payoutMonth(?string $value): ReportPeriod
-    {
-        $period = $value ? ReportPeriod::parse($value) : null;
-        if ($period && $period->type === 'month') {
-            return $period;
-        }
-        $last = now()->subMonthNoOverflow();
-
-        return ReportPeriod::month($last->year, $last->month);
     }
 
     private function pageSummaries(): array
     {
-        $records = SiteContent::query()
-            ->select(['id', 'key', 'published_at', 'published_by', 'draft_updated_at', 'draft_updated_by'])
-            ->selectRaw('draft is not null as has_draft, published is not null as is_customised')
-            ->with(['publisher:id,name', 'draftEditor:id,name'])
-            ->get()
-            ->keyBy('key');
+        $records = SiteContent::query()->get()->keyBy(fn (SiteContent $record) => $record->page);
+        $names = User::query()
+            ->whereIn('id', $records->flatMap(fn (SiteContent $r) => [$r->published_by, $r->draft_updated_by])->filter()->unique())
+            ->pluck('name', 'id');
 
-        return collect($this->content->pages())->map(function (array $page, string $key) use ($records) {
+        return collect($this->content->pages())->map(function (array $page, string $key) use ($records, $names) {
             $record = $records->get($key);
 
             return [
                 'key' => $key,
                 'label' => $page['label'],
                 'path' => $page['path'],
-                'has_draft' => (bool) $record?->has_draft,
+                'has_draft' => $record?->draft !== null,
                 'published_at' => $record?->published_at?->toIso8601String(),
-                'published_by' => $record?->publisher?->name,
+                'published_by' => $record?->published_by ? $names[$record->published_by] ?? null : null,
                 'draft_updated_at' => $record?->draft_updated_at?->toIso8601String(),
-                'draft_updated_by' => $record?->draftEditor?->name,
-                'is_customised' => (bool) $record?->is_customised,
+                'draft_updated_by' => $record?->draft_updated_by ? $names[$record->draft_updated_by] ?? null : null,
+                'is_customised' => $record?->published !== null,
             ];
         })->values()->all();
-    }
-
-    private function revisions(): array
-    {
-        return SiteContentRevision::query()
-            ->with(['siteContent:id,key', 'publisher:id,name'])
-            ->latest('id')
-            ->limit(40)
-            ->get()
-            ->map(fn (SiteContentRevision $revision) => [
-                'id' => $revision->id,
-                'key' => $revision->siteContent?->key,
-                'published_by' => $revision->publisher?->name ?? 'RAVU',
-                'created_at' => $revision->created_at?->toIso8601String(),
-            ])
-            ->all();
     }
 
     public function saveDraft(Request $request, string $key): RedirectResponse
@@ -153,14 +104,6 @@ class SuperAdminController extends Controller
         return back()->with('success', 'Unpublished changes discarded.');
     }
 
-    public function restoreRevision(Request $request, string $key, SiteContentRevision $revision): RedirectResponse
-    {
-        $this->content->restoreRevision($key, $revision, $request->user());
-        ActivityLog::record('content', 'content_revision_restored', ['page' => $key, 'revision' => $revision->created_at?->toDayDateTimeString()], $revision);
-
-        return back()->with('success', 'Earlier version loaded as a draft. Review it, then publish.');
-    }
-
     public function startPreview(Request $request, string $key): RedirectResponse
     {
         $request->session()->put(SiteContentService::PREVIEW_SESSION_KEY, true);
@@ -175,44 +118,6 @@ class SuperAdminController extends Controller
         return redirect('/super-admin');
     }
 
-    public function uploadMedia(Request $request): RedirectResponse
-    {
-        $maxKb = (int) config('site_content.media_max_kb', 5120);
-        $request->validate([
-            'file' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', "max:{$maxKb}"],
-        ]);
-
-        $file = $request->file('file');
-        $disk = config('site_content.media_disk', 'public');
-        $path = $file->storeAs(
-            config('site_content.media_directory', 'site-media'),
-            Str::uuid().'.'.$file->extension(),
-            ['disk' => $disk, 'visibility' => 'public'],
-        );
-
-        $media = SiteMedia::create([
-            'disk' => $disk,
-            'path' => $path,
-            'url' => $this->publicUrl($disk, $path),
-            'original_name' => Str::limit($file->getClientOriginalName(), 250, ''),
-            'mime_type' => $file->getMimeType() ?? 'application/octet-stream',
-            'size' => $file->getSize(),
-            'uploaded_by' => $request->user()->id,
-        ]);
-        ActivityLog::record('media', 'media_uploaded', ['name' => $media->original_name, 'size' => $media->size], $media);
-
-        return back()->with('success', 'Image uploaded to the media library.');
-    }
-
-    public function deleteMedia(SiteMedia $media): RedirectResponse
-    {
-        Storage::disk($media->disk)->delete($media->path);
-        $media->delete();
-        ActivityLog::record('media', 'media_deleted', ['name' => $media->original_name], $media);
-
-        return back()->with('success', 'Image removed from the media library.');
-    }
-
     /** The filtered activity log as a CSV download. */
     public function exportActivity(Request $request, ActivityLogService $log): StreamedResponse
     {
@@ -224,7 +129,7 @@ class SuperAdminController extends Controller
 
         return response()->streamDownload(function () use ($query, $log) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Time', 'Category', 'Activity', 'Person', 'Email', 'Partner', 'IP address', 'Details']);
+            fputcsv($out, ['Time', 'Category', 'Activity', 'Person', 'Email', 'IP address', 'Details']);
             $query->lazy(500)->each(function (ActivityLog $entry) use ($out, $log) {
                 $row = $log->present($entry);
                 fputcsv($out, [
@@ -233,7 +138,6 @@ class SuperAdminController extends Controller
                     $row['description'],
                     $row['user']['name'] ?? 'System',
                     $row['user']['email'] ?? '',
-                    $row['partner'] ?? '',
                     $entry->ip_address,
                     collect($row['details'])->map(fn ($d) => "{$d['label']}: {$d['value']}")->implode('; '),
                 ]);
@@ -242,60 +146,151 @@ class SuperAdminController extends Controller
         }, 'ravu-activity-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv']);
     }
 
-    private function publicUrl(string $disk, string $path): string
+    /** Offer requests, offers by code and their redemptions, within the chosen period (by redemption date). */
+    private function offerTracking(Request $request): array
     {
-        $url = Storage::disk($disk)->url($path);
-
-        // Local public disk: store a root-relative path so the URL survives domain changes.
-        if ($disk === 'public') {
-            return '/storage/'.ltrim($path, '/');
+        [$from, $to, $period] = $this->offerPeriod($request);
+        $search = trim((string) $request->query('q', '')) ?: null;
+        if (! OfferRequest::available()) {
+            return ['available' => false, 'filters' => ['period' => $period, 'q' => $search]];
         }
 
-        return $url;
+        return app(OfferTrackingService::class)->admin($from, $to, $search) + ['available' => true, 'filters' => ['period' => $period, 'q' => $search]];
     }
 
+    /** @return array{0: ?CarbonImmutable, 1: ?CarbonImmutable, 2: string} */
+    private function offerPeriod(Request $request): array
+    {
+        $period = (string) $request->query('period', 'all');
+        $now = CarbonImmutable::now('Africa/Dar_es_Salaam');
+
+        return match ($period) {
+            'this_month' => [$now->startOfMonth()->utc(), null, $period],
+            'last_month' => [$now->subMonthNoOverflow()->startOfMonth()->utc(), $now->startOfMonth()->utc(), $period],
+            '30_days' => [$now->subDays(30)->utc(), null, $period],
+            default => [null, null, 'all'],
+        };
+    }
+
+    /** One row per redemption with its offer code and amounts in TZS, for reconciliation. */
+    public function exportOffers(Request $request, OfferTrackingService $tracking): StreamedResponse
+    {
+        [$from, $to, $period] = $this->offerPeriod($request);
+        abort_unless(OfferRequest::available(), 404);
+        ActivityLog::record('access', 'offers_exported', ['period' => $period]);
+        $rows = $tracking->redemptionRows($from, $to);
+        $tzs = fn ($minor) => $minor === null ? '' : number_format(((int) $minor) / 100, 2, '.', '');
+
+        return response()->streamDownload(function () use ($rows, $tzs) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Redemption ID', 'Date (UTC)', 'Discount code', 'Discount %', 'Offer', 'Business', 'Member account', 'Status',
+                'Quoted (TZS)', 'Paid (TZS)', 'Saving (TZS)', 'Counts as confirmed saving']);
+            foreach ($rows as $row) {
+                $title = json_decode((string) $row->title, true);
+                fputcsv($out, [$row->id, CarbonImmutable::parse($row->created_at)->toDateTimeString(), $row->discount_code ?? '', $row->discount_percent ?? '',
+                    $title['en'] ?? '', $row->shop_name ?: $row->partner_name, $row->user_id, $row->status,
+                    $tzs($row->quoted_minor), $tzs($row->paid_minor), $tzs($row->saving_minor), $row->status === 'confirmed' ? 'yes' : 'no']);
+            }
+            fclose($out);
+        }, 'ravu-offer-redemptions-'.$period.'-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    /** Partner accounts (app users with the merchant role), newest first. */
     private function partnerSummary(): array
     {
-        $counts = PartnerApplication::query()
-            ->selectRaw('status, count(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
+        $partners = User::query()->withPortalRole(['partner']);
 
-        $recent = PartnerApplication::query()
-            ->with(['partner.category', 'partner.users'])
-            ->whereIn('status', ['submitted', 'under_review', 'action_required'])
-            ->orderByRaw("case status when 'submitted' then 0 when 'under_review' then 1 else 2 end")
-            ->orderByDesc('submitted_at')
-            ->limit(12)
-            ->get()
-            ->map(function (PartnerApplication $application) {
-                $partner = $application->partner;
-                $owner = $partner?->users->firstWhere('pivot.role', 'owner') ?? $partner?->users->first();
-
-                return [
-                    'id' => $application->id,
-                    'status' => $application->status,
-                    'version' => $application->version,
-                    'submitted_at' => $application->submitted_at?->toIso8601String(),
-                    'business' => $partner?->trading_name ?: $partner?->registered_name ?: 'Unnamed business',
-                    'category' => $partner?->category?->name,
-                    'contact' => $owner?->name,
-                    'contact_email' => $owner?->email,
-                ];
-            });
+        // Businesses whose licence needs a person (manual review or on hold) are always listed, first.
+        $attention = PartnerLicence::all()->where('status', PartnerLicence::MANUAL_REVIEW)->pluck('business_id')
+            ->merge(PartnerLicenceAccount::all()->filter->isOnHold()->pluck('business_id'))->unique();
+        $attentionOwners = $attention->isEmpty() ? collect() : PartnerBusiness::whereIn('id', $attention->all())->pluck('owner_id');
+        $columns = ['id', 'name', 'email', 'phone', 'status', 'created_at'];
+        $recent = (clone $partners)->whereIn('id', $attentionOwners->all())->get($columns)
+            ->concat((clone $partners)->whereNotIn('id', $attentionOwners->all())->latest('created_at')->latest('id')->limit(12)->get($columns));
 
         return [
-            'counts' => [
-                'draft' => (int) ($counts['draft'] ?? 0),
-                'submitted' => (int) ($counts['submitted'] ?? 0),
-                'under_review' => (int) ($counts['under_review'] ?? 0),
-                'action_required' => (int) ($counts['action_required'] ?? 0),
-                'approved' => (int) ($counts['approved'] ?? 0),
-                'rejected' => (int) ($counts['rejected'] ?? 0),
-                'suspended' => (int) ($counts['suspended'] ?? 0),
-            ],
-            'active_partners' => Partner::where('status', 'active')->count(),
-            'queue' => $recent,
+            'total' => (clone $partners)->count(),
+            'active' => (clone $partners)->where('status', 'active')->whereNull('closed_at')->count(),
+            'new_this_month' => (clone $partners)->where('created_at', '>=', now()->startOfMonth())->count(),
+            'businesses_pending' => PartnerBusiness::whereIn('owner_id', (clone $partners)->select('id'))->where('status', 'pending')->count(),
+            'licences_to_review' => $attention->count(),
+            'recent' => $this->withBusinesses($recent)->all(),
         ];
+    }
+
+    /**
+     * Each partner with the business they registered (the newest) and its documents, so
+     * staff can open the files the RAVU Admin console has no copy of.
+     */
+    private function withBusinesses(\Illuminate\Support\Collection $users): \Illuminate\Support\Collection
+    {
+        $businesses = PartnerBusiness::with('locations')->whereIn('owner_id', $users->pluck('id'))->orderBy('id')->get()->keyBy('owner_id');
+        $documents = PartnerDocument::forBusinesses($businesses->pluck('id')->all())->get()->groupBy('business_id');
+        $checks = PartnerLicence::forBusinesses($businesses->pluck('id')->all())->get()->groupBy('business_id');
+        $accounts = PartnerLicenceAccount::whereIn('key', $businesses->pluck('id')->map(fn ($id) => PartnerLicenceAccount::KEY_PREFIX.$id)->all())->get()->keyBy('business_id');
+        $types = config('partner.documents');
+
+        return $users->map(function (User $user) use ($businesses, $documents, $checks, $accounts, $types) {
+            $business = $businesses->get($user->id);
+            $all = $business ? $documents->get($business->id, collect()) : collect();
+            $files = $all->whereNull('location_id')->keyBy('type');
+            $branchFiles = $all->whereNotNull('location_id')->keyBy('location_id');
+
+            return [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'status' => $user->getAttributes()['status'] ?? 'active',
+                'created_at' => $user->created_at?->toIso8601String(),
+                'business' => $business ? [
+                    'id' => $business->id,
+                    'name' => $business->name,
+                    'category' => $business->business_category,
+                    'status' => $business->status,
+                    'tin' => PartnerBusiness::formatTin($business->tin),
+                    'licence' => $business->business_licence_number,
+                    'licence_expires_on' => $business->business_licence_expires_on?->format('Y-m-d'),
+                    'supporting_documents_due_at' => $business->supportingDocumentsDueAt()?->toDateString(),
+                    'documents' => collect($types)->map(fn (array $type, string $key) => [
+                        'type' => $key,
+                        'label' => $type['label'],
+                        'required' => (bool) $type['required'],
+                        'uploaded_at' => $files->get($key)?->uploaded_at?->toIso8601String(),
+                        'deletion' => $this->documentDeletion($business, $files->get($key)),
+                        'url' => $files->has($key) ? route('super-admin.partner-businesses.documents.show', [$business->id, $key], false) : null,
+                    ])->values(),
+                    'branches' => $business->locations->count(),
+                    // Branches with their own licence, each with its licence document.
+                    'branch_licences' => $business->locations->where('uses_business_licence', false)->map(fn ($location) => [
+                        'label' => $location->label,
+                        'licence' => $location->business_licence_number,
+                        'licence_expires_on' => $location->business_licence_expires_on?->format('Y-m-d'),
+                        'deletion' => $this->documentDeletion($business, $branchFiles->get($location->id)),
+                        'url' => $branchFiles->has($location->id)
+                            ? route('super-admin.partner-businesses.branches.licence.show', [$business->id, $location->id], false) : null,
+                    ])->values(),
+                    // The automatic licence checks, for staff to follow up holds and manual reviews.
+                    'licence_account' => ($accounts->get($business->id) ?? PartnerLicenceAccount::forBusiness($business->id))->summary(),
+                    'licence_checks' => $checks->get($business->id, collect())->map(fn (PartnerLicence $licence) => [
+                        'id' => $licence->id,
+                        'label' => $licence->location_id
+                            ? 'Licence for '.($business->locations->firstWhere('id', $licence->location_id)?->label ?? 'a branch')
+                            : 'Business licence',
+                        'tin' => PartnerBusiness::formatTin($licence->location_id
+                            ? (($branch = $business->locations->firstWhere('id', $licence->location_id)) && ! $branch->uses_business_tin ? $branch->tin : $business->tin)
+                            : $business->tin),
+                    ] + $licence->summary(full: true))->sortBy('label')->values(),
+                ] : null,
+            ];
+        });
+    }
+
+    private function documentDeletion(PartnerBusiness $business, ?PartnerDocument $document): ?array
+    {
+        return $document ? [
+            'url' => route('super-admin.partner-businesses.documents.destroy', [$business->id, $document->id], false),
+            'version' => (int) $document->version,
+        ] : null;
     }
 }

@@ -38,6 +38,20 @@ return [
             'report' => false,
         ],
 
+        'partner_documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'serve' => false,
+            'visibility' => 'private',
+            'directory_visibility' => 'private',
+            'permissions' => [
+                'file' => ['private' => 0640],
+                'dir' => ['private' => 0750],
+            ],
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

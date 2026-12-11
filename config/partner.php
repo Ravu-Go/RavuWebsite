@@ -1,19 +1,54 @@
 <?php
 
 return [
+    // Links shown on partner sign-up and sent to the mobile app.
     'terms_url' => env('PARTNER_TERMS_URL'),
     'privacy_url' => env('PARTNER_PRIVACY_URL'),
-    'terms_version' => env('PARTNER_TERMS_VERSION', 'v1'),
-    'privacy_version' => env('PARTNER_PRIVACY_VERSION', 'v1'),
+
+    // Sign a partner out after this many minutes with no request. 0 disables it.
+    // Super Admin sessions are not affected.
+    'idle_minutes' => (int) env('PARTNER_IDLE_TIMEOUT', 10),
 
     /*
-    | Partner payouts. Each month RAVU sets aside this percentage of the subscription
-    | income it collected and shares it between partners in proportion to the number
-    | of distinct RAVU members each partner served that month.
+    | Business registration documents partners upload in the portal. They are private:
+    | only the partner and super admins can open them. Use an S3-compatible disk when the
+    | server's filesystem is not kept between deploys.
     */
-    'payout_pool_percent' => (float) env('PARTNER_PAYOUT_POOL_PERCENT', 30),
+    'documents_disk' => env('PARTNER_DOCUMENTS_DISK', is_file(base_path('bootstrap/cache/partner-documents-volume')) ? 'partner_documents' : 'local'),
+    // Largest document a partner can upload, in KB (the RAVU API allows 5 MB). PHP's
+    // upload_max_filesize and post_max_size, and the web server's body limit (nginx
+    // client_max_body_size), must allow at least this much.
+    'documents_max_kb' => (int) env('PARTNER_DOCUMENTS_MAX_KB', 5120),
 
-    // A cashier can void a redemption recorded by mistake within this many hours
-    // (and only while its month's payout has not been approved).
-    'void_window_hours' => (int) env('PARTNER_VOID_WINDOW_HOURS', 24),
+    // The RAVU API requires the licence; the others are asked for by RAVU's partner review.
+    'documents' => [
+        'business_licence' => ['label' => 'Business licence', 'hint' => 'The current licence for the business. We read its number and expiry date from it automatically.', 'required' => true],
+        'tin_certificate' => ['label' => 'TIN certificate', 'hint' => 'The TRA certificate showing your 9-digit TIN.', 'required' => true],
+        'brela_registration' => ['label' => 'BRELA registration', 'hint' => 'Certificate of incorporation or business name registration.', 'required' => false],
+        'owner_id' => ['label' => "Owner's ID", 'hint' => 'NIDA ID or passport of the owner or a director.', 'required' => false],
+    ],
+
+    /*
+    | Automatic business licence check. Each uploaded licence (the business's and each
+    | branch's own) is read with Tesseract OCR on this server, matched against the two
+    | Tanzanian licence layouts, and checked against the business's TIN, status and the
+    | licence dates. Nothing leaves the server.
+    */
+    'licence_verification' => [
+        'enabled' => (bool) env('PARTNER_LICENCE_VERIFICATION', true),
+        'tesseract' => env('TESSERACT_PATH', 'tesseract'),
+        'pdftoppm' => env('PDFTOPPM_PATH', 'pdftoppm'),
+        // Seconds one OCR run may take before the check is left for the next try.
+        'timeout' => (int) env('PARTNER_LICENCE_OCR_TIMEOUT', 60),
+        // Failed checks allowed; one more puts the account on hold for a person to review.
+        'max_failed_attempts' => 5,
+        // Licence dates are Tanzanian dates: "today" and the 08:00 reminder run use this zone.
+        'timezone' => 'Africa/Dar_es_Salaam',
+        'reminder_days' => [30, 14, 7],
+        // A licence runs one year; more than this many days either way is flagged for review.
+        'term_tolerance_days' => 31,
+    ],
+
+    // Suggested when the RAVU app has no partner categories set up yet.
+    'default_categories' => ['Insurance', 'Spare parts', 'Garage and repairs', 'Tyres and batteries', 'Fuel station', 'Lender'],
 ];

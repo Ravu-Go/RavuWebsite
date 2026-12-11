@@ -228,7 +228,7 @@ export async function handleEdgeRequest(request) {
 
     // Form submissions need the backend; answer with a friendly error on the form's page.
     if (method !== "GET" && method !== "HEAD") {
-        const key = pathname === "/register" ? "/register" : "/login";
+        const key = pathname === "/register" || pathname.startsWith("/register/") ? "/register" : "/login";
         return createInertiaOrHtmlResponse(request, {
             component: ROUTE_MAP[key].component,
             url: key,
@@ -238,8 +238,10 @@ export async function handleEdgeRequest(request) {
         });
     }
 
+    // The notice travels in the URL: when the Laravel origin answered this request with an
+    // error, the next request for /login may well reach it again, and it knows nothing of this one.
     if (isAccountPath(pathname)) {
-        const headers = new Headers({ Location: "/login" });
+        const headers = new Headers({ Location: "/login?notice=unavailable" });
         for (const c of cookies) headers.append("Set-Cookie", c);
         return new Response(null, { status: 302, headers });
     }

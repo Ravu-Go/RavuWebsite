@@ -120,7 +120,7 @@ export default function Navigation({
                                 prefetch="click"
                                 className={`relative py-1 text-sm font-semibold transition-colors ${
                                     active
-                                        ? "text-slate-950 font-bold"
+                                        ? "text-[#111D38] font-bold"
                                         : overMedia
                                           ? "text-white/80 hover:text-white"
                                           : "text-slate-600 hover:text-slate-950"
@@ -129,7 +129,7 @@ export default function Navigation({
                                 {link.label}
                                 {active && (
                                     <span
-                                        className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#00289a]"
+                                        className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#111D38]"
                                         aria-hidden="true"
                                     />
                                 )}
@@ -155,7 +155,7 @@ export default function Navigation({
                     <Link
                         href={navigation.primaryCta.href}
                         prefetch="click"
-                        className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-slate-800 active:scale-[0.98] transition-all"
+                        className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#111D38] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1c2d57] active:scale-[0.98] transition-all"
                     >
                         <span>{navigation.primaryCta.label}</span>
                         <ArrowRight size={13} />
@@ -183,7 +183,7 @@ export default function Navigation({
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.15 }}
                         onClick={() => setIsOpen(false)}
-                        className="fixed inset-0 top-16 lg:top-18 z-40 bg-slate-950/20 backdrop-blur-[2px]"
+                        className="fixed inset-0 top-16 lg:top-18 z-40 bg-slate-950/30"
                         aria-hidden="true"
                     />
                 )}
@@ -208,7 +208,7 @@ export default function Navigation({
                             duration: reduceMotion ? 0 : 0.16,
                             ease: [0.16, 1, 0.3, 1],
                         }}
-                        className="absolute top-full left-0 right-0 z-50 w-full border-b border-slate-200 bg-white shadow-2xl will-change-transform"
+                        className="absolute top-full left-0 right-0 z-50 w-full border-b border-slate-200 bg-white shadow-[0_12px_24px_rgba(15,23,42,0.08)] will-change-transform"
                     >
                         <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto px-5 pb-8 pt-6 sm:px-8">
                             <div className="mx-auto max-w-7xl">
@@ -240,14 +240,14 @@ export default function Navigation({
                                                                 }
                                                                 className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
                                                                     active
-                                                                        ? "bg-slate-100 text-slate-950 font-bold"
+                                                                        ? "bg-slate-100 text-[#111D38] font-bold"
                                                                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
                                                                 }`}
                                                             >
                                                                 {item.label}
                                                                 {active ? (
                                                                     <span
-                                                                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#00289a]"
+                                                                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#111D38]"
                                                                         aria-hidden="true"
                                                                     />
                                                                 ) : (
@@ -270,7 +270,7 @@ export default function Navigation({
                                     <Link
                                         href={navigation.primaryCta.href}
                                         onClick={() => setIsOpen(false)}
-                                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 text-sm font-bold text-white shadow-xs hover:bg-slate-800"
+                                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#111D38] px-4 text-sm font-bold text-white shadow-xs hover:bg-[#1c2d57]"
                                     >
                                         <span>{navigation.primaryCta.label}</span>
                                         <ArrowRight size={15} />

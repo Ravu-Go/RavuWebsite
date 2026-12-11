@@ -16,7 +16,7 @@ class MobileAppTest extends TestCase
 
     private function admin(): User
     {
-        return User::factory()->create(['role' => 'super_admin', 'email_verified_at' => now()]);
+        return $this->makeUser(['role' => 'super_admin', 'email_verified_at' => now()]);
     }
 
     private function versions(User $admin, array $versions): \Illuminate\Testing\TestResponse
@@ -76,7 +76,7 @@ class MobileAppTest extends TestCase
 
         $this->actingAs($admin)->put('/super-admin/mobile/maintenance', ['enabled' => false, 'message' => 'Back at 6pm.', 'until' => now()->subHour()->toIso8601String()])
             ->assertSessionHasNoErrors();
-        $this->assertSame(['mobile_maintenance_enabled', 'mobile_maintenance_disabled'], ActivityLog::where('category', 'mobile')->orderBy('id')->pluck('action')->all());
+        $this->assertSame(['mobile_maintenance_enabled', 'mobile_maintenance_disabled'], ActivityLog::category('mobile')->orderBy('id')->pluck('action')->all());
     }
 
     public function test_only_live_targeted_announcements_reach_the_app_most_urgent_first(): void
@@ -111,7 +111,7 @@ class MobileAppTest extends TestCase
         $feature = MobileFeature::sole();
         $this->actingAs($admin)->put("/super-admin/mobile/features/{$feature->id}", [...$feature->only(['key', 'name', 'platforms', 'min_app_version']), 'enabled' => false])
             ->assertSessionHasNoErrors();
-        $this->assertSame('mobile_feature_disabled', ActivityLog::where('category', 'mobile')->latest('id')->value('action'));
+        $this->assertSame('mobile_feature_disabled', ActivityLog::category('mobile')->latest('id')->value('action'));
     }
 
     public function test_unchanged_config_returns_not_modified(): void
@@ -123,12 +123,12 @@ class MobileAppTest extends TestCase
 
     public function test_only_super_admins_can_change_the_app_and_the_section_loads_lazily(): void
     {
-        $partner = User::factory()->create(['role' => 'partner', 'email_verified_at' => now()]);
+        $partner = $this->makeUser(['role' => 'partner', 'email_verified_at' => now()]);
         $this->actingAs($partner)->put('/super-admin/mobile/maintenance', ['enabled' => true, 'message' => 'x'])->assertForbidden();
 
         $admin = $this->admin();
-        $this->actingAs($admin)->get('/super-admin')->assertInertia(fn (Assert $page) => $page->where('mobile', null));
-        $this->actingAs($admin)->get('/super-admin?section=mobile')
+        $this->actingAs($admin)->get('/super-admin')->assertOk()->assertInertia(fn (Assert $page) => $page->where('mobile', null));
+        $this->actingAs($admin)->get('/super-admin?section=mobile')->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('mobile.settings.maintenance.enabled', false)
                 ->where('mobile.endpoint', url('/api/mobile/config')));

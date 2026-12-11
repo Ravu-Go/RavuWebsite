@@ -1,0 +1,528 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ActivityLog;
+use App\Models\PartnerBusiness;
+use App\Models\PartnerBusinessLocation;
+use App\Models\PartnerDocument;
+use App\Models\PartnerLicence;
+use App\Models\User;
+use App\Services\BusinessIdentity;
+use App\Services\LicenceVerification\LicenceVerifier;
+use App\Services\RavuApp\AppDatabase;
+use App\Support\AppSchema;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * Partner business registration in the partner portal.
+ *
+ * Business details and branches are the RAVU app's shop and shop_locations rows, checked with
+ * the same rules as the RAVU API's merchant endpoints. Documents are private files on the
+ * website (see config partner.documents), one per type.
+ */
+class PartnerBusinessController extends Controller
+{
+    /** The RAVU API's file types for private uploads: images or PDF. */
+    private const FILE_TYPES = 'mimetypes:image/jpeg,image/png,image/webp,application/pdf';
+
+    private const EXTENSIONS = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
+
+    /** Create the partner's business, or update it. */
+    public function save(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $business = PartnerBusiness::ownedBy($user);
+        $this->ensureEditable($business);
+
+        $request->merge([
+            'tin' => preg_replace('/[\s-]/', '', (string) $request->input('tin')),
+            'phone' => AppDatabase::phone((string) $request->input('phone')) ?? $request->input('phone'),
+        ]);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:160'],
+            'business_category' => ['required', 'string', 'max:60'],
+            'description' => ['nullable', 'string', 'max:4000'],
+            'phone' => ['required', 'regex:/^\+255[67][0-9]{8}$/'],
+            'address' => ['required', 'string', 'max:255'],
+            'area_code' => $this->areaRules(),
+            'tin' => ['required', 'regex:/^[0-9]{9}$/'],
+            // The licence number and expiry are read from the uploaded business licence, not typed.
+            // They stay accepted as an optional pair (both or neither) for older clients and tests.
+            'business_licence_number' => ['nullable', 'required_with:business_licence_expires_on', 'string', 'max:50'],
+            'business_licence_expires_on' => ['nullable', 'required_with:business_licence_number', 'date_format:Y-m-d', 'after:today'],
+            'consent_confirmed' => ['accepted'],
+        ], [
+            'phone.regex' => 'Enter a Tanzanian mobile number, e.g. 0712 345 678.',
+            'tin.regex' => 'A TIN has 9 digits, e.g. 123-456-789.',
+            'business_licence_expires_on.after' => 'This licence has expired. Renew it, then enter the new expiry date.',
+            'consent_confirmed.accepted' => 'Confirm the details are correct and that RAVU may review them.',
+        ]);
+        $data['consent_confirmed'] = true;
+        // The partner doesn't type the licence number/expiry; an empty value means "not set", so
+        // store null (keeping the both-null pair) rather than an empty string. An absent value is
+        // left untouched, so a licence already read and locked in is not wiped on an edit.
+        foreach (['business_licence_number', 'business_licence_expires_on'] as $field) {
+            if (array_key_exists($field, $data) && $data[$field] === '') {
+                $data[$field] = null;
+            }
+        }
+
+        $created = ! $business;
+        $changed = false;
+        DB::transaction(function () use (&$business, &$changed, $user, $data) {
+            BusinessIdentity::lock();
+            $business = $business ? PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail() : new PartnerBusiness;
+            $this->ensureEditable($business);
+            $business->fill($data);
+            BusinessIdentity::validate($business, []);
+            if (! $business->exists) {
+                $business->forceFill(['owner_id' => $user->id, 'status' => 'pending', 'created_by' => $user->id]);
+            }
+            if ($business->exists && ! $business->isDirty()) {
+                return;
+            }
+            $business->markChanged($user);
+            $business->save();
+            $changed = true;
+
+            // Like the RAVU API: a new business operates from its registered address until branches are added.
+            if (! $business->locations()->exists()) {
+                $business->locations()->create([
+                    'label' => 'Main location', 'address' => $business->address, 'area_code' => $business->area_code,
+                    'phone' => $business->phone, 'is_primary' => true,
+                ]);
+            }
+        });
+
+        if (! $changed) {
+            return back()->with('success', 'No changes to save.');
+        }
+        ActivityLog::record('partner', 'business_profile_saved', ['business' => $business->name, 'created' => $created], $user);
+
+        return back()->with('success', $created
+            ? 'Business registered. Next, upload your documents.'
+            : 'Business details saved. RAVU will review the changes.');
+    }
+
+    /** Replace the business's branches (at least one, exactly one primary). */
+    public function saveLocations(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $business = $this->business($user);
+
+        $locations = collect((array) $request->input('locations'))->map(fn ($location) => is_array($location) ? array_merge($location, [
+            'phone' => filled($location['phone'] ?? null) ? (AppDatabase::phone((string) $location['phone']) ?? $location['phone']) : null,
+            'tin' => filled($location['tin'] ?? null) ? preg_replace('/[\s-]/', '', (string) $location['tin']) : null,
+        ]) : $location)->values()->all();
+        $request->merge(['locations' => $locations]);
+
+        $data = $request->validate([
+            'locations' => ['required', 'array', 'min:1', 'max:50'],
+            // A saved branch keeps its id, so whatever belongs to it (its licence document) stays with it.
+            'locations.*.id' => ['nullable', 'integer', 'distinct', Rule::in($business->locations->pluck('id')->all())],
+            'locations.*.label' => ['required', 'string', 'max:120'],
+            'locations.*.address' => ['required', 'string', 'max:255'],
+            'locations.*.area_code' => $this->areaRules(),
+            'locations.*.phone' => ['nullable', 'regex:/^\+255[67][0-9]{8}$/'],
+            'locations.*.is_primary' => ['boolean'],
+            'locations.*.uses_business_tin' => ['boolean'],
+            'locations.*.tin' => ['nullable', 'required_if:locations.*.uses_business_tin,false', 'regex:/^[0-9]{9}$/'],
+            'locations.*.uses_business_licence' => ['boolean'],
+            'locations.*.business_licence_number' => ['nullable', 'required_if:locations.*.uses_business_licence,false', 'string', 'max:50'],
+            'locations.*.business_licence_expires_on' => ['nullable', 'required_if:locations.*.uses_business_licence,false', 'date_format:Y-m-d', 'after:today'],
+        ], [
+            'locations.*.phone.regex' => 'Enter a Tanzanian mobile number, e.g. 0712 345 678.',
+            'locations.*.tin.regex' => 'A TIN has 9 digits.',
+            'locations.*.tin.required_if' => 'Enter this branch’s TIN, or tick “Same TIN as the business”.',
+            'locations.*.business_licence_number.required_if' => 'Enter this branch’s licence number, or tick “Same licence as the business”.',
+            'locations.*.business_licence_expires_on.required_if' => 'Enter this branch’s licence expiry date.',
+            'locations.*.business_licence_expires_on.after' => 'This licence has expired.',
+        ]);
+
+        $rows = collect($data['locations'])->map(function (array $location) {
+            $sharesTin = (bool) ($location['uses_business_tin'] ?? true);
+            $sharesLicence = (bool) ($location['uses_business_licence'] ?? true);
+
+            return [
+                'id' => isset($location['id']) ? (int) $location['id'] : null,
+                'label' => trim($location['label']), 'address' => trim($location['address']), 'area_code' => $location['area_code'],
+                'phone' => $location['phone'] ?? null, 'is_primary' => (bool) ($location['is_primary'] ?? false),
+                // Shared details are never stored twice: a sharing branch keeps its own fields empty.
+                'uses_business_tin' => $sharesTin, 'tin' => $sharesTin ? null : $location['tin'],
+                'uses_business_licence' => $sharesLicence,
+                'business_licence_number' => $sharesLicence ? null : $location['business_licence_number'],
+                'business_licence_expires_on' => $sharesLicence ? null : $location['business_licence_expires_on'],
+            ];
+        });
+        if ($rows->where('is_primary', true)->count() > 1) {
+            throw ValidationException::withMessages(['locations' => 'Mark only one branch as the main location.']);
+        }
+        if ($rows->where('is_primary', true)->isEmpty()) {
+            $rows->transform(fn ($row, $i) => $i === 0 ? ['is_primary' => true] + $row : $row);
+        }
+
+        $keptIds = $rows->pluck('id')->filter()->all();
+        $removed = $business->locations->pluck('id')->diff($keptIds)->values();
+        // A branch that now shares the business licence, or is removed, no longer has a licence document.
+        $staleDocuments = PartnerDocument::whereIn('key', $removed
+            ->merge($rows->filter(fn ($row) => $row['id'] && $row['uses_business_licence'])->pluck('id'))
+            ->map(fn ($id) => PartnerDocument::keyForBranch($business->id, (int) $id))->all())->get();
+
+        DB::transaction(function () use ($business, $rows, $removed, $staleDocuments, $user) {
+            BusinessIdentity::lock();
+            $business = PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail();
+            $this->ensureEditable($business);
+            BusinessIdentity::validate($business, $rows->all());
+            // Clear the main flag first and save the main branch last, so the API's
+            // "one primary per business" index never sees two at once.
+            $business->locations()->update(['is_primary' => false]);
+            if ($removed->isNotEmpty()) {
+                $business->locations()->whereIn('id', $removed->all())->delete();
+            }
+            $existing = $business->locations()->get()->keyBy('id');
+            foreach ($rows->sortBy('is_primary') as $row) {
+                $attributes = collect($row)->except('id')->all();
+                $row['id'] ? $existing->get($row['id'])->fill($attributes)->save() : $business->locations()->create($attributes);
+            }
+            $staleDocuments->each->delete();
+            // Their licence checks go with them (no reminders for a licence that is gone).
+            PartnerLicence::whereIn('key', $staleDocuments->map(fn (PartnerDocument $document) => PartnerLicence::keyFor($business->id, $document->location_id))->all())->delete();
+            $business->markChanged($user);
+            $business->save();
+        });
+        $disk = Storage::disk(config('partner.documents_disk'));
+        $staleDocuments->each(fn (PartnerDocument $document) => $document->path && $disk->delete($document->path));
+        ActivityLog::record('partner', 'primary_location_saved', ['business' => $business->name, 'branches' => $rows->count()], $user);
+
+        return back()->with('success', $rows->count() === 1 ? 'Branch saved.' : "{$rows->count()} branches saved.");
+    }
+
+    /** Upload (or replace) one registration document. */
+    public function upload(Request $request, string $type, LicenceVerifier $verifier): RedirectResponse|JsonResponse
+    {
+        $types = config('partner.documents');
+        abort_unless(isset($types[$type]), 404);
+        /** @var User $user */
+        $user = $request->user();
+        $business = $this->business($user);
+        $this->validateFile($request);
+
+        $label = $types[$type]['label'];
+        $document = $this->storeDocument($request, $business, PartnerDocument::keyFor($business->id, $type), ['type' => $type], $type);
+        ActivityLog::record('partner', 'document_uploaded', ['business' => $business->name, 'type' => $type, 'filename' => $label], $user);
+        $licence = $type === 'business_licence' ? $verifier->queue($document) : null;
+
+        // The portal uploads with a plain request so it can show its own message for any
+        // server error (a web server's 413, for one); a form post still gets a redirect.
+        if ($request->wantsJson()) {
+            return response()->json(['message' => "{$label} uploaded.", 'file' => $document->summary(), 'licence_check' => $licence?->summary()]);
+        }
+
+        return back()->with('success', "{$label} uploaded.");
+    }
+
+    /** Upload (or replace) the business licence of a branch that has its own licence. */
+    public function uploadBranchLicence(Request $request, int $location, LicenceVerifier $verifier): RedirectResponse|JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $business = $this->business($user);
+        $branch = $business->locations->firstWhere('id', $location);
+        abort_unless($branch, 404);
+        if ($branch->uses_business_licence) {
+            throw ValidationException::withMessages(['file' => 'This branch uses the business licence. Choose “Own licence” for it and save, then attach its licence.']);
+        }
+        $this->validateFile($request);
+
+        $document = $this->storeDocument($request, $business, PartnerDocument::keyForBranch($business->id, $branch->id),
+            ['type' => PartnerDocument::BRANCH_LICENCE, 'location_id' => $branch->id], "branch-{$branch->id}-licence");
+        ActivityLog::record('partner', 'document_uploaded', ['business' => $business->name, 'type' => PartnerDocument::BRANCH_LICENCE, 'filename' => "Licence for {$branch->label}"], $user);
+        $licence = $verifier->queue($document);
+
+        $message = "Licence for {$branch->label} uploaded.";
+        if ($request->wantsJson()) {
+            return response()->json(['message' => $message, 'file' => $document->summary(), 'licence_check' => $licence->summary()]);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    /** The partner opens the licence of one of their own branches. */
+    public function showBranchLicence(Request $request, int $location): StreamedResponse
+    {
+        $business = PartnerBusiness::ownedBy($request->user());
+        abort_unless($business, 404);
+        $branch = $business->locations->firstWhere('id', $location);
+        abort_unless($branch, 404);
+
+        return $this->streamBranchLicence($business, $branch);
+    }
+
+    /** A super admin opens a branch's licence; every access is logged. */
+    public function showBranchLicenceForAdmin(Request $request, PartnerBusiness $business, int $location): StreamedResponse
+    {
+        $branch = $business->locations->firstWhere('id', $location);
+        abort_unless($branch, 404);
+        $response = $this->streamBranchLicence($business, $branch);
+        ActivityLog::record('access', 'partner_document_opened', ['business' => $business->name, 'type' => PartnerDocument::BRANCH_LICENCE, 'branch' => $branch->label], $business);
+
+        return $response;
+    }
+
+    private function streamBranchLicence(PartnerBusiness $business, PartnerBusinessLocation $branch): StreamedResponse
+    {
+        $document = PartnerDocument::where('key', PartnerDocument::keyForBranch($business->id, $branch->id))->first();
+
+        return $this->streamDocument($document, "Business licence - {$branch->label}", $business->name);
+    }
+
+    private function validateFile(Request $request): void
+    {
+        $limitKb = self::uploadLimitKb();
+        $request->validate(['file' => ['required', 'file', self::FILE_TYPES, "max:{$limitKb}"]], [
+            'file.required' => 'Choose a PDF or a photo to upload.',
+            'file.uploaded' => 'This file exceeds the maximum size of '.self::formatKb($limitKb).'. Choose a smaller file.',
+            'file.mimetypes' => 'Upload a PDF or a photo (JPG, PNG or WebP).',
+            'file.max' => 'This file exceeds the maximum size of '.self::formatKb($limitKb).'. Choose a smaller file.',
+        ]);
+    }
+
+    /**
+     * Store the uploaded file privately and record it under $key, replacing any earlier file.
+     * A new document is new information for RAVU, so the business goes back for review.
+     */
+    private function storeDocument(Request $request, PartnerBusiness $business, string $key, array $attributes, string $fileStem): PartnerDocument
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $file = $request->file('file');
+        $mime = $file->getMimeType();
+        $disk = Storage::disk(config('partner.documents_disk'));
+        $path = $disk->putFileAs("partner-documents/{$business->id}", $file, $fileStem.'-'.Str::lower((string) Str::ulid()).'.'.(self::EXTENSIONS[$mime] ?? 'pdf'), 'private');
+        if (! $path) {
+            throw ValidationException::withMessages(['file' => 'The file could not be saved. Please try again.']);
+        }
+
+        $previous = null;
+        try {
+            $document = DB::transaction(function () use ($key, $business, $attributes, $file, $path, $mime, $user, &$previous) {
+                $business = PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail();
+                $this->ensureEditable($business);
+                $document = PartnerDocument::firstOrNew(['key' => $key]);
+                $previous = $document->path;
+                $document->fill([
+                    'business_id' => $business->id, ...$attributes, 'path' => $path, 'mime' => $mime,
+                    'original_name' => Str::limit($file->getClientOriginalName(), 150, ''),
+                    'size' => $file->getSize(), 'sha256' => hash_file('sha256', $file->getRealPath()),
+                    'uploaded_by' => $user->id, 'uploaded_at' => now(),
+                ])->save();
+                $business->markChanged($user);
+                $business->save();
+
+                return $document;
+            });
+        } catch (\Throwable $e) {
+            $disk->delete($path);
+            throw $e;
+        }
+        if ($previous && $previous !== $path) {
+            $disk->delete($previous);
+        }
+
+        return $document;
+    }
+
+    /**
+     * The largest document this server accepts, in KB: the configured limit, capped by PHP's
+     * upload_max_filesize and post_max_size (less room for the rest of the form).
+     */
+    public static function uploadLimitKb(): int
+    {
+        $configured = max(1, (int) config('partner.documents_max_kb', 5120));
+        $php = UploadedFile::getMaxFilesize();
+        $phpKb = is_finite($php) && $php > 0 ? (int) floor($php / 1024) - 16 : PHP_INT_MAX;
+
+        return max(1, min($configured, $phpKb));
+    }
+
+    private static function formatKb(int $kb): string
+    {
+        return $kb >= 1024 ? rtrim(rtrim(number_format($kb / 1024, 1), '0'), '.').' MB' : "{$kb} KB";
+    }
+
+    /** The partner opens one of their own documents. */
+    public function show(Request $request, string $type): StreamedResponse
+    {
+        $business = PartnerBusiness::ownedBy($request->user());
+        abort_unless($business, 404);
+
+        return $this->stream($business, $type);
+    }
+
+    /** A super admin opens a partner's document; every access is logged. */
+    public function showForAdmin(Request $request, PartnerBusiness $business, string $type): StreamedResponse
+    {
+        $response = $this->stream($business, $type);
+        ActivityLog::record('access', 'partner_document_opened', ['business' => $business->name, 'type' => $type], $business);
+
+        return $response;
+    }
+
+    public function destroyForAdmin(Request $request, PartnerBusiness $business, int $document): RedirectResponse
+    {
+        $data = $request->validate([
+            'version' => ['required', 'integer', 'min:1'],
+            'current_password' => ['required', 'current_password'],
+            'confirmed' => ['accepted'],
+        ]);
+        $find = fn () => PartnerDocument::where('key', 'like', PartnerDocument::KEY_PREFIX.$business->id.'.%')->whereKey($document);
+        $entry = $find()->firstOrFail();
+        abort_unless((int) $entry->version === (int) $data['version'], 409, 'The upload changed. Refresh and select it again.');
+        $details = ['document_id' => $document, 'document_version' => (int) $entry->version, 'type' => $entry->type, 'branch_id' => $entry->location_id];
+
+        // Record the intent before touching storage so an interrupted deletion is still traceable.
+        $intent = ActivityLog::record('partner', 'partner_document_deletion_requested', $details, $business);
+        DB::transaction(function () use ($request, $business, $find, $data, $details, $intent) {
+            BusinessIdentity::lock();
+            $business = PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail();
+            $entry = $find()->lockForUpdate()->firstOrFail();
+            abort_unless((int) $entry->version === (int) $data['version'], 409, 'The upload changed. Refresh and select it again.');
+            $path = (string) $entry->path;
+            abort_unless(preg_match('~^partner-documents/'.$business->id.'/[a-z0-9_-]+\.(?:pdf|png|jpe?g|webp)$~D', $path), 409, 'This upload has an unexpected storage path.');
+
+            $disk = Storage::disk(config('partner.documents_disk'));
+            if (! $disk->delete($path)) {
+                throw ValidationException::withMessages(['confirmed' => 'The file could not be deleted. Try again.']);
+            }
+            $entry->delete();
+            if (in_array($entry->type, ['business_licence', PartnerDocument::BRANCH_LICENCE], true)) {
+                PartnerLicence::where('key', PartnerLicence::keyFor($business->id, $entry->location_id))->delete();
+            }
+            $business->markChanged($request->user());
+            $business->save();
+            ActivityLog::record('partner', 'partner_document_deleted', $details + ['request_audit_id' => $intent->id], $business);
+        });
+
+        return back()->with('success', 'Partner document deleted.');
+    }
+
+    private function stream(PartnerBusiness $business, string $type): StreamedResponse
+    {
+        $label = config("partner.documents.{$type}.label");
+        abort_unless($label, 404);
+        $document = PartnerDocument::where('key', PartnerDocument::keyFor($business->id, $type))->first();
+
+        return $this->streamDocument($document, $label, $business->name);
+    }
+
+    private function streamDocument(?PartnerDocument $document, string $label, string $businessName): StreamedResponse
+    {
+        $disk = Storage::disk(config('partner.documents_disk'));
+        abort_unless($document && $document->path && $disk->exists($document->path), 404);
+
+        return $disk->response($document->path, $document->downloadName($label, $businessName), [
+            'Content-Type' => $document->mime,
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; img-src 'self'; object-src 'self'; sandbox",
+            'Cache-Control' => 'private, no-store',
+        ], 'inline');
+    }
+
+    private function business(User $user): PartnerBusiness
+    {
+        $business = PartnerBusiness::ownedBy($user);
+        if (! $business) {
+            throw ValidationException::withMessages(['business' => 'Register your business details first.']);
+        }
+        $this->ensureEditable($business);
+
+        return $business;
+    }
+
+    private function ensureEditable(?PartnerBusiness $business): void
+    {
+        if ($business?->isLocked()) {
+            throw ValidationException::withMessages(['business' => 'This business is '.$business->status.'. Contact RAVU to make changes.']);
+        }
+    }
+
+    /** Active RAVU operating areas when the app has any; otherwise the area as typed. */
+    private function areaRules(): array
+    {
+        $codes = self::areaOptions()->pluck('code')->all();
+
+        return $codes ? ['required', 'string', Rule::in($codes)] : ['required', 'string', 'max:50'];
+    }
+
+    /** @return Collection<int, array{code: string, name: string}> */
+    public static function areaOptions(): Collection
+    {
+        // The RAVU app owns operating_areas (in the `public` schema; AppSchema resolves it across
+        // the search_path). If its database is behind this release and the table is not there yet,
+        // offer no areas rather than failing the whole page.
+        if (! AppSchema::hasTable('operating_areas')) {
+            return collect();
+        }
+
+        $query = DB::table('operating_areas');
+        // Accept either availability flag when reading the shared app's operating areas.
+        if (AppSchema::hasColumn('operating_areas', 'active')) {
+            $query->where('active', true);
+        } elseif (AppSchema::hasColumn('operating_areas', 'is_active')) {
+            $query->where('is_active', true);
+        }
+
+        return $query->orderBy('code')->get(['code', 'name'])
+            ->map(function ($area) {
+                $name = json_decode((string) $area->name, true);
+
+                return ['code' => $area->code, 'name' => is_array($name) ? ($name['en'] ?? reset($name) ?: $area->code) : ($area->name ?: $area->code)];
+            });
+    }
+
+    /** @return list<string> */
+    public static function categoryOptions(): array
+    {
+        // Read the API's public catalogue, not empty website tables shadowing the same names.
+        $names = collect();
+
+        foreach (['partner_categories' => 'name', 'partners' => 'category'] as $table => $column) {
+            $table = AppSchema::publicTable($table);
+            try {
+                if (AppSchema::hasColumn($table, $column)) {
+                    $names = $names->merge(DB::table($table)->whereNotNull($column)->distinct()->pluck($column));
+                }
+            } catch (\Throwable $exception) {
+                // One optional source must not hide categories from the other source.
+                report($exception);
+            }
+        }
+
+        $names = $names
+            ->map(function ($name) {
+                $translated = is_array($name) ? $name : json_decode((string) $name, true);
+
+                return trim((string) (is_array($translated) ? ($translated['en'] ?? reset($translated) ?: '') : $name));
+            })
+            ->filter()
+            ->unique(fn ($name) => mb_strtolower($name))
+            ->sortBy(fn ($name) => mb_strtolower($name))
+            ->values()
+            ->all();
+
+        return $names ?: config('partner.default_categories', []);
+    }
+}

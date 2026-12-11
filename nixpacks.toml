@@ -1,0 +1,5 @@
+[phases.setup]
+aptPkgs = ["...", "tesseract-ocr", "tesseract-ocr-osd", "poppler-utils"]
+
+[start]
+cmd = "bash scripts/start-website.sh"

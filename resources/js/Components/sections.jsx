@@ -8,79 +8,103 @@ import { iconFor } from "../content/icons";
    RAVU SHARED PAGE SECTIONS (Aligned with Home.jsx design language)
    ========================================================================== */
 
+/** A store link is live once it is a real URL, not a "#app-store" placeholder. */
+function isLive(url) {
+    return Boolean(url) && !url.startsWith("#");
+}
+
+function AppleLogo() {
+    return (
+        <svg viewBox="0 0 384 512" className="h-[22px] w-[22px] shrink-0 fill-current" aria-hidden="true">
+            <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 62.3 26 139.7c15.6 44.5 44 95.3 84.7 95.7 32 .3 42.4-21.7 82.2-21.7 39.4 0 50.8 21.7 84 21.7 41.5-.4 68.9-46.7 84.2-91.2 17.6-51.1 24.8-100.8 25.1-103.3-1.2-.6-70.3-26.9-71.5-45.7zm-61.9-158.4c17.5-21.6 29.5-51.5 26.2-81.9-25.3 1.1-56.5 17.2-74.6 38.6-16 18.8-30.2 49-26.4 78.4 28.3 2.2 57.3-13.5 74.8-35.1z" />
+        </svg>
+    );
+}
+
+/** Google Play mark: four wedges meeting at one point, in the store's colours. */
+function GooglePlayLogo() {
+    return (
+        <svg viewBox="0 0 28 30" className="h-[22px] w-[21px] shrink-0" aria-hidden="true">
+            <path fill="#00A0FF" d="M2.4 1.1 16 15 2.4 28.9c-.5-.3-.8-.9-.8-1.6V2.7c0-.7.3-1.3.8-1.6Z" />
+            <path fill="#00D27A" d="M2.4 1.1c.5-.3 1.2-.3 1.8 0L20.6 10.4 16 15Z" />
+            <path fill="#FF3A44" d="M2.4 28.9 16 15l4.6 4.6L4.2 28.9c-.6.3-1.3.3-1.8 0Z" />
+            <path fill="#FFC400" d="m20.6 10.4 4.9 2.8c1.4.8 1.4 2.8 0 3.6l-4.9 2.8L16 15Z" />
+        </svg>
+    );
+}
+
 /**
- * Reusable official store buttons for App Store & Google Play (matching Home.jsx)
+ * Store badge in the stores' own badge layout (black, thin grey border, mark
+ * on the left, two lines of text). A link once the app is published; until
+ * then a plain badge that says "Coming soon".
+ */
+function StoreBadge({ url, logo, smallLine, comingSoonLine, storeName }) {
+    const live = isLive(url);
+    const body = (
+        <>
+            {logo}
+            <span className="flex flex-col text-left leading-none">
+                <span className="text-[11px] font-medium tracking-[0.01em] text-white/85">
+                    {live ? smallLine : comingSoonLine}
+                </span>
+                <span className="mt-[3px] text-[17px] font-semibold tracking-[-0.01em] text-white">
+                    {storeName}
+                </span>
+            </span>
+        </>
+    );
+    const base =
+        "inline-flex h-[46px] min-w-[150px] items-center gap-2.5 rounded-[10px] border border-[#A6A6A6] bg-black px-3.5 text-white";
+    if (!live) {
+        return (
+            <span className={base} aria-label={`${storeName}: coming soon`}>
+                {body}
+            </span>
+        );
+    }
+    return (
+        <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${smallLine} ${storeName}`}
+            className={`${base} transition-colors hover:bg-[#1a1a1a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38]`}
+        >
+            {body}
+        </a>
+    );
+}
+
+/**
+ * App Store and Google Play badges. Store URLs come from the CMS (global.appLinks).
  */
 export function StoreButtons({ className = "" }) {
     const { appLinks } = useSiteContent("global");
     return (
         <div className={`flex flex-wrap items-center gap-3 ${className}`}>
-            {/* Apple App Store */}
-            <a
-                href={appLinks.appStoreUrl}
-                className="inline-flex items-center gap-2.5 rounded-lg bg-black px-3.5 py-2 text-white shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98]"
-            >
-                <svg
-                    viewBox="0 0 384 512"
-                    className="h-5 w-5 shrink-0 fill-current"
-                    aria-hidden="true"
-                >
-                    <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 62.3 26 139.7c15.6 44.5 44 95.3 84.7 95.7 32 .3 42.4-21.7 82.2-21.7 39.4 0 50.8 21.7 84 21.7 41.5-.4 68.9-46.7 84.2-91.2 17.6-51.1 24.8-100.8 25.1-103.3-1.2-.6-70.3-26.9-71.5-45.7zm-61.9-158.4c17.5-21.6 29.5-51.5 26.2-81.9-25.3 1.1-56.5 17.2-74.6 38.6-16 18.8-30.2 49-26.4 78.4 28.3 2.2 57.3-13.5 74.8-35.1z" />
-                </svg>
-                <div className="text-left leading-none">
-                    <p className="text-[8px] font-medium uppercase tracking-wider text-slate-300">
-                        Download on the
-                    </p>
-                    <p className="mt-0.5 text-xs font-semibold tracking-tight text-white">
-                        App Store
-                    </p>
-                </div>
-            </a>
-
-            {/* Google Play Store */}
-            <a
-                href={appLinks.googlePlayUrl}
-                className="inline-flex items-center gap-2.5 rounded-lg bg-black px-3.5 py-2 text-white shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98]"
-            >
-                <svg
-                    viewBox="0 0 512 512"
-                    className="h-5 w-5 shrink-0"
-                    aria-hidden="true"
-                >
-                    <path
-                        fill="#00E676"
-                        d="M32.8 19.3L275.6 262.1 213.9 323.8 16.5 37.8c-1.3 2.1-2 4.6-2 7.2v422c0 2.6.7 5.1 2 7.2L32.8 19.3z"
-                    />
-                    <path
-                        fill="#FFD54F"
-                        d="M352.3 338.8l-76.7-76.7L32.8 19.3C35.9 14.7 41.2 12 47 12c3.4 0 6.7.9 9.6 2.6l328.6 189.7-32.9 134.5z"
-                    />
-                    <path
-                        fill="#FF3D00"
-                        d="M56.6 497.4C53.7 499.1 50.4 500 47 500c-5.8 0-11.1-2.7-14.2-7.3l242.8-242.8 76.7 76.7L56.6 497.4z"
-                    />
-                    <path
-                        fill="#00B0FF"
-                        d="M495.6 238.2L385.2 174.5l-32.9 32.9 32.9 134.5 32.9-19 77.5-44.7c10.3-6 16.6-17.1 16.6-29 0-11.9-6.3-23-16.6-29z"
-                    />
-                </svg>
-                <div className="text-left leading-none">
-                    <p className="text-[8px] font-medium uppercase tracking-wider text-slate-300">
-                        GET IT ON
-                    </p>
-                    <p className="mt-0.5 text-xs font-semibold tracking-tight text-white">
-                        Google Play
-                    </p>
-                </div>
-            </a>
+            <StoreBadge
+                url={appLinks.appStoreUrl}
+                logo={<AppleLogo />}
+                smallLine="Download on the"
+                comingSoonLine="Coming soon to the"
+                storeName="App Store"
+            />
+            <StoreBadge
+                url={appLinks.googlePlayUrl}
+                logo={<GooglePlayLogo />}
+                smallLine="GET IT ON"
+                comingSoonLine="Coming soon to"
+                storeName="Google Play"
+            />
         </div>
     );
 }
 
 /**
- * Page hero matching Home.jsx typography, whitespace, and clean white canvas.
- * `layout="split"` places supporting art beside the copy;
- * `layout="stacked"` is the centered editorial variant.
+ * Page hero in the home page's arrangement: a centred label, headline, lede and
+ * actions, then the page's own photograph (or video) full width beneath it.
+ * `stores` shows the App Store / Google Play badges instead of the buttons;
+ * `note` is a short line under the actions.
  */
 export function Hero({
     eyebrow,
@@ -90,89 +114,98 @@ export function Hero({
     primary,
     secondary,
     media,
-    mediaAlt,
-    layout = "stacked",
-    children,
+    mediaAlt = "",
+    video,
+    poster,
+    stores = false,
+    note,
 }) {
-    const isSplit = layout === "split" && media;
-
     return (
-        <section className="relative overflow-hidden bg-white pt-12 pb-12 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20">
-            <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                <div
-                    className={
-                        isSplit
-                            ? "grid items-center gap-10 lg:grid-cols-12 lg:gap-16"
-                            : "mx-auto max-w-3xl text-center"
-                    }
-                >
-                    <div className={isSplit ? "lg:col-span-6" : ""}>
-                        {eyebrow && (
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                                {eyebrow}
-                            </p>
-                        )}
-                        <h1 className="mt-4 text-4xl font-black leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.35rem]">
-                            <Headline
-                                title={title}
-                                highlight={highlight}
-                                highlightClassName="text-[#1864E8]"
-                            />
-                        </h1>
-                        {text && (
-                            <p
-                                className={`mt-5 text-base leading-relaxed text-slate-600 sm:text-lg ${
-                                    isSplit ? "max-w-xl" : "mx-auto max-w-xl"
-                                }`}
-                            >
-                                {text}
-                            </p>
-                        )}
-                        {(primary || secondary) && (
-                            <div
-                                className={`mt-8 flex flex-wrap items-center gap-3.5 ${
-                                    isSplit ? "" : "justify-center"
-                                }`}
-                            >
-                                {primary && (
-                                    <Link
-                                        href={primary.href}
-                                        prefetch
-                                        className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-xs font-bold text-white shadow-xs transition-all hover:bg-slate-800 active:scale-[0.98] sm:text-sm"
-                                    >
-                                        <span>{primary.label}</span>
-                                        <ArrowRight size={15} />
-                                    </Link>
-                                )}
-                                {secondary && (
-                                    <Link
-                                        href={secondary.href}
-                                        prefetch
-                                        className="inline-flex items-center rounded-full border border-slate-200 bg-white px-6 py-3 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-950 sm:text-sm"
-                                    >
-                                        {secondary.label}
-                                    </Link>
-                                )}
-                            </div>
-                        )}
-                        {children}
-                    </div>
+        <section className="relative overflow-hidden bg-white pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16">
+            <div className="mx-auto max-w-7xl px-5 text-center sm:px-8">
+                {eyebrow && (
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                        {eyebrow}
+                    </p>
+                )}
+                <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-bold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[4.5rem]">
+                    <Headline title={title} highlight={highlight} />
+                </h1>
+                {text && (
+                    <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 text-pretty sm:text-xl">
+                        {text}
+                    </p>
+                )}
 
-                    {isSplit && (
-                        <div className="lg:col-span-6">
-                            <div className="overflow-hidden rounded-3xl border border-slate-100 bg-slate-50 shadow-xl shadow-slate-900/5">
-                                <img
-                                    src={media}
-                                    alt={mediaAlt || ""}
-                                    fetchPriority="high"
-                                    decoding="async"
-                                    className="aspect-[4/3] w-full object-cover"
-                                />
-                            </div>
+                {stores ? (
+                    <div className="mt-10 flex justify-center">
+                        <StoreButtons />
+                    </div>
+                ) : (
+                    (primary?.label || secondary?.label) && (
+                        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+                            {primary?.label && (
+                                <Link
+                                    href={primary.href}
+                                    prefetch
+                                    className="inline-flex items-center gap-2 rounded-full bg-[#111D38] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111D38]"
+                                >
+                                    {primary.label}
+                                    <ArrowRight size={18} aria-hidden="true" />
+                                </Link>
+                            )}
+                            {secondary?.label && (
+                                <Link
+                                    href={secondary.href}
+                                    prefetch
+                                    className="rounded-sm text-base font-semibold text-slate-800 underline decoration-slate-300 underline-offset-[6px] transition-colors hover:text-[#111D38] hover:decoration-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111D38]"
+                                >
+                                    {secondary.label}
+                                </Link>
+                            )}
                         </div>
+                    )
+                )}
+
+                {note && (
+                    <p className="mx-auto mt-6 max-w-xs text-balance text-xs font-medium text-slate-600 sm:max-w-none">
+                        {note}
+                    </p>
+                )}
+            </div>
+
+            {(media || video) && (
+                <div className="relative mt-12 w-full sm:mt-16">
+                    {video ? (
+                        <video
+                            src={video}
+                            poster={poster}
+                            autoPlay
+                            muted
+                            loop
+                            playsInline
+                            aria-label={mediaAlt || undefined}
+                            className="h-[clamp(260px,56vh,620px)] w-full select-none object-cover motion-reduce:hidden"
+                        />
+                    ) : null}
+                    {video && poster ? (
+                        <img
+                            src={poster}
+                            alt={mediaAlt}
+                            className="hidden h-[clamp(260px,56vh,620px)] w-full object-cover motion-reduce:block"
+                        />
+                    ) : null}
+                    {!video && (
+                        <img
+                            src={media}
+                            alt={mediaAlt}
+                            fetchPriority="high"
+                            decoding="async"
+                            className="h-[clamp(260px,56vh,620px)] w-full select-none object-cover"
+                        />
                     )}
                 </div>
-            </div>
+            )}
         </section>
     );
 }
@@ -196,14 +229,14 @@ export function FeatureStrip({ items = [] }) {
                                 className="flex items-center gap-4 py-4 first:pt-0 last:pb-0 sm:px-6 sm:py-0 sm:first:pl-0 sm:last:pr-0"
                             >
                                 {Icon && (
-                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[#1864E8]">
+                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#111D38]">
                                         <Icon size={20} />
                                     </div>
                                 )}
                                 <div>
-                                    <h3 className="text-sm font-bold text-slate-900">
+                                    <p className="text-sm font-bold text-slate-900">
                                         {item.title}
-                                    </h3>
+                                    </p>
                                     <p className="mt-0.5 max-w-[230px] text-xs leading-relaxed text-slate-500">
                                         {item.text}
                                     </p>
@@ -217,92 +250,69 @@ export function FeatureStrip({ items = [] }) {
     );
 }
 
-/**
- * Clean Ecosystem overview section matching the Home.jsx slate + cobalt aesthetic.
- */
 export function EcosystemSection() {
     const { ecosystem } = useSiteContent("global");
     return (
-        <section className="border-t border-slate-100 bg-slate-50/60 py-16 sm:py-24">
-            <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                <div className="mx-auto max-w-2xl text-center">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                        {ecosystem.eyebrow}
-                    </p>
-                    <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl lg:leading-[1.1]">
-                        <Headline
-                            title={ecosystem.title}
-                            highlight={ecosystem.highlight}
-                            highlightClassName="text-[#1864E8]"
-                        />
+        <section className="border-t border-slate-100 bg-[#F6F8FB] py-20 sm:py-28">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                <div className="max-w-2xl">
+                    {ecosystem.eyebrow && (
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                            {ecosystem.eyebrow}
+                        </p>
+                    )}
+                    <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06]">
+                        <Headline title={ecosystem.title} highlight={ecosystem.highlight} />
                     </h2>
-                    <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
-                        {ecosystem.text}
-                    </p>
+                    {ecosystem.text && (
+                        <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty lg:text-lg">
+                            {ecosystem.text}
+                        </p>
+                    )}
                 </div>
 
-                <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-2 lg:grid-cols-3">
                     {ecosystem.items.map((node, index) => (
-                        <div
-                            key={keyFor(node, index)}
-                            className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs transition-all hover:border-slate-300 hover:shadow-md"
-                        >
-                            <div className="flex items-center justify-between">
-                                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#EBF3FE] text-xs font-black text-[#1864E8]">
-                                    {String(index + 1).padStart(2, "0")}
-                                </span>
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#1864E8]/40" />
-                            </div>
-                            <h3 className="mt-4 text-base font-bold text-slate-950">
-                                {node.title}
-                            </h3>
-                            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                        <li key={keyFor(node, index)} className="bg-white p-7 sm:p-8">
+                            <h3 className="text-lg font-semibold text-slate-950">{node.title}</h3>
+                            <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
                                 {node.text}
                             </p>
-                        </div>
+                        </li>
                     ))}
-                </div>
+                </ul>
             </div>
         </section>
     );
 }
 
 /**
- * Rider/driver app showcase matching the Home.jsx Map Phone showcase.
+ * Closing split section, as on the home page: phone screens on the larger side,
+ * the app's pitch and store badges beside them. Content: global.appPromo.
  */
 export function AppPromo() {
     const { appPromo } = useSiteContent("global");
     return (
-        <section
-            id="app"
-            className="overflow-hidden border-t border-slate-100 bg-white py-16 sm:py-24"
-        >
-            <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-                    <div className="flex justify-center lg:col-span-6">
-                        <div className="relative w-full max-w-xs sm:max-w-sm">
-                            <img
-                                src={resolveMedia(appPromo.image)}
-                                alt={appPromo.imageAlt}
-                                loading="lazy"
-                                decoding="async"
-                                className="h-auto w-full select-none drop-shadow-xl"
-                            />
-                        </div>
+        <section id="app" className="overflow-hidden border-t border-slate-100 bg-white py-16 sm:py-24 lg:py-28">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                    <div className="lg:col-span-7">
+                        <img
+                            src={resolveMedia(appPromo.image)}
+                            alt={appPromo.imageAlt}
+                            loading="lazy"
+                            decoding="async"
+                            className="mx-auto h-auto w-full max-w-2xl select-none drop-shadow-[0_30px_40px_rgba(15,23,42,0.18)] lg:-ml-[6%] lg:w-[112%] lg:max-w-none"
+                        />
                     </div>
-
-                    <div className="lg:col-span-6">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                            {appPromo.eyebrow}
-                        </p>
-                        <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.1]">
-                            <Headline
-                                title={appPromo.title}
-                                highlight={appPromo.highlight}
-                                highlightClassName="text-[#1864E8]"
-                            />
+                    <div className="lg:col-span-5">
+                        {appPromo.eyebrow && (
+                            <p className="text-sm font-medium text-[#111D38]">{appPromo.eyebrow}</p>
+                        )}
+                        <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.04]">
+                            <Headline title={appPromo.title} highlight={appPromo.highlight} />
                         </h2>
-                        <p className="mt-5 max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
+                        <p className="mt-5 max-w-md text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
                             {appPromo.text}
                         </p>
                         <div className="mt-8">
@@ -315,7 +325,7 @@ export function AppPromo() {
     );
 }
 
-/** Accessible FAQ accordion styled in the clean slate + #1864E8 palette. */
+/** Accessible FAQ accordion styled in the clean slate + #111D38 palette. */
 export function FAQAccordion({ items, className = "" }) {
     const [open, setOpen] = useState(0);
 
@@ -340,8 +350,8 @@ export function FAQAccordion({ items, className = "" }) {
                                 <span
                                     className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${
                                         isOpen
-                                            ? "bg-[#1864E8] text-white"
-                                            : "bg-[#EBF3FE] text-[#1864E8]"
+                                            ? "bg-[#111D38] text-white"
+                                            : "bg-[#EBF3FE] text-[#111D38]"
                                     }`}
                                     aria-hidden="true"
                                 >
@@ -377,7 +387,7 @@ export function InlineLink({ href, children }) {
         <Link
             href={href}
             prefetch
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1864E8] transition-colors hover:text-[#00289a]"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#111D38] transition-colors hover:text-[#111D38]"
         >
             {children}
         </Link>

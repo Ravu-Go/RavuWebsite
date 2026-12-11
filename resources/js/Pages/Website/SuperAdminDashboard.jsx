@@ -21,7 +21,7 @@ import {
     Inbox,
     KeyRound,
     Layers,
-    LayoutDashboard,
+    TicketPercent,
     Loader2,
     LogOut,
     Menu,
@@ -51,11 +51,8 @@ import ActivityLog, { categoryStyle } from "../../Components/admin/ActivityLog";
 import MembershipPlans from "../../Components/admin/MembershipPlans";
 import MembershipRevenue from "../../Components/admin/MembershipRevenue";
 import MobileApp from "../../Components/admin/MobileApp";
-import PartnerInsights from "../../Components/admin/PartnerInsights";
-import PartnerPayouts from "../../Components/admin/PartnerPayouts";
-import PartnerPerformance from "../../Components/admin/PartnerPerformance";
+import OfferTracking from "../../Components/admin/OfferTracking";
 import { BUNDLED_MEDIA, CONTENT_DEFAULTS, thumbFor } from "../../content";
-import logoImg from "../../../imgs/Logo.png";
 
 /* ==========================================================================
    RAVU Super Admin console
@@ -67,7 +64,7 @@ import logoImg from "../../../imgs/Logo.png";
 
 const btn = {
     primary:
-        "inline-flex items-center justify-center gap-2 rounded-lg bg-[#00289a] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(0,40,154,0.25),inset_0_1px_0_rgba(255,255,255,0.12)] transition hover:bg-[#0032bd] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00289a]/20 disabled:cursor-not-allowed disabled:opacity-45",
+        "inline-flex items-center justify-center gap-2 rounded-lg bg-[#111D38] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25),inset_0_1px_0_rgba(255,255,255,0.12)] transition hover:bg-[#1c2d57] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#111D38]/20 disabled:cursor-not-allowed disabled:opacity-45",
     secondary:
         "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-45",
     ghost:
@@ -130,7 +127,7 @@ function Avatar({ name = "", size = "md", tone = "brand" }) {
             .join("") || "R";
     const sizes = { sm: "h-7 w-7 text-[10px]", md: "h-9 w-9 text-xs", lg: "h-16 w-16 text-lg" };
     const tones = {
-        brand: "bg-gradient-to-br from-[#1f4fe0] to-[#00289a] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]",
+        brand: "bg-[#111D38] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]",
         glass: "bg-white/10 text-white ring-1 ring-white/15",
         soft: "bg-slate-100 text-slate-600",
     };
@@ -183,7 +180,7 @@ function SectionHeading({ eyebrow, title, description, actions }) {
     return (
         <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-                {eyebrow && <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#00289a]">{eyebrow}</p>}
+                {eyebrow && <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">{eyebrow}</p>}
                 <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">{title}</h2>
                 {description && <p className="mt-0.5 max-w-2xl text-[13px] text-slate-500">{description}</p>}
             </div>
@@ -209,6 +206,7 @@ export default function SuperAdminDashboard({
     plans = null,
     mobile = null,
     activityLog = null,
+    offers = null,
     activity = [],
     mediaMaxKb,
 }) {
@@ -224,6 +222,7 @@ export default function SuperAdminDashboard({
     const [loadingKey, setLoadingKey] = useState(null);
     const [insightsLoading, setInsightsLoading] = useState(false);
     const [activityLoading, setActivityLoading] = useState(false);
+    const [offersLoading, setOffersLoading] = useState(false);
     const [revenueLoading, setRevenueLoading] = useState(false);
     const [performanceLoading, setPerformanceLoading] = useState(false);
     const [payoutsLoading, setPayoutsLoading] = useState(false);
@@ -280,6 +279,16 @@ export default function SuperAdminDashboard({
                     window.history.replaceState(window.history.state, "", `/super-admin?section=insights&range=${insights.range}`);
                 } else {
                     router.get("/super-admin", { section: "insights" }, { only: ["insights"], preserveState: true, preserveScroll: true, replace: true });
+                }
+                return;
+            }
+
+            if (nextSection === "offers") {
+                if (offers) {
+                    const q = offers.filters?.q ? `&q=${encodeURIComponent(offers.filters.q)}` : "";
+                    window.history.replaceState(window.history.state, "", `/super-admin?section=offers&period=${offers.filters?.period || "all"}${q}`);
+                } else {
+                    router.get("/super-admin", { section: "offers" }, { only: ["offers"], preserveState: true, preserveScroll: true, replace: true });
                 }
                 return;
             }
@@ -383,6 +392,16 @@ export default function SuperAdminDashboard({
         changePayoutMonth(period);
     };
 
+    // Period and search refetch only the offers; the current numbers stay up, dimmed.
+    const changeOffers = (filters) => {
+        setOffersLoading(true);
+        router.get(
+            "/super-admin",
+            Object.fromEntries(Object.entries({ section: "offers", ...filters }).filter(([, v]) => v !== undefined && v !== "")),
+            { only: ["offers"], preserveState: true, preserveScroll: true, replace: true, onFinish: () => setOffersLoading(false) },
+        );
+    };
+
     const changeRevenueRange = (range) => {
         setRevenueLoading(true);
         router.get(
@@ -418,44 +437,34 @@ export default function SuperAdminDashboard({
         );
     };
 
-    const counts = partnerSummary?.counts || {};
-    const awaitingReview = (counts.submitted || 0) + (counts.under_review || 0);
     const draftPages = pages.filter((p) => p.has_draft);
 
+    // Same headings, order and look as the RAVU admin console's sidebar.
     const groups = [
         {
-            label: "Workspace",
+            label: "Operations",
             items: [
-                { id: "overview", label: "Overview", icon: LayoutDashboard },
-                { id: "insights", label: "Insights", icon: BarChart3 },
+                { id: "overview", label: "Overview", icon: BarChart3 },
+                { id: "partners", label: "Partners", icon: Building2 },
                 { id: "activity", label: "Activity log", icon: ScrollText },
             ],
         },
         {
-            label: "Partners",
+            label: "Ecosystem",
             items: [
-                { id: "partners", label: "Partner applications", icon: Building2, badge: awaitingReview || null },
-                { id: "partner-performance", label: "Partner performance", icon: Trophy },
-                { id: "payouts", label: "Payouts", icon: HandCoins },
+                { id: "offers", label: "Offers & codes", icon: TicketPercent },
+                { id: "plans", label: "Memberships", icon: Layers },
+                { id: "revenue", label: "Revenue", icon: CircleDollarSign },
+                { id: "mobile", label: "Mobile app", icon: Smartphone },
             ],
         },
         {
-            label: "Website",
+            label: "Management",
             items: [
                 { id: "content", label: "Website content", icon: FileText, badge: draftPages.length || null },
-                { id: "media", label: "Media library", icon: ImageIcon },
-                { id: "history", label: "Publishing history", icon: History },
+                { id: "account", label: "Account & security", icon: UserCog },
             ],
         },
-        {
-            label: "Membership",
-            items: [
-                { id: "plans", label: "Plans", icon: Layers },
-                { id: "revenue", label: "Revenue", icon: CircleDollarSign },
-            ],
-        },
-        { label: "Mobile app", items: [{ id: "mobile", label: "App control", icon: Smartphone }] },
-        { label: "Account", items: [{ id: "account", label: "My account", icon: UserCog }] },
     ]
         .map((group) => ({ ...group, items: group.items.filter((item) => !mustChangePassword || item.id === "account") }))
         .filter((group) => group.items.length);
@@ -470,44 +479,37 @@ export default function SuperAdminDashboard({
 
             {/* ------------------------------ Sidebar ------------------------------ */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col overflow-hidden bg-[#050b17] text-slate-300 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileNav ? "translate-x-0" : "-translate-x-full"}`}
+                className={`fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col bg-[#040D35] text-white transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${mobileNav ? "translate-x-0" : "-translate-x-full"}`}
             >
-                {/* Brand glow */}
-                <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#1f4fe0]/25 blur-3xl" />
-                <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 h-72 w-72 rounded-full bg-[#00289a]/20 blur-3xl" />
-
-                <div className="relative flex h-16 items-center justify-between px-5">
-                    <Link href="/" className="flex items-center gap-3">
-                        <img src={logoImg} alt="" className="h-9 w-9 rounded-xl object-cover ring-1 ring-white/15" />
-                        <div className="leading-tight">
-                            <p className="text-[15px] font-semibold tracking-tight text-white">RAVU</p>
-                            <p className="text-[11px] font-medium text-slate-400">Admin console</p>
-                        </div>
+                <div className="flex items-center justify-between px-6 pb-5 pt-6">
+                    <Link href="/" className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                        <span className="text-[30px] font-bold leading-none tracking-[-0.02em] text-white">Ravu</span>
+                        <span className="rounded-full bg-white px-3 py-1 text-[11px] font-bold tracking-wide text-[#040D35]">ADMIN</span>
                     </Link>
-                    <button type="button" onClick={() => setMobileNav(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close menu">
+                    <button type="button" onClick={() => setMobileNav(false)} className="rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close menu">
                         <X size={18} />
                     </button>
                 </div>
 
                 {!mustChangePassword && (
-                    <div className="relative px-3 pb-2 pt-1">
+                    <div className="px-4 pb-1">
                         <button
                             type="button"
                             onClick={() => setPaletteOpen(true)}
-                            className="flex w-full items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[13px] text-slate-400 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-slate-200"
+                            className="flex w-full items-center gap-2.5 rounded-xl bg-white/[0.07] px-3.5 py-2.5 text-[13.5px] text-white/70 transition hover:bg-white/[0.11] hover:text-white"
                         >
-                            <Search size={15} />
+                            <Search size={16} />
                             <span className="flex-1 text-left">Jump to…</span>
                             <Kbd dark>⌘K</Kbd>
                         </button>
                     </div>
                 )}
 
-                <nav className="relative flex-1 overflow-y-auto px-3 pb-4">
+                <nav className="flex-1 overflow-y-auto px-4 pb-4" aria-label="Admin">
                     {groups.map((group) => (
-                        <div key={group.label} className="mt-4 first:mt-2">
-                            <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-slate-500">{group.label}</p>
-                            <div className="space-y-0.5">
+                        <div key={group.label} className="mt-5 first:mt-4">
+                            <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-[0.04em] text-[#5B8CFF]">{group.label}</p>
+                            <div className="space-y-1">
                                 {group.items.map((item) => {
                                     const Icon = item.icon;
                                     const active = section === item.id;
@@ -517,28 +519,28 @@ export default function SuperAdminDashboard({
                                                 type="button"
                                                 onClick={() => go(item.id)}
                                                 aria-current={active ? "page" : undefined}
-                                                className={`group relative flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13.5px] font-medium transition ${active ? "bg-white/[0.08] text-white" : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"}`}
+                                                className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-[15px] transition ${active ? "bg-white font-semibold text-[#040D35]" : "font-medium text-white/90 hover:bg-white/[0.07] hover:text-white"}`}
                                             >
-                                                {active && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-[#4f7bff]" />}
-                                                <span className="flex items-center gap-3">
-                                                    <Icon size={17} className={active ? "text-[#7d9dff]" : "text-slate-500 group-hover:text-slate-300"} />
+                                                <span className="flex items-center gap-3.5">
+                                                    <Icon size={19} strokeWidth={1.8} className={active ? "text-[#040D35]" : "text-white/85"} />
                                                     {item.label}
                                                 </span>
                                                 {item.badge && (
-                                                    <span className="min-w-5 rounded-full bg-[#4f7bff]/15 px-1.5 py-0.5 text-center text-[11px] font-semibold text-[#9db4ff] ring-1 ring-inset ring-[#4f7bff]/30">
+                                                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#2F6BFF] px-1.5 text-[12px] font-bold text-white" title="Pages with unpublished changes">
                                                         {item.badge}
                                                     </span>
                                                 )}
                                             </button>
 
                                             {item.id === "content" && active && (
-                                                <div className="relative mb-1 ml-[21px] mt-1 border-l border-white/10 pl-3">
+                                                <div className="mb-1 ml-[25px] mt-1.5 border-l border-white/15 pl-3">
                                                     {pages.map((page) => (
                                                         <button
                                                             key={page.key}
                                                             type="button"
                                                             onClick={() => go("content", page.key)}
-                                                            className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-[12.5px] transition ${selectedKey === page.key ? "bg-white/[0.07] font-medium text-white" : "text-slate-400 hover:text-slate-100"}`}
+                                                            aria-current={selectedKey === page.key ? "page" : undefined}
+                                                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition ${selectedKey === page.key ? "bg-white/[0.1] font-semibold text-white" : "text-white/65 hover:text-white"}`}
                                                         >
                                                             <span className="truncate">{page.label}</span>
                                                             {page.has_draft && <span className="ml-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" title="Unpublished changes" />}
@@ -554,23 +556,30 @@ export default function SuperAdminDashboard({
                     ))}
                 </nav>
 
-                <div className="relative border-t border-white/[0.07] p-3">
-                    <a href="/" target="_blank" rel="noreferrer" className="mb-2 flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-slate-100">
-                        <Globe2 size={16} className="text-slate-500" /> View live website
-                        <ArrowUpRight size={13} className="ml-auto opacity-60" />
+                <div className="px-4 pb-5 pt-2">
+                    <button
+                        type="button"
+                        onClick={() => go("account")}
+                        className="flex w-full items-center gap-3 rounded-2xl bg-white/[0.07] p-3 text-left transition hover:bg-white/[0.11]"
+                    >
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[15px] font-bold text-[#040D35]">
+                            {(auth?.user?.name || "A").trim().charAt(0).toUpperCase()}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[14px] font-semibold text-white">{auth?.user?.name}</span>
+                            <span className="block truncate text-[12px] text-[#8FA9FF]">{auth?.user?.email}</span>
+                        </span>
+                        <ChevronRight size={16} className="shrink-0 text-white/60" />
+                    </button>
+
+                    <a href="/" target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-3.5 rounded-xl px-3.5 py-2 text-[14.5px] font-medium text-white/90 transition hover:bg-white/[0.07] hover:text-white">
+                        <Globe2 size={18} strokeWidth={1.8} className="text-white/85" /> View live website
+                        <ArrowUpRight size={14} className="ml-auto text-white/50" />
                     </a>
-                    <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] p-2">
-                        <button type="button" onClick={() => go("account")} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 text-left hover:bg-white/[0.04]">
-                            <Avatar name={auth?.user?.name} tone="brand" />
-                            <span className="min-w-0">
-                                <span className="block truncate text-[13px] font-semibold text-white">{auth?.user?.name}</span>
-                                <span className="block truncate text-[11px] text-slate-400">{auth?.user?.email}</span>
-                            </span>
-                        </button>
-                        <Link href="/logout" method="post" as="button" className="rounded-lg p-2 text-slate-400 transition hover:bg-white/[0.06] hover:text-white" aria-label="Sign out" title="Sign out">
-                            <LogOut size={16} />
-                        </Link>
-                    </div>
+                    <Link href="/logout" method="post" as="button" className="flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2 text-[14.5px] font-medium text-white/90 transition hover:bg-white/[0.07] hover:text-white">
+                        <LogOut size={18} strokeWidth={1.8} className="text-white/85" /> Sign out
+                    </Link>
+                    <p className="mt-3 px-3.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#5B8CFF]">RAVU website console</p>
                 </div>
             </aside>
 
@@ -616,14 +625,14 @@ export default function SuperAdminDashboard({
                             <ExternalLink size={14} /> View site
                         </a>
                     </span>
-                    <button type="button" onClick={() => go("account")} className="rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00289a]/20" aria-label="My account" title={auth?.user?.email}>
+                    <button type="button" onClick={() => go("account")} className="rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-[#111D38]/20" aria-label="My account" title={auth?.user?.email}>
                         <Avatar name={auth?.user?.name} />
                     </button>
                 </header>
 
                 <main key={section} className="w-full px-4 py-5 motion-safe:animate-rise sm:px-8 sm:py-6">
                     {section === "overview" && (
-                        <Overview user={auth?.user} pages={pages} partnerSummary={partnerSummary} activity={activity} revisions={revisions} go={go} />
+                        <Overview user={auth?.user} pages={pages} partnerSummary={partnerSummary} activity={activity} go={go} />
                     )}
                     {section === "content" &&
                         (editor && editor.key === selectedKey && !loadingKey ? (
@@ -632,26 +641,20 @@ export default function SuperAdminDashboard({
                                 page={pages.find((p) => p.key === selectedKey)}
                                 pages={pages}
                                 draft={editor.draft}
-                                media={media}
-                                mediaMaxKb={mediaMaxKb}
+                                media={[]}
+                                mediaMaxKb={0}
                                 onDirtyChange={setDirty}
                                 onSwitchPage={(key) => go("content", key)}
                             />
                         ) : (
                             <EditorSkeleton label={pages.find((p) => p.key === selectedKey)?.label} />
                         ))}
-                    {section === "insights" && <PartnerInsights insights={insights} loading={insightsLoading} onRangeChange={changeRange} />}
+                    {section === "offers" && <OfferTracking data={offers} loading={offersLoading} onChange={changeOffers} />}
                     {section === "revenue" && <MembershipRevenue revenue={revenue} loading={revenueLoading} onRangeChange={changeRevenueRange} />}
-                    {section === "partner-performance" && (
-                        <PartnerPerformance data={partnerPerformance} loading={performanceLoading} onPeriodChange={changePerformancePeriod} onOpenPayouts={() => openPayoutsFor(partnerPerformance.period.key)} />
-                    )}
-                    {section === "payouts" && <PartnerPayouts data={payouts} loading={payoutsLoading} onMonthChange={changePayoutMonth} />}
                     {section === "plans" && <MembershipPlans data={plans} onViewRevenue={() => go("revenue")} />}
                     {section === "mobile" && <MobileApp mobile={mobile} />}
                     {section === "partners" && <PartnersPanel summary={partnerSummary} />}
                     {section === "activity" && <ActivityLog log={activityLog} loading={activityLoading} onChange={changeActivity} />}
-                    {section === "media" && <MediaPanel media={media} mediaMaxKb={mediaMaxKb} />}
-                    {section === "history" && <HistoryPanel revisions={revisions} pages={pages} />}
                     {section === "account" && <AccountPanel user={auth?.user} mustChangePassword={mustChangePassword} />}
                 </main>
             </div>
@@ -679,8 +682,6 @@ function CommandPalette({ groups, pages, go, onClose }) {
                 icon: FileText,
                 run: () => go("content", page.key),
             })),
-            { id: "a-upload", group: "Actions", label: "Upload an image", icon: Upload, run: () => go("media") },
-            { id: "a-review", group: "Actions", label: "Open partner review workspace", icon: ShieldCheck, run: () => router.visit("/partner-management") },
             { id: "a-site", group: "Actions", label: "View live website", icon: Globe2, run: () => window.open("/", "_blank", "noopener") },
         ];
         const q = query.trim().toLowerCase();
@@ -742,9 +743,9 @@ function CommandPalette({ groups, pages, go, onClose }) {
                                         item.run();
                                         onClose();
                                     }}
-                                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${index === active ? "bg-[#00289a]/[0.06] text-slate-950" : "text-slate-700"}`}
+                                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${index === active ? "bg-[#111D38]/[0.06] text-slate-950" : "text-slate-700"}`}
                                 >
-                                    <span className={`flex h-8 w-8 items-center justify-center rounded-lg border ${index === active ? "border-[#00289a]/20 bg-white text-[#00289a]" : "border-slate-200 bg-slate-50 text-slate-500"}`}>
+                                    <span className={`flex h-8 w-8 items-center justify-center rounded-lg border ${index === active ? "border-[#111D38]/20 bg-white text-[#111D38]" : "border-slate-200 bg-slate-50 text-slate-500"}`}>
                                         <Icon size={15} />
                                     </span>
                                     <span className="flex-1 font-medium">{item.label}</span>
@@ -771,38 +772,27 @@ function CommandPalette({ groups, pages, go, onClose }) {
 
 /* -------------------------------- Overview -------------------------------- */
 
-function Overview({ user, pages, partnerSummary, activity, revisions, go }) {
-    const counts = partnerSummary?.counts || {};
+function Overview({ user, pages, partnerSummary, activity, go }) {
     const feed = activity.slice(0, 8);
 
-    const awaiting = (counts.submitted || 0) + (counts.under_review || 0);
     const drafts = pages.filter((p) => p.has_draft).length;
     const customised = pages.filter((p) => p.is_customised).length;
     const firstName = (user?.name || "").split(/\s+/)[0];
     const today = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 
     const stats = [
-        { label: "Awaiting review", value: awaiting, hint: "Submitted or under review", icon: Clock, tone: "bg-blue-50 text-blue-600 ring-blue-600/10", action: () => go("partners") },
-        { label: "Waiting on partner", value: counts.action_required || 0, hint: "Changes requested", icon: MessageSquareWarning, tone: "bg-amber-50 text-amber-600 ring-amber-600/10", action: () => go("partners") },
-        { label: "Active partners", value: partnerSummary?.active_partners || 0, hint: "Approved and live", icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-600 ring-emerald-600/10", action: () => go("partners") },
+        { label: "Partner accounts", value: partnerSummary?.total || 0, hint: "Merchant accounts in the RAVU app", icon: Building2, tone: "bg-blue-50 text-blue-600 ring-blue-600/10", action: () => go("partners") },
+        { label: "Active partners", value: partnerSummary?.active || 0, hint: "Accounts that can sign in", icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-600 ring-emerald-600/10", action: () => go("partners") },
+        { label: "New this month", value: partnerSummary?.new_this_month || 0, hint: "Partner sign-ups this month", icon: Users, tone: "bg-amber-50 text-amber-600 ring-amber-600/10", action: () => go("partners") },
         { label: "Unpublished pages", value: drafts, hint: "Drafts not yet live", icon: FileText, tone: "bg-violet-50 text-violet-600 ring-violet-600/10", action: () => go("content") },
     ];
 
-    const summary =
-        awaiting + drafts === 0
-            ? "Everything is up to date. Nothing needs your attention right now."
-            : [awaiting && `${plural(awaiting, "application")} waiting for review`, drafts && `${plural(drafts, "page")} with unpublished changes`].filter(Boolean).join(" and ") + ".";
+    const summary = drafts === 0 ? "Everything is up to date. Nothing needs your attention right now." : `${plural(drafts, "page")} with unpublished changes.`;
 
     return (
         <div className="space-y-4">
-            {/* Hero */}
-            <section className="relative overflow-hidden rounded-2xl bg-[#00289a] px-5 py-5 text-white shadow-[0_12px_32px_-12px_rgba(0,40,154,0.55)] sm:px-7">
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_120%_at_100%_0%,#2f63ff_0%,transparent_55%),radial-gradient(80%_100%_at_0%_100%,#001a66_0%,transparent_60%)]" />
-                <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-28 h-80 w-80 rounded-full border-[28px] border-white/[0.06]" />
-                <div aria-hidden="true" className="pointer-events-none absolute -right-2 -top-10 h-44 w-44 rounded-full border-[14px] border-white/[0.07]" />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-
-                <div className="relative flex flex-wrap items-center justify-between gap-4">
+            <section className="rounded-2xl bg-[#111D38] px-5 py-5 text-white sm:px-7">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="max-w-xl">
                         <p className="flex items-center gap-2 text-[12.5px] font-medium text-blue-100/80">
                             <CalendarDays size={14} /> {today}
@@ -814,17 +804,16 @@ function Overview({ user, pages, partnerSummary, activity, revisions, go }) {
                         <p className="mt-1 text-[13.5px] leading-relaxed text-blue-50/85">{summary}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        <button type="button" onClick={() => go("partners")} className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-[#00289a] shadow-sm transition hover:bg-blue-50">
-                            <ShieldCheck size={15} /> Review applications
+                        <button type="button" onClick={() => go("partners")} className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-[#111D38] transition hover:bg-blue-50">
+                            <Building2 size={15} /> Partner accounts
                         </button>
-                        <button type="button" onClick={() => go("content")} className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/20 backdrop-blur transition hover:bg-white/15">
+                        <button type="button" onClick={() => go("content")} className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/30 transition hover:bg-white/10">
                             <Sparkles size={15} /> Edit website
                         </button>
                     </div>
                 </div>
             </section>
 
-            {/* KPIs */}
             <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                 {stats.map((stat) => {
                     const Icon = stat.icon;
@@ -834,7 +823,7 @@ function Overview({ user, pages, partnerSummary, activity, revisions, go }) {
                             type="button"
                             onClick={stat.action}
                             title={stat.hint}
-                            className="group flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-slate-300 hover:shadow-[0_6px_18px_-8px_rgba(16,24,40,0.15)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00289a]/15"
+                            className="group flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 text-left transition hover:border-slate-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#111D38]/15"
                         >
                             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${stat.tone}`}>
                                 <Icon size={17} />
@@ -851,17 +840,16 @@ function Overview({ user, pages, partnerSummary, activity, revisions, go }) {
 
             <div className="grid items-start gap-4 xl:grid-cols-3">
                 <div className="space-y-4 xl:col-span-2">
-                    <PipelineCard counts={counts} onOpen={() => go("insights")} />
                     <Card
-                        title="Review queue"
-                        description="Newest submissions first"
+                        title="Newest partner accounts"
+                        description="Merchant accounts in the RAVU app, newest first"
                         action={
                             <button type="button" onClick={() => go("partners")} className={btn.ghost}>
                                 View all <ArrowRight size={14} />
                             </button>
                         }
                     >
-                        <ApplicationList items={(partnerSummary?.queue || []).slice(0, 5)} compact />
+                        <PartnerList items={(partnerSummary?.recent || []).slice(0, 6)} />
                     </Card>
                 </div>
 
@@ -877,7 +865,7 @@ function Overview({ user, pages, partnerSummary, activity, revisions, go }) {
                     >
                         <div className="px-4 sm:px-5">
                             <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-                                <div className="h-full rounded-full bg-gradient-to-r from-[#2f63ff] to-[#00289a]" style={{ width: `${pages.length ? (customised / pages.length) * 100 : 0}%` }} />
+                                <div className="h-full rounded-full bg-[#111D38]" style={{ width: `${pages.length ? (customised / pages.length) * 100 : 0}%` }} />
                             </div>
                         </div>
                         <ul className="mt-2.5 border-t border-slate-100 p-1.5">
@@ -934,62 +922,301 @@ function Overview({ user, pages, partnerSummary, activity, revisions, go }) {
     );
 }
 
-function PipelineCard({ counts, onOpen }) {
-    const total = PIPELINE.reduce((sum, s) => sum + (counts[s] || 0), 0);
+/* ----------------------------- Partner accounts ---------------------------- */
+
+const BUSINESS_TONES = {
+    pending: "bg-amber-50 text-amber-700",
+    approved: "bg-emerald-50 text-emerald-700",
+    rejected: "bg-rose-50 text-rose-700",
+    suspended: "bg-rose-50 text-rose-700",
+    archived: "bg-slate-100 text-slate-600",
+};
+
+const BUSINESS_LABELS = { pending: "Awaiting review", approved: "Approved", rejected: "Changes needed", suspended: "Suspended", archived: "Archived" };
+
+function PartnerBusiness({ business }) {
+    if (!business) {
+        return <p className="mt-2 text-[12px] text-slate-400">No business registered yet.</p>;
+    }
+    const required = business.documents.filter((doc) => doc.required);
+    const uploaded = required.filter((doc) => doc.url).length;
     return (
-        <Card
-            title="Partner pipeline"
-            description={total ? `${plural(total, "application")} across every stage` : "No partner applications yet"}
-            action={
-                <button type="button" onClick={onOpen} className={btn.ghost}>
-                    View trends <ArrowRight size={14} />
-                </button>
-            }
-            bodyClassName="px-4 pb-4 sm:px-5"
-        >
-            <div className="flex h-2 overflow-hidden rounded-full bg-slate-100" role="img" aria-label="Applications by status">
-                {total > 0 &&
-                    PIPELINE.filter((s) => counts[s]).map((s) => (
-                        <div key={s} className={`h-full ${STATUS[s].bar} border-r-2 border-white last:border-r-0`} style={{ width: `${(counts[s] / total) * 100}%` }} title={`${statusLabel(s)}: ${counts[s]}`} />
-                    ))}
+        <div className="mt-2 rounded-lg border border-slate-200/80 bg-slate-50/60 px-3 py-2.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="min-w-0 truncate text-[13px] font-semibold text-slate-900">{business.name}</p>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${BUSINESS_TONES[business.status] || BUSINESS_TONES.archived}`}>
+                    {BUSINESS_LABELS[business.status] || business.status}
+                </span>
+                <span className="text-[11.5px] text-slate-500">
+                    Required documents {uploaded}/{required.length}
+                </span>
             </div>
-            <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
-                {PIPELINE.map((s) => (
-                    <div key={s} className="flex items-center gap-2.5">
-                        <span className={`h-2 w-2 shrink-0 rounded-full ${STATUS[s].dot}`} />
-                        <dt className="min-w-0 flex-1 truncate text-[12.5px] text-slate-500">{statusLabel(s)}</dt>
-                        <dd className="text-[13px] font-semibold text-slate-900 tabular-nums">{counts[s] || 0}</dd>
-                    </div>
-                ))}
-            </dl>
-        </Card>
+            <p className="mt-1 text-[12px] text-slate-500">
+                {[business.category, business.tin && `TIN ${business.tin}`, business.licence && `Licence ${business.licence}`].filter(Boolean).join(" · ")}
+                {business.licence_expires_on ? ` (expires ${business.licence_expires_on})` : ""}
+            </p>
+            {[true, false].map((isRequired) => (
+            <div key={String(isRequired)} className="mt-3">
+                <p className="mb-1 text-[11.5px] font-semibold text-slate-600">
+                    {isRequired ? "Required for initial verification" : `Other documents — optional initially${business.supporting_documents_due_at ? `, due ${business.supporting_documents_due_at}` : ", upload within 7 days"}`}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                {business.documents.filter((doc) => doc.required === isRequired).map((doc) =>
+                    doc.url ? (
+                        <div key={doc.type} className="inline-flex flex-wrap items-center gap-1">
+                            <a
+                                href={doc.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11.5px] font-medium text-slate-700 hover:border-slate-300 hover:text-slate-950"
+                            >
+                                <FileText className="h-3.5 w-3.5 text-slate-400" />
+                                {doc.label}
+                                <ExternalLink className="h-3 w-3 text-slate-400" />
+                            </a>
+                            <DeletePartnerDocument key={doc.deletion?.version} document={doc.deletion} label={doc.label} />
+                        </div>
+                    ) : (
+                        <span key={doc.type} className="inline-flex items-center gap-1 rounded-md border border-dashed border-slate-200 px-2 py-1 text-[11.5px] text-slate-400">
+                            {doc.label}: missing
+                        </span>
+                    ),
+                )}
+                </div>
+            </div>
+            ))}
+            <LicenceChecks business={business} />
+            {business.branch_licences?.length > 0 && (
+                <div className="mt-2.5 border-t border-slate-200/80 pt-2.5">
+                    <p className="text-[11.5px] font-medium text-slate-500">
+                        {business.branch_licences.length} of {business.branches} locations have their own licence
+                    </p>
+                    <ul className="mt-1.5 space-y-1">
+                        {business.branch_licences.map((branch) => (
+                            <li key={branch.label} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-slate-600">
+                                <span className="font-medium text-slate-800">{branch.label}</span>
+                                <span>
+                                    Licence {branch.licence}
+                                    {branch.licence_expires_on ? ` (expires ${branch.licence_expires_on})` : ""}
+                                </span>
+                                {branch.url ? (
+                                    <div className="inline-flex flex-wrap items-center gap-1">
+                                        <a
+                                            href={branch.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11.5px] font-medium text-slate-700 hover:border-slate-300 hover:text-slate-950"
+                                        >
+                                            <FileText className="h-3.5 w-3.5 text-slate-400" />
+                                            Licence
+                                            <ExternalLink className="h-3 w-3 text-slate-400" />
+                                        </a>
+                                        <DeletePartnerDocument key={branch.deletion?.version} document={branch.deletion} label="Branch licence" />
+                                    </div>
+                                ) : (
+                                    <span className="rounded-md border border-dashed border-slate-200 px-2 py-0.5 text-[11.5px] text-slate-400">Licence: missing</span>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+        </div>
     );
 }
 
-/* -------------------------- Partner applications -------------------------- */
+function DeletePartnerDocument({ document, label }) {
+    const [open, setOpen] = useState(false);
+    const form = useForm({ current_password: "", version: document?.version, confirmed: false });
+    if (!document) return null;
 
-function ApplicationList({ items, compact = false }) {
+    if (!open) return (
+        <button type="button" onClick={() => setOpen(true)} className="px-1 text-[11.5px] font-medium text-rose-700 hover:underline" aria-label={`Delete ${label}`}>
+            Delete
+        </button>
+    );
+
+    return (
+        <form className="flex flex-wrap items-center gap-2 p-1 text-[12px]" onSubmit={(event) => {
+            event.preventDefault();
+            form.delete(document.url, {
+                preserveScroll: true,
+                onFinish: () => form.reset("current_password"),
+            });
+        }}>
+            <label className="flex items-center gap-1">
+                Password
+                <input type="password" required autoComplete="current-password" value={form.data.current_password} onChange={(event) => form.setData("current_password", event.target.value)} className="w-28 rounded border border-slate-300 px-1" />
+            </label>
+            <label className="flex items-center gap-1">
+                <input type="checkbox" required checked={form.data.confirmed} onChange={(event) => form.setData("confirmed", event.target.checked)} />
+                Permanently delete {label}
+            </label>
+            <button type="submit" disabled={form.processing} className="font-semibold text-rose-700 disabled:opacity-50">Confirm deletion</button>
+            <button type="button" disabled={form.processing} onClick={() => { form.reset(); form.clearErrors(); setOpen(false); }}>Cancel</button>
+            {(form.errors.current_password || form.errors.confirmed) && <p role="alert" className="text-rose-700">{form.errors.current_password || form.errors.confirmed}</p>}
+        </form>
+    );
+}
+
+const LICENCE_CHECK = {
+    PENDING: ["Checking", "bg-slate-100 text-slate-600"],
+    VERIFIED: ["Verified", "bg-emerald-50 text-emerald-700"],
+    REJECTED: ["Rejected", "bg-rose-50 text-rose-700"],
+    MANUAL_REVIEW: ["Needs review", "bg-amber-50 text-amber-800"],
+    EXPIRED: ["Expired", "bg-rose-50 text-rose-700"],
+};
+
+/**
+ * The automatic licence checks of one business: what was read, the outcome, and for a licence
+ * a person has to finish (handwritten paper licence, account on hold) a form to record it.
+ */
+function LicenceChecks({ business }) {
+    const account = business.licence_account;
+    const checks = business.licence_checks || [];
+    const [releasing, setReleasing] = useState(false);
+    if (!checks.length && account?.state !== "ON_HOLD") return null;
+
+    const release = () => {
+        if (!window.confirm(`Take ${business.name} off hold? Its failed-check count starts again and waiting licences are checked automatically.`)) return;
+        router.post(`/super-admin/partner-businesses/${business.id}/licence-hold/release`, {}, {
+            preserveScroll: true,
+            onStart: () => setReleasing(true),
+            onFinish: () => setReleasing(false),
+        });
+    };
+
+    return (
+        <div className="mt-2.5 space-y-2 border-t border-slate-200/80 pt-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[11.5px] font-medium text-slate-500">Licence check</p>
+                {account?.state === "ON_HOLD" ? (
+                    <>
+                        <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">On hold · {account.failed_retry_count} failed</span>
+                        <button
+                            type="button"
+                            onClick={release}
+                            disabled={releasing}
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11.5px] font-medium text-slate-700 hover:border-slate-300 hover:text-slate-950 disabled:opacity-60"
+                        >
+                            {releasing ? <Loader2 className="h-3 w-3 animate-spin" /> : <RotateCcw className="h-3 w-3" />}
+                            Release hold
+                        </button>
+                    </>
+                ) : (
+                    account?.failed_retry_count > 0 && <span className="text-[11.5px] text-slate-500">{account.failed_retry_count} failed, {account.attempts_left} left before hold</span>
+                )}
+            </div>
+            {checks.map((check) => (
+                <LicenceCheckRow key={check.id} business={business} check={check} />
+            ))}
+        </div>
+    );
+}
+
+function LicenceCheckRow({ business, check }) {
+    const [label, tone] = LICENCE_CHECK[check.status] || [check.status, "bg-slate-100 text-slate-600"];
+    const read = [
+        check.license_number && `No. ${check.license_number}`,
+        check.license_tin && `TIN ${check.license_tin}${check.tin && check.license_tin !== check.tin ? ` (business: ${check.tin})` : ""}`,
+        check.expiry_date && `expires ${check.expiry_date}`,
+        check.layout && `${check.layout} layout`,
+    ].filter(Boolean);
+
+    return (
+        <div className="rounded-md border border-slate-200/80 bg-white px-2.5 py-2 text-[12px] text-slate-600">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="font-medium text-slate-800">{check.label}</span>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${tone}`}>{label}</span>
+                {check.version_number > 0 && <span className="text-[11px] text-slate-400">v{check.version_number}</span>}
+            </div>
+            {read.length > 0 && <p className="mt-1">{read.join(" · ")}</p>}
+            {check.reason && check.status !== "VERIFIED" && <p className="mt-1 text-slate-500">{check.reason}</p>}
+            {check.anomalies?.length > 0 && <p className="mt-1 text-amber-700">Check: {check.anomalies.join(" ")}</p>}
+            {check.last_error && check.status === "PENDING" && <p className="mt-1 text-rose-700">Reader error, will retry: {check.last_error}</p>}
+            {check.status === "MANUAL_REVIEW" && <LicenceReviewForm business={business} check={check} />}
+        </div>
+    );
+}
+
+function LicenceReviewForm({ business, check }) {
+    const form = useForm({
+        license_number: check.license_number || "",
+        license_tin: check.license_tin || "",
+        issue_date: check.issue_date || "",
+        expiry_date: check.expiry_date || "",
+    });
+    const base = `/super-admin/partner-businesses/${business.id}/licences/${check.id}`;
+    const input = "mt-0.5 w-full rounded-md border border-slate-200 px-2 py-1 text-[12px] text-slate-900 focus:border-[#111D38] focus:outline-none";
+    const reject = () => {
+        const note = window.prompt("Why can't this licence be accepted? The partner sees this note.", "");
+        if (note === null) return;
+        router.post(`${base}/reject`, { note }, { preserveScroll: true });
+    };
+
+    return (
+        <form
+            className="mt-2 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2 sm:grid-cols-4"
+            onSubmit={(e) => {
+                e.preventDefault();
+                form.post(`${base}/verify`, { preserveScroll: true });
+            }}
+        >
+            <p className="col-span-full text-[11.5px] text-slate-500">Open the licence, type what it shows, and verify. The same TIN and date checks apply.</p>
+            {[
+                ["license_number", "Licence number", "text"],
+                ["license_tin", "TIN on licence", "text"],
+                ["issue_date", "Issue date", "date"],
+                ["expiry_date", "Expiry date", "date"],
+            ].map(([field, text, type]) => (
+                <label key={field} className="block text-[11px] font-medium text-slate-500">
+                    {text}
+                    <input type={type} value={form.data[field]} onChange={(e) => form.setData(field, e.target.value)} className={input} />
+                    {form.errors[field] && <span className="mt-0.5 block text-rose-700">{form.errors[field]}</span>}
+                </label>
+            ))}
+            <div className="col-span-full flex flex-wrap gap-1.5">
+                <button type="submit" disabled={form.processing} className="inline-flex items-center gap-1 rounded-md bg-[#111D38] px-2.5 py-1 text-[11.5px] font-medium text-white hover:bg-[#0b1322] disabled:opacity-60">
+                    {form.processing ? <Loader2 className="h-3 w-3 animate-spin" /> : <ShieldCheck className="h-3 w-3" />}
+                    Verify licence
+                </button>
+                <button type="button" onClick={reject} className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-medium text-rose-700 hover:border-rose-200">
+                    <X className="h-3 w-3" />
+                    Reject
+                </button>
+            </div>
+        </form>
+    );
+}
+
+function PartnerList({ items, detailed = false }) {
     if (!items.length) {
-        return <EmptyState icon={CheckCircle2} title="You're all caught up" text="New submissions from the partner portal will appear here." />;
+        return <EmptyState icon={Building2} title="No partner accounts yet" text="Businesses that sign up as partners appear here." />;
     }
     return (
         <ul className="divide-y divide-slate-100 border-t border-slate-100">
-            {items.map((app) => (
-                <li key={app.id}>
-                    <Link href={`/partner-management/applications/${app.id}`} className="group flex items-center gap-3 px-4 py-2.5 transition hover:bg-slate-50/80 sm:px-5">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[12px] font-semibold text-slate-600">
-                            {(app.business || "?")[0].toUpperCase()}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                            <p className="truncate text-[13.5px] font-semibold text-slate-900">{app.business}</p>
-                            <p className="truncate text-[12px] text-slate-500">
-                                {[app.category || "Category pending", app.contact, !compact && app.contact_email].filter(Boolean).join(" · ")}
-                            </p>
+            {items.map((partner) => (
+                <li key={partner.id} className={`flex gap-3 px-4 py-2.5 sm:px-5 ${detailed ? "items-start py-3.5" : "items-center"}`}>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[12px] font-semibold text-slate-600">
+                        {(partner.name || "?")[0].toUpperCase()}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-3">
+                            <div className="min-w-0 flex-1">
+                                <p className="truncate text-[13.5px] font-semibold text-slate-900">{partner.name}</p>
+                                <p className="truncate text-[12px] text-slate-500">
+                                    {detailed
+                                        ? [partner.email, partner.phone].filter(Boolean).join(" · ")
+                                        : partner.business?.name || [partner.email, partner.phone].filter(Boolean).join(" · ")}
+                                </p>
+                            </div>
+                            <span className={`rounded-full px-2 py-0.5 text-[11.5px] font-medium capitalize ${partner.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                                {partner.status}
+                            </span>
+                            <span className="hidden w-24 text-right text-[12px] text-slate-400 sm:block">{relative(partner.created_at)}</span>
                         </div>
-                        <StatusPill status={app.status} />
-                        <span className="hidden w-24 text-right text-[12px] text-slate-400 sm:block">{app.submitted_at ? relative(app.submitted_at) : "—"}</span>
-                        <ChevronRight size={16} className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-500" />
-                    </Link>
+                        {detailed && <PartnerBusiness business={partner.business} />}
+                    </div>
                 </li>
             ))}
         </ul>
@@ -997,48 +1224,30 @@ function ApplicationList({ items, compact = false }) {
 }
 
 function PartnersPanel({ summary }) {
-    const counts = summary?.counts || {};
-    const order = ["submitted", "under_review", "action_required", "approved", "rejected", "suspended"];
     return (
         <div className="space-y-4">
             <SectionHeading
                 eyebrow="Partners"
-                title="Partner applications"
-                description="Businesses apply through the partner portal. Review their documents and proposed member benefits, then approve, request changes or reject."
-                actions={
-                    <Link href="/partner-management" className={btn.primary}>
-                        <ShieldCheck size={16} /> Open review workspace
-                    </Link>
-                }
+                title="Partner accounts"
+                description="A partner is a RAVU app account with the merchant role. Partners register their business and upload documents from their dashboard; review the business in the RAVU Admin console. Documents open here and each opening is logged."
             />
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-                {order.map((status) => (
-                    <Link
-                        key={status}
-                        href={`/partner-management?status=${status}`}
-                        className="group rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-slate-300 hover:shadow-[0_6px_18px_-8px_rgba(16,24,40,0.15)]"
-                    >
-                        <span className="flex items-center gap-2 text-[12px] font-medium text-slate-500">
-                            <span className={`h-2 w-2 rounded-full ${STATUS[status].dot}`} />
-                            {statusLabel(status)}
-                        </span>
-                        <span className="mt-0.5 block text-xl font-semibold tracking-tight text-slate-950">{counts[status] || 0}</span>
-                    </Link>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                {[
+                    ["Accounts", summary?.total || 0],
+                    ["Active", summary?.active || 0],
+                    ["New this month", summary?.new_this_month || 0],
+                    ["Businesses awaiting review", summary?.businesses_pending || 0],
+                    ["Licences needing a person", summary?.licences_to_review || 0],
+                ].map(([label, value]) => (
+                    <div key={label} className="rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
+                        <span className="text-[12px] font-medium text-slate-500">{label}</span>
+                        <span className="mt-0.5 block text-xl font-semibold tracking-tight text-slate-950 tabular-nums">{value}</span>
+                    </div>
                 ))}
             </div>
-
-            <Card title="Needs attention" description="New submissions first, then applications under review and those waiting on the partner.">
-                <ApplicationList items={summary?.queue || []} />
+            <Card title="Newest accounts" description="Partners whose licence needs a person first, then the 12 most recent sign-ups, with their business and documents.">
+                <PartnerList items={summary?.recent || []} detailed />
             </Card>
-
-            <p className="flex items-center gap-2 text-[12.5px] text-slate-500">
-                <Users size={14} />
-                <span>
-                    {counts.draft || 0} {counts.draft === 1 ? "business is" : "businesses are"} still onboarding. Staff with the{" "}
-                    <code className="rounded bg-slate-100 px-1 py-0.5 text-[11.5px] text-slate-700">partner_reviewer</code> role can review applications without website access.
-                </span>
-            </p>
         </div>
     );
 }
@@ -1049,7 +1258,7 @@ function EditorSkeleton({ label }) {
     return (
         <div className="space-y-3" aria-busy="true">
             <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4">
-                <Loader2 size={18} className="animate-spin text-[#00289a]" />
+                <Loader2 size={18} className="animate-spin text-[#111D38]" />
                 <p className="text-sm font-medium text-slate-600">Loading {label || "page"}…</p>
             </div>
             {[0, 1, 2].map((i) => (
@@ -1226,117 +1435,8 @@ function ContentWorkspace({ page, pages, draft, media, mediaMaxKb, onDirtyChange
 
 /* ---------------------------- Media & history ----------------------------- */
 
-function MediaTile({ src, name, meta, onDelete }) {
-    return (
-        <figure className="group relative overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:shadow-[0_8px_24px_-8px_rgba(16,24,40,0.15)]">
-            <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
-                <img src={src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
-                {onDelete && (
-                    <button
-                        type="button"
-                        onClick={onDelete}
-                        className="absolute right-2 top-2 rounded-lg bg-white/90 p-1.5 text-rose-600 opacity-0 shadow-sm backdrop-blur transition hover:bg-white focus:opacity-100 group-hover:opacity-100"
-                        aria-label={`Delete ${name}`}
-                    >
-                        <Trash2 size={14} />
-                    </button>
-                )}
-            </div>
-            <figcaption className="px-2.5 py-1.5">
-                <span className="block truncate text-[11.5px] font-medium text-slate-700">{name}</span>
-                {meta && <span className="text-[11px] text-slate-400">{meta}</span>}
-            </figcaption>
-        </figure>
-    );
-}
-
-function MediaPanel({ media, mediaMaxKb }) {
-    const remove = (item) => {
-        if (!window.confirm(`Delete ${item.name}? Pages still using it will show no image.`)) return;
-        router.delete(`/super-admin/media/${item.id}`, { preserveScroll: true });
-    };
-    const bundled = Object.keys(BUNDLED_MEDIA);
-
-    return (
-        <div className="space-y-4">
-            <SectionHeading
-                eyebrow="Website"
-                title="Media library"
-                description={`JPG, PNG or WebP up to ${Math.round((mediaMaxKb || 5120) / 1024)} MB. Choose images from any image field in the content editor.`}
-                actions={<MediaUploadButton mediaMaxKb={mediaMaxKb} className="!rounded-lg !px-3.5 !py-2 !text-[13px] !font-semibold" />}
-            />
-
-            <Card title="Your uploads" description={media.length ? plural(media.length, "image") : undefined} bodyClassName="px-4 pb-4 sm:px-5">
-                {media.length === 0 ? (
-                    <div className="rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/50">
-                        <EmptyState icon={Upload} title="No uploads yet" text="Upload photos to use them anywhere on the website." />
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8">
-                        {media.map((item) => (
-                            <MediaTile key={item.id} src={item.url} name={item.name} meta={`${Math.round(item.size / 1024)} KB · ${relative(item.created_at)}`} onDelete={() => remove(item)} />
-                        ))}
-                    </div>
-                )}
-            </Card>
-
-            <Card title="Built-in site images" description="These ship with the website and can be used in any image field." bodyClassName="px-4 pb-4 sm:px-5">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8">
-                    {bundled.map((name) => (
-                        <MediaTile key={name} src={thumbFor(name)} name={name} />
-                    ))}
-                </div>
-            </Card>
-        </div>
-    );
-}
-
-function HistoryPanel({ revisions, pages }) {
-    const label = Object.fromEntries(pages.map((p) => [p.key, p.label]));
-    const restore = (revision) => {
-        if (!window.confirm(`Load the ${formatDate(revision.created_at)} version of ${label[revision.key]} into the draft? You can review it before publishing.`)) return;
-        router.post(`/super-admin/content/${revision.key}/revisions/${revision.id}/restore`, {}, { preserveScroll: true });
-    };
-
-    return (
-        <div className="space-y-4">
-            <SectionHeading eyebrow="Website" title="Publishing history" description="Every publish is kept. Load an earlier version into the draft to roll back." />
-            <Card>
-                {revisions.length === 0 ? (
-                    <EmptyState icon={History} title="Nothing published yet" text="Versions appear here each time a page is published from the CMS." />
-                ) : (
-                    <ul className="divide-y divide-slate-100">
-                        {revisions.map((revision, index) => (
-                            <li key={revision.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5 sm:px-5">
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-600/10">
-                                    <FileText size={15} />
-                                </span>
-                                <div className="min-w-0 flex-1">
-                                    <p className="flex items-center gap-2 text-[13.5px] font-semibold text-slate-900">
-                                        {label[revision.key] || revision.key}
-                                        {index === 0 && <span className="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10.5px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/15">Latest</span>}
-                                    </p>
-                                    <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-slate-500">
-                                        <Avatar name={revision.published_by} size="sm" tone="soft" />
-                                        {revision.published_by} · {formatDate(revision.created_at)}
-                                    </p>
-                                </div>
-                                <button type="button" onClick={() => restore(revision)} className={btn.secondary}>
-                                    <RotateCcw size={14} /> Load into draft
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </Card>
-        </div>
-    );
-}
-
-/* ------------------------------- My account ------------------------------- */
-
 const inputClass =
-    "mt-1.5 block w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition placeholder:text-slate-400 focus:border-[#00289a] focus:outline-none focus:ring-4 focus:ring-[#00289a]/10";
+    "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.05)] placeholder:text-slate-400 focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10";
 
 function Field({ label, error, hint, ...props }) {
     return (
@@ -1376,7 +1476,7 @@ function AccountPanel({ user, mustChangePassword }) {
             <SectionHeading eyebrow="Account" title="My account" description="Manage how you sign in to the RAVU admin console." />
 
             {mustChangePassword && (
-                <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50/60 p-4 text-amber-900">
+                <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-amber-600 ring-1 ring-amber-200">
                         <ShieldCheck size={18} />
                     </span>
@@ -1393,7 +1493,7 @@ function AccountPanel({ user, mustChangePassword }) {
                         <Avatar name={user?.name} size="lg" />
                         <p className="mt-4 text-base font-semibold text-slate-900">{user?.name}</p>
                         <p className="text-[13px] text-slate-500">{user?.email}</p>
-                        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#00289a]/[0.06] px-2.5 py-1 text-[11.5px] font-semibold text-[#00289a] ring-1 ring-inset ring-[#00289a]/15">
+                        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#111D38]/[0.06] px-2.5 py-1 text-[11.5px] font-semibold text-[#111D38] ring-1 ring-inset ring-[#111D38]/15">
                             <ShieldCheck size={13} /> Super admin
                         </span>
                     </div>

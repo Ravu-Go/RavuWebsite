@@ -34,6 +34,14 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
     ],
 
+    // OpenWA WhatsApp gateway (self-hosted, linked to RAVU's WhatsApp number by QR) for
+    // partner sign-up codes. Leave empty to offer email codes only.
+    'openwa' => [
+        'url' => env('OPENWA_URL'),
+        'api_key' => env('OPENWA_API_KEY'),
+        'session_id' => env('OPENWA_SESSION_ID'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

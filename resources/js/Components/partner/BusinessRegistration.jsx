@@ -1,0 +1,1223 @@
+import { router, useForm, usePage } from "@inertiajs/react";
+import {
+    Building2,
+    Check,
+    CheckCircle2,
+    ChevronDown,
+    CircleAlert,
+    Clock,
+    Eye,
+    FileText,
+    Loader2,
+    Lock,
+    MapPin,
+    Plus,
+    Save,
+    Search,
+    ShieldAlert,
+    ShieldCheck,
+    Star,
+    Trash2,
+    Upload,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
+import TinInput from "./TinInput";
+
+export const card = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-6";
+export const inputClass =
+    "min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+export const primaryButton =
+    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111D38] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25),inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-[#1c2d57] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
+const secondaryButton =
+    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const formatDate = (iso) => (iso ? dateFormat.format(new Date(iso)) : "");
+const formatSize = (bytes) =>
+    bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1).replace(/\.0$/, "")} MB` : `${Math.max(1, Math.round((bytes || 0) / 1024))} KB`;
+
+// Photos are made smaller in the browser before upload: a phone photo of a certificate is often
+// several MB, more than many web servers accept by default (nginx: 1 MB). 2400px stays readable.
+const PHOTO_TARGET_BYTES = 900 * 1024;
+const PHOTO_MAX_SIDE = 2400;
+
+async function shrinkPhoto(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size <= PHOTO_TARGET_BYTES || typeof createImageBitmap !== "function") return file;
+    let bitmap;
+    try {
+        bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    } catch {
+        return file;
+    }
+    let scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    let quality = 0.85;
+    let blob = null;
+    for (let attempt = 0; attempt < 6; attempt++) {
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff"; // PNG transparency becomes white, not black
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+        if (blob && blob.size <= PHOTO_TARGET_BYTES) break;
+        if (quality > 0.66) quality -= 0.1;
+        else scale *= 0.8;
+    }
+    bitmap.close?.();
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, "") || "document"}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
+}
+
+function uploadError(err) {
+    const status = err?.response?.status;
+    const errors = err?.response?.data?.errors;
+    if (status === 422 && errors) return (errors.file || errors.business || Object.values(errors)[0])?.[0] || "The file could not be uploaded.";
+    if (status === 413) {
+        return "This file exceeds the maximum upload size. Choose a smaller file, or take a photo of the document.";
+    }
+    if (status === 419) return "Your session has expired. Refresh the page and try again.";
+    if (status === 401 || status === 403) return "You are signed out. Sign in again, then upload the file.";
+    if (!err?.response) return "Could not reach RAVU. Check your connection and try again.";
+    return "The upload did not go through. Please try again.";
+}
+
+const tomorrow = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+/** Review states, as RAVU staff set them in the RAVU Admin console. */
+export const BUSINESS_STATUS = {
+    none: { label: "Not registered", short: "To do", pill: "bg-slate-100 text-slate-700 ring-slate-500/15", box: "border-slate-200/90 bg-white", text: "Register your business so RAVU can review it and set up your partner offers." },
+    incomplete: { label: "Documents needed", short: "Add docs", pill: "bg-sky-50 text-sky-700 ring-sky-600/20", box: "border-sky-200/80 bg-sky-50/50", text: "Your details are saved. Upload your TIN certificate and business licence, plus the licence of each branch that has its own, for initial verification. Other documents can follow within 7 days." },
+    pending: { label: "Waiting for RAVU review", short: "In review", pill: "bg-amber-50 text-amber-800 ring-amber-600/20", box: "border-amber-200/80 bg-amber-50/50", text: "RAVU is checking your details and documents. Keep them up to date: any change goes back for review." },
+    approved: { label: "Approved", short: "Approved", pill: "bg-emerald-50 text-emerald-700 ring-emerald-600/20", box: "border-emerald-200/80 bg-emerald-50/50", text: "Your business is approved. RAVU will agree your partner offers with you." },
+    rejected: { label: "Changes needed", short: "Changes needed", pill: "bg-rose-50 text-rose-700 ring-rose-600/20", box: "border-rose-200/80 bg-rose-50/50", text: "RAVU could not approve the business yet. Fix what is noted below, then save to send it for review again." },
+    suspended: { label: "Suspended", short: "Suspended", pill: "bg-slate-100 text-slate-800 ring-slate-600/20", box: "border-slate-300 bg-slate-100/70", text: "This business is suspended. Contact RAVU to make changes." },
+    archived: { label: "Archived", short: "Archived", pill: "bg-slate-100 text-slate-800 ring-slate-600/20", box: "border-slate-300 bg-slate-100/70", text: "This business is archived. Contact RAVU to make changes." },
+};
+
+/** How far the partner is: details saved, documents uploaded, branches listed, RAVU's decision. */
+export function registrationProgress(business, documents) {
+    const required = documents.filter((d) => d.required);
+    const uploaded = required.filter((d) => d.file).length;
+    // A branch with its own licence needs that licence attached too.
+    const ownLicences = (business?.locations || []).filter((l) => !l.uses_business_licence);
+    const branchLicencesMissing = ownLicences.filter((l) => !l.licence_file).length;
+    const businessDocumentsDone = Boolean(business) && uploaded === required.length;
+    const documentsDone = businessDocumentsDone && branchLicencesMissing === 0;
+    // A pending business is only really with RAVU once every required document is in.
+    const status = !business ? "none" : business.status === "pending" && !documentsDone ? "incomplete" : business.status;
+    return {
+        status,
+        detailsDone: Boolean(business),
+        uploaded,
+        requiredCount: required.length,
+        businessDocumentsDone,
+        documentsDone,
+        branchLicencesNeeded: ownLicences.length,
+        branches: business?.locations?.length || 0,
+        branchLicencesMissing,
+    };
+}
+
+export function BusinessPanel({ business, documents, categories, areas, documentLimitKb = 5120, goToBranches }) {
+    const { business_available: available = true, documents_available: documentsAvailable = true } = usePage().props;
+    const progress = registrationProgress(business, documents);
+    const status = BUSINESS_STATUS[progress.status] || BUSINESS_STATUS.pending;
+    const locked = Boolean(business?.locked);
+
+    const steps = [
+        { label: "Business details", note: progress.detailsDone ? "Saved" : "Name, TIN and licence", done: progress.detailsDone },
+        { label: "Required documents", note: `${progress.uploaded} of ${progress.requiredCount} uploaded`, done: progress.businessDocumentsDone },
+        {
+            label: "Branches",
+            note: progress.branchLicencesMissing
+                ? `${progress.branchLicencesMissing} branch ${progress.branchLicencesMissing === 1 ? "licence" : "licences"} missing`
+                : progress.branches
+                  ? `${progress.branches} listed`
+                  : "Where members can visit",
+            done: progress.branches > 0 && progress.branchLicencesMissing === 0,
+        },
+        { label: "RAVU review", note: status.short, done: progress.status === "approved" },
+    ];
+    const activeStepIndex = steps.findIndex((s) => !s.done);
+
+    if (!available) return <RegistrationUnavailable />;
+
+    return (
+        <div className="space-y-6">
+            {/* Step progress strip */}
+            <nav aria-label="Registration progress" className="overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+                <ol className="grid grid-cols-2 gap-px lg:grid-cols-4">
+                    {steps.map((step, i) => {
+                        const isCurrent = i === activeStepIndex;
+                        return (
+                            <li
+                                key={step.label}
+                                aria-current={isCurrent ? "step" : undefined}
+                                className={`flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4 ${
+                                    isCurrent ? "bg-[#111D38]/[0.03]" : "bg-white"
+                                }`}
+                            >
+                                <span
+                                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
+                                        step.done
+                                            ? "bg-emerald-600 text-white"
+                                            : isCurrent
+                                              ? "bg-[#111D38] text-white shadow-xs"
+                                              : "bg-slate-100 text-slate-500"
+                                    }`}
+                                >
+                                    {step.done ? <CheckCircle2 size={16} /> : i + 1}
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="truncate text-xs font-bold text-slate-950">{step.label}</p>
+                                    <p className="truncate text-[11px] font-medium text-slate-500">{step.note}</p>
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ol>
+            </nav>
+
+            {/* Status banner */}
+            <div className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-start sm:gap-4 sm:p-5 ${status.box}`}>
+                <span className={`inline-flex shrink-0 items-center gap-1.5 self-start rounded-full px-3 py-1 text-[11px] font-bold ring-1 ring-inset ${status.pill}`}>
+                    {locked ? <Lock size={12} /> : <Building2 size={12} />}
+                    {status.label}
+                </span>
+                <div className="min-w-0 flex-1 text-xs leading-relaxed text-slate-700">
+                    <p className="font-medium">{status.text}</p>
+                    {business?.review_reason && (
+                        <div className="mt-2.5 rounded-xl border border-slate-200/80 bg-white/90 p-3.5 text-slate-800 shadow-2xs">
+                            <span className="font-bold text-slate-950">RAVU&apos;s note: </span>
+                            {business.review_reason}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            <div className="grid gap-6 xl:grid-cols-12">
+                <BusinessDetailsForm business={business} categories={categories} areas={areas} locked={locked} />
+                <DocumentsCard business={business} documents={documents} available={documentsAvailable} locked={locked} progress={progress} limitKb={documentLimitKb} goToBranches={goToBranches} />
+            </div>
+        </div>
+    );
+}
+
+export function RegistrationUnavailable() {
+    return (
+        <div role="alert" className={`${card} p-6 text-sm text-slate-700`}>
+            <p className="font-semibold">Business registration could not be loaded.</p>
+            <p className="mt-2">Please retry to view your saved details and documents.</p>
+            <button type="button" className={`${secondaryButton} mt-4`} onClick={() => router.reload()}>Retry</button>
+        </div>
+    );
+}
+
+function BusinessDetailsForm({ business, categories, areas, locked }) {
+    const form = useForm({
+        name: business?.name || "",
+        business_category: business?.business_category || "",
+        description: business?.description || "",
+        phone: business?.phone || "",
+        address: business?.address || "",
+        area_code: business?.area_code || "",
+        tin: business?.tin || "",
+        consent_confirmed: Boolean(business),
+    });
+    const { errors } = usePage().props;
+    const set = (field) => (e) => form.setData(field, e.target.type === "checkbox" ? e.target.checked : e.target.value);
+    const submit = (e) => {
+        e.preventDefault();
+        form.post("/partner/business", {
+            preserveScroll: true,
+            onSuccess: (page) => {
+                if (!business && page.props.business && page.props.business_available !== false) {
+                    requestAnimationFrame(() => {
+                        document.getElementById('business-documents')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        document.getElementById('business-documents-title')?.focus({ preventScroll: true });
+                    });
+                }
+            },
+        });
+    };
+
+    return (
+        <form onSubmit={submit} noValidate className={`${card} min-w-0 space-y-6 sm:p-7 xl:col-span-7`}>
+            <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
+                <div>
+                    <h2 className="text-lg font-bold tracking-tight text-slate-950">Business details</h2>
+                    <p className="mt-0.5 text-xs text-slate-500">As registered with TRA and your licensing authority.</p>
+                </div>
+                <button type="submit" disabled={locked || form.processing} className={`${primaryButton} self-start sm:self-auto`}>
+                    {form.processing ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                    <span>{business ? "Save changes" : "Register business"}</span>
+                </button>
+            </div>
+            {errors?.business && (
+                <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-700">
+                    <CircleAlert size={15} className="mt-0.5 shrink-0" />
+                    <span>{errors.business}</span>
+                </p>
+            )}
+
+            <fieldset disabled={locked} className="space-y-6">
+                <legend className="sr-only">Business registration details</legend>
+
+                <FormSection title="About the business">
+                    <Field id="biz-name" label="Business name" error={form.errors.name}>
+                        <input
+                            id="biz-name"
+                            type="text"
+                            autoComplete="organization"
+                            value={form.data.name}
+                            onChange={set("name")}
+                            aria-invalid={Boolean(form.errors.name)}
+                            aria-describedby={form.errors.name ? "biz-name-error" : undefined}
+                            className={inputClass}
+                        />
+                    </Field>
+                    <Field id="biz-category" label="Business type" error={form.errors.business_category}>
+                        <CategoryCombobox
+                            id="biz-category"
+                            value={form.data.business_category}
+                            options={categories}
+                            onChange={(value) => form.setData("business_category", value)}
+                            invalid={Boolean(form.errors.business_category)}
+                        />
+                    </Field>
+                    <Field id="biz-description" label="What you offer (optional)" error={form.errors.description} wide>
+                        <textarea
+                            id="biz-description"
+                            rows={3}
+                            placeholder="e.g. Boda boda servicing, brakes and tyres"
+                            value={form.data.description}
+                            onChange={set("description")}
+                            aria-invalid={Boolean(form.errors.description)}
+                            aria-describedby={form.errors.description ? "biz-description-error" : undefined}
+                            className={inputClass}
+                        />
+                    </Field>
+                </FormSection>
+
+                <FormSection title="Registration & compliance">
+                    <Field id="biz-tin" label="TIN" hint="9 digits, formatted as 123-456-789" error={form.errors.tin}>
+                        <TinInput
+                            id="biz-tin"
+                            value={form.data.tin}
+                            onChange={(value) => form.setData('tin', value)}
+                            aria-invalid={Boolean(form.errors.tin)}
+                            aria-describedby={form.errors.tin ? "biz-tin-error" : undefined}
+                            className={`${inputClass} font-mono`}
+                        />
+                    </Field>
+                    {business?.business_licence_number && (
+                        <Field id="biz-licence" label="Business licence">
+                            <p className="text-sm font-medium text-slate-800">
+                                <span className="font-mono">{business.business_licence_number}</span>
+                                {business.business_licence_expires_on ? ` · expires ${business.business_licence_expires_on}` : ""}
+                            </p>
+                            <p className="mt-1 text-[11px] text-slate-500">Read from your uploaded business licence. Contact RAVU if it needs correcting.</p>
+                        </Field>
+                    )}
+                </FormSection>
+
+                <FormSection title="Contact and primary address">
+                    <Field id="biz-phone" label="Business phone" error={form.errors.phone}>
+                        <input
+                            id="biz-phone"
+                            type="tel"
+                            inputMode="tel"
+                            autoComplete="tel"
+                            placeholder="0712 345 678"
+                            value={form.data.phone}
+                            onChange={set("phone")}
+                            aria-invalid={Boolean(form.errors.phone)}
+                            aria-describedby={form.errors.phone ? "biz-phone-error" : undefined}
+                            className={inputClass}
+                        />
+                    </Field>
+                    <AreaField id="biz-area" areas={areas} value={form.data.area_code} onChange={set("area_code")} error={form.errors.area_code} />
+                    <Field id="biz-address" label="Street address" error={form.errors.address} wide>
+                        <input
+                            id="biz-address"
+                            type="text"
+                            autoComplete="street-address"
+                            placeholder="e.g. Kawawa Road, near Morocco"
+                            value={form.data.address}
+                            onChange={set("address")}
+                            aria-invalid={Boolean(form.errors.address)}
+                            aria-describedby={form.errors.address ? "biz-address-error" : undefined}
+                            className={inputClass}
+                        />
+                    </Field>
+                </FormSection>
+
+                <div>
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-700 transition hover:bg-slate-50">
+                        <input
+                            type="checkbox"
+                            checked={form.data.consent_confirmed}
+                            onChange={set("consent_confirmed")}
+                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[#111D38]"
+                        />
+                        <span>These details are correct, and RAVU may check them and my documents with the issuing authorities.</span>
+                    </label>
+                    {form.errors.consent_confirmed && (
+                        <p role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-700">
+                            <CircleAlert size={13} className="mt-0.5 shrink-0" />
+                            <span>{form.errors.consent_confirmed}</span>
+                        </p>
+                    )}
+                </div>
+            </fieldset>
+        </form>
+    );
+}
+
+function DocumentsCard({ business, documents, available, locked, progress, limitKb, goToBranches }) {
+    // Show the TIN certificate first, then the business licence: the TIN is matched against the
+    // licence, so the partner uploads it first. (Display order only; the prop order is unchanged.)
+    const uploadOrder = { tin_certificate: 0, business_licence: 1 };
+    const required = documents
+        .filter((doc) => doc.required)
+        .sort((a, b) => (uploadOrder[a.type] ?? 99) - (uploadOrder[b.type] ?? 99));
+    const supporting = documents.filter((doc) => !doc.required);
+    const missingSupporting = supporting.filter((doc) => !doc.file).length;
+    const dueAt = business?.supporting_documents_due_at;
+    const overdue = dueAt && Date.now() > new Date(dueAt).getTime();
+    return (
+        <div id="business-documents" className={`${card} scroll-mt-24 min-w-0 space-y-4 sm:p-7 xl:col-span-5 xl:self-start`}>
+            <div>
+                <div className="flex items-center justify-between gap-3">
+                    <h2 id="business-documents-title" tabIndex={-1} className="text-lg font-bold tracking-tight text-slate-950">Documents</h2>
+                    <span className="rounded-full bg-[#111D38]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#111D38] tabular-nums">
+                        {available ? `${progress.uploaded}/${progress.requiredCount} required uploaded` : 'Temporarily unavailable'}
+                    </span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    PDF or a clear photo (JPG, PNG, WebP), up to {formatSize(limitKb * 1024)} each. Large photos are resized automatically. Only you and RAVU can view them.
+                </p>
+            </div>
+
+            <LicenceHold />
+
+            {!available ? (
+                <div role="alert" className="rounded-xl bg-amber-50 p-4 text-xs text-amber-900">
+                    <p>Your uploaded documents could not be loaded. Please retry before uploading replacements.</p>
+                    <button type="button" className={`${secondaryButton} mt-3`} onClick={() => router.reload()}>Retry</button>
+                </div>
+            ) : !business ? (
+                <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center">
+                    <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-400">
+                        <FileText size={18} />
+                    </span>
+                    <p className="mt-3 text-xs font-semibold text-slate-700">Save your business details first</p>
+                    <p className="mt-1 text-[11px] text-slate-500">Once registered, you can upload your supporting certificates here.</p>
+                </div>
+            ) : (
+                <div className="space-y-6">
+                    <section aria-labelledby="required-documents-title">
+                        <h3 id="required-documents-title" className="text-sm font-bold text-slate-950">Required for initial verification</h3>
+                        <p className="mt-1 mb-3 text-xs leading-relaxed text-slate-600">
+                            Upload your TIN certificate first, then your business licence. Our system reads the licence, matches its TIN to the one you entered, and fills in your licence number and expiry date automatically. RAVU reviews anything that needs a closer look.
+                        </p>
+                        <ul className="space-y-3">
+                            {required.map((doc) => <DocumentRow key={doc.type} doc={doc} locked={locked} limitKb={limitKb} />)}
+                        </ul>
+                    </section>
+                    {supporting.length > 0 && (
+                        <section aria-labelledby="supporting-documents-title" className="border-t border-slate-200 pt-5">
+                            <h3 id="supporting-documents-title" className="text-sm font-bold text-slate-950">Other documents — upload within 7 days</h3>
+                            <p className="mt-1 mb-3 text-xs leading-relaxed text-slate-600">
+                                Optional for initial verification. You can continue with the required documents now, then add these within one week of registering your business.
+                            </p>
+                            {dueAt && missingSupporting > 0 && (
+                                <p role="status" className={`mb-3 rounded-xl p-3 text-xs font-medium ${overdue ? "bg-amber-50 text-amber-800" : "bg-sky-50 text-sky-800"}`}>
+                                    {overdue ? "Supporting documents overdue" : "Supporting documents due"}: {formatDate(dueAt)}. Please upload the remaining {missingSupporting} {missingSupporting === 1 ? "document" : "documents"}.
+                                </p>
+                            )}
+                            <ul className="space-y-3">
+                                {supporting.map((doc) => <DocumentRow key={doc.type} doc={doc} locked={locked} limitKb={limitKb} />)}
+                            </ul>
+                        </section>
+                    )}
+                </div>
+            )}
+
+            {business && progress.documentsDone && progress.branches <= 1 && (
+                <button
+                    type="button"
+                    onClick={goToBranches}
+                    className="w-full cursor-pointer rounded-xl border border-sky-200/80 bg-sky-50/70 p-3.5 text-left text-xs text-slate-700 transition hover:bg-sky-50"
+                >
+                    <span className="font-bold text-slate-900">More than one branch or station?</span>{" "}
+                    <span className="text-[#111D38] font-semibold">Add them under Branches &amp; Stations →</span>
+                </button>
+            )}
+        </div>
+    );
+}
+
+/**
+ * Upload one document: photos are made smaller first, files over the limit are stopped before
+ * sending, and any server error becomes a plain message. Returns the file input's onChange.
+ */
+function useDocumentUpload(url, limitKb, doneMessage) {
+    const [progress, setProgress] = useState(null);
+    const [error, setError] = useState(null);
+
+    const upload = async (e) => {
+        const picked = e.target.files?.[0];
+        e.target.value = "";
+        if (!picked) return;
+        setError(null);
+        setProgress(0);
+        try {
+            const file = await shrinkPhoto(picked);
+            if (file.size > limitKb * 1024) {
+                setError(`This file (${formatSize(file.size)}) exceeds the maximum size of ${formatSize(limitKb * 1024)}. Choose a smaller file, or take a photo of the document.`);
+                return;
+            }
+            const body = new FormData();
+            body.append("file", file);
+            const { data } = await window.axios.post(url, body, {
+                headers: { Accept: "application/json" },
+                onUploadProgress: (p) => setProgress(p.total ? Math.round((p.loaded / p.total) * 100) : 0),
+            });
+            toast.success(data?.message || doneMessage);
+            router.reload({ only: ["business", "documents", "licence_account"] });
+        } catch (err) {
+            setError(uploadError(err));
+        } finally {
+            setProgress(null);
+        }
+    };
+
+    return { upload, progress, error, uploading: progress !== null };
+}
+
+function UploadProgress({ progress, label }) {
+    return (
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={`Uploading ${label}`}>
+            <div className="h-full rounded-full bg-[#111D38] transition-all" style={{ width: `${progress || 5}%` }} />
+        </div>
+    );
+}
+
+function UploadError({ error }) {
+    return (
+        <p role="alert" className="mt-2 flex items-start gap-1 text-xs font-medium text-rose-700">
+            <CircleAlert size={13} className="mt-0.5 shrink-0" />
+            <span>{error}</span>
+        </p>
+    );
+}
+
+function DocumentRow({ doc, locked, limitKb }) {
+    const input = useRef(null);
+    const { upload, progress, error, uploading } = useDocumentUpload(`/partner/business/documents/${doc.type}`, limitKb, `${doc.label} uploaded.`);
+
+    return (
+        <li className={`rounded-xl border p-4 transition ${doc.file ? "border-emerald-200/80 bg-emerald-50/40" : "border-slate-200/80 bg-slate-50/50"}`}>
+            <div className="flex items-start gap-3">
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${doc.file ? "bg-emerald-600 text-white" : "bg-white text-slate-400 ring-1 ring-slate-200"}`}>
+                    {doc.file ? <CheckCircle2 size={18} /> : <FileText size={18} />}
+                </span>
+                <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-950 sm:text-sm">
+                        <span>{doc.label}</span>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${doc.required ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
+                            {doc.required ? "Required" : "Optional now"}
+                        </span>
+                    </p>
+                    {doc.file ? (
+                        <p className="mt-0.5 truncate text-[11.5px] text-slate-600">
+                            {doc.file.name} · {formatSize(doc.file.size)} · {formatDate(doc.file.uploaded_at)}
+                        </p>
+                    ) : (
+                        <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">{doc.hint}</p>
+                    )}
+                </div>
+            </div>
+
+            {doc.file && doc.licence_check && !uploading && <LicenceCheck check={doc.licence_check} />}
+            {uploading && <UploadProgress progress={progress} label={doc.label} />}
+            {error && <UploadError error={error} />}
+
+            <div className="mt-3 flex flex-wrap gap-2">
+                <input ref={input} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={upload} aria-label={`Upload ${doc.label}`} tabIndex={-1} />
+                <button type="button" disabled={locked || uploading} onClick={() => input.current?.click()} className={doc.file ? secondaryButton : `${primaryButton} min-h-[36px] px-3.5 py-1.5 text-xs`}>
+                    {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                    {uploading ? "Uploading…" : doc.file ? "Replace" : "Upload"}
+                </button>
+                {doc.file && (
+                    <a href={`/partner/business/documents/${doc.type}`} target="_blank" rel="noreferrer" className={secondaryButton}>
+                        <Eye size={14} />
+                        View
+                    </a>
+                )}
+            </div>
+        </li>
+    );
+}
+
+const emptyBranch = (primary = false) => ({
+    label: "",
+    address: "",
+    area_code: "",
+    phone: "",
+    is_primary: primary,
+    uses_business_tin: true,
+    tin: "",
+    uses_business_licence: true,
+    business_licence_number: "",
+    business_licence_expires_on: "",
+});
+
+export function BranchesPanel({ business, areas, documentLimitKb = 5120, goToBusiness }) {
+    if (!business) {
+        return (
+            <div className={`${card} flex flex-col items-center px-6 py-14 text-center sm:py-20`}>
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#111D38]/10 text-[#111D38]">
+                    <MapPin size={26} />
+                </span>
+                <h2 className="mt-4 text-lg font-bold tracking-tight text-slate-950">Register your business first</h2>
+                <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-500">
+                    Branches belong to your registered business. Add your business details and documents, then list every branch or station where members can visit.
+                </p>
+                <button type="button" onClick={goToBusiness} className={`${primaryButton} mt-6`}>
+                    <Building2 size={15} />
+                    Go to Business Registration
+                </button>
+            </div>
+        );
+    }
+
+    return <BranchesForm business={business} areas={areas} limitKb={documentLimitKb} />;
+}
+
+/** The saved branches as form rows: empty strings for blanks, without the attached file. */
+const branchRows = (locations) =>
+    locations?.length
+        ? locations.map(({ licence_file, licence_check, ...l }) => ({ ...emptyBranch(), ...Object.fromEntries(Object.entries(l).map(([k, v]) => [k, v ?? ""])) }))
+        : [emptyBranch(true)];
+
+function BranchesForm({ business, areas, limitKb }) {
+    const form = useForm({ locations: branchRows(business.locations) });
+    const { errors } = usePage().props;
+    const locked = Boolean(business.locked);
+    // "same": every location trades under the business licence. "different": some locations
+    // (each restaurant of a chain, say) hold their own licence, and attach it.
+    const [licenceMode, setLicenceMode] = useState(() => (form.data.locations.some((b) => !b.uses_business_licence) ? "different" : "same"));
+    const saved = (id) => business.locations?.find((l) => l.id === id);
+
+    const chooseLicenceMode = (mode) => {
+        setLicenceMode(mode);
+        const rows = form.data.locations;
+        if (mode === "same") {
+            form.setData("locations", rows.map((b) => ({ ...b, uses_business_licence: true })));
+        } else if (rows.every((b) => b.uses_business_licence)) {
+            // Start from the usual case: the main location trades under the business licence, the others hold their own.
+            form.setData("locations", rows.map((b) => ({ ...b, uses_business_licence: b.is_primary })));
+        }
+    };
+
+    const update = (index, field, value) =>
+        form.setData(
+            "locations",
+            form.data.locations.map((branch, i) => {
+                if (field === "is_primary") return { ...branch, is_primary: i === index };
+                return i === index ? { ...branch, [field]: value } : branch;
+            }),
+        );
+    const add = () => form.setData("locations", [...form.data.locations, { ...emptyBranch(false), uses_business_licence: licenceMode === "same" }]);
+    const remove = (index) => {
+        const next = form.data.locations.filter((_, i) => i !== index);
+        if (!next.some((b) => b.is_primary) && next.length) next[0] = { ...next[0], is_primary: true };
+        form.setData("locations", next);
+    };
+    const submit = (e) => {
+        e.preventDefault();
+        form.put("/partner/business/branches", {
+            preserveScroll: true,
+            // New branches get their ids from the server; take the saved rows as the new starting point.
+            onSuccess: (page) => {
+                const rows = branchRows(page.props.business?.locations);
+                form.setDefaults({ locations: rows });
+                form.setData({ locations: rows });
+            },
+        });
+    };
+    const err = (i, field) => form.errors[`locations.${i}.${field}`];
+
+    return (
+        <form onSubmit={submit} noValidate className="space-y-6">
+            <div className={`${card} flex flex-col justify-between gap-4 sm:flex-row sm:items-center`}>
+                <div>
+                    <div className="flex items-center gap-2.5">
+                        <h2 className="text-lg font-bold tracking-tight text-slate-950">Branches &amp; Stations</h2>
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 tabular-nums">
+                            {form.data.locations.length} {form.data.locations.length === 1 ? "location" : "locations"}
+                        </span>
+                    </div>
+                    <p className="mt-1 text-xs text-slate-500">
+                        Every place where RAVU members can use your offers, such as each restaurant, shop or station.
+                    </p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                    <button type="button" onClick={add} disabled={locked || form.data.locations.length >= 50} className={secondaryButton}>
+                        <Plus size={14} />
+                        Add branch
+                    </button>
+                    <button type="submit" disabled={locked || form.processing || !form.isDirty} className={primaryButton}>
+                        {form.processing ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                        Save branches
+                    </button>
+                </div>
+            </div>
+            {(errors?.business || form.errors.locations) && (
+                <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-700">
+                    <CircleAlert size={15} className="mt-0.5 shrink-0" />
+                    <span>{errors?.business || form.errors.locations}</span>
+                </p>
+            )}
+
+            <LicenceQuestion
+                business={business}
+                mode={licenceMode}
+                onChange={chooseLicenceMode}
+                locked={locked}
+                // Saving a location back onto the business licence removes the licence it had attached.
+                dropping={form.data.locations.filter((b) => b.uses_business_licence && saved(b.id)?.licence_file).length}
+            />
+
+            <fieldset disabled={locked} className={`grid gap-5 ${form.data.locations.length > 1 ? "lg:grid-cols-2 lg:items-start" : ""}`}>
+                <legend className="sr-only">Partner branches and stations</legend>
+                {form.data.locations.map((branch, i) => (
+                    <div key={i} className={`${card} min-w-0 space-y-4 ${branch.is_primary ? "ring-1 ring-[#111D38]/20" : ""}`}>
+                        <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                            <div className="flex items-center gap-2.5">
+                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700 tabular-nums">
+                                    {i + 1}
+                                </span>
+                                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-700">
+                                    <input
+                                        type="radio"
+                                        name="primary-branch"
+                                        checked={branch.is_primary}
+                                        onChange={() => update(i, "is_primary", true)}
+                                        className="h-4 w-4 accent-[#111D38]"
+                                    />
+                                    {branch.is_primary ? (
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-[#111D38]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#111D38]">
+                                            <Star size={12} className="fill-current" /> Main location
+                                        </span>
+                                    ) : (
+                                        "Make main location"
+                                    )}
+                                </label>
+                            </div>
+                            {form.data.locations.length > 1 && (
+                                <button
+                                    type="button"
+                                    onClick={() => remove(i)}
+                                    className="cursor-pointer rounded-lg border border-slate-200 p-2 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                                    aria-label={`Remove ${branch.label || `branch ${i + 1}`}`}
+                                >
+                                    <Trash2 size={14} />
+                                </button>
+                            )}
+                        </div>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field id={`b${i}-label`} label="Branch name" error={err(i, "label")}>
+                                <input id={`b${i}-label`} type="text" placeholder="e.g. Kariakoo Station" value={branch.label} onChange={(e) => update(i, "label", e.target.value)} aria-invalid={Boolean(err(i, "label"))} className={inputClass} />
+                            </Field>
+                            <AreaField id={`b${i}-area`} areas={areas} value={branch.area_code} onChange={(e) => update(i, "area_code", e.target.value)} error={err(i, "area_code")} />
+                            <Field id={`b${i}-address`} label="Street address" error={err(i, "address")} wide>
+                                <input id={`b${i}-address`} type="text" value={branch.address} onChange={(e) => update(i, "address", e.target.value)} aria-invalid={Boolean(err(i, "address"))} className={inputClass} />
+                            </Field>
+                            <Field id={`b${i}-phone`} label="Branch phone (optional)" error={err(i, "phone")} wide>
+                                <input id={`b${i}-phone`} type="tel" inputMode="tel" placeholder="0712 345 678" value={branch.phone} onChange={(e) => update(i, "phone", e.target.value)} aria-invalid={Boolean(err(i, "phone"))} className={inputClass} />
+                            </Field>
+                        </div>
+
+                        <div className="space-y-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5">
+                            <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-slate-700">
+                                <input type="checkbox" checked={branch.uses_business_tin} onChange={(e) => update(i, "uses_business_tin", e.target.checked)} className="h-4 w-4 rounded accent-[#111D38]" />
+                                Same TIN as the business
+                            </label>
+                            {!branch.uses_business_tin && (
+                                <Field id={`b${i}-tin`} label="Branch TIN" error={err(i, "tin")}>
+                                    <TinInput id={`b${i}-tin`} value={branch.tin} onChange={(value) => update(i, "tin", value)} className={`${inputClass} font-mono`} />
+                                </Field>
+                            )}
+                            {licenceMode === "same" ? (
+                                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
+                                    <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
+                                    Uses the business licence
+                                    {business.business_licence_number && <span className="break-all font-mono text-slate-500">{business.business_licence_number}</span>}
+                                </p>
+                            ) : (
+                                <BranchLicence
+                                    index={i}
+                                    branch={branch}
+                                    saved={saved(branch.id)}
+                                    business={business}
+                                    locked={locked}
+                                    limitKb={limitKb}
+                                    onChoose={(own) => update(i, "uses_business_licence", !own)}
+                                    onChange={update}
+                                    err={err}
+                                />
+                            )}
+                        </div>
+                    </div>
+                ))}
+            </fieldset>
+        </form>
+    );
+}
+
+function LicenceQuestion({ business, mode, onChange, locked, dropping = 0 }) {
+    const options = [
+        {
+            value: "same",
+            title: "Yes, one licence for every location",
+            text: business.business_licence_number
+                ? `All locations trade under the business licence ${business.business_licence_number}.`
+                : "All locations trade under the business licence.",
+        },
+        {
+            value: "different",
+            title: "No, some locations have their own licence",
+            text: "For example, each restaurant of a chain licensed on its own. Enter each one and attach it.",
+        },
+    ];
+    return (
+        <fieldset disabled={locked} className={card}>
+            <legend className="sr-only">Business licence for your locations</legend>
+            <p className="text-sm font-bold text-slate-950">Do all your locations use the same business licence?</p>
+            <p className="mt-0.5 text-xs text-slate-500">RAVU checks the licence of every place members visit.</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {options.map((option) => {
+                    const active = mode === option.value;
+                    return (
+                        <label
+                            key={option.value}
+                            className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
+                                active ? "border-[#111D38]/40 bg-[#111D38]/[0.04] ring-1 ring-[#111D38]/20" : "border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/70"
+                            }`}
+                        >
+                            <input type="radio" name="licence-mode" value={option.value} checked={active} onChange={() => onChange(option.value)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#111D38]" />
+                            <span className="min-w-0">
+                                <span className="block text-xs font-bold text-slate-900 sm:text-[13px]">{option.title}</span>
+                                <span className="mt-0.5 block text-[11.5px] leading-relaxed text-slate-500">{option.text}</span>
+                            </span>
+                        </label>
+                    );
+                })}
+            </div>
+            {dropping > 0 && (
+                <p role="status" className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                    <CircleAlert size={15} className="mt-0.5 shrink-0" />
+                    <span>
+                        {dropping === 1
+                            ? "1 location has its own licence attached. Saving now removes that licence, and the location uses the business licence instead."
+                            : `${dropping} locations have their own licences attached. Saving now removes those licences, and the locations use the business licence instead.`}
+                    </span>
+                </p>
+            )}
+        </fieldset>
+    );
+}
+
+function BranchLicence({ index: i, branch, saved, business, locked, limitKb, onChoose, onChange, err }) {
+    const own = !branch.uses_business_licence;
+    const choices = [
+        { own: false, label: "Business licence" },
+        { own: true, label: "Own licence" },
+    ];
+    return (
+        <div className="space-y-3">
+            <div>
+                <p className="mb-1.5 text-xs font-bold text-slate-700">Licence for this location</p>
+                <div role="radiogroup" aria-label={`Licence for ${branch.label || `branch ${i + 1}`}`} className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5">
+                    {choices.map((choice) => (
+                        <button
+                            key={choice.label}
+                            type="button"
+                            role="radio"
+                            aria-checked={own === choice.own}
+                            onClick={() => onChoose(choice.own)}
+                            className={`min-h-[34px] cursor-pointer rounded-[10px] px-3 text-xs font-semibold transition ${
+                                own === choice.own ? "bg-[#111D38] text-white shadow-sm" : "text-slate-600 hover:text-slate-950"
+                            }`}
+                        >
+                            {choice.label}
+                        </button>
+                    ))}
+                </div>
+                {!own && business.business_licence_number && (
+                    <p className="mt-1.5 text-[11.5px] text-slate-500">
+                        Uses <span className="font-mono">{business.business_licence_number}</span>.
+                    </p>
+                )}
+            </div>
+            {own && (
+                <>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <Field id={`b${i}-licence`} label="Licence number" error={err(i, "business_licence_number")}>
+                            <input id={`b${i}-licence`} type="text" autoCorrect="off" spellCheck={false} value={branch.business_licence_number} onChange={(e) => onChange(i, "business_licence_number", e.target.value)} className={`${inputClass} font-mono`} />
+                        </Field>
+                        <Field id={`b${i}-expiry`} label="Licence expiry" error={err(i, "business_licence_expires_on")}>
+                            <input id={`b${i}-expiry`} type="date" min={tomorrow()} value={branch.business_licence_expires_on} onChange={(e) => onChange(i, "business_licence_expires_on", e.target.value)} className={inputClass} />
+                        </Field>
+                    </div>
+                    <BranchLicenceFile branch={branch} saved={saved} locked={locked} limitKb={limitKb} />
+                </>
+            )}
+        </div>
+    );
+}
+
+/** The licence document of a branch with its own licence; it can be attached once that choice is saved. */
+const daysUntil = (isoDate) => Math.round((new Date(`${isoDate}T00:00:00`) - new Date(new Date().toDateString())) / 86400000);
+
+/**
+ * The automatic check of an uploaded licence. While it runs (a few seconds to a minute) the
+ * portal looks again every few seconds.
+ */
+function LicenceCheck({ check }) {
+    const account = usePage().props.licence_account;
+    const pending = check.status === "PENDING";
+
+    useEffect(() => {
+        if (!pending) return undefined;
+        let tries = 0;
+        const timer = setInterval(() => {
+            tries += 1;
+            if (tries > 24) clearInterval(timer);
+            router.reload({ only: ["business", "documents", "licence_account"] });
+        }, 5000);
+        return () => clearInterval(timer);
+    }, [pending]);
+
+    const expiresIn = check.expiry_date ? daysUntil(check.expiry_date) : null;
+    const view = {
+        PENDING: {
+            tone: "border-slate-200 bg-white text-slate-700",
+            icon: check.reason_code === "DOCUMENT_FILE_UNAVAILABLE"
+                ? <CircleAlert size={14} className="mt-0.5 shrink-0 text-amber-600" />
+                : <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin text-[#111D38]" />,
+            title: check.reason_code === "DOCUMENT_FILE_UNAVAILABLE" ? "Upload the licence again" : check.retrying ? "Verification delayed" : "Checking the licence…",
+            text: check.reason_code === "DOCUMENT_FILE_UNAVAILABLE" ? check.reason : check.retrying
+                ? "Your document is saved. The automatic check will retry. You do not need to upload it again."
+                : "We read the licence and match it with your business. This usually takes up to a minute.",
+        },
+        VERIFIED:
+            expiresIn !== null && expiresIn <= 30
+                ? {
+                      tone: "border-amber-200 bg-amber-50 text-amber-900",
+                      icon: <ShieldAlert size={14} className="mt-0.5 shrink-0 text-amber-600" />,
+                      title: `Verified · expires ${expiresIn === 0 ? "today" : `in ${expiresIn} day${expiresIn === 1 ? "" : "s"}`}`,
+                      text: "Renew it and upload the new licence here.",
+                  }
+                : {
+                      tone: "border-emerald-200 bg-white text-emerald-900",
+                      icon: <ShieldCheck size={14} className="mt-0.5 shrink-0 text-emerald-600" />,
+                      title: `Verified${check.expiry_date ? ` · valid until ${formatDate(check.expiry_date)}` : ""}`,
+                      text: check.license_number ? `Licence ${check.license_number}` : null,
+                  },
+        REJECTED: {
+            tone: "border-rose-200 bg-rose-50 text-rose-900",
+            icon: <ShieldAlert size={14} className="mt-0.5 shrink-0 text-rose-600" />,
+            title: "Not accepted",
+            text: [
+                check.reason,
+                account && account.state !== "ON_HOLD" && check.reason_code !== "REJECTED_BY_REVIEWER"
+                    ? account.attempts_left === 1
+                        ? "One more failed check puts your account on hold."
+                        : `${account.attempts_left} more failed checks put your account on hold.`
+                    : null,
+            ]
+                .filter(Boolean)
+                .join(" "),
+        },
+        MANUAL_REVIEW: {
+            tone: "border-sky-200 bg-sky-50 text-sky-950",
+            icon: <Clock size={14} className="mt-0.5 shrink-0 text-sky-700" />,
+            title: "With a RAVU reviewer",
+            text: check.reason,
+        },
+        EXPIRED: {
+            tone: "border-rose-200 bg-rose-50 text-rose-900",
+            icon: <ShieldAlert size={14} className="mt-0.5 shrink-0 text-rose-600" />,
+            title: `Expired${check.expiry_date ? ` on ${formatDate(check.expiry_date)}` : ""}`,
+            text: "Upload your renewed licence.",
+        },
+    }[check.status];
+    if (!view) return null;
+
+    return (
+        <div className={`mt-3 flex items-start gap-2 rounded-lg border px-3 py-2 text-[11.5px] leading-relaxed ${view.tone}`} role="status">
+            {view.icon}
+            <p className="min-w-0">
+                <span className="font-bold">{view.title}</span>
+                {view.text && <span className="block opacity-90">{view.text}</span>}
+            </p>
+        </div>
+    );
+}
+
+/** Shown while too many failed checks have put the account on hold. */
+function LicenceHold() {
+    const account = usePage().props.licence_account;
+    if (account?.state !== "ON_HOLD") return null;
+
+    return (
+        <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs leading-relaxed text-rose-900">
+            <Lock size={15} className="mt-0.5 shrink-0 text-rose-600" />
+            <p>
+                <span className="font-bold">Licence checks on hold.</span> Your licence failed the automatic check too many times. A RAVU reviewer will look at it and contact you. You can still upload a corrected licence for them.
+            </p>
+        </div>
+    );
+}
+
+function BranchLicenceFile({ branch, saved, locked, limitKb }) {
+    const input = useRef(null);
+    const name = branch.label || saved?.label || "this location";
+    const { upload, progress, error, uploading } = useDocumentUpload(`/partner/business/branches/${saved?.id}/licence`, limitKb, `Licence for ${name} uploaded.`);
+    const file = saved?.licence_file;
+
+    if (!saved || saved.uses_business_licence) {
+        return (
+            <p className="flex items-start gap-2 rounded-xl border border-dashed border-slate-300 bg-white p-3 text-[11.5px] leading-relaxed text-slate-600">
+                <FileText size={15} className="mt-0.5 shrink-0 text-slate-400" />
+                <span>
+                    <span className="font-semibold text-slate-800">Licence document:</span> save branches, then attach this location&apos;s licence here.
+                </span>
+            </p>
+        );
+    }
+
+    return (
+        <div className={`rounded-xl border p-3 ${file ? "border-emerald-200/80 bg-emerald-50/40" : "border-amber-200/80 bg-amber-50/40"}`}>
+            <div className="flex items-start gap-2.5">
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${file ? "bg-emerald-600 text-white" : "bg-white text-amber-600 ring-1 ring-amber-200"}`}>
+                    {file ? <CheckCircle2 size={16} /> : <FileText size={16} />}
+                </span>
+                <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-950">
+                        Licence document
+                        {!file && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">Required</span>}
+                    </p>
+                    <p className="mt-0.5 truncate text-[11.5px] text-slate-600">
+                        {file ? `${file.name} · ${formatSize(file.size)} · ${formatDate(file.uploaded_at)}` : "A PDF or a clear photo of this location's licence."}
+                    </p>
+                </div>
+            </div>
+            {file && saved.licence_check && !uploading && <LicenceCheck check={saved.licence_check} />}
+            {uploading && <UploadProgress progress={progress} label={`licence for ${name}`} />}
+            {error && <UploadError error={error} />}
+            <div className="mt-3 flex flex-wrap gap-2">
+                <input ref={input} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={upload} aria-label={`Upload the licence for ${name}`} tabIndex={-1} />
+                <button type="button" disabled={locked || uploading} onClick={() => input.current?.click()} className={file ? secondaryButton : `${primaryButton} min-h-[36px] px-3.5 py-1.5 text-xs`}>
+                    {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                    {uploading ? "Uploading…" : file ? "Replace" : "Attach licence"}
+                </button>
+                {file && (
+                    <a href={`/partner/business/branches/${saved.id}/licence`} target="_blank" rel="noreferrer" className={secondaryButton}>
+                        <Eye size={14} />
+                        View
+                    </a>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function AreaField({ id, areas, value, onChange, error }) {
+    return (
+        <Field id={id} label="Area" error={error}>
+            {areas.length ? (
+                <select id={id} value={value} onChange={onChange} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} className={inputClass}>
+                    <option value="">Choose an area</option>
+                    {areas.map((a) => (
+                        <option key={a.code} value={a.code}>
+                            {a.name}
+                        </option>
+                    ))}
+                </select>
+            ) : (
+                <input id={id} type="text" placeholder="e.g. Kinondoni" value={value} onChange={onChange} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} className={inputClass} />
+            )}
+        </Field>
+    );
+}
+
+function FormSection({ title, children }) {
+    return (
+        <div>
+            <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">{title}</h3>
+            <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+        </div>
+    );
+}
+
+/**
+ * A searchable business-type picker: shows the known categories, filters as you type, and still
+ * lets a partner enter a type that isn't on the list (no separate "Other" step). Works inside the
+ * disabled fieldset, so it locks with the rest of the form.
+ */
+function CategoryCombobox({ id, value, options, onChange, invalid }) {
+    const [open, setOpen] = useState(false);
+    const [query, setQuery] = useState("");
+    const [active, setActive] = useState(0);
+    const rootRef = useRef(null);
+    const searchRef = useRef(null);
+
+    const q = query.trim().toLowerCase();
+    const matches = q ? options.filter((o) => o.toLowerCase().includes(q)) : options;
+    const canAdd = q.length > 0 && !options.some((o) => o.toLowerCase() === q);
+    const rows = canAdd ? [...matches, { add: query.trim() }] : matches;
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const onDocClick = (event) => {
+            if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
+        };
+        document.addEventListener("mousedown", onDocClick);
+        return () => document.removeEventListener("mousedown", onDocClick);
+    }, [open]);
+
+    useEffect(() => {
+        if (open) {
+            setActive(0);
+            searchRef.current?.focus();
+        } else {
+            setQuery("");
+        }
+    }, [open]);
+
+    const choose = (row) => {
+        onChange(typeof row === "string" ? row : row.add);
+        setOpen(false);
+    };
+
+    const onKeyDown = (event) => {
+        if (event.key === "ArrowDown") {
+            event.preventDefault();
+            setActive((i) => Math.min(i + 1, rows.length - 1));
+        } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            setActive((i) => Math.max(i - 1, 0));
+        } else if (event.key === "Enter" && rows[active] != null) {
+            event.preventDefault();
+            choose(rows[active]);
+        } else if (event.key === "Escape") {
+            event.preventDefault();
+            setOpen(false);
+        }
+    };
+
+    return (
+        <div ref={rootRef} className="relative">
+            <button
+                type="button"
+                id={id}
+                onClick={() => setOpen((o) => !o)}
+                aria-haspopup="listbox"
+                aria-expanded={open}
+                aria-invalid={invalid || undefined}
+                aria-describedby={invalid ? `${id}-error` : undefined}
+                className={`${inputClass} flex items-center justify-between gap-2 text-left`}
+            >
+                <span className={value ? "truncate" : "truncate font-normal text-slate-400"}>
+                    {value || "Choose or add your business type"}
+                </span>
+                <ChevronDown size={16} className={`shrink-0 text-slate-400 transition ${open ? "rotate-180" : ""}`} />
+            </button>
+
+            {open && (
+                <div className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_12px_32px_rgba(16,24,40,0.12)]">
+                    <div className="flex items-center gap-2 border-b border-slate-100 px-3">
+                        <Search size={15} className="shrink-0 text-slate-400" />
+                        <input
+                            ref={searchRef}
+                            type="text"
+                            value={query}
+                            onChange={(event) => {
+                                setQuery(event.target.value);
+                                setActive(0);
+                            }}
+                            onKeyDown={onKeyDown}
+                            placeholder="Search or type a type…"
+                            className="min-h-[42px] w-full bg-transparent text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
+                        />
+                    </div>
+                    <ul role="listbox" aria-label="Business type" className="max-h-60 overflow-auto p-1.5">
+                        {rows.length === 0 && (
+                            <li className="px-3 py-6 text-center text-sm text-slate-400">Type to add your business type.</li>
+                        )}
+                        {rows.map((row, index) => {
+                            const isAdd = typeof row !== "string";
+                            const label = isAdd ? row.add : row;
+                            const selected = !isAdd && value === row;
+                            return (
+                                <li key={isAdd ? "__add__" : row}>
+                                    <button
+                                        type="button"
+                                        role="option"
+                                        aria-selected={selected}
+                                        onMouseEnter={() => setActive(index)}
+                                        onClick={() => choose(row)}
+                                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition ${
+                                            index === active ? "bg-[#00289a]/[0.07] text-[#00289a]" : "text-slate-700"
+                                        }`}
+                                    >
+                                        <span className="truncate">
+                                            {isAdd ? (
+                                                <>
+                                                    Add <span className="font-semibold">“{label}”</span>
+                                                </>
+                                            ) : (
+                                                label
+                                            )}
+                                        </span>
+                                        {isAdd ? (
+                                            <Plus size={15} className="shrink-0 text-slate-400" />
+                                        ) : (
+                                            selected && <Check size={15} className="shrink-0 text-[#00289a]" />
+                                        )}
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function Field({ id, label, hint, error, wide = false, children }) {
+    return (
+        <div className={wide ? "sm:col-span-2" : undefined}>
+            <label htmlFor={id} className="mb-1.5 block text-xs font-bold text-slate-700">
+                {label}
+                {hint && <span className="ml-1.5 font-normal text-slate-400">{hint}</span>}
+            </label>
+            {children}
+            {error && (
+                <p id={`${id}-error`} role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-700">
+                    <CircleAlert size={13} className="mt-0.5 shrink-0" />
+                    <span>{error}</span>
+                </p>
+            )}
+        </div>
+    );
+}

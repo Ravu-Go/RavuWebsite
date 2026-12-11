@@ -1,42 +1,100 @@
 {
     "seo": {
         "title": "How RAVU Works — Step-by-Step Guide",
-        "description": "A clear route into a connected mobility ecosystem for members and organisations."
+        "description": "How riders join RAVU, get verified and use member discounts, and how partners take part."
     },
     "hero": {
         "eyebrow": "HOW IT WORKS",
-        "title": "A simple path into a",
-        "highlight": "connected ecosystem.",
-        "text": "RAVU brings members, riders, partners and community together through one clear journey — discover, join, connect and grow.",
-        "primaryCta": { "label": "Explore Membership", "href": "/membership" },
-        "secondaryCta": { "label": "Partner With RAVU", "href": "/partners" }
+        "title": "How RAVU",
+        "highlight": "works.",
+        "text": "Riders and drivers join in the app and get verified. Partners agree member discounts. Members show their ID and pay less.",
+        "primaryCta": {
+            "label": "Explore Membership",
+            "href": "/membership"
+        },
+        "secondaryCta": {
+            "label": "Partner With RAVU",
+            "href": "/partners"
+        },
+        "image": "RAVU Mobility Hub in Tanzania.jpg",
+        "imageAlt": "RAVU riders and partner staff at a mobility hub in Dar es Salaam"
     },
     "features": [
-        { "icon": "Smartphone", "title": "1. Join via the app", "text": "Riders and drivers register directly in the RAVU mobile app." },
-        { "icon": "BadgeCheck", "title": "2. Get verified ID", "text": "Receive your digital RAVU Member ID for instant recognition." },
-        { "icon": "Building2", "title": "3. Unlock partner value", "text": "Access discounts, workshops and services across the network." }
+        {
+            "icon": "Smartphone",
+            "title": "1. Join via the app",
+            "text": "Riders and drivers register directly in the RAVU mobile app."
+        },
+        {
+            "icon": "BadgeCheck",
+            "title": "2. Get verified ID",
+            "text": "Receive your digital RAVU Member ID for instant recognition."
+        },
+        {
+            "icon": "Building2",
+            "title": "3. Use partner discounts",
+            "text": "Access discounts, workshops and services across the network."
+        }
     ],
     "steps": {
         "eyebrow": "STEP BY STEP",
-        "title": "Discover. Join.",
-        "highlight": "Connect. Grow.",
+        "title": "Six steps,",
+        "highlight": "start to finish.",
         "text": "Six clear steps, each building on the last.",
         "items": [
-            { "title": "Discover RAVU", "text": "Understand the membership ecosystem and how riders, drivers and partners connect." },
-            { "title": "Register", "text": "Sign up in the mobile app or share your interest online to join the network." },
-            { "title": "Become a member", "text": "Complete verification and activate your digital RAVU Member ID." },
-            { "title": "Access the ecosystem", "text": "Explore partner fuel stations, repair workshops and financial services." },
-            { "title": "Participate", "text": "Build connections through local mobility hubs and community initiatives." },
-            { "title": "Grow with RAVU", "text": "Move forward with lower operating costs and a stronger support network." }
+            {
+                "title": "Discover RAVU",
+                "text": "Learn what membership covers and who the partners are.",
+                "image": "RAVU Community Mobility Ecosystem.jpg",
+                "imageAlt": "RAVU riders, a partner workshop and a fuel station in Dar es Salaam"
+            },
+            {
+                "title": "Register",
+                "text": "Sign up in the mobile app or share your interest online to join the network.",
+                "image": "map.jpg",
+                "imageAlt": "The RAVU app's home screen with a map of Mlimani City"
+            },
+            {
+                "title": "Become a member",
+                "text": "Complete verification and activate your digital RAVU Member ID.",
+                "image": "ravuRiderID.jpg",
+                "imageAlt": "A RAVU Member ID card"
+            },
+            {
+                "title": "Use partner services",
+                "text": "Find partner garages, parts shops, fuel stations and insurers in the app.",
+                "image": "fundRepairShop1.jpg",
+                "imageAlt": "Mechanics servicing a motorcycle at a RAVU partner workshop"
+            },
+            {
+                "title": "Join the community",
+                "text": "Take part in safety training and local rider meet-ups.",
+                "image": "RAVU Riders Sharing a Moment.jpg",
+                "imageAlt": "Two RAVU members talking beside their motorcycles"
+            },
+            {
+                "title": "Keep saving",
+                "text": "Lower running costs every month you stay a member.",
+                "image": "rider.jpg",
+                "imageAlt": "A RAVU rider on his motorcycle in Dar es Salaam"
+            }
         ]
     },
     "sides": {
-        "eyebrow": "TWO SIDES OF ONE NETWORK",
+        "eyebrow": "MEMBERS AND PARTNERS",
         "title": "Members at the centre.",
         "highlight": "Partners all around.",
         "cards": [
-            { "icon": "UsersRound", "title": "Members at the Centre", "text": "RAVU starts with people and connects the services around them. Every part of the ecosystem exists to serve the rider, driver and commuter at the centre of it." },
-            { "icon": "Building2", "title": "Partners in the Ecosystem", "text": "Partners contribute relevant support, maintenance discounts, fuel offers and financial opportunities — making membership genuinely valuable every single day." }
+            {
+                "icon": "UsersRound",
+                "title": "Members at the Centre",
+                "text": "Members are riders, drivers and vehicle owners. Everything RAVU builds is judged by whether it saves them money or time."
+            },
+            {
+                "icon": "Building2",
+                "title": "Partners around them",
+                "text": "Partners offer discounts on maintenance, fuel, insurance and finance in return for a steady flow of verified customers."
+            }
         ]
     }
 }

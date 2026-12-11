@@ -141,7 +141,7 @@ export function Lines({ text }) {
     ));
 }
 
-/** Headline with an optional highlighted tail, e.g. "Move further <span>together.</span>". */
+/** Headline with an optional highlighted tail, e.g. "Pay less to keep <span>your vehicle on the road.</span>". */
 export function Headline({ title, highlight, highlightClassName }) {
     return (
         <>
@@ -160,7 +160,7 @@ export function Headline({ title, highlight, highlightClassName }) {
 export const keyFor = (item, index) =>
     `${index}-${typeof item === "string" ? item : item?.title || item?.label || item?.question || ""}`;
 
-/** Map slideshow content to the props EcosystemSlideshow expects. */
+/** Map slideshow content to the slide objects StickyShowcase expects. */
 export const toSlides = (slides = [], prefix = "slide") =>
     slides.map((slide, index) => ({
         ...slide,

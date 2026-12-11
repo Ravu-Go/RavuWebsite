@@ -65,6 +65,11 @@ const LABELS = {
     brand: "Brand & contact",
     navigation: "Navigation bar & menu",
     footer: "Footer",
+    close: "Closing call to action",
+    footerQuote: "Footer description",
+    chat: "Chat with us button",
+    whatsappNumber: "WhatsApp number (with country code, e.g. +255…)",
+    message: "Pre-filled chat message",
 };
 
 const LONG_TEXT_KEYS = new Set([
@@ -198,7 +203,7 @@ function Section({ title, children, defaultOpen = false, errorCount = 0 }) {
                 aria-expanded={open}
             >
                 <span className="flex items-center gap-2.5 text-[14px] font-semibold tracking-tight text-slate-900">
-                    <span className={`flex h-6 w-6 items-center justify-center rounded-md border transition ${open ? "border-[#00289a]/20 bg-[#00289a]/[0.06] text-[#00289a]" : "border-slate-200 bg-slate-50 text-slate-500"}`}>
+                    <span className={`flex h-6 w-6 items-center justify-center rounded-md border transition ${open ? "border-[#111D38]/20 bg-[#111D38]/[0.06] text-[#111D38]" : "border-slate-200 bg-slate-50 text-slate-500"}`}>
                         {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                     </span>
                     {title}
@@ -287,7 +292,7 @@ const Field = memo(function Field({ name, path, value, schema, hasHighlight = fa
     const label = humanize(name);
     const fieldId = `f-${path.join("-")}`;
     const common =
-        "w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.04)] outline-none transition focus:border-[#00289a] focus:ring-4 focus:ring-[#00289a]/10 " +
+        "w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.04)] outline-none transition focus:border-[#111D38] focus:ring-4 focus:ring-[#111D38]/10 " +
         (error ? "border-rose-400" : "border-slate-200");
 
     let input;
@@ -536,7 +541,7 @@ export function MediaUploadButton({ mediaMaxKb = 5120, className = "" }) {
                 type="button"
                 onClick={() => input.current?.click()}
                 disabled={uploading}
-                className={`inline-flex items-center gap-2 rounded-lg bg-[#00289a] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#001f78] disabled:opacity-60 ${className}`}
+                className={`inline-flex items-center gap-2 rounded-lg bg-[#111D38] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0b1322] disabled:opacity-60 ${className}`}
             >
                 <Upload size={14} /> {uploading ? "Uploading…" : "Upload image"}
             </button>
@@ -560,7 +565,7 @@ function MediaPicker({ media, mediaMaxKb, onPick, onClose }) {
                     <h2 className="text-base font-black">Choose an image</h2>
                     <div className="flex items-center gap-2">
                         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search images" className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
-                        <MediaUploadButton mediaMaxKb={mediaMaxKb} />
+                        {mediaMaxKb > 0 && <MediaUploadButton mediaMaxKb={mediaMaxKb} />}
                         <button type="button" onClick={onClose} className="rounded-lg p-2 hover:bg-slate-100" aria-label="Close">
                             <X size={18} />
                         </button>

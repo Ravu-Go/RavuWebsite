@@ -3,15 +3,14 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoogleAuthController;
-use App\Http\Controllers\MembershipPlanController;
 use App\Http\Controllers\MobileAppController;
-use App\Http\Controllers\PartnerAdminController;
-use App\Http\Controllers\PartnerMemberController;
-use App\Http\Controllers\PartnerPayoutController;
-use App\Http\Controllers\PartnerOnboardingController;
+use App\Http\Controllers\PartnerBusinessController;
+use App\Http\Controllers\PartnerLicenceReviewController;
+use App\Http\Controllers\PartnerOfferController;
+use App\Http\Controllers\PartnerPortalController;
+use App\Http\Controllers\PartnerSessionController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\EnsurePartnerPortalUser;
-use App\Http\Middleware\EnsurePartnerReviewer;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Notifications\PartnerPortalNotification;
@@ -40,14 +39,12 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:lo
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::post('/login/forget-profile', [AuthController::class, 'forgetProfile'])->name('login.forget-profile');
 
-Route::get('/register', fn () => Inertia::render('Website/Register', [
-    'categories' => \App\Models\PartnerCategory::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name']),
-    'policyLinks' => [
-        'terms' => config('partner.terms_url', '#terms'),
-        'privacy' => config('partner.privacy_url', '#privacy'),
-    ],
-]))->name('register');
-Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register')->name('register.submit');
+// Partner sign-up: account details, then the code sent by WhatsApp or email.
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register/account', [AuthController::class, 'startSignup'])->middleware('throttle:register')->name('register.account');
+Route::post('/register/verify', [AuthController::class, 'verifySignup'])->middleware('throttle:20,1')->name('register.verify');
+Route::post('/register/resend', [AuthController::class, 'resendSignupCode'])->middleware('throttle:6,1')->name('register.resend');
+Route::post('/register/restart', [AuthController::class, 'restartSignup'])->name('register.restart');
 
 Route::get('/password/forgot', [AuthController::class, 'showForgotPassword'])->name('password.request');
 Route::post('/password/forgot', [AuthController::class, 'sendResetLink'])->middleware('throttle:6,1')->name('password.email');
@@ -63,12 +60,9 @@ Route::middleware('auth')->group(function () {
         }
 
         $request->fulfill();
-        $request->user()->notify(new PartnerPortalNotification(
-            'Email verified',
-            'Your email is verified. Continue your RAVU partner application.',
-        ));
+        $request->user()->notify(new PartnerPortalNotification('Email verified', 'Your email address is verified.'));
 
-        return redirect('/partner-dashboard')->with('success', 'Email verified. Continue your partner application.');
+        return redirect('/partner-dashboard')->with('success', 'Email verified.');
     })->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
     Route::post('/email/verification-notification', function (Request $request) {
         if ($request->user()->hasVerifiedEmail()) {
@@ -85,40 +79,29 @@ Route::middleware('auth')->group(function () {
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 
+// Partner portal: RAVU app accounts with the partner (merchant) role.
 Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
-    Route::get('/partner-dashboard', [PartnerOnboardingController::class, 'index'])->name('partner-dashboard');
-    Route::get('/partner-portal', [PartnerOnboardingController::class, 'index'])->name('partner-portal');
-    Route::patch('/partner/onboarding/business', [PartnerOnboardingController::class, 'saveBusiness'])->name('partner.onboarding.business');
-    Route::patch('/partner/account', [PartnerOnboardingController::class, 'saveAccount'])->name('partner.account.update');
-    Route::patch('/partner/onboarding/location', [PartnerOnboardingController::class, 'saveLocation'])->name('partner.onboarding.location');
-    Route::post('/partner/onboarding/benefit', [PartnerOnboardingController::class, 'saveBenefit'])->name('partner.onboarding.benefit');
-    Route::post('/partner/onboarding/documents', [PartnerOnboardingController::class, 'uploadDocument'])->name('partner.onboarding.documents.store');
-    Route::get('/partner/documents/{document}', [PartnerOnboardingController::class, 'downloadDocument'])->name('partner.documents.download');
-    Route::post('/partner/onboarding/submit', [PartnerOnboardingController::class, 'submit'])->name('partner.onboarding.submit');
-    Route::post('/partner/notifications/{notification}/read', [PartnerOnboardingController::class, 'markNotificationRead'])->name('partner.notifications.read');
+    Route::post('/partner/session/keep-alive', fn () => response()->noContent())->name('partner.session.keep-alive');
+    Route::get('/partner-dashboard', [PartnerPortalController::class, 'index'])->name('partner-dashboard');
+    Route::get('/partner-portal', [PartnerPortalController::class, 'index'])->name('partner-portal');
+    Route::patch('/partner/account', [PartnerPortalController::class, 'saveAccount'])->name('partner.account.update');
+    Route::post('/partner/members/verify', [PartnerPortalController::class, 'verifyMember'])->middleware('throttle:30,1')->name('partner.members.verify');
+    // Business registration: details and branches in the RAVU app's shops tables, documents on the website.
+    Route::post('/partner/business', [PartnerBusinessController::class, 'save'])->middleware('throttle:20,1')->name('partner.business.save');
+    Route::put('/partner/business/branches', [PartnerBusinessController::class, 'saveLocations'])->middleware('throttle:20,1')->name('partner.business.branches');
+    Route::post('/partner/business/documents/{type}', [PartnerBusinessController::class, 'upload'])->middleware('throttle:20,1')->name('partner.business.documents.upload');
+    Route::get('/partner/business/documents/{type}', [PartnerBusinessController::class, 'show'])->name('partner.business.documents.show');
+    Route::post('/partner/business/branches/{location}/licence', [PartnerBusinessController::class, 'uploadBranchLicence'])->whereNumber('location')->middleware('throttle:20,1')->name('partner.business.branches.licence.upload');
+    Route::get('/partner/business/branches/{location}/licence', [PartnerBusinessController::class, 'showBranchLicence'])->whereNumber('location')->name('partner.business.branches.licence.show');
+    Route::post('/partner/notifications/{notification}/read', [PartnerPortalController::class, 'markNotificationRead'])->name('partner.notifications.read');
 
-    // Serving members (approved partners only — enforced in the controller).
-    Route::post('/partner/members/verify', [PartnerMemberController::class, 'verify'])->middleware('throttle:60,1')->name('partner.members.verify');
-    Route::post('/partner/redemptions', [PartnerMemberController::class, 'store'])->middleware('throttle:30,1')->name('partner.redemptions.store');
-    Route::post('/partner/redemptions/{redemption}/void', [PartnerMemberController::class, 'void'])->middleware('throttle:20,1')->name('partner.redemptions.void');
-    Route::get('/partner/redemptions/export', [PartnerMemberController::class, 'export'])->name('partner.redemptions.export');
-});
+    // Partner ending their own device sessions.
+    Route::delete('/partner/sessions/others', [PartnerSessionController::class, 'destroyOthers'])->name('partner.sessions.others');
+    Route::delete('/partner/sessions/{key}', [PartnerSessionController::class, 'destroy'])->name('partner.sessions.destroy');
 
-Route::middleware(['auth', 'verified', EnsurePartnerReviewer::class, EnsurePasswordChanged::class])->prefix('partner-management')->name('partner-management.')->group(function () {
-    Route::get('/', [PartnerAdminController::class, 'index'])->name('index');
-    Route::get('/applications/{application}', [PartnerAdminController::class, 'show'])->name('applications.show');
-    Route::post('/applications/{application}/under-review', [PartnerAdminController::class, 'underReview'])->name('applications.under-review');
-    Route::post('/applications/{application}/action-required', [PartnerAdminController::class, 'requestChanges'])->name('applications.action-required');
-    Route::post('/applications/{application}/approve', [PartnerAdminController::class, 'approve'])->name('applications.approve');
-    Route::post('/applications/{application}/reject', [PartnerAdminController::class, 'reject'])->name('applications.reject');
-    Route::post('/applications/{application}/suspend', [PartnerAdminController::class, 'suspend'])->name('applications.suspend');
-    Route::post('/documents/{document}/review', [PartnerAdminController::class, 'reviewDocument'])->name('documents.review');
-    Route::get('/documents/{document}', [PartnerAdminController::class, 'downloadDocument'])->name('documents.download');
-    Route::post('/benefits/{benefit}/review', [PartnerAdminController::class, 'reviewBenefit'])->name('benefits.review');
-    Route::post('/categories', [PartnerAdminController::class, 'storeCategory'])->name('categories.store');
-    Route::patch('/categories/{category}', [PartnerAdminController::class, 'updateCategory'])->name('categories.update');
-    Route::post('/requirements', [PartnerAdminController::class, 'storeRequirement'])->name('requirements.store');
-    Route::patch('/requirements/{requirement}', [PartnerAdminController::class, 'updateRequirement'])->name('requirements.update');
+    Route::get('/partner/offers/code', [PartnerOfferController::class, 'preview'])->middleware('throttle:60,1')->name('partner.offers.code');
+    Route::post('/partner/offers', [PartnerOfferController::class, 'store'])->middleware('throttle:10,1')->name('partner.offers.store');
+    Route::post('/partner/offers/{offer}/withdraw', [PartnerOfferController::class, 'withdraw'])->whereNumber('offer')->middleware('throttle:20,1')->name('partner.offers.withdraw');
 });
 
 Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function () {
@@ -137,28 +120,19 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
         Route::put('/content/{key}', [SuperAdminController::class, 'saveDraft'])->whereIn('key', $contentKeys)->name('content.draft');
         Route::post('/content/{key}/publish', [SuperAdminController::class, 'publish'])->whereIn('key', $contentKeys)->name('content.publish');
         Route::delete('/content/{key}/draft', [SuperAdminController::class, 'discardDraft'])->whereIn('key', $contentKeys)->name('content.discard');
-        Route::post('/content/{key}/revisions/{revision}/restore', [SuperAdminController::class, 'restoreRevision'])->whereIn('key', $contentKeys)->name('content.restore');
         Route::get('/preview/{key}', [SuperAdminController::class, 'startPreview'])->whereIn('key', $contentKeys)->name('preview.start');
         Route::get('/preview-exit', [SuperAdminController::class, 'stopPreview'])->name('preview.stop');
-        Route::post('/media', [SuperAdminController::class, 'uploadMedia'])->name('media.store');
         Route::get('/activity/export', [SuperAdminController::class, 'exportActivity'])->name('activity.export');
+        Route::get('/offers/export', [SuperAdminController::class, 'exportOffers'])->name('offers.export');
+        Route::delete('/partner-businesses/{business}/uploads/{document}', [PartnerBusinessController::class, 'destroyForAdmin'])->whereNumber('document')->middleware('throttle:6,1')->name('partner-businesses.documents.destroy');
+        Route::get('/partner-businesses/{business}/documents/{type}', [PartnerBusinessController::class, 'showForAdmin'])->name('partner-businesses.documents.show');
+        Route::get('/partner-businesses/{business}/branches/{location}/licence', [PartnerBusinessController::class, 'showBranchLicenceForAdmin'])->whereNumber('location')->name('partner-businesses.branches.licence.show');
+        Route::post('/partner-businesses/{business}/licences/{licence}/verify', [PartnerLicenceReviewController::class, 'verify'])->whereNumber('licence')->name('partner-businesses.licences.verify');
+        Route::post('/partner-businesses/{business}/licences/{licence}/reject', [PartnerLicenceReviewController::class, 'reject'])->whereNumber('licence')->name('partner-businesses.licences.reject');
+        Route::post('/partner-businesses/{business}/licence-hold/release', [PartnerLicenceReviewController::class, 'release'])->name('partner-businesses.licence-hold.release');
 
-        Route::prefix('payouts')->name('payouts.')->controller(PartnerPayoutController::class)->group(function () {
-            Route::post('/{period}/approve', 'approve')->where('period', '\\d{4}-\\d{2}')->name('approve');
-            Route::post('/{payout}/paid', 'markPaid')->whereNumber('payout')->name('paid');
-            Route::get('/{period}/export', 'export')->where('period', '\\d{4}-\\d{2}')->name('export');
-        });
-
-        Route::prefix('plans')->name('plans.')->controller(MembershipPlanController::class)->group(function () {
-            Route::post('/', 'store')->name('store');
-            Route::put('/{plan}', 'update')->name('update');
-            Route::post('/{plan}/price', 'changePrice')->name('price');
-            Route::post('/{plan}/publish', 'publish')->name('publish');
-            Route::post('/{plan}/retire', 'retire')->name('retire');
-            Route::post('/{plan}/reactivate', 'reactivate')->name('reactivate');
-            Route::post('/{plan}/move', 'move')->name('move');
-            Route::delete('/{plan}', 'destroy')->name('destroy');
-        });
+        // Sign a partner out of every device (lost phone, shared login, suspension).
+        Route::delete('/partner-businesses/{partner}/sessions', [PartnerSessionController::class, 'destroyForPartner'])->whereNumber('partner')->name('partner-businesses.sessions.destroy');
 
         Route::prefix('mobile')->name('mobile.')->controller(MobileAppController::class)->group(function () {
             Route::put('/versions', 'updateVersions')->name('versions');
@@ -171,6 +145,5 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
             Route::put('/features/{feature}', 'updateFeature')->name('features.update');
             Route::delete('/features/{feature}', 'destroyFeature')->name('features.destroy');
         });
-        Route::delete('/media/{media}', [SuperAdminController::class, 'deleteMedia'])->name('media.destroy');
     });
 });
