@@ -80,7 +80,7 @@ export default function ForRiders() {
 
                         <div className="lg:col-span-6">
                             <div className="rounded-3xl border border-slate-200/80 bg-slate-50/70 p-7 sm:p-9">
-                                <div className="inline-flex items-center gap-2 rounded-full bg-[#EBF3FE] px-3.5 py-1.5 text-xs font-bold text-[#1864E8]">
+                                <div className="inline-flex items-center gap-2 rounded-full bg-[#EBF3FE] px-3.5 py-1.5 text-xs font-bold text-[#111D38]">
                                     <ShieldCheck size={15} />
                                     <span>{app.listTitle}</span>
                                 </div>
@@ -91,7 +91,7 @@ export default function ForRiders() {
                                             key={keyFor(item, index)}
                                             className="flex items-start gap-3.5 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-2xs"
                                         >
-                                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[#1864E8]">
+                                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[#111D38]">
                                                 <Check
                                                     size={12}
                                                     strokeWidth={3}
@@ -130,7 +130,7 @@ export default function ForRiders() {
                                 key={keyFor(step, index)}
                                 className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs transition-all hover:border-slate-300 hover:shadow-md"
                             >
-                                <span className="inline-flex text-sm font-semibold tabular-nums text-[#1864E8]">
+                                <span className="inline-flex text-sm font-semibold tabular-nums text-[#111D38]">
                                     {String(index + 1).padStart(2, "0")}
                                 </span>
                                 <h3 className="mt-5 text-base font-bold text-slate-950">

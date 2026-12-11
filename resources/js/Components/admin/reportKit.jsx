@@ -44,7 +44,7 @@ export function PeriodPicker({ period, years = [], onChange, allowYear = true, l
         if (m && isFuture(y, m)) m = String(now.getMonth() + 1).padStart(2, "0");
         onChange(m ? `${y}-${m}` : y);
     };
-    const select = "h-9 rounded-lg border border-slate-200 bg-white pl-2.5 pr-7 text-[13px] font-semibold text-slate-800 focus:border-[#1864E8] focus:outline-none focus:ring-2 focus:ring-[#1864E8]/20";
+    const select = "h-9 rounded-lg border border-slate-200 bg-white pl-2.5 pr-7 text-[13px] font-semibold text-slate-800 focus:border-[#111D38] focus:outline-none focus:ring-2 focus:ring-[#111D38]/20";
 
     return (
         <div className="flex flex-wrap items-center gap-2" aria-busy={loading}>

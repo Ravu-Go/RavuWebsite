@@ -9,16 +9,16 @@ import GoogleIcon from "../../Components/GoogleIcon";
 const STEPS = { account: 1, verify: 2 };
 
 const inputClass =
-    "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#1864E8] focus:outline-none focus:ring-2 focus:ring-[#1864E8]/20";
+    "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-950 placeholder:text-slate-400 transition-colors focus:border-[#111D38] focus:outline-none focus:ring-2 focus:ring-[#111D38]/20";
 
 const primaryButton =
-    "inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#00289A] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#1864E8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8] disabled:cursor-wait disabled:opacity-70";
+    "inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#111D38] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111D38] disabled:cursor-wait disabled:opacity-70";
 
 const textButton =
-    "cursor-pointer rounded-sm text-[15px] font-semibold text-slate-800 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-[#00289A] hover:decoration-[#00289A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline";
+    "cursor-pointer rounded-sm text-[15px] font-semibold text-slate-800 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-[#111D38] hover:decoration-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline";
 
 const choiceButton =
-    "flex w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]";
+    "flex w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-slate-300 bg-white px-6 py-3 text-base font-semibold text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111D38]";
 
 const CHANNEL_LABEL = { whatsapp: "WhatsApp", email: "Email" };
 
@@ -34,7 +34,7 @@ export default function Register({ policyLinks = {}, channels = ["email"], signu
     return (
         <WebsiteLayout>
             <AuthSplit>
-                <p className="text-sm font-medium text-[#1864E8]">
+                <p className="text-sm font-medium text-[#111D38]">
                     Partner sign-up, step {STEPS[step] ?? 1} of 2
                 </p>
                 <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-slate-950 text-balance sm:text-5xl">
@@ -110,11 +110,11 @@ function AccountStep({ channels, policyLinks, notice }) {
                     </button>
                     <p className="mt-4 text-center text-sm text-slate-500">
                         By signing up with Google you accept the{" "}
-                        <a href={policyLinks.terms || "#terms"} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#00289A]">
+                        <a href={policyLinks.terms || "#terms"} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#111D38]">
                             partner terms
                         </a>{" "}
                         and{" "}
-                        <a href={policyLinks.privacy || "#privacy"} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#00289A]">
+                        <a href={policyLinks.privacy || "#privacy"} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[#111D38]">
                             privacy policy
                         </a>
                         .
@@ -185,7 +185,7 @@ function AccountStep({ channels, policyLinks, notice }) {
                             <button
                                 type="button"
                                 onClick={() => setVisible(!visible)}
-                                className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#1864E8]"
+                                className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-r-xl text-slate-500 transition-colors hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#111D38]"
                                 aria-label={visible ? "Hide password" : "Show password"}
                             >
                                 {visible ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -203,9 +203,9 @@ function AccountStep({ channels, policyLinks, notice }) {
                                     return (
                                         <label
                                             key={channel}
-                                            className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-3 text-[15px] font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1864E8] ${
+                                            className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-4 py-3 text-[15px] font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#111D38] ${
                                                 checked
-                                                    ? "border-[#00289A] bg-[#EBF3FE] text-[#00289A]"
+                                                    ? "border-[#111D38] bg-[#EBF3FE] text-[#111D38]"
                                                     : "border-slate-300 text-slate-700 hover:border-slate-400"
                                             }`}
                                         >
@@ -231,7 +231,7 @@ function AccountStep({ channels, policyLinks, notice }) {
                             type="checkbox"
                             checked={data.terms}
                             onChange={(e) => setData("terms", e.target.checked)}
-                            className="mt-0.5 h-[18px] w-[18px] shrink-0 rounded border-slate-300 text-[#00289A] focus:ring-[#1864E8]"
+                            className="mt-0.5 h-[18px] w-[18px] shrink-0 rounded border-slate-300 text-[#111D38] focus:ring-[#111D38]"
                         />
                         <span>
                             I agree to the{" "}

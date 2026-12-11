@@ -101,9 +101,9 @@ export default function StickyShowcase({ eyebrow, title, description, slides = [
                                                 type="button"
                                                 onClick={() => scrollTo(index)}
                                                 aria-current={index === active ? "true" : undefined}
-                                                className={`border-b-2 pb-1 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8] ${
+                                                className={`border-b-2 pb-1 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111D38] ${
                                                     index === active
-                                                        ? "border-[#1864E8] text-slate-950"
+                                                        ? "border-[#111D38] text-slate-950"
                                                         : "border-transparent text-slate-600 hover:text-slate-900"
                                                 }`}
                                             >
@@ -139,11 +139,11 @@ export default function StickyShowcase({ eyebrow, title, description, slides = [
 
                                     <div className="flex flex-1 flex-col p-6 sm:p-8 lg:p-11 xl:p-12">
                                         <div className="flex flex-wrap items-center justify-between gap-3">
-                                            <p className="text-sm font-semibold text-[#1864E8]">
+                                            <p className="text-sm font-semibold text-[#111D38]">
                                                 {slide.tabLabel}
                                             </p>
                                             {slide.badge && (
-                                                <p className="rounded-full bg-[#EBF3FE] px-3.5 py-1.5 text-xs font-semibold text-[#00289A]">
+                                                <p className="rounded-full bg-[#EBF3FE] px-3.5 py-1.5 text-xs font-semibold text-[#111D38]">
                                                     {slide.badge}
                                                 </p>
                                             )}
@@ -166,7 +166,7 @@ export default function StickyShowcase({ eyebrow, title, description, slides = [
                                                         <Check
                                                             size={18}
                                                             aria-hidden="true"
-                                                            className="mt-[3px] shrink-0 text-[#1864E8]"
+                                                            className="mt-[3px] shrink-0 text-[#111D38]"
                                                         />
                                                         <span>{bullet}</span>
                                                     </li>
@@ -176,7 +176,7 @@ export default function StickyShowcase({ eyebrow, title, description, slides = [
                                         {slide.ctaLabel && slide.ctaHref && (
                                             <Link
                                                 href={slide.ctaHref}
-                                                className="mt-8 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#00289A] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1864E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]"
+                                                className="mt-8 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#111D38] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38]"
                                             >
                                                 {slide.ctaLabel}
                                                 <ArrowRight size={16} aria-hidden="true" />

@@ -51,7 +51,7 @@ export default function Home() {
                         <p className="mx-auto mt-6 max-w-xs text-balance text-xs font-medium text-slate-600 sm:max-w-none">
                             <MapPin
                                 size={14}
-                                className="-mt-0.5 mr-1 inline text-[#1864E8]"
+                                className="-mt-0.5 mr-1 inline text-[#111D38]"
                                 aria-hidden="true"
                             />
                             {hero.socialProof}
@@ -80,7 +80,7 @@ export default function Home() {
                                     key={keyFor(feature, index)}
                                     className="flex items-center gap-4 py-4 sm:py-0 sm:px-6 first:pl-0 last:pr-0"
                                 >
-                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#00289A]">
+                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#111D38]">
                                         <Icon
                                             size={20}
                                         />
@@ -126,7 +126,7 @@ export default function Home() {
                         {/* Text & store badges */}
                         <div className="lg:col-span-5">
                             {appShowcase.eyebrow && (
-                                <p className="text-sm font-medium text-[#1864E8]">
+                                <p className="text-sm font-medium text-[#111D38]">
                                     {appShowcase.eyebrow}
                                 </p>
                             )}

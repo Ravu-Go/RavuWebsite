@@ -3,12 +3,12 @@ import { Building2, CalendarDays, CircleAlert, Plus, Tag, Undo2, X } from "lucid
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const inputClass =
-    "min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#00289a] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#00289a]/10 sm:text-sm";
+    "min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 sm:text-sm";
 const cardClass = "rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]";
 const primaryButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#00289a] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(0,40,154,0.25),inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-[#0032bd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111D38] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25),inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-[#1c2d57] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
 
 // Where an offer stands, in the partner's words.
 export const OFFER_STATE = {
@@ -85,7 +85,7 @@ export default function MemberOffers({ offers = [], plans = [], audiences = [], 
 
             {offers.length === 0 && !composing ? (
                 <section className={`${cardClass} flex flex-col items-center px-6 py-14 text-center`}>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#00289a]/10 text-[#00289a]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#111D38]/10 text-[#111D38]">
                         <Tag size={20} />
                     </span>
                     <p className="mt-4 text-sm font-semibold text-slate-900">No offers yet</p>
@@ -336,8 +336,8 @@ function OfferForm({ plans, audiences, vehicleTypes = [], onClose }) {
                                 {vehicleTypes.map((vehicle) => {
                                     const on = data.vehicle_types.includes(vehicle.value);
                                     return (
-                                        <label key={vehicle.value} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${on ? "border-[#00289a] bg-[#00289a]/5 font-semibold text-[#00289a]" : "border-slate-200 text-slate-700"}`}>
-                                            <input type="checkbox" className="accent-[#00289a]" checked={on} onChange={() => toggleVehicle(vehicle.value)} />
+                                        <label key={vehicle.value} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${on ? "border-[#111D38] bg-[#111D38]/5 font-semibold text-[#111D38]" : "border-slate-200 text-slate-700"}`}>
+                                            <input type="checkbox" className="accent-[#111D38]" checked={on} onChange={() => toggleVehicle(vehicle.value)} />
                                             {vehicle.label}
                                         </label>
                                     );
@@ -355,8 +355,8 @@ function OfferForm({ plans, audiences, vehicleTypes = [], onClose }) {
                                 {plans.map((plan) => {
                                     const on = data.eligible_plans.includes(plan.code);
                                     return (
-                                        <label key={plan.code} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${on ? "border-[#00289a] bg-[#00289a]/5 font-semibold text-[#00289a]" : "border-slate-200 text-slate-700"}`}>
-                                            <input type="checkbox" className="accent-[#00289a]" checked={on} onChange={() => togglePlan(plan.code)} />
+                                        <label key={plan.code} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm ${on ? "border-[#111D38] bg-[#111D38]/5 font-semibold text-[#111D38]" : "border-slate-200 text-slate-700"}`}>
+                                            <input type="checkbox" className="accent-[#111D38]" checked={on} onChange={() => togglePlan(plan.code)} />
                                             {plan.name}
                                         </label>
                                     );

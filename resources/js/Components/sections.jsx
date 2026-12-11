@@ -68,7 +68,7 @@ function StoreBadge({ url, logo, smallLine, comingSoonLine, storeName }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${smallLine} ${storeName}`}
-            className={`${base} transition-colors hover:bg-[#1a1a1a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]`}
+            className={`${base} transition-colors hover:bg-[#1a1a1a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38]`}
         >
             {body}
         </a>
@@ -148,7 +148,7 @@ export function Hero({
                                 <Link
                                     href={primary.href}
                                     prefetch
-                                    className="inline-flex items-center gap-2 rounded-full bg-[#00289A] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#1864E8] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
+                                    className="inline-flex items-center gap-2 rounded-full bg-[#111D38] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111D38]"
                                 >
                                     {primary.label}
                                     <ArrowRight size={18} aria-hidden="true" />
@@ -158,7 +158,7 @@ export function Hero({
                                 <Link
                                     href={secondary.href}
                                     prefetch
-                                    className="rounded-sm text-base font-semibold text-slate-800 underline decoration-slate-300 underline-offset-[6px] transition-colors hover:text-[#00289A] hover:decoration-[#00289A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
+                                    className="rounded-sm text-base font-semibold text-slate-800 underline decoration-slate-300 underline-offset-[6px] transition-colors hover:text-[#111D38] hover:decoration-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111D38]"
                                 >
                                     {secondary.label}
                                 </Link>
@@ -229,7 +229,7 @@ export function FeatureStrip({ items = [] }) {
                                 className="flex items-center gap-4 py-4 first:pt-0 last:pb-0 sm:px-6 sm:py-0 sm:first:pl-0 sm:last:pr-0"
                             >
                                 {Icon && (
-                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#00289A]">
+                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#111D38]">
                                         <Icon size={20} />
                                     </div>
                                 )}
@@ -307,7 +307,7 @@ export function AppPromo() {
                     </div>
                     <div className="lg:col-span-5">
                         {appPromo.eyebrow && (
-                            <p className="text-sm font-medium text-[#1864E8]">{appPromo.eyebrow}</p>
+                            <p className="text-sm font-medium text-[#111D38]">{appPromo.eyebrow}</p>
                         )}
                         <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.04]">
                             <Headline title={appPromo.title} highlight={appPromo.highlight} />
@@ -325,7 +325,7 @@ export function AppPromo() {
     );
 }
 
-/** Accessible FAQ accordion styled in the clean slate + #1864E8 palette. */
+/** Accessible FAQ accordion styled in the clean slate + #111D38 palette. */
 export function FAQAccordion({ items, className = "" }) {
     const [open, setOpen] = useState(0);
 
@@ -350,8 +350,8 @@ export function FAQAccordion({ items, className = "" }) {
                                 <span
                                     className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${
                                         isOpen
-                                            ? "bg-[#1864E8] text-white"
-                                            : "bg-[#EBF3FE] text-[#1864E8]"
+                                            ? "bg-[#111D38] text-white"
+                                            : "bg-[#EBF3FE] text-[#111D38]"
                                     }`}
                                     aria-hidden="true"
                                 >
@@ -387,7 +387,7 @@ export function InlineLink({ href, children }) {
         <Link
             href={href}
             prefetch
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1864E8] transition-colors hover:text-[#00289a]"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#111D38] transition-colors hover:text-[#111D38]"
         >
             {children}
         </Link>

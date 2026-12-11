@@ -53,7 +53,7 @@ export default function AboutRavu() {
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
                         <div className="lg:col-span-6">
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#1864E8]">
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#111D38]">
                                 {vision.eyebrow}
                             </p>
                             <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
@@ -72,7 +72,7 @@ export default function AboutRavu() {
                                         key={keyFor(point, index)}
                                         className="flex items-start gap-3 text-sm font-medium text-slate-700"
                                     >
-                                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[#1864E8]">
+                                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[#111D38]">
                                             <Check size={12} strokeWidth={3} />
                                         </span>
                                         <span>{point}</span>
@@ -132,7 +132,7 @@ export default function AboutRavu() {
                                     <Link
                                         href={leadership.cta.href}
                                         prefetch
-                                        className="inline-flex items-center gap-2 rounded-xl bg-[#1864E8] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#0B3B8C] self-start sm:self-auto"
+                                        className="inline-flex items-center gap-2 rounded-xl bg-[#111D38] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#0B3B8C] self-start sm:self-auto"
                                     >
                                         <span>{leadership.cta.label}</span>
                                         <ArrowRight size={14} />
