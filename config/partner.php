@@ -14,7 +14,7 @@ return [
     | only the partner and super admins can open them. Use an S3-compatible disk when the
     | server's filesystem is not kept between deploys.
     */
-    'documents_disk' => env('PARTNER_DOCUMENTS_DISK', 'local'),
+    'documents_disk' => env('PARTNER_DOCUMENTS_DISK', is_file(base_path('bootstrap/cache/partner-documents-volume')) ? 'partner_documents' : 'local'),
     // Largest document a partner can upload, in KB (the RAVU API allows 5 MB). PHP's
     // upload_max_filesize and post_max_size, and the web server's body limit (nginx
     // client_max_body_size), must allow at least this much.

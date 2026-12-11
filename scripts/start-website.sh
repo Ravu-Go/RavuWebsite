@@ -10,7 +10,7 @@ if awk -v path="$private_storage" '$2 == path { found = 1 } END { exit !found }'
     install -d -o 65534 -g 33 -m 2750 "$documents"
     find "$documents" -xdev -type d -exec chgrp 33 {} + -exec chmod 2750 {} +
     find "$documents" -xdev -type f -exec chgrp 33 {} + -exec chmod 0640 {} +
-    export PARTNER_DOCUMENTS_DISK=partner_documents
+    touch /app/bootstrap/cache/partner-documents-volume
 fi
 
 php-fpm -y /assets/php-fpm.conf &
