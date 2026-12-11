@@ -694,7 +694,7 @@ function BranchesForm({ business, areas, limitKb }) {
                 dropping={form.data.locations.filter((b) => b.uses_business_licence && saved(b.id)?.licence_file).length}
             />
 
-            <fieldset disabled={locked} className="grid gap-5 lg:grid-cols-2">
+            <fieldset disabled={locked} className={`grid gap-5 ${form.data.locations.length > 1 ? "lg:grid-cols-2 lg:items-start" : ""}`}>
                 <legend className="sr-only">Partner branches and stations</legend>
                 {form.data.locations.map((branch, i) => (
                     <div key={i} className={`${card} min-w-0 space-y-4 ${branch.is_primary ? "ring-1 ring-[#111D38]/20" : ""}`}>
@@ -755,10 +755,10 @@ function BranchesForm({ business, areas, limitKb }) {
                                 </Field>
                             )}
                             {licenceMode === "same" ? (
-                                <p className="flex items-center gap-2 text-xs text-slate-600">
+                                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
                                     <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
                                     Uses the business licence
-                                    {business.business_licence_number && <span className="font-mono text-slate-500">{business.business_licence_number}</span>}
+                                    {business.business_licence_number && <span className="break-all font-mono text-slate-500">{business.business_licence_number}</span>}
                                 </p>
                             ) : (
                                 <BranchLicence
