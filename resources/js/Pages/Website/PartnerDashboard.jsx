@@ -10,7 +10,6 @@ import {
     ChevronRight,
     CircleAlert,
     Clock,
-    ExternalLink,
     LayoutDashboard,
     Loader2,
     LogOut,
@@ -312,17 +311,13 @@ export default function PartnerDashboard({
             {/* -------------------------------- Sidebar ------------------------------- */}
             <aside
                 id="partner-sidebar"
-                className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[276px] shrink-0 flex-col overflow-hidden bg-[#050b17] text-slate-300 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+                className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[276px] shrink-0 flex-col overflow-hidden bg-[#111D38] text-slate-300 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
                     mobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
                 }`}
             >
-                {/* Ambient brand glow */}
-                <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#1f4fe0]/25 blur-3xl" />
-                <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 h-72 w-72 rounded-full bg-[#111D38]/20 blur-3xl" />
-
                 {/* Brand Header */}
-                <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-white/[0.07] px-5">
-                    <Link href="/" className="flex items-center gap-3 focus-visible:rounded-lg">
+                <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-5">
+                    <div className="flex items-center gap-3">
                         <img src={logoImg} alt="RAVU" className="h-9 w-9 rounded-xl object-cover ring-1 ring-white/15" />
                         <div className="leading-tight">
                             <div className="flex items-center gap-2">
@@ -333,7 +328,7 @@ export default function PartnerDashboard({
                             </div>
                             <p className="text-[11px] font-medium text-slate-400">Merchant Portal</p>
                         </div>
-                    </Link>
+                    </div>
                     <button
                         type="button"
                         aria-label="Close navigation menu"
@@ -345,7 +340,7 @@ export default function PartnerDashboard({
                 </div>
 
                 {/* Business quick-status pill in sidebar */}
-                <div className="relative mx-3 mt-3.5 rounded-xl border border-white/[0.08] bg-white/[0.035] p-3">
+                <div className="relative mx-3 mt-3.5 rounded-xl border border-white/10 p-3">
                     <div className="flex items-center justify-between gap-2">
                         <span className="truncate text-[12px] font-semibold text-white">
                             {business?.name || account.name}
@@ -363,7 +358,7 @@ export default function PartnerDashboard({
                     </div>
                     <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
                         <div
-                            className="h-full rounded-full bg-[#111D38] transition-all duration-500"
+                            className="h-full rounded-full bg-emerald-400 transition-all duration-500"
                             style={{ width: `${Math.round((completedSteps / setupSteps.length) * 100)}%` }}
                         />
                     </div>
@@ -373,7 +368,7 @@ export default function PartnerDashboard({
                 <nav className="relative mt-2 flex-1 overflow-y-auto overscroll-contain px-3 pb-4" aria-label="Partner portal">
                     {navGroups.map((group) => (
                         <div key={group.label} className="mt-4 first:mt-2">
-                            <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+                            <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                                 {group.label}
                             </p>
                             <div className="space-y-0.5">
@@ -395,14 +390,14 @@ export default function PartnerDashboard({
                                             className={`group relative flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition ${
                                                 active
                                                     ? "bg-white/[0.09] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                                                    : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"
+                                                    : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
                                             }`}
                                         >
                                             {active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-[#4f7bff]" />}
                                             <span className="flex min-w-0 items-center gap-3">
                                                 <Icon
                                                     size={17}
-                                                    className={`shrink-0 transition ${active ? "text-[#7d9dff]" : "text-slate-500 group-hover:text-slate-300"}`}
+                                                    className={`shrink-0 transition ${active ? "text-[#7d9dff]" : "text-slate-400 group-hover:text-slate-200"}`}
                                                 />
                                                 <span className="truncate">{item.label}</span>
                                             </span>
@@ -428,25 +423,14 @@ export default function PartnerDashboard({
                 </nav>
 
                 {/* Sidebar Footer */}
-                <div className="relative shrink-0 space-y-2 border-t border-white/[0.07] p-3">
-                    <Link
-                        href="/"
-                        className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-[12.5px] font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-slate-100"
-                    >
-                        <span className="flex items-center gap-2.5">
-                            <ExternalLink size={15} className="text-slate-500" />
-                            <span>Back to RAVU website</span>
-                        </span>
-                        <ArrowUpRight size={13} className="opacity-60" />
-                    </Link>
-
-                    <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] p-2">
+                <div className="relative shrink-0 border-t border-white/10 p-3">
+                    <div className="flex items-center gap-2 rounded-xl border border-white/10 p-2">
                         <button
                             type="button"
                             onClick={() => go("settings")}
-                            className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg p-1 text-left transition hover:bg-white/[0.04]"
+                            className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg p-1 text-left transition hover:bg-white/[0.06]"
                         >
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#111D38] text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-xs font-bold text-white ring-1 ring-white/15">
                                 {getInitials(account.name)}
                             </span>
                             <span className="min-w-0">
