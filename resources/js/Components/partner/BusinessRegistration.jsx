@@ -288,11 +288,11 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
                             invalid={Boolean(form.errors.business_category)}
                         />
                     </Field>
-                    <Field id="biz-description" label="What you offer (optional)" error={form.errors.description} wide>
+                    <Field id="biz-description" label="Business Description (optional)" error={form.errors.description} wide>
                         <textarea
                             id="biz-description"
                             rows={3}
-                            placeholder="e.g. Boda boda servicing, brakes and tyres"
+                            placeholder="Briefly describe your business and the products or services you provide."
                             value={form.data.description}
                             onChange={set("description")}
                             aria-invalid={Boolean(form.errors.description)}

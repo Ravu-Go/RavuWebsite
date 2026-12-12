@@ -68,6 +68,9 @@ class PartnerBusinessController extends Controller
             'tin.regex' => 'A TIN has 9 digits, e.g. 123-456-789.',
             'business_licence_expires_on.after' => 'This licence has expired. Renew it, then enter the new expiry date.',
             'consent_confirmed.accepted' => 'Confirm the details are correct and that RAVU may review them.',
+        ], [
+            'business_category' => 'business type',
+            'description' => 'business description',
         ]);
         $data['consent_confirmed'] = true;
         // The partner doesn't type the licence number/expiry; an empty value means "not set", so

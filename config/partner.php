@@ -50,5 +50,8 @@ return [
     ],
 
     // Suggested when the RAVU app has no partner categories set up yet.
-    'default_categories' => ['Insurance', 'Spare parts', 'Garage and repairs', 'Tyres and batteries', 'Fuel station', 'Lender'],
+    'default_categories' => [
+        'Automotive', 'Food & Restaurants', 'Retail', 'Healthcare', 'Hospitality', 'Education',
+        'Financial Services', 'Transportation', 'Beauty & Personal Care', 'Professional Services', 'Other',
+    ],
 ];
