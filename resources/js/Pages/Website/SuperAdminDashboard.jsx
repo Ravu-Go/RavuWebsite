@@ -25,6 +25,7 @@ import {
     Loader2,
     LogOut,
     Menu,
+    Package,
     MessageSquareWarning,
     RotateCcw,
     Save,
@@ -52,6 +53,7 @@ import MembershipPlans from "../../Components/admin/MembershipPlans";
 import MembershipRevenue from "../../Components/admin/MembershipRevenue";
 import MobileApp from "../../Components/admin/MobileApp";
 import OfferTracking from "../../Components/admin/OfferTracking";
+import OfferingReviews from "../../Components/admin/OfferingReviews";
 import { BUNDLED_MEDIA, CONTENT_DEFAULTS, thumbFor } from "../../content";
 
 /* ==========================================================================
@@ -207,6 +209,7 @@ export default function SuperAdminDashboard({
     mobile = null,
     activityLog = null,
     offers = null,
+    offeringReviews = null,
     activity = [],
     mediaMaxKb,
 }) {
@@ -223,6 +226,7 @@ export default function SuperAdminDashboard({
     const [insightsLoading, setInsightsLoading] = useState(false);
     const [activityLoading, setActivityLoading] = useState(false);
     const [offersLoading, setOffersLoading] = useState(false);
+    const [offeringsLoading, setOfferingsLoading] = useState(false);
     const [revenueLoading, setRevenueLoading] = useState(false);
     const [performanceLoading, setPerformanceLoading] = useState(false);
     const [payoutsLoading, setPayoutsLoading] = useState(false);
@@ -290,6 +294,12 @@ export default function SuperAdminDashboard({
                 } else {
                     router.get("/super-admin", { section: "offers" }, { only: ["offers"], preserveState: true, preserveScroll: true, replace: true });
                 }
+                return;
+            }
+
+            if (nextSection === "offerings") {
+                // Always fetch: the queue changes as partners add and edit offerings.
+                router.get("/super-admin", { section: "offerings" }, { only: ["offeringReviews"], preserveState: true, preserveScroll: true, replace: true });
                 return;
             }
 
@@ -402,6 +412,16 @@ export default function SuperAdminDashboard({
         );
     };
 
+    // Status, search and page refetch only the review queue.
+    const changeOfferings = (filters) => {
+        setOfferingsLoading(true);
+        router.get(
+            "/super-admin",
+            Object.fromEntries(Object.entries({ section: "offerings", ...filters }).filter(([, v]) => v !== undefined && v !== "")),
+            { only: ["offeringReviews"], preserveState: true, preserveScroll: true, replace: true, onFinish: () => setOfferingsLoading(false) },
+        );
+    };
+
     const changeRevenueRange = (range) => {
         setRevenueLoading(true);
         router.get(
@@ -446,6 +466,7 @@ export default function SuperAdminDashboard({
             items: [
                 { id: "overview", label: "Overview", icon: BarChart3 },
                 { id: "partners", label: "Partners", icon: Building2 },
+                { id: "offerings", label: "Offering reviews", icon: Package, badge: partnerSummary?.offerings_to_review || null },
                 { id: "activity", label: "Activity log", icon: ScrollText },
             ],
         },
@@ -649,6 +670,7 @@ export default function SuperAdminDashboard({
                         ) : (
                             <EditorSkeleton label={pages.find((p) => p.key === selectedKey)?.label} />
                         ))}
+                    {section === "offerings" && <OfferingReviews data={offeringReviews} loading={offeringsLoading} onChange={changeOfferings} />}
                     {section === "offers" && <OfferTracking data={offers} loading={offersLoading} onChange={changeOffers} />}
                     {section === "revenue" && <MembershipRevenue revenue={revenue} loading={revenueLoading} onRangeChange={changeRevenueRange} />}
                     {section === "plans" && <MembershipPlans data={plans} onViewRevenue={() => go("revenue")} />}
