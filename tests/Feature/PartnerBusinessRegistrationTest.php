@@ -13,6 +13,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -85,6 +86,29 @@ class PartnerBusinessRegistrationTest extends TestCase
         $this->assertSame([['code' => 'DSM', 'name' => 'Dar es Salaam']], PartnerBusinessController::areaOptions()->all());
     }
 
+    public function test_the_business_says_whether_it_offers_products_services_or_both(): void
+    {
+        $partner = $this->partner();
+
+        // At least one is required, and only products or services.
+        $this->actingAs($partner)->post('/partner/business', $this->details(['offer_types' => []]))->assertSessionHasErrors(['offer_types' => 'Choose products, services or both.']);
+        $this->actingAs($partner)->post('/partner/business', $this->details(['offer_types' => ['rentals']]))->assertSessionHasErrors('offer_types.0');
+        $this->assertNull(PartnerBusiness::ownedBy($partner));
+
+        $this->actingAs($partner)->post('/partner/business', $this->details(['offer_types' => ['service', 'product']]))
+            ->assertSessionHasNoErrors()->assertSessionHas('success', 'Business registered. Next, upload your documents, then add your offerings.');
+        $business = PartnerBusiness::ownedBy($partner);
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page->where('business.offer_types', ['product', 'service']));
+
+        // Changing only this is not a change RAVU reviews: an approved business stays approved.
+        $business->forceFill(['status' => 'approved'])->save();
+        $this->actingAs($partner)->post('/partner/business', $this->details(['offer_types' => ['service']]))
+            ->assertSessionHasNoErrors()->assertSessionHas('success', 'Business details saved.');
+        $this->assertSame('approved', $business->fresh()->status);
+        $this->assertSame(['service'], \App\Models\PartnerOfferTypes::forBusiness($business->id));
+        $this->actingAs($partner)->post('/partner/business', $this->details(['offer_types' => ['service']]))->assertSessionHas('success', 'No changes to save.');
+    }
+
     private function details(array $overrides = []): array
     {
         return [
@@ -92,6 +116,7 @@ class PartnerBusinessRegistrationTest extends TestCase
             'phone' => '0712 345 678', 'address' => 'Kawawa Road, Kinondoni', 'area_code' => 'Kinondoni',
             'tin' => '123-456-789', 'business_licence_number' => 'BL-2026-0042',
             'business_licence_expires_on' => now()->addYear()->format('Y-m-d'), 'consent_confirmed' => true,
+            'offer_types' => ['product', 'service'],
             ...$overrides,
         ];
     }

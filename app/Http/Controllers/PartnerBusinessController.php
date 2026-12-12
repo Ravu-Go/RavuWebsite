@@ -8,6 +8,7 @@ use App\Models\PartnerBusinessLocation;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
 use App\Models\PartnerLogo;
+use App\Models\PartnerOfferTypes;
 use App\Models\User;
 use App\Services\BusinessIdentity;
 use App\Services\LicenceVerification\LicenceVerifier;
@@ -60,6 +61,8 @@ class PartnerBusinessController extends Controller
             'name' => ['required', 'string', 'max:160'],
             'business_category' => ['required', 'string', 'max:60'],
             'description' => ['nullable', 'string', 'max:4000'],
+            'offer_types' => ['required', 'array', 'min:1'],
+            'offer_types.*' => ['string', 'in:'.implode(',', array_keys(PartnerOfferTypes::TYPES))],
             'phone' => ['required', 'regex:/^\+255[67][0-9]{8}$/'],
             'address' => ['required', 'string', 'max:255'],
             'area_code' => $this->areaRules(),
@@ -74,11 +77,17 @@ class PartnerBusinessController extends Controller
             'tin.regex' => 'A TIN has 9 digits, e.g. 123-456-789.',
             'business_licence_expires_on.after' => 'This licence has expired. Renew it, then enter the new expiry date.',
             'consent_confirmed.accepted' => 'Confirm the details are correct and that RAVU may review them.',
+            'offer_types.required' => 'Choose products, services or both.',
+            'offer_types.min' => 'Choose products, services or both.',
+            'offer_types.*.in' => 'Choose products, services or both.',
         ], [
             'business_category' => 'business type',
             'description' => 'business description',
         ]);
         $data['consent_confirmed'] = true;
+        // Kept beside the business (the shops table has no column for it), and not reviewed by RAVU.
+        $offerTypes = $data['offer_types'];
+        unset($data['offer_types']);
         // The partner doesn't type the licence number/expiry; an empty value means "not set", so
         // store null (keeping the both-null pair) rather than an empty string. An absent value is
         // left untouched, so a licence already read and locked in is not wiped on an edit.
@@ -90,7 +99,8 @@ class PartnerBusinessController extends Controller
 
         $created = ! $business;
         $changed = false;
-        DB::transaction(function () use (&$business, &$changed, $user, $data) {
+        $typesChanged = false;
+        DB::transaction(function () use (&$business, &$changed, &$typesChanged, $user, $data, $offerTypes) {
             BusinessIdentity::lock();
             $business = $business ? PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail() : new PartnerBusiness;
             $this->ensureEditable($business);
@@ -100,11 +110,14 @@ class PartnerBusinessController extends Controller
                 $business->forceFill(['owner_id' => $user->id, 'status' => 'pending', 'created_by' => $user->id]);
             }
             if ($business->exists && ! $business->isDirty()) {
+                $typesChanged = PartnerOfferTypes::store($business->id, $offerTypes);
+
                 return;
             }
             $business->markChanged($user);
             $business->save();
             $changed = true;
+            PartnerOfferTypes::store($business->id, $offerTypes);
 
             // Like the RAVU API: a new business operates from its registered address until branches are added.
             if (! $business->locations()->exists()) {
@@ -115,14 +128,17 @@ class PartnerBusinessController extends Controller
             }
         });
 
-        if (! $changed) {
+        if (! $changed && ! $typesChanged) {
             return back()->with('success', 'No changes to save.');
         }
         ActivityLog::record('partner', 'business_profile_saved', ['business' => $business->name, 'created' => $created], $user);
 
-        return back()->with('success', $created
-            ? 'Business registered. Next, upload your documents.'
-            : 'Business details saved. RAVU will review the changes.');
+        return back()->with('success', match (true) {
+            $created => 'Business registered. Next, upload your documents, then add your offerings.',
+            $changed => 'Business details saved. RAVU will review the changes.',
+            // Only products/services changed: that is the partner's own description, not reviewed.
+            default => 'Business details saved.',
+        });
     }
 
     /** Replace the business's branches (at least one, exactly one primary). */

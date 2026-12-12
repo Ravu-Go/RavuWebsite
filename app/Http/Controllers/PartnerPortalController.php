@@ -12,6 +12,7 @@ use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
 use App\Models\PartnerLicenceAccount;
 use App\Models\PartnerLogo;
+use App\Models\PartnerOfferTypes;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\OfferTrackingService;
@@ -194,6 +195,7 @@ class PartnerPortalController extends Controller
                 'name' => $business->name,
                 'business_category' => $business->business_category,
                 'description' => $business->description,
+                'offer_types' => $this->panel('business.offer_types', fn () => PartnerOfferTypes::forBusiness($business->id), []),
                 'logo_url' => $logo ? route('partner.business.logo.show', ['v' => $logo->cacheKey()]) : null,
                 'phone' => $business->phone,
                 'address' => $business->address,
