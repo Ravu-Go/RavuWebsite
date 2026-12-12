@@ -63,6 +63,7 @@ class PartnerPortalController extends Controller
             ]), []),
             'recent_activity' => $this->panel('recent_activity', fn () => app(PartnerActivityService::class)->recent($user, PartnerBusiness::ownedBy($user)), []),
             'checks_last_30_days' => $this->panel('checks_last_30_days', fn () => $this->memberChecks($user)->where('created_at', '>=', now()->subDays(30))->count(), 0),
+            'checks_last_7_days' => $this->panel('checks_last_7_days', fn () => $this->checksByDay($user), []),
             ...$this->panel('offers', fn () => $this->offerProps($user), [
                 'offers_available' => false,
                 'offers' => [],
@@ -236,6 +237,36 @@ class PartnerPortalController extends Controller
             'file' => $documents->get($key)?->summary(),
             'licence_check' => $key === 'business_licence' ? $checks->get('main')?->summary() : null,
         ])->values();
+    }
+
+    /**
+     * This partner's Member ID checks per day for the last 7 days, oldest first, counted in
+     * Tanzania time (the "checks" list above is only the latest 12, too few for a chart).
+     *
+     * @return list<array{date: string, total: int, active: int}>
+     */
+    private function checksByDay(User $user): array
+    {
+        $zone = 'Africa/Dar_es_Salaam';
+        $today = now($zone)->startOfDay();
+        $days = [];
+        for ($ago = 6; $ago >= 0; $ago--) {
+            $date = $today->copy()->subDays($ago)->toDateString();
+            $days[$date] = ['date' => $date, 'total' => 0, 'active' => 0];
+        }
+
+        $this->memberChecks($user)
+            ->where('created_at', '>=', $today->copy()->subDays(6)->utc())
+            ->get(['created_at', 'changes']) // "details" is read from the changes JSON
+            ->each(function (ActivityLog $log) use (&$days, $zone) {
+                $date = $log->created_at->copy()->setTimezone($zone)->toDateString();
+                if (isset($days[$date])) {
+                    $days[$date]['total']++;
+                    $days[$date]['active'] += ($log->details['result'] ?? null) === 'active' ? 1 : 0;
+                }
+            });
+
+        return array_values($days);
     }
 
     private function memberChecks(User $user)

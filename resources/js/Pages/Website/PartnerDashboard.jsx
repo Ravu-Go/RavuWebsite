@@ -132,11 +132,15 @@ const TONES = {
  * Member ID checks, business registration (details, documents, branches), contact details and
  * updates are live, and partner offers are proposed here with their discount codes and tracked to redemption.
  */
+/** Stable empty default, so the sync effect below does not loop when the prop is missing. */
+const NO_DAYS = [];
+
 export default function PartnerDashboard({
     account,
     notifications = [],
     checks = [],
     checks_last_30_days = 0,
+    checks_last_7_days: checksByDay = NO_DAYS,
     business = null,
     business_available: businessAvailable = true,
     branches_available: branchesAvailable = true,
@@ -174,6 +178,8 @@ export default function PartnerDashboard({
     const terminalInputRef = useRef(null);
 
     useEffect(() => setRecentChecks(checks), [checks]);
+    const [weekChecks, setWeekChecks] = useState(checksByDay);
+    useEffect(() => setWeekChecks(checksByDay), [checksByDay]);
 
     // Each response's flash, so the same message (e.g. two uploads) still shows twice.
     useEffect(() => {
@@ -239,6 +245,12 @@ export default function PartnerDashboard({
             setCheckResult(data);
             setRecentChecks((list) =>
                 [{ id: `new-${Date.now()}`, code: data.code, name: data.name ?? null, result: data.result, checked_at: new Date().toISOString() }, ...list].slice(0, 12),
+            );
+            // The last day is today: count the new check in the 7-day chart too.
+            setWeekChecks((days) =>
+                days.map((day, i) =>
+                    i === days.length - 1 ? { ...day, total: day.total + 1, active: day.active + (data.result === "active" ? 1 : 0) } : day,
+                ),
             );
         } catch (error) {
             toast.error(
@@ -310,6 +322,16 @@ export default function PartnerDashboard({
     };
     const liveDiscounts = offers.filter((o) => o.state === "live").length;
     const waitingDiscounts = offers.filter((o) => o.state === "submitted" || o.state === "in_review").length;
+
+    // Checks per day for the last 7 days (counted on the server, Tanzania time), oldest first.
+    const activity7 = weekChecks.map((day) => ({
+        ...day,
+        label: new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(new Date(`${day.date}T12:00:00Z`)),
+    }));
+    const activityMax = Math.max(1, ...activity7.map((d) => d.total));
+    const weekTotal = activity7.reduce((sum, d) => sum + d.total, 0);
+    const weekActive = activity7.reduce((sum, d) => sum + d.active, 0);
+    const successRate = weekTotal ? Math.round((weekActive / weekTotal) * 100) : null;
 
     return (
         <div className="flex min-h-screen w-full bg-[#f5f7fb] font-sans text-slate-800 antialiased">
@@ -538,6 +560,32 @@ export default function PartnerDashboard({
                     </div>
                 </header>
 
+                {/* Quick tab switcher */}
+                <div className="sticky top-16 z-20 border-b border-slate-200/60 bg-[#f5f7fb]/90 backdrop-blur-md">
+                    <div className="flex gap-1.5 overflow-x-auto px-4 py-2.5 sm:px-8">
+                        {allNavItems.map((item) => {
+                            const active = activeTab === item.id;
+                            const Icon = item.icon;
+                            return (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => go(item.id)}
+                                    aria-current={active ? "page" : undefined}
+                                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
+                                        active
+                                            ? "border-[#00289a] bg-[#00289a] text-white shadow-sm"
+                                            : "border-slate-200/80 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
+                                    }`}
+                                >
+                                    <Icon size={13} className={active ? "text-sky-200" : "text-slate-400"} />
+                                    {item.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
                 <main key={activeTab} className="w-full flex-1 space-y-6 px-4 py-5 motion-safe:animate-rise sm:px-8 sm:py-7">
                     {/* ============================== OVERVIEW ============================== */}
                     {activeTab === "overview" && (
@@ -729,46 +777,83 @@ export default function PartnerDashboard({
 
                             {/* Workspace Grid */}
                             <div className="grid gap-6 xl:grid-cols-12">
-                                {/* Recent Checks Table */}
-                                <section className={`${cardClass} flex min-w-0 flex-col p-5 sm:p-6 xl:col-span-7`}>
-                                    <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
-                                        <div>
-                                            <h2 className="text-[15px] font-bold tracking-tight text-slate-950">Recent Member ID Checks</h2>
-                                            <p className="mt-0.5 text-xs text-slate-500">
-                                                Counter verifications recorded from this partner account.
-                                            </p>
+                                <div className="min-w-0 space-y-6 xl:col-span-7">
+                                    {/* Recent Checks Table */}
+                                    <section className={`${cardClass} flex min-w-0 flex-col p-5 sm:p-6`}>
+                                        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
+                                            <div>
+                                                <h2 className="text-[15px] font-bold tracking-tight text-slate-950">Recent Member ID Checks</h2>
+                                                <p className="mt-0.5 text-xs text-slate-500">
+                                                    Counter verifications recorded from this partner account.
+                                                </p>
+                                            </div>
+                                            {recentChecks.length > 0 && (
+                                                <div className="inline-flex self-start rounded-xl border border-slate-200/80 bg-slate-50 p-0.5 text-xs sm:self-auto" role="group" aria-label="Filter recent checks">
+                                                    {[
+                                                        ["all", "All"],
+                                                        ["active", "Active"],
+                                                        ["issues", "Other"],
+                                                    ].map(([key, label]) => (
+                                                        <button
+                                                            key={key}
+                                                            type="button"
+                                                            onClick={() => setChecksFilter(key)}
+                                                            className={`cursor-pointer rounded-lg px-2.5 py-1 font-semibold transition ${
+                                                                checksFilter === key
+                                                                    ? "bg-white text-slate-950 shadow-xs"
+                                                                    : "text-slate-500 hover:text-slate-800"
+                                                            }`}
+                                                        >
+                                                            {label}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            )}
                                         </div>
-                                        {recentChecks.length > 0 && (
-                                            <div className="inline-flex self-start rounded-xl border border-slate-200/80 bg-slate-50 p-0.5 text-xs sm:self-auto" role="group" aria-label="Filter recent checks">
-                                                {[
-                                                    ["all", "All"],
-                                                    ["active", "Active"],
-                                                    ["issues", "Other"],
-                                                ].map(([key, label]) => (
-                                                    <button
-                                                        key={key}
-                                                        type="button"
-                                                        onClick={() => setChecksFilter(key)}
-                                                        className={`cursor-pointer rounded-lg px-2.5 py-1 font-semibold transition ${
-                                                            checksFilter === key
-                                                                ? "bg-white text-slate-950 shadow-xs"
-                                                                : "text-slate-500 hover:text-slate-800"
-                                                        }`}
-                                                    >
-                                                        {label}
-                                                    </button>
+                                        <ChecksTable
+                                            checks={filteredChecks}
+                                            totalCount={recentChecks.length}
+                                            onStart={() => go("verify")}
+                                            onRecheck={(code) => verifyMember(null, { codeOverride: code })}
+                                            onClearFilter={() => setChecksFilter("all")}
+                                        />
+                                    </section>
+
+                                    {/* 7-day activity */}
+                                    {activity7.length > 0 && (
+                                        <section className={`${cardClass} flex min-w-0 flex-col p-5 sm:p-6`}>
+                                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                                <div>
+                                                    <h2 className="text-[15px] font-bold tracking-tight text-slate-950">Check activity · last 7 days</h2>
+                                                    <p className="mt-0.5 text-xs text-slate-500">Counter verifications per day from this account.</p>
+                                                </div>
+                                                {successRate !== null && (
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11.5px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-600/20 tabular-nums">
+                                                        <ShieldCheck size={13} />
+                                                        {successRate}% active results
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="sr-only">
+                                                {activity7.map((day) => `${day.label}: ${day.total} ${day.total === 1 ? "check" : "checks"}`).join(", ")}.
+                                            </p>
+                                            <div className="mt-5 flex flex-1 items-end justify-between gap-2.5 sm:gap-4" aria-hidden="true">
+                                                {activity7.map((day) => (
+                                                    <div key={day.date} className="flex min-w-0 flex-1 flex-col items-center gap-2">
+                                                        <span className="text-[11px] font-bold text-slate-700 tabular-nums">{day.total || ""}</span>
+                                                        <div
+                                                            className={`w-full max-w-[42px] rounded-t-lg transition-all duration-500 ${
+                                                                day.total ? "bg-gradient-to-t from-[#00289a] to-[#4f7bff]" : "bg-slate-200/70"
+                                                            }`}
+                                                            style={{ height: `${Math.max(6, Math.round((day.total / activityMax) * 110))}px` }}
+                                                        />
+                                                        <span className="text-[11px] font-semibold text-slate-400">{day.label}</span>
+                                                    </div>
                                                 ))}
                                             </div>
-                                        )}
-                                    </div>
-                                    <ChecksTable
-                                        checks={filteredChecks}
-                                        totalCount={recentChecks.length}
-                                        onStart={() => go("verify")}
-                                        onRecheck={(code) => verifyMember(null, { codeOverride: code })}
-                                        onClearFilter={() => setChecksFilter("all")}
-                                    />
-                                </section>
+                                        </section>
+                                    )}
+                                </div>
 
                                 {/* Right Rail: Quick Check + Setup Checklist */}
                                 <div className="space-y-6 xl:col-span-5">
@@ -868,6 +953,24 @@ export default function PartnerDashboard({
                                         <p className="mt-1 text-xs text-slate-500">
                                             Check a member&apos;s RAVU ID before applying a member price on fuel, spare parts, garage work or insurance.
                                         </p>
+                                        {activity7.length > 0 && (
+                                            <dl className="mt-4 grid grid-cols-3 gap-3">
+                                                <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 p-3">
+                                                    <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Checks · 7 days</dt>
+                                                    <dd className="mt-1 text-xl font-bold text-slate-950 tabular-nums">{weekTotal}</dd>
+                                                </div>
+                                                <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 p-3">
+                                                    <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Active results</dt>
+                                                    <dd className="mt-1 text-xl font-bold text-emerald-700 tabular-nums">{weekActive}</dd>
+                                                </div>
+                                                <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 p-3">
+                                                    <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Needs attention</dt>
+                                                    <dd className={`mt-1 text-xl font-bold tabular-nums ${weekTotal - weekActive > 0 ? "text-amber-700" : "text-slate-950"}`}>
+                                                        {weekTotal - weekActive}
+                                                    </dd>
+                                                </div>
+                                            </dl>
+                                        )}
                                     </div>
                                 </div>
 
