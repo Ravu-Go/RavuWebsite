@@ -1,8 +1,9 @@
-import { Link } from "@inertiajs/react";
+import { usePage } from "@inertiajs/react";
 import { Check } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import CommunitySection from "../../Components/CommunitySection";
-import EcosystemSlideshow from "../../Components/EcosystemSlideshow";
+import MemberDirectory from "../../Components/MemberDirectory";
+import StickyShowcase from "../../Components/StickyShowcase";
 import { AppPromo, FeatureStrip, Hero } from "../../Components/sections";
 import {
     Headline,
@@ -14,7 +15,8 @@ import {
 import { iconFor } from "../../content/icons";
 
 export default function Benefits() {
-    const { seo, hero, features, slideshow, areas } = useSiteContent("benefits");
+    const { seo, hero, features, slideshow, areas, directory: directoryCopy } = useSiteContent("benefits");
+    const { directory } = usePage().props;
 
     return (
         <WebsiteLayout seo={seo}>
@@ -35,29 +37,27 @@ export default function Benefits() {
             <FeatureStrip items={features} />
 
             {/* ------------------------------------------------ BENEFITS SLIDESHOW */}
-            <EcosystemSlideshow
+            <StickyShowcase
                 eyebrow={slideshow.eyebrow}
-                title={slideshow.title}
-                highlight={slideshow.highlight}
+                title={[slideshow.title, slideshow.highlight].filter(Boolean).join(" ")}
                 description={slideshow.description}
                 slides={toSlides(slideshow.slides, "ben-slide")}
             />
 
             {/* ------------------------------------------------ BENEFIT CARDS */}
             <section className="bg-white py-16 sm:py-24">
-                <div className="mx-auto max-w-6xl px-5 sm:px-8">
+                <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="max-w-2xl">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#1864E8]">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#111D38]">
                             {areas.eyebrow}
                         </p>
-                        <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.1]">
+                        <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.06]">
                             <Headline
                                 title={areas.title}
                                 highlight={areas.highlight}
-                                highlightClassName="text-[#1864E8]"
                             />
                         </h2>
-                        <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+                        <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
                             {areas.text}
                         </p>
                     </div>
@@ -72,10 +72,10 @@ export default function Benefits() {
                                 >
                                     <div>
                                         <div className="flex items-center justify-between gap-3">
-                                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[#1864E8]">
+                                            <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#111D38]">
                                                 <Icon size={20} />
                                             </div>
-                                            <span className="rounded-full bg-[#EBF3FE] px-3 py-1 text-[11px] font-bold text-[#1864E8]">
+                                            <span className="rounded-full bg-[#EBF3FE] px-3 py-1 text-xs font-bold text-[#111D38]">
                                                 {area.badge}
                                             </span>
                                         </div>
@@ -93,7 +93,7 @@ export default function Benefits() {
                                                 >
                                                     <Check
                                                         size={14}
-                                                        className="mt-0.5 shrink-0 text-[#1864E8]"
+                                                        className="mt-0.5 shrink-0 text-[#111D38]"
                                                         strokeWidth={2.5}
                                                     />
                                                     <span>{b}</span>
@@ -107,6 +107,9 @@ export default function Benefits() {
                     </div>
                 </div>
             </section>
+
+            {/* ------------------------------------------ LIVE PARTNER DISCOUNTS */}
+            <MemberDirectory content={directoryCopy} directory={directory} />
 
             <AppPromo />
 

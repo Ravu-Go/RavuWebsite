@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
+use App\Notifications\Channels\PortalChannel;
 use Illuminate\Notifications\Notification;
 
 class PartnerPortalNotification extends Notification
@@ -18,7 +19,7 @@ class PartnerPortalNotification extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        return [PortalChannel::class, 'mail'];
     }
 
     public function toMail(object $notifiable): MailMessage

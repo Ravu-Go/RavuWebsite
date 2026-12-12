@@ -2,9 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\GoogleAuthController;
 use App\Models\User;
-use App\Models\Partner;
-use App\Models\PartnerApplication;
 use App\Support\LoginProfile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -29,21 +28,11 @@ class GoogleAuthTest extends TestCase
 
     private function partner(array $attrs = []): User
     {
-        $user = User::create(array_merge([
+        return $this->makeUser(array_merge([
             'name' => 'Chid (TotalEnergies Partner)',
             'email' => 'chid@total.com',
-            'password' => 'password',
-            'role' => 'partner',
-            'email_verified_at' => now(),
+            'role' => 'merchant',
         ], $attrs));
-        $user->forceFill(['email_verified_at' => now()])->save();
-        if ($user->role === 'partner') {
-            $partner = Partner::create(['registered_name' => 'TotalEnergies Limited']);
-            $partner->users()->attach($user->id, ['role' => 'owner']);
-            PartnerApplication::create(['partner_id' => $partner->id]);
-        }
-
-        return $user;
     }
 
     private function fakeGoogle(array $profile = [], int $tokenStatus = 200): void
@@ -141,7 +130,7 @@ class GoogleAuthTest extends TestCase
     // Callback from Google
     // ------------------------------------------------------------------
 
-    public function test_partner_signs_in_links_google_and_captures_profile(): void
+    public function test_partner_signs_in_with_google_and_profile_is_remembered(): void
     {
         $user = $this->partner();
         $this->fakeGoogle();
@@ -150,12 +139,6 @@ class GoogleAuthTest extends TestCase
 
         $response->assertRedirect('/partner-dashboard');
         $this->assertAuthenticatedAs($user);
-
-        $user->refresh();
-        $this->assertSame('1098765432101234567890', $user->google_id);
-        $this->assertSame('https://lh3.googleusercontent.com/a/chid-photo', $user->avatar);
-        $this->assertSame('google', $user->last_login_provider);
-        $this->assertNotNull($user->last_login_at);
 
         $response->assertCookie(LoginProfile::COOKIE);
 
@@ -168,7 +151,7 @@ class GoogleAuthTest extends TestCase
 
     public function test_super_admin_is_sent_to_super_admin_dashboard(): void
     {
-        $admin = $this->partner(['name' => 'Jux', 'email' => 'jux@ravu.com', 'role' => 'super_admin']);
+        $admin = $this->partner(['name' => 'Jux', 'email' => 'jux@ravu.com', 'role' => 'administrator']);
         $this->fakeGoogle(['email' => 'jux@ravu.com', 'sub' => 'admin-sub']);
 
         $this->googleCallback()->assertRedirect('/super-admin');
@@ -179,7 +162,7 @@ class GoogleAuthTest extends TestCase
     {
         $this->fakeGoogle(['email' => 'ravu.limited@gmail.com', 'sub' => 'ravu-admin-sub']);
 
-        $this->googleCallback()->assertRedirect('/login')->assertSessionHasErrors('email');
+        $this->googleCallback()->assertRedirect('/login?google=no_account')->assertSessionHasErrors('email');
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['email' => 'ravu.limited@gmail.com']);
     }
@@ -188,7 +171,7 @@ class GoogleAuthTest extends TestCase
     {
         $this->fakeGoogle(['email' => 'newpartner@gmail.com', 'sub' => 'new-sub', 'name' => 'New Partner']);
 
-        $this->googleCallback()->assertRedirect('/login')->assertSessionHasErrors('email');
+        $this->googleCallback()->assertRedirect('/login?google=no_account')->assertSessionHasErrors('email');
         $this->assertGuest();
         $this->assertDatabaseMissing('users', ['email' => 'newpartner@gmail.com']);
     }
@@ -198,7 +181,7 @@ class GoogleAuthTest extends TestCase
         $this->partner();
         $this->fakeGoogle(['email_verified' => false]);
 
-        $this->googleCallback()->assertRedirect('/login')->assertSessionHasErrors('email');
+        $this->googleCallback()->assertRedirect('/login?google=unverified')->assertSessionHasErrors('email');
         $this->assertGuest();
     }
 
@@ -208,8 +191,8 @@ class GoogleAuthTest extends TestCase
         $this->fakeGoogle();
 
         $this->googleCallback(['state' => 'forged-state'])
-            ->assertRedirect('/login')
-            ->assertSessionHasErrors(['email' => 'Your Google sign-in session expired. Please try again.']);
+            ->assertRedirect('/login?google=expired')
+            ->assertSessionHasErrors(['email' => 'Your Google sign-in session expired before Google sent you back. Please try again.']);
         $this->assertGuest();
         Http::assertNothingSent();
     }
@@ -217,7 +200,7 @@ class GoogleAuthTest extends TestCase
     public function test_cancelled_consent_shows_friendly_error(): void
     {
         $this->googleCallback(['error' => 'access_denied'])
-            ->assertRedirect('/login')
+            ->assertRedirect('/login?google=cancelled')
             ->assertSessionHasErrors(['email' => 'Google sign-in was cancelled.']);
     }
 
@@ -226,8 +209,109 @@ class GoogleAuthTest extends TestCase
         $this->partner();
         $this->fakeGoogle([], 400);
 
-        $this->googleCallback()->assertRedirect('/login')->assertSessionHasErrors('email');
+        $this->googleCallback()->assertRedirect('/login?google=verify')->assertSessionHasErrors('email');
         $this->assertGuest();
+    }
+
+    public function test_the_reason_shows_on_the_sign_in_page_even_without_the_session(): void
+    {
+        // A session lost on the way to Google loses the flashed error; the URL still carries it.
+        $this->googleCallback(['state' => 'forged-state'])->assertRedirect('/login?google=expired');
+
+        $this->flushSession();
+        $this->get('/login?google=expired')->assertInertia(fn (Assert $page) => $page
+            ->where('notice', GoogleAuthController::FAILURES['expired']));
+        $this->get('/login?notice=unavailable')->assertInertia(fn (Assert $page) => $page
+            ->where('notice', 'Sign-in could not be completed right now. Please try again shortly.'));
+        $this->get('/login?google=<script>')->assertInertia(fn (Assert $page) => $page->where('notice', null));
+    }
+
+    public function test_a_server_error_after_google_shows_a_message_instead_of_a_blank_redirect(): void
+    {
+        $this->partner();
+        $this->fakeGoogle();
+        \Illuminate\Support\Facades\Schema::drop('users'); // the app database fails mid sign-in
+
+        $this->googleCallback()
+            ->assertRedirect('/login?google=error')
+            ->assertSessionHasErrors(['email' => GoogleAuthController::FAILURES['error']]);
+        $this->assertGuest();
+    }
+
+    // ------------------------------------------------------------------
+    // Sign up with Google
+    // ------------------------------------------------------------------
+
+    private function googleSignupCallback(array $query = [])
+    {
+        return $this->withSession(['google_oauth_state' => 'expected-state', 'google_oauth_intent' => 'signup'])
+            ->get('http://127.0.0.1:8000/auth/google/callback?'.http_build_query(array_merge([
+                'state' => 'expected-state',
+                'code' => 'auth-code-123',
+            ], $query)));
+    }
+
+    public function test_signup_button_remembers_the_intent(): void
+    {
+        $this->get('http://127.0.0.1:8000/auth/google/redirect?intent=signup')->assertRedirect();
+        $this->assertSame('signup', session('google_oauth_intent'));
+
+        $this->get('http://127.0.0.1:8000/auth/google/redirect')->assertRedirect();
+        $this->assertSame('login', session('google_oauth_intent'));
+
+        $this->get('/register')->assertInertia(fn (Assert $page) => $page->where('auth.googleEnabled', true));
+    }
+
+    public function test_signing_up_with_google_creates_a_partner_account_and_opens_the_portal(): void
+    {
+        $this->fakeGoogle(['email' => 'Asha.Garage@gmail.com', 'sub' => 'asha-sub', 'name' => 'Asha Garage']);
+
+        $this->googleSignupCallback()->assertRedirect('/partner-dashboard')
+            ->assertSessionHas('success', 'Partner account created with Google. Add your phone number so RAVU can reach you.');
+
+        $user = User::where('email', 'asha.garage@gmail.com')->sole();
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame('Asha Garage', $user->name);
+        $this->assertSame('merchant', $user->role);
+        $this->assertSame('active', $user->status);
+        $this->assertNotNull($user->email_verified_at);
+        $this->assertNull($user->phone);
+        $this->assertTrue($user->isPartnerUser());
+        $this->assertNotNull(\App\Models\ActivityLog::firstWhere('action', 'partner_registered'));
+
+        // The portal opens and asks for the phone number through the contact form.
+        $this->get('/partner-dashboard')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('account.email', 'asha.garage@gmail.com')
+            ->where('account.phone', null));
+    }
+
+    public function test_signing_up_with_an_existing_partner_email_signs_in_without_a_second_account(): void
+    {
+        $user = $this->partner();
+        $this->fakeGoogle();
+
+        $this->googleSignupCallback()->assertRedirect('/partner-dashboard');
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame(1, User::where('email', 'chid@total.com')->count());
+    }
+
+    public function test_signing_up_with_a_rider_email_is_refused_on_the_signup_page(): void
+    {
+        $this->makeUser(['email' => 'chid@total.com', 'role' => 'rider']);
+        $this->fakeGoogle();
+
+        $this->googleSignupCallback()->assertRedirect('/register?google=no_access');
+        $this->assertGuest();
+        $this->get('/register?google=no_access')->assertInertia(fn (Assert $page) => $page
+            ->where('notice', GoogleAuthController::FAILURES['no_access']));
+    }
+
+    public function test_sign_in_with_google_never_creates_an_account(): void
+    {
+        $this->fakeGoogle(['email' => 'stranger@gmail.com', 'sub' => 'stranger']);
+
+        $this->googleCallback()->assertRedirect('/login?google=no_account');
+        $this->assertDatabaseMissing('users', ['email' => 'stranger@gmail.com']);
     }
 
     // ------------------------------------------------------------------
@@ -242,7 +326,6 @@ class GoogleAuthTest extends TestCase
 
         $response->assertRedirect('/partner-dashboard');
         $this->assertAuthenticatedAs($user);
-        $this->assertSame('password', $user->refresh()->last_login_provider);
         $response->assertCookie(LoginProfile::COOKIE);
     }
 

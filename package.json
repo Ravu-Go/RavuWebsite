@@ -6,6 +6,7 @@
         "node": "22.x"
     },
     "scripts": {
+        "test:browser:registration": "node tests/Browser/registration.mjs",
         "build": "vite build && node scripts/build-cloudflare.mjs",
         "build:cf": "vite build && node scripts/build-cloudflare.mjs",
         "dev": "vite",
@@ -45,7 +46,6 @@
         "react-hot-toast": "^2.6.0",
         "recharts": "^3.5.1",
         "sonner": "^2.0.7",
-        "three": "^0.182.0",
-        "xlsx": "^0.18.5"
+        "three": "^0.182.0"
     }
 }

@@ -1,6 +1,7 @@
 import { Head, usePage } from "@inertiajs/react";
 import Navigation from "./Navigation";
 import Footer from "./Footer";
+import FloatingActions from "./FloatingActions";
 
 /**
  * The single RAVU page shell. Every website page renders inside this so the
@@ -51,6 +52,7 @@ export default function WebsiteLayout({
                 {children}
             </main>
             {!hideFooter && <Footer />}
+            {!hideFooter && <FloatingActions />}
         </div>
     );
 }
