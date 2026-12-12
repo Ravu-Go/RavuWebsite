@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\EndRevokedSessions;
 use App\Models\ActivityLog;
 use App\Models\MobileAnnouncement;
 use App\Models\MobileFeature;
@@ -74,7 +75,9 @@ class MobileAppTest extends TestCase
         $this->travel(2)->hours();
         $this->getJson('/api/mobile/config')->assertJsonPath('maintenance.active', false);
 
-        $this->actingAs($admin)->put('/super-admin/mobile/maintenance', ['enabled' => false, 'message' => 'Back at 6pm.', 'until' => now()->subHour()->toIso8601String()])
+        // Two hours passed, so the admin signs in afresh rather than being idle-timed out.
+        $this->actingAs($admin)->withSession([EndRevokedSessions::IDLE_KEY => now()->timestamp])
+            ->put('/super-admin/mobile/maintenance', ['enabled' => false, 'message' => 'Back at 6pm.', 'until' => now()->subHour()->toIso8601String()])
             ->assertSessionHasNoErrors();
         $this->assertSame(['mobile_maintenance_enabled', 'mobile_maintenance_disabled'], ActivityLog::category('mobile')->orderBy('id')->pluck('action')->all());
     }
