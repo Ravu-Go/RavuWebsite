@@ -2,6 +2,7 @@ import { router } from "@inertiajs/react";
 import { Check, ChevronLeft, ChevronRight, ImageOff, Info, Package, Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Dialog, Segmented, StatusPill, dangerButton, inputClass, primaryButton, secondaryButton } from "../partner/portalUi";
+import InfoTip from "../InfoTip";
 
 /* ==========================================================================
    Offering reviews — partner products and services, one decision each.
@@ -97,14 +98,15 @@ export default function OfferingReviews({ data, loading, onChange }) {
 
             <section className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
                 <header className="border-b border-slate-100 px-4 py-3.5 sm:px-5">
-                    <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">
+                    <h3 className="flex items-center gap-1.5 text-[14px] font-semibold tracking-tight text-slate-900">
                         {filter === "pending" ? "Waiting for a decision" : FILTERS.find(([k]) => k === filter)?.[1]}
+                        {filter === "pending" && (
+                            <InfoTip label="About offering reviews">
+                                Oldest first. Each product or service is decided on its own: approving one doesn&apos;t approve the business or a discount, and members only see approved offerings.
+                            </InfoTip>
+                        )}
                     </h3>
-                    <p className="mt-0.5 text-[12.5px] text-slate-500">
-                        {filter === "pending"
-                            ? "Oldest first. Each product or service is decided on its own: approving one doesn't approve the business or a discount, and members only see approved offerings."
-                            : `${data.total} ${data.total === 1 ? "offering" : "offerings"}.`}
-                    </p>
+                    {filter !== "pending" && <p className="mt-0.5 text-[12.5px] text-slate-500">{`${data.total} ${data.total === 1 ? "offering" : "offerings"}.`}</p>}
                 </header>
 
                 {data.items.length === 0 ? (
@@ -279,10 +281,12 @@ function ReviewDialog({ item, onClose }) {
 
                 {rejecting && (
                     <div>
-                        <label htmlFor="offering-reason" className="text-[13px] font-semibold text-slate-800">
-                            What should the partner change?
-                        </label>
-                        <p className="mt-0.5 text-[12.5px] text-slate-500">The partner sees this on the offering. Members never do.</p>
+                        <div className="flex items-center gap-1.5">
+                            <label htmlFor="offering-reason" className="text-[13px] font-semibold text-slate-800">
+                                What should the partner change?
+                            </label>
+                            <InfoTip label="About the reason">The partner sees this on the offering. Members never do.</InfoTip>
+                        </div>
                         <textarea
                             id="offering-reason"
                             rows={3}

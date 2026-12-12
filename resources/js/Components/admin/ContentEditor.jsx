@@ -15,6 +15,7 @@ import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import { BUNDLED_MEDIA, thumbFor } from "../../content";
 import { ICON_NAMES, iconFor } from "../../content/icons";
+import InfoTip from "../InfoTip";
 
 /* ==========================================================================
    Schema-driven content editor.
@@ -371,12 +372,14 @@ const Field = memo(function Field({ name, path, value, schema, hasHighlight = fa
     return (
         <div>
             {typeof schema !== "boolean" && (
-                <label htmlFor={fieldId} className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
-                    {label}
-                </label>
+                <div className="mb-1.5 flex items-center gap-1.5">
+                    <label htmlFor={fieldId} className="text-[12.5px] font-medium text-slate-600">
+                        {label}
+                    </label>
+                    {hint && <InfoTip label={`About ${label}`}>{hint}</InfoTip>}
+                </div>
             )}
             {input}
-            {hint && !error && <p className="mt-1 text-[11px] text-slate-400">{hint}</p>}
             {error && <p className="mt-1 text-xs font-semibold text-red-600">{error}</p>}
         </div>
     );

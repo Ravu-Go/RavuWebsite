@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import AuthSplit from "../../Components/AuthSplit";
 import GoogleIcon from "../../Components/GoogleIcon";
+import InfoTip from "../../Components/InfoTip";
 
 const STEPS = { account: 1, verify: 2 };
 
@@ -360,12 +361,14 @@ function VerifyStep({ signup, channels }) {
 function Field({ id, label, hint, optional = false, error, children }) {
     return (
         <div>
-            <label htmlFor={id} className="block text-sm font-semibold text-slate-800">
-                {label}
-                {optional && <span className="font-normal text-slate-500"> (optional)</span>}
-            </label>
+            <div className="flex items-center gap-1.5">
+                <label htmlFor={id} className="text-sm font-semibold text-slate-800">
+                    {label}
+                    {optional && <span className="font-normal text-slate-500"> (optional)</span>}
+                </label>
+                {hint && <InfoTip label={`About ${label}`}>{hint}</InfoTip>}
+            </div>
             <div className="mt-2">{children}</div>
-            {hint && !error && <p className="mt-1.5 text-sm text-slate-500">{hint}</p>}
             {error && (
                 <p role="alert" className="mt-1.5 text-sm text-rose-700">
                     {error}

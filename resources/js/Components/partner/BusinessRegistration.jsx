@@ -25,6 +25,8 @@ import {
     Upload,
     Wrench,
 } from "lucide-react";
+import InfoTip from "../InfoTip";
+import { Field } from "./portalUi";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import TinInput from "./TinInput";
@@ -236,10 +238,12 @@ function OnboardingHero({ documents }) {
                         <Sparkles size={12} />
                         Step 1 of 4 · takes about 5 minutes
                     </span>
-                    <h2 className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">Add your business details</h2>
-                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-100/85">
-                        Fill in the form below with the details exactly as registered with TRA and your licensing authority. Once saved, you upload your documents and RAVU starts the review.
-                    </p>
+                    <h2 className="mt-3 flex items-center gap-2 text-xl font-bold tracking-tight text-white sm:text-2xl">
+                        Add your business details
+                        <InfoTip tone="dark" label="About adding your business details">
+                            Fill in the form below with the details exactly as registered with TRA and your licensing authority. Once saved, you upload your documents and RAVU starts the review.
+                        </InfoTip>
+                    </h2>
                 </div>
                 <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-4 backdrop-blur-sm lg:col-span-5 sm:p-5">
                     <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200">Have these ready</p>
@@ -259,8 +263,8 @@ function OnboardingHero({ documents }) {
 
 /** What a business can say it offers: the type a new offering starts on, never a limit on what it can add. */
 const OFFER_TYPES = [
-    { value: "product", label: "Products", hint: "Things you sell, e.g. tyres or engine oil", icon: Package },
-    { value: "service", label: "Services", hint: "Work you do, e.g. repairs or insurance", icon: Wrench },
+    { value: "product", label: "Products", hint: "Things you sell, e.g. tyres or engine oil.", icon: Package },
+    { value: "service", label: "Services", hint: "Work you do, e.g. repairs or insurance.", icon: Wrench },
 ];
 
 function BusinessDetailsForm({ business, categories, areas, locked, goToOfferings }) {
@@ -301,13 +305,13 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                 <div>
                     <div className="flex items-center gap-2">
                         <h2 className="text-lg font-bold tracking-tight text-slate-950">Business details</h2>
+                        <InfoTip label="About business details">Enter them as registered with TRA and your licensing authority.</InfoTip>
                         {business && form.isDirty && (
                             <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-800 ring-1 ring-inset ring-amber-600/20">
                                 Unsaved
                             </span>
                         )}
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-500">As registered with TRA and your licensing authority.</p>
                 </div>
                 <button type="submit" disabled={locked || form.processing} className={`${primaryButton} self-start sm:self-auto`}>
                     {form.processing ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
@@ -346,8 +350,11 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                             invalid={Boolean(form.errors.business_category)}
                         />
                     </Field>
-                    <fieldset className="sm:col-span-2" aria-describedby={offerTypesError ? "biz-offer-types-error" : "biz-offer-types-hint"}>
-                        <legend className="mb-1.5 block text-xs font-bold text-slate-700">What does your business offer?</legend>
+                    <fieldset className="sm:col-span-2" aria-describedby={offerTypesError ? "biz-offer-types-error" : undefined}>
+                        <legend className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                            What does your business offer?
+                            <InfoTip label="About what your business offers">Tick both if you do both. You add the actual products and services in My Offerings.</InfoTip>
+                        </legend>
                         <div className="grid gap-3 sm:grid-cols-2">
                             {OFFER_TYPES.map(({ value, label, hint, icon: Icon }) => {
                                 const checked = form.data.offer_types.includes(value);
@@ -358,31 +365,27 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                                             checked ? "border-[#111D38] bg-[#111D38]/[0.03]" : offerTypesError ? "border-rose-300" : "border-slate-200 hover:border-slate-300"
                                         }`}
                                     >
-                                        <input type="checkbox" checked={checked} onChange={toggleType(value)} className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#111D38]" />
+                                        <input type="checkbox" aria-label={label} checked={checked} onChange={toggleType(value)} className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#111D38]" />
                                         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${checked ? "bg-[#111D38] text-white" : "bg-slate-100 text-slate-500"}`}>
                                             <Icon size={17} />
                                         </span>
-                                        <span className="min-w-0">
-                                            <span className="block text-sm font-semibold text-slate-900">{label}</span>
-                                            <span className="block text-[11.5px] text-slate-500">{hint}</span>
+                                        <span className="flex min-w-0 items-center gap-1.5">
+                                            <span className="text-sm font-semibold text-slate-900">{label}</span>
+                                            <InfoTip label={`About ${label}`}>{hint}</InfoTip>
                                         </span>
                                     </label>
                                 );
                             })}
                         </div>
-                        {offerTypesError ? (
+                        {offerTypesError && (
                             <p id="biz-offer-types-error" role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-700">
                                 <CircleAlert size={13} className="mt-0.5 shrink-0" />
                                 <span>{offerTypesError}</span>
                             </p>
-                        ) : (
-                            <p id="biz-offer-types-hint" className="mt-1.5 text-[11.5px] text-slate-500">
-                                Tick both if you do both. You add the actual products and services in My Offerings.
-                            </p>
                         )}
                     </fieldset>
                     <LogoField business={business} locked={locked} />
-                    <Field id="biz-description" label="Business Description (optional)" error={form.errors.description} wide>
+                    <Field id="biz-description" label="Business Description" optional error={form.errors.description} wide>
                         <textarea
                             id="biz-description"
                             rows={3}
@@ -397,7 +400,7 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                 </FormSection>
 
                 <FormSection title="Registration & compliance">
-                    <Field id="biz-tin" label="TIN" hint="9 digits, formatted as 123-456-789" error={form.errors.tin}>
+                    <Field id="biz-tin" label="TIN" hint="9 digits, formatted as 123-456-789." error={form.errors.tin}>
                         <TinInput
                             id="biz-tin"
                             value={form.data.tin}
@@ -408,12 +411,11 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                         />
                     </Field>
                     {business?.business_licence_number && (
-                        <Field id="biz-licence" label="Business licence">
+                        <Field id="biz-licence" label="Business licence" hint="Read from your uploaded business licence. Contact RAVU if it needs correcting.">
                             <p className="text-sm font-medium text-slate-800">
                                 <span className="font-mono">{business.business_licence_number}</span>
                                 {business.business_licence_expires_on ? ` · expires ${business.business_licence_expires_on}` : ""}
                             </p>
-                            <p className="mt-1 text-[11px] text-slate-500">Read from your uploaded business licence. Contact RAVU if it needs correcting.</p>
                         </Field>
                     )}
                 </FormSection>
@@ -533,19 +535,18 @@ function LogoField({ business, locked }) {
 
     return (
         <div className="sm:col-span-2">
-            <p className="mb-1.5 block text-xs font-bold text-slate-700">Business logo (optional)</p>
+            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                Business logo <span className="font-normal text-slate-400">optional</span>
+                <InfoTip label="About the business logo">Shown to RAVU members next to your discounts. A square JPG, PNG or WebP works best, up to 2 MB.</InfoTip>
+            </p>
             <div className="flex items-center gap-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
                 <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">
                     {url ? <img src={url} alt={`${business.name} logo`} className="h-full w-full object-contain" /> : <ImageIcon size={22} className="text-slate-300" aria-hidden="true" />}
                 </span>
                 <div className="min-w-0 flex-1">
-                    <p className="text-[11.5px] leading-relaxed text-slate-500">
-                        {business
-                            ? "Shown to RAVU members next to your discounts. A square JPG, PNG or WebP works best, up to 2 MB."
-                            : "Register your business first, then add a logo."}
-                    </p>
+                    {!business && <p className="text-[11.5px] leading-relaxed text-slate-500">Register your business first, then add a logo.</p>}
                     {business && (
-                        <div className="mt-2 flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-2">
                             <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={upload} aria-label="Upload business logo" tabIndex={-1} />
                             <button type="button" disabled={locked || busy} onClick={() => input.current?.click()} className={`${secondaryButton} min-h-[36px] py-1.5 text-xs`}>
                                 {busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
@@ -581,14 +582,16 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
         <div id="business-documents" className={`${card} scroll-mt-24 min-w-0 space-y-4 sm:p-7 xl:col-span-5 xl:self-start`}>
             <div>
                 <div className="flex items-center justify-between gap-3">
-                    <h2 id="business-documents-title" tabIndex={-1} className="text-lg font-bold tracking-tight text-slate-950">Documents</h2>
+                    <div className="flex items-center gap-2">
+                        <h2 id="business-documents-title" tabIndex={-1} className="text-lg font-bold tracking-tight text-slate-950">Documents</h2>
+                        <InfoTip label="About document uploads">
+                            PDF or a clear photo (JPG, PNG, WebP), up to {formatSize(limitKb * 1024)} each. Large photos are resized automatically. Only you and RAVU can view them.
+                        </InfoTip>
+                    </div>
                     <span className="rounded-full bg-[#111D38]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#111D38] tabular-nums">
                         {available ? `${progress.uploaded}/${progress.requiredCount} required uploaded` : 'Temporarily unavailable'}
                     </span>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                    PDF or a clear photo (JPG, PNG, WebP), up to {formatSize(limitKb * 1024)} each. Large photos are resized automatically. Only you and RAVU can view them.
-                </p>
             </div>
 
             <LicenceHold />
@@ -609,20 +612,24 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
             ) : (
                 <div className="space-y-6">
                     <section aria-labelledby="required-documents-title">
-                        <h3 id="required-documents-title" className="text-sm font-bold text-slate-950">Required for initial verification</h3>
-                        <p className="mt-1 mb-3 text-xs leading-relaxed text-slate-600">
-                            Upload your TIN certificate first, then your business licence. Our system reads the licence, matches its TIN to the one you entered, and fills in your licence number and expiry date automatically. RAVU reviews anything that needs a closer look.
-                        </p>
+                        <div className="mb-3 flex items-center gap-1.5">
+                            <h3 id="required-documents-title" className="text-sm font-bold text-slate-950">Required for initial verification</h3>
+                            <InfoTip label="About required documents">
+                                Upload your TIN certificate first, then your business licence. Our system reads the licence, matches its TIN to the one you entered, and fills in your licence number and expiry date automatically. RAVU reviews anything that needs a closer look.
+                            </InfoTip>
+                        </div>
                         <ul className="space-y-3">
                             {required.map((doc) => <DocumentRow key={doc.type} doc={doc} locked={locked} limitKb={limitKb} />)}
                         </ul>
                     </section>
                     {supporting.length > 0 && (
                         <section aria-labelledby="supporting-documents-title" className="border-t border-slate-200 pt-5">
-                            <h3 id="supporting-documents-title" className="text-sm font-bold text-slate-950">Other documents — upload within 7 days</h3>
-                            <p className="mt-1 mb-3 text-xs leading-relaxed text-slate-600">
-                                Optional for initial verification. You can continue with the required documents now, then add these within one week of registering your business.
-                            </p>
+                            <div className="mb-3 flex items-center gap-1.5">
+                                <h3 id="supporting-documents-title" className="text-sm font-bold text-slate-950">Other documents — upload within 7 days</h3>
+                                <InfoTip label="About other documents">
+                                    Optional for initial verification. You can continue with the required documents now, then add these within one week of registering your business.
+                                </InfoTip>
+                            </div>
                             {dueAt && missingSupporting > 0 && (
                                 <p role="status" className={`mb-3 rounded-xl p-3 text-xs font-medium ${overdue ? "bg-amber-50 text-amber-800" : "bg-sky-50 text-sky-800"}`}>
                                     {overdue ? "Supporting documents overdue" : "Supporting documents due"}: {formatDate(dueAt)}. Please upload the remaining {missingSupporting} {missingSupporting === 1 ? "document" : "documents"}.
@@ -718,6 +725,7 @@ function DocumentRow({ doc, locked, limitKb }) {
                 <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-950 sm:text-sm">
                         <span>{doc.label}</span>
+                        {doc.hint && <InfoTip label={`About ${doc.label}`}>{doc.hint}</InfoTip>}
                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${doc.required ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
                             {doc.required ? "Required" : "Optional now"}
                         </span>
@@ -726,9 +734,7 @@ function DocumentRow({ doc, locked, limitKb }) {
                         <p className="mt-0.5 truncate text-[11.5px] text-slate-600">
                             {doc.file.name} · {formatSize(doc.file.size)} · {formatDate(doc.file.uploaded_at)}
                         </p>
-                    ) : (
-                        <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">{doc.hint}</p>
-                    )}
+                    ) : null}
                 </div>
             </div>
 
@@ -848,13 +854,11 @@ function BranchesForm({ business, areas, limitKb }) {
                 <div>
                     <div className="flex items-center gap-2.5">
                         <h2 className="text-lg font-bold tracking-tight text-slate-950">Branches &amp; Stations</h2>
+                        <InfoTip label="About branches and stations">Every place where RAVU members can use your offers, such as each restaurant, shop or station.</InfoTip>
                         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 tabular-nums">
                             {form.data.locations.length} {form.data.locations.length === 1 ? "location" : "locations"}
                         </span>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">
-                        Every place where RAVU members can use your offers, such as each restaurant, shop or station.
-                    </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                     <button type="button" onClick={add} disabled={locked || form.data.locations.length >= 50} className={secondaryButton}>
@@ -928,7 +932,7 @@ function BranchesForm({ business, areas, limitKb }) {
                             <Field id={`b${i}-address`} label="Street address" error={err(i, "address")} wide>
                                 <input id={`b${i}-address`} type="text" value={branch.address} onChange={(e) => update(i, "address", e.target.value)} aria-invalid={Boolean(err(i, "address"))} className={inputClass} />
                             </Field>
-                            <Field id={`b${i}-phone`} label="Branch phone (optional)" error={err(i, "phone")} wide>
+                            <Field id={`b${i}-phone`} label="Branch phone" optional error={err(i, "phone")} wide>
                                 <input id={`b${i}-phone`} type="tel" inputMode="tel" placeholder="0712 345 678" value={branch.phone} onChange={(e) => update(i, "phone", e.target.value)} aria-invalid={Boolean(err(i, "phone"))} className={inputClass} />
                             </Field>
                         </div>
@@ -988,8 +992,10 @@ function LicenceQuestion({ business, mode, onChange, locked, dropping = 0 }) {
     return (
         <fieldset disabled={locked} className={card}>
             <legend className="sr-only">Business licence for your locations</legend>
-            <p className="text-sm font-bold text-slate-950">Do all your locations use the same business licence?</p>
-            <p className="mt-0.5 text-xs text-slate-500">RAVU checks the licence of every place members visit.</p>
+            <p className="flex items-center gap-1.5 text-sm font-bold text-slate-950">
+                Do all your locations use the same business licence?
+                <InfoTip label="About location licences">RAVU checks the licence of every place members visit.</InfoTip>
+            </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {options.map((option) => {
                     const active = mode === option.value;
@@ -1000,10 +1006,10 @@ function LicenceQuestion({ business, mode, onChange, locked, dropping = 0 }) {
                                 active ? "border-[#111D38]/40 bg-[#111D38]/[0.04] ring-1 ring-[#111D38]/20" : "border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/70"
                             }`}
                         >
-                            <input type="radio" name="licence-mode" value={option.value} checked={active} onChange={() => onChange(option.value)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#111D38]" />
-                            <span className="min-w-0">
-                                <span className="block text-xs font-bold text-slate-900 sm:text-[13px]">{option.title}</span>
-                                <span className="mt-0.5 block text-[11.5px] leading-relaxed text-slate-500">{option.text}</span>
+                            <input type="radio" name="licence-mode" aria-label={option.title} value={option.value} checked={active} onChange={() => onChange(option.value)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#111D38]" />
+                            <span className="flex min-w-0 items-start gap-1.5">
+                                <span className="text-xs font-bold text-slate-900 sm:text-[13px]">{option.title}</span>
+                                <InfoTip label="More about this option" className="mt-px">{option.text}</InfoTip>
                             </span>
                         </label>
                     );
@@ -1393,20 +1399,3 @@ function CategoryCombobox({ id, value, options, onChange, invalid }) {
     );
 }
 
-function Field({ id, label, hint, error, wide = false, children }) {
-    return (
-        <div className={wide ? "sm:col-span-2" : undefined}>
-            <label htmlFor={id} className="mb-1.5 block text-xs font-bold text-slate-700">
-                {label}
-                {hint && <span className="ml-1.5 font-normal text-slate-400">{hint}</span>}
-            </label>
-            {children}
-            {error && (
-                <p id={`${id}-error`} role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-700">
-                    <CircleAlert size={13} className="mt-0.5 shrink-0" />
-                    <span>{error}</span>
-                </p>
-            )}
-        </div>
-    );
-}

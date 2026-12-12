@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import InfoTip from "../InfoTip";
 
 /* ==========================================================================
    Mobile app control — remote settings the RAVU app reads at launch from
@@ -71,15 +72,17 @@ const when = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle
 function Field({ label, hint, error, children, className = "" }) {
     return (
         <label className={`block ${className}`}>
-            <span className="text-[12.5px] font-medium text-slate-700">{label}</span>
+            <span className="flex items-center gap-1.5 text-[12.5px] font-medium text-slate-700">
+                {label}
+                {hint && <InfoTip label={`About ${label}`}>{hint}</InfoTip>}
+            </span>
             {children}
-            {hint && !error && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}
             {error && <span className="mt-1 block text-[12px] font-medium text-rose-600">{error}</span>}
         </label>
     );
 }
 
-function Card({ title, description, icon: Icon, action, children, tone = "" }) {
+function Card({ title, description, info, icon: Icon, action, children, tone = "" }) {
     return (
         <section className={`rounded-2xl border bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${tone || "border-slate-200/80"}`}>
             <header className="flex flex-wrap items-start justify-between gap-3 px-4 pb-2 pt-3.5 sm:px-5">
@@ -90,7 +93,10 @@ function Card({ title, description, icon: Icon, action, children, tone = "" }) {
                         </span>
                     )}
                     <div className="min-w-0">
-                        <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">{title}</h3>
+                        <div className="flex items-center gap-1.5">
+                            <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">{title}</h3>
+                            {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
+                        </div>
                         {description && <p className="mt-0.5 text-[12.5px] text-slate-500">{description}</p>}
                     </div>
                 </div>
@@ -145,7 +151,7 @@ function PhonePreview({ revision, platform, setPlatform, version, setVersion }) 
     return (
         <Card
             title="What app users see"
-            description="Live from the same feed the app reads"
+            info="Live from the same feed the app reads."
             icon={Smartphone}
             action={
                 <button type="button" onClick={load} className={btn.icon} aria-label="Refresh preview">
@@ -247,7 +253,7 @@ function MaintenanceCard({ maintenance }) {
     return (
         <Card
             title="Maintenance mode"
-            description="Blocks the app with a message while you fix or upgrade something."
+            info="Blocks the app with a message while you fix or upgrade something."
             icon={Wrench}
             tone={on ? "border-rose-300 ring-2 ring-rose-100" : ""}
             action={
@@ -302,7 +308,7 @@ function VersionsCard({ settings, stores }) {
     };
 
     return (
-        <Card title="App versions" description="Ask or force people to update after a release." icon={Download}>
+        <Card title="App versions" info="Ask or force people to update after a release." icon={Download}>
             <form onSubmit={save}>
                 <div className="grid gap-3 sm:grid-cols-2">
                     {[
@@ -398,7 +404,7 @@ function AnnouncementForm({ announcement, onClose }) {
                     <Field label="Button label (optional)" error={form.errors.cta_label}>
                         <input value={form.data.cta_label} onChange={(e) => form.setData("cta_label", e.target.value)} maxLength={30} placeholder="e.g. See offer" className={input} />
                     </Field>
-                    <Field label="Button link" hint="https://…, ravu://… or /page" error={form.errors.cta_url}>
+                    <Field label="Button link" hint="Use https://…, ravu://… or /page." error={form.errors.cta_url}>
                         <input value={form.data.cta_url} onChange={(e) => form.setData("cta_url", e.target.value)} placeholder="ravu://membership" className={input} />
                     </Field>
                     <Field label="Show from (optional)" error={form.errors.starts_at}>
@@ -459,7 +465,10 @@ function Announcements({ items }) {
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[13px] text-slate-500">Banners at the top of the app home screen. The most urgent show first.</p>
+                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-700">
+                    Announcements
+                    <InfoTip label="About announcements">Banners at the top of the app home screen. The most urgent show first.</InfoTip>
+                </p>
                 {editing === null && (
                     <button type="button" onClick={() => setEditing("new")} className={btn.primary}>
                         <Plus size={15} /> New announcement
@@ -587,7 +596,10 @@ function Features({ items }) {
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[13px] text-slate-500">Turn app features on or off without releasing a new version.</p>
+                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-700">
+                    Feature switches
+                    <InfoTip label="About feature switches">Turn app features on or off without releasing a new version.</InfoTip>
+                </p>
                 {editing === null && (
                     <button type="button" onClick={() => setEditing("new")} className={btn.primary}>
                         <Plus size={15} /> New feature switch
@@ -635,7 +647,7 @@ function SupportCard({ settings }) {
     const form = useForm({ support: settings.support, links: settings.links });
     const set = (group, key, value) => form.setData(group, { ...form.data[group], [key]: value });
     return (
-        <Card title="Support & links" description="Shown on the app's help and account screens." icon={LifeBuoy}>
+        <Card title="Support & links" info="Shown on the app's help and account screens." icon={LifeBuoy}>
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
@@ -690,7 +702,7 @@ function Developers({ endpoint, revision }) {
 
     return (
         <div className="grid items-start gap-4 xl:grid-cols-2">
-            <Card title="Connect the app" description="Share this with the mobile team." icon={Code2}>
+            <Card title="Connect the app" info="Share this with the mobile team." icon={Code2}>
                 <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
                     <code className="min-w-0 flex-1 truncate text-[12.5px] text-slate-800">GET {endpoint}</code>
                     <button type="button" onClick={() => copy(endpoint)} className={btn.icon} aria-label="Copy endpoint">
@@ -778,8 +790,10 @@ export default function MobileApp({ mobile }) {
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">Mobile app</p>
-                    <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">App control</h2>
-                    <p className="mt-0.5 text-[13px] text-slate-500">Changes reach the RAVU app the next time it opens. Everything here is recorded in the activity log.</p>
+                    <h2 className="flex items-center gap-2 mt-0.5 text-xl font-semibold tracking-tight text-slate-950">
+                        App control
+                        <InfoTip label="About App control">Changes reach the RAVU app the next time it opens. Everything here is recorded in the activity log.</InfoTip>
+                    </h2>
                 </div>
                 <p className="text-[12px] text-slate-500">
                     Settings version <strong className="text-slate-700">#{mobile.revision}</strong>

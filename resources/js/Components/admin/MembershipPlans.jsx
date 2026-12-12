@@ -1,4 +1,5 @@
-import { CircleDollarSign, Info } from "lucide-react";
+import { CircleDollarSign } from "lucide-react";
+import InfoTip from "../InfoTip";
 
 /* ==========================================================================
    Membership plans — read from the RAVU app's membership_plans. Plans and
@@ -25,8 +26,18 @@ export default function MembershipPlans({ data, onViewRevenue }) {
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">Membership</p>
-                    <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">Plans</h2>
-                    <p className="mt-0.5 text-[13px] text-slate-500">The plans people choose when they join RAVU in the app.</p>
+                    <h2 className="flex items-center gap-2 mt-0.5 text-xl font-semibold tracking-tight text-slate-950">
+                        Plans
+                        <InfoTip label="About Plans">
+                            The plans people choose when they join RAVU in the app. Plans and prices are changed in the RAVU Admin console, where every
+                            change is approved before members see it.
+                            {data.endpoint && (
+                                <span className="mt-1.5 block">
+                                    The app reads this list from <code className="break-all rounded bg-white/10 px-1 py-0.5">{data.endpoint}</code>.
+                                </span>
+                            )}
+                        </InfoTip>
+                    </h2>
                 </div>
                 <button
                     type="button"
@@ -36,11 +47,6 @@ export default function MembershipPlans({ data, onViewRevenue }) {
                     <CircleDollarSign size={14} /> Revenue by plan
                 </button>
             </div>
-
-            <p className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[13px] text-slate-600">
-                <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[#111D38]" />
-                Plans and prices are changed in the RAVU Admin console, where every change is approved before members see it.
-            </p>
 
             {plans.length === 0 ? (
                 <p className="rounded-xl border border-slate-200 bg-white px-4 py-6 text-center text-[13px] text-slate-500">
@@ -90,9 +96,6 @@ export default function MembershipPlans({ data, onViewRevenue }) {
                 </div>
             )}
 
-            <p className="text-[12px] text-slate-500">
-                The app reads this list from <code className="rounded bg-slate-100 px-1 py-0.5">{data.endpoint}</code>.
-            </p>
         </div>
     );
 }

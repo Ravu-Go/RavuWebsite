@@ -12,6 +12,7 @@ import {
     Segmented,
     StatusPill,
 } from "./portalUi";
+import InfoTip from "../InfoTip";
 
 export const KINDS = { product: { label: "Product", icon: Package }, service: { label: "Service", icon: Wrench } };
 
@@ -89,11 +90,13 @@ export default function MyOfferings({ offerings = [], categories = [], available
             <section className={`${cardClass} p-5 sm:p-8`}>
                 <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                     <div className="max-w-xl">
-                        <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">My Offerings</h2>
-                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                            List the products and services your business provides, one by one. RAVU reviews each offering before members see it. You
-                            can then give RAVU members a discount on the ones you choose under Discounts &amp; Offers.
-                        </p>
+                        <div className="flex items-center gap-2">
+                            <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">My Offerings</h2>
+                            <InfoTip label="About My Offerings">
+                                List the products and services your business provides, one by one. RAVU reviews each offering before members see it. You
+                                can then give RAVU members a discount on the ones you choose under Discounts &amp; Offers.
+                            </InfoTip>
+                        </div>
                     </div>
                     {canManage && (
                         <button type="button" onClick={() => setEditing("new")} className={`${primaryButton} shrink-0`}>
@@ -400,7 +403,7 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
     return (
         <Dialog
             title={editing ? `Edit ${offering.name}` : "Add Offering"}
-            description={editing ? "Changes to what members see go back to RAVU for review." : "Choose whether this is a product or a service. RAVU reviews it before members see it."}
+            info={editing ? "Changes to what members see go back to RAVU for review." : "Choose whether this is a product or a service. RAVU reviews it before members see it."}
             onClose={onClose}
             footer={
                 <>
@@ -430,13 +433,13 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
                                     form.data.kind === key ? "border-[#111D38] bg-[#111D38]/[0.03]" : "border-slate-200 hover:border-slate-300"
                                 }`}
                             >
-                                <input type="radio" name="kind" value={key} checked={form.data.kind === key} onChange={set("kind")} className="sr-only" data-autofocus={!editing && key === "product" ? true : undefined} />
+                                <input type="radio" name="kind" aria-label={label} value={key} checked={form.data.kind === key} onChange={set("kind")} className="sr-only" data-autofocus={!editing && key === "product" ? true : undefined} />
                                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${form.data.kind === key ? "bg-[#111D38] text-white" : "bg-slate-100 text-slate-500"}`}>
                                     <Icon size={17} />
                                 </span>
-                                <span>
-                                    <span className="block text-sm font-bold text-slate-950">{label}</span>
-                                    <span className="block text-xs text-slate-500">{key === "product" ? "Something you sell" : "Work you do for a customer"}</span>
+                                <span className="flex items-center gap-1.5">
+                                    <span className="text-sm font-bold text-slate-950">{label}</span>
+                                    <InfoTip label={`About ${label}`}>{key === "product" ? "Something you sell." : "Work you do for a customer."}</InfoTip>
                                 </span>
                             </label>
                         ))}
@@ -449,7 +452,7 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
                         <Field id="offering-name" label={isService ? "Service name" : "Product name"} error={err("name")} wide>
                             <input id="offering-name" type="text" maxLength={160} value={form.data.name} onChange={set("name")} placeholder={isService ? "e.g. Oil change" : "e.g. Car tyre 175/65 R14"} className={inputClass} {...aria("name")} />
                         </Field>
-                        <Field id="offering-category" label="Category" hint="Group similar offerings" error={err("category")}>
+                        <Field id="offering-category" label="Category" hint="Group similar offerings under the same category." error={err("category")}>
                             <input id="offering-category" type="text" list="offering-categories" maxLength={60} value={form.data.category} onChange={set("category")} placeholder="e.g. Maintenance" className={inputClass} {...aria("category")} />
                             <datalist id="offering-categories">
                                 {categories.map((c) => (
@@ -464,12 +467,22 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
                                 ))}
                             </select>
                         </Field>
-                        <Field id="offering-description" label="Description" hint="optional" error={err("description")} wide>
+                        <Field id="offering-description" label="Description" optional error={err("description")} wide>
                             <textarea id="offering-description" rows={3} maxLength={2000} value={form.data.description} onChange={set("description")} placeholder="What is included, sizes, brands or how long it takes." className={inputClass} {...aria("description")} />
                         </Field>
 
                         {isService && (
-                            <Field id="offering-pricing" label="Pricing model" error={err("pricing_model")} wide>
+                            <Field
+                                id="offering-pricing"
+                                label="Pricing model"
+                                hint={
+                                    model === "quote"
+                                        ? "Members ask you for a price. Discounts on this service show as a percentage, not a final price."
+                                        : model === "free"
+                                          ? "This service is free for customers."
+                                          : undefined
+                                }
+                                error={err("pricing_model")} wide>
                                 <select id="offering-pricing" value={form.data.pricing_model} onChange={set("pricing_model")} className={inputClass} {...aria("pricing_model")}>
                                     {PRICING_MODELS.map(([key, label]) => (
                                         <option key={key} value={key}>{label}</option>
@@ -481,7 +494,7 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
                             <Field
                                 id="offering-price"
                                 label={model === "range" ? "Lowest price (TZS)" : model === "starting_from" ? "Starting price (TZS)" : "Regular price (TZS)"}
-                                hint={model === "fixed" ? "optional" : undefined}
+                                optional={model === "fixed"}
                                 error={err("price_tzs")}
                             >
                                 <input id="offering-price" type="number" inputMode="numeric" min={1} step={1} value={form.data.price_tzs} onChange={set("price_tzs")} placeholder="e.g. 50000" className={inputClass} {...aria("price_tzs")} />
@@ -492,13 +505,8 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
                                 <input id="offering-price-max" type="number" inputMode="numeric" min={1} step={1} value={form.data.price_max_tzs} onChange={set("price_max_tzs")} placeholder="e.g. 120000" className={inputClass} {...aria("price_max_tzs")} />
                             </Field>
                         )}
-                        {(model === "quote" || model === "free") && (
-                            <p className="rounded-xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600 sm:col-span-2">
-                                {model === "quote" ? "Members ask you for a price. Discounts on this service show as a percentage, not a final price." : "This service is free for customers."}
-                            </p>
-                        )}
 
-                        <Field id="offering-image" label={isService ? "Service image" : "Product image"} hint="optional · JPG, PNG or WebP up to 2 MB" error={err("image")} wide>
+                        <Field id="offering-image" label={isService ? "Service image" : "Product image"} optional hint="JPG, PNG or WebP, up to 2 MB." error={err("image")} wide>
                             <div className="flex items-center gap-4">
                                 <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-slate-300">
                                     {preview && !form.data.remove_image ? <img src={preview} alt="" className="h-full w-full object-cover" /> : <ImagePlus size={20} />}

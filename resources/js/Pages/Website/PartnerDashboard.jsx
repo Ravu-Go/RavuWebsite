@@ -39,6 +39,7 @@ import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, RegistrationUnavailable,
 import MemberOffers from "../../Components/partner/MemberOffers";
 import MyOfferings from "../../Components/partner/MyOfferings";
 import SessionTimeout from "../../Components/SessionTimeout";
+import InfoTip from "../../Components/InfoTip";
 
 /* --------------------------------- Helpers -------------------------------- */
 
@@ -615,13 +616,13 @@ export default function PartnerDashboard({
                                                 {registration.detailsDone
                                                     ? "Check RAVU members at your counter."
                                                     : "Register your business to join the network."}
-                                            </span>
+                                            </span>{" "}
+                                            <InfoTip tone="dark" label="What to do next" className="align-middle">
+                                                {registration.detailsDone
+                                                    ? "Verify any member's RAVU ID in seconds before applying your member discount, or manage your branches and documents."
+                                                    : "Add your business details, TIN and licence, then upload your documents. RAVU reviews them before agreeing your partner offers."}
+                                            </InfoTip>
                                         </h2>
-                                        <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-100/80">
-                                            {registration.detailsDone
-                                                ? "Verify any member's RAVU ID in seconds before applying your member discount, or manage your branches and documents."
-                                                : "Add your business details, TIN and licence, then upload your documents. RAVU reviews them before agreeing your partner offers."}
-                                        </p>
 
                                         {/* Inline readiness meter */}
                                         <div className="mt-5 max-w-md">
@@ -782,10 +783,10 @@ export default function PartnerDashboard({
                                     <section className={`${cardClass} flex min-w-0 flex-col p-5 sm:p-6`}>
                                         <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
                                             <div>
-                                                <h2 className="text-[15px] font-bold tracking-tight text-slate-950">Recent Member ID Checks</h2>
-                                                <p className="mt-0.5 text-xs text-slate-500">
-                                                    Counter verifications recorded from this partner account.
-                                                </p>
+                                                <h2 className="flex items-center gap-1.5 text-[15px] font-bold tracking-tight text-slate-950">
+                                                    Recent Member ID Checks
+                                                    <InfoTip label="About recent member ID checks">Counter verifications recorded from this partner account.</InfoTip>
+                                                </h2>
                                             </div>
                                             {recentChecks.length > 0 && (
                                                 <div className="inline-flex self-start rounded-xl border border-slate-200/80 bg-slate-50 p-0.5 text-xs sm:self-auto" role="group" aria-label="Filter recent checks">
@@ -824,8 +825,10 @@ export default function PartnerDashboard({
                                         <section className={`${cardClass} flex min-w-0 flex-col p-5 sm:p-6`}>
                                             <div className="flex flex-wrap items-center justify-between gap-3">
                                                 <div>
-                                                    <h2 className="text-[15px] font-bold tracking-tight text-slate-950">Check activity · last 7 days</h2>
-                                                    <p className="mt-0.5 text-xs text-slate-500">Counter verifications per day from this account.</p>
+                                                    <h2 className="flex items-center gap-1.5 text-[15px] font-bold tracking-tight text-slate-950">
+                                                        Check activity · last 7 days
+                                                        <InfoTip label="About check activity">Counter verifications per day from this account.</InfoTip>
+                                                    </h2>
                                                 </div>
                                                 {successRate !== null && (
                                                     <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11.5px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-600/20 tabular-nums">
@@ -872,10 +875,10 @@ export default function PartnerDashboard({
                                                     Full terminal →
                                                 </button>
                                             </div>
-                                            <h3 className="mt-2.5 text-[15px] font-bold text-slate-950">Quick Member ID Check</h3>
-                                            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-                                                Enter the RAVU ID shown in the member&apos;s app before applying a member price.
-                                            </p>
+                                            <h3 className="mt-2.5 flex items-center gap-1.5 text-[15px] font-bold text-slate-950">
+                                                Quick Member ID Check
+                                                <InfoTip label="About the quick member ID check">Enter the RAVU ID shown in the member&apos;s app before applying a member price.</InfoTip>
+                                            </h3>
                                         </div>
                                         <div className="p-5 sm:px-6">
                                             <MemberCodeForm
@@ -894,8 +897,10 @@ export default function PartnerDashboard({
                                     <section className={`${cardClass} p-5 sm:p-6`}>
                                         <div className="flex items-center justify-between gap-3">
                                             <div>
-                                                <h3 className="text-[15px] font-bold text-slate-950">Getting started</h3>
-                                                <p className="mt-0.5 text-xs text-slate-500">Steps to launch your RAVU partner listing</p>
+                                                <h3 className="flex items-center gap-1.5 text-[15px] font-bold text-slate-950">
+                                                    Getting started
+                                                    <InfoTip label="About getting started">Steps to launch your RAVU partner listing.</InfoTip>
+                                                </h3>
                                             </div>
                                             <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 tabular-nums">
                                                 {completedSteps}/{setupSteps.length}
@@ -945,14 +950,14 @@ export default function PartnerDashboard({
                                     <div>
                                         <div className="flex items-center gap-2">
                                             <h2 className="text-lg font-bold tracking-tight text-slate-950">RAVU Member ID Terminal</h2>
+                                            <InfoTip label="About the member ID terminal">
+                                                Check a member&apos;s RAVU ID before applying a member price on fuel, spare parts, garage work or insurance.
+                                            </InfoTip>
                                             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
                                                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                                                 Live lookup
                                             </span>
                                         </div>
-                                        <p className="mt-1 text-xs text-slate-500">
-                                            Check a member&apos;s RAVU ID before applying a member price on fuel, spare parts, garage work or insurance.
-                                        </p>
                                         {activity7.length > 0 && (
                                             <dl className="mt-4 grid grid-cols-3 gap-3">
                                                 <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 p-3">
@@ -1001,8 +1006,10 @@ export default function PartnerDashboard({
                                 <div>
                                     <div className="flex items-center justify-between gap-2">
                                         <div>
-                                            <h3 className="text-[15px] font-bold text-slate-950">Recent checks</h3>
-                                            <p className="mt-0.5 text-xs text-slate-500">Tap any ID to re-verify it instantly.</p>
+                                            <h3 className="flex items-center gap-1.5 text-[15px] font-bold text-slate-950">
+                                                Recent checks
+                                                <InfoTip label="About recent checks">Tap any ID to re-verify it instantly.</InfoTip>
+                                            </h3>
                                         </div>
                                         {recentChecks.length > 0 && (
                                             <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 tabular-nums">
@@ -1049,15 +1056,13 @@ export default function PartnerDashboard({
                                     )}
                                 </div>
 
-                                <div className="mt-6 rounded-xl border border-sky-200/70 bg-sky-50/70 p-4">
-                                    <p className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                                        <ShieldCheck size={14} className="text-[#111D38]" />
-                                        Counter verification tip
-                                    </p>
-                                    <p className="mt-1 text-[11.5px] leading-relaxed text-slate-600">
+                                <p className="mt-6 flex items-center gap-1.5 border-t border-slate-100 pt-4 text-xs font-bold text-slate-900">
+                                    <ShieldCheck size={14} className="text-[#111D38]" />
+                                    Counter verification tip
+                                    <InfoTip label="Counter verification tip">
                                         Ask the member to open the RAVU app and show their Member ID. Match the short name and vehicle plate ending before applying a member price.
-                                    </p>
-                                </div>
+                                    </InfoTip>
+                                </p>
                             </aside>
                         </div>
                     )}
@@ -1122,8 +1127,10 @@ export default function PartnerDashboard({
                                             {getInitials(account.name)}
                                         </span>
                                         <div>
-                                            <h2 className="text-lg font-bold tracking-tight text-slate-950">Partner Profile</h2>
-                                            <p className="text-xs text-slate-500">How RAVU reaches you about your partner account.</p>
+                                            <h2 className="flex items-center gap-1.5 text-lg font-bold tracking-tight text-slate-950">
+                                                Partner Profile
+                                                <InfoTip label="About the partner profile">How RAVU reaches you about your partner account.</InfoTip>
+                                            </h2>
                                         </div>
                                     </div>
                                     <button type="submit" disabled={form.processing || !form.isDirty} className={`${primaryButton} self-start sm:self-auto`}>
@@ -1210,6 +1217,7 @@ export default function PartnerDashboard({
                                                     <input
                                                         type="radio"
                                                         name="preferred_communication"
+                                                        aria-label={label}
                                                         value={value}
                                                         checked={selected}
                                                         onChange={() => form.setData("preferred_communication", value)}
@@ -1219,8 +1227,8 @@ export default function PartnerDashboard({
                                                         <p className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
                                                             <ChannelIcon size={13} className={selected ? "text-[#111D38]" : "text-slate-400"} />
                                                             {label}
+                                                            <InfoTip label={`About ${label}`}>{desc}.</InfoTip>
                                                         </p>
-                                                        <p className="mt-0.5 text-[11px] text-slate-500">{desc}</p>
                                                     </div>
                                                 </label>
                                             );
@@ -1564,8 +1572,10 @@ function RecentActivity({ items }) {
             : "";
     return (
         <section className={`${cardClass} p-5 sm:p-6`}>
-            <h3 className="text-[15px] font-bold text-slate-950">Recent activity</h3>
-            <p className="mt-0.5 text-xs text-slate-500">Changes to your business, offerings and discounts.</p>
+            <h3 className="flex items-center gap-1.5 text-[15px] font-bold text-slate-950">
+                Recent activity
+                <InfoTip label="About recent activity">Changes to your business, offerings and discounts.</InfoTip>
+            </h3>
             {items.length === 0 ? (
                 <p className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-5 text-center text-xs text-slate-500">
                     Nothing yet. Your updates and RAVU&apos;s decisions appear here.
