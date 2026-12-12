@@ -149,6 +149,7 @@ export default function PartnerDashboard({
     offer_audiences: offerAudiences = [],
     offer_vehicle_types: offerVehicleTypes = [],
     can_propose_offers: canProposeOffers = false,
+    offer_targeting_available: offerTargeting = false,
     offers_available: offersAvailable = true,
     offerings = [],
     offering_categories: offeringCategories = [],
@@ -214,7 +215,7 @@ export default function PartnerDashboard({
             : []),
         { label: "Phone number added", done: Boolean(account.phone), tab: "settings", cta: "Add your phone number" },
         { label: "Business approved by RAVU", done: registration.status === "approved" },
-        { label: "First partner offer live", done: offers.some((o) => o.state === "live"), tab: "offers", cta: "Propose a partner offer" },
+        { label: "First member discount live", done: offers.some((o) => o.state === "live"), tab: "offers", cta: "Create a member discount" },
     ];
     const completedSteps = setupSteps.filter((s) => s.done).length;
     const nextStep = setupSteps.find((step) => !step.done && step.tab);
@@ -266,7 +267,6 @@ export default function PartnerDashboard({
             items: [
                 { id: "overview", label: "Partner Overview", icon: LayoutDashboard },
                 { id: "verify", label: "Verify Member ID", icon: QrCode, pill: "Live", pillTone: "emerald" },
-                { id: "offers", label: "Partner Offers", icon: Tag, pill: offers.some((o) => o.state === "live") ? `${offers.filter((o) => o.state === "live").length} live` : undefined, pillTone: "emerald" },
             ],
         },
         {
@@ -275,6 +275,7 @@ export default function PartnerDashboard({
                 { id: "business", label: "Business Registration", icon: Building2, pill: businessStatus.short, pillTone: registration.status === "approved" ? "emerald" : registration.status === "rejected" ? "rose" : "blue" },
                 { id: "branches", label: "Branches & Stations", icon: MapPin, pill: registration.branches > 0 ? String(registration.branches) : undefined },
                 { id: "offerings", label: "My Offerings", icon: Package, pill: offerings.some((o) => o.status === "active") ? String(offerings.filter((o) => o.status === "active").length) : undefined },
+                { id: "offers", label: "Discounts & Offers", icon: Tag, pill: offers.some((o) => o.state === "live") ? `${offers.filter((o) => o.state === "live").length} live` : undefined, pillTone: "emerald" },
             ],
         },
         {
@@ -948,6 +949,10 @@ export default function PartnerDashboard({
                             available={offersAvailable}
                             businessStatus={business?.status}
                             goToBusiness={() => go("business")}
+                            offerings={offerings}
+                            branches={(business?.locations || []).map((l) => ({ id: l.id, label: l.label }))}
+                            targeting={offerTargeting}
+                            goToOfferings={() => go("offerings")}
                         />
                     )}
 

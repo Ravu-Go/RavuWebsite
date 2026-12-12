@@ -68,6 +68,7 @@ class PartnerPortalController extends Controller
                 'offer_audiences' => [],
                 'offer_vehicle_types' => [],
                 'can_propose_offers' => false,
+                'offer_targeting_available' => false,
             ]),
             ...$this->panel('offerings', fn () => $this->offeringProps($user), [
                 'offerings_available' => false,
@@ -153,6 +154,8 @@ class PartnerPortalController extends Controller
             'offer_audiences' => collect(OfferRequest::AUDIENCES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
             'offer_vehicle_types' => collect(OfferRequest::VEHICLE_TYPES)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values(),
             'can_propose_offers' => $available && $business !== null && $business->status === 'approved' && ! $business->isLocked(),
+            // Discounts can target offerings, a category or the whole business once the app's database has the columns.
+            'offer_targeting_available' => $available && OfferRequest::targetingAvailable(),
         ];
     }
 
