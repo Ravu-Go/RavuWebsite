@@ -36,7 +36,7 @@ const displayStatus = (o) => (o.status === "archived" ? "archived" : o.review_st
  * "My Offerings": the partner's products and services. Each is added and reviewed on its own; a business
  * can register first and add its catalogue gradually.
  */
-export default function MyOfferings({ offerings = [], categories = [], available = true, canManage = false, hasBusiness = false, businessStatus, goToBusiness }) {
+export default function MyOfferings({ offerings = [], categories = [], available = true, canManage = false, hasBusiness = false, businessStatus, offerTypes = [], goToBusiness }) {
     const [query, setQuery] = useState("");
     const [kind, setKind] = useState("all");
     const [status, setStatus] = useState("all");
@@ -189,7 +189,7 @@ export default function MyOfferings({ offerings = [], categories = [], available
                 </ul>
             )}
 
-            {editing && <OfferingForm offering={editing === "new" ? null : editing} categories={categories} onClose={() => setEditing(null)} />}
+            {editing && <OfferingForm offering={editing === "new" ? null : editing} categories={categories} offerTypes={offerTypes} onClose={() => setEditing(null)} />}
             {viewing && (
                 <OfferingDetails
                     offering={viewing}
@@ -351,10 +351,11 @@ function Detail({ label, value }) {
     );
 }
 
-function OfferingForm({ offering, categories, onClose }) {
+function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
     const editing = Boolean(offering);
     const form = useForm({
-        kind: offering?.kind || "",
+        // A business that offers only products (or only services) starts there; it can still pick the other.
+        kind: offering?.kind || (offerTypes.length === 1 ? offerTypes[0] : ""),
         name: offering?.name || "",
         category: offering?.category || "",
         description: offering?.description || "",

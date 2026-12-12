@@ -1089,6 +1089,7 @@ export default function PartnerDashboard({
                             canManage={canManageOfferings}
                             hasBusiness={Boolean(business)}
                             businessStatus={business?.status}
+                            offerTypes={business?.offer_types || []}
                             goToBusiness={() => go("business")}
                         />
                     )}
@@ -1102,6 +1103,7 @@ export default function PartnerDashboard({
                             areas={areas}
                             documentLimitKb={documentLimitKb}
                             goToBranches={() => go("branches")}
+                            goToOfferings={() => go("offerings")}
                         />
                     )}
 

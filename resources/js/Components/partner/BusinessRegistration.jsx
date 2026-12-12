@@ -1,5 +1,6 @@
 import { router, useForm, usePage } from "@inertiajs/react";
 import {
+    ArrowRight,
     Building2,
     Check,
     CheckCircle2,
@@ -12,6 +13,7 @@ import {
     Loader2,
     Lock,
     MapPin,
+    Package,
     Plus,
     Save,
     Search,
@@ -21,6 +23,7 @@ import {
     Star,
     Trash2,
     Upload,
+    Wrench,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
@@ -123,7 +126,7 @@ export function registrationProgress(business, documents) {
     };
 }
 
-export function BusinessPanel({ business, documents, categories, areas, documentLimitKb = 5120, goToBranches }) {
+export function BusinessPanel({ business, documents, categories, areas, documentLimitKb = 5120, goToBranches, goToOfferings }) {
     const { business_available: available = true, documents_available: documentsAvailable = true } = usePage().props;
     const progress = registrationProgress(business, documents);
     const status = BUSINESS_STATUS[progress.status] || BUSINESS_STATUS.pending;
@@ -204,7 +207,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
             {progress.status === "none" && <OnboardingHero documents={documents} />}
 
             <div className="grid gap-6 xl:grid-cols-12">
-                <BusinessDetailsForm business={business} categories={categories} areas={areas} locked={locked} />
+                <BusinessDetailsForm business={business} categories={categories} areas={areas} locked={locked} goToOfferings={goToOfferings} />
                 <DocumentsCard business={business} documents={documents} available={documentsAvailable} locked={locked} progress={progress} limitKb={documentLimitKb} goToBranches={goToBranches} />
             </div>
         </div>
@@ -254,11 +257,18 @@ function OnboardingHero({ documents }) {
     );
 }
 
-function BusinessDetailsForm({ business, categories, areas, locked }) {
+/** What a business can say it offers: the type a new offering starts on, never a limit on what it can add. */
+const OFFER_TYPES = [
+    { value: "product", label: "Products", hint: "Things you sell, e.g. tyres or engine oil", icon: Package },
+    { value: "service", label: "Services", hint: "Work you do, e.g. repairs or insurance", icon: Wrench },
+];
+
+function BusinessDetailsForm({ business, categories, areas, locked, goToOfferings }) {
     const form = useForm({
         name: business?.name || "",
         business_category: business?.business_category || "",
         description: business?.description || "",
+        offer_types: business?.offer_types || [],
         phone: business?.phone || "",
         address: business?.address || "",
         area_code: business?.area_code || "",
@@ -267,6 +277,9 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
     });
     const { errors } = usePage().props;
     const set = (field) => (e) => form.setData(field, e.target.type === "checkbox" ? e.target.checked : e.target.value);
+    const toggleType = (value) => (e) =>
+        form.setData("offer_types", OFFER_TYPES.map((t) => t.value).filter((v) => (v === value ? e.target.checked : form.data.offer_types.includes(v))));
+    const offerTypesError = form.errors.offer_types || form.errors["offer_types.0"] || form.errors["offer_types.1"];
     const submit = (e) => {
         e.preventDefault();
         form.post("/partner/business", {
@@ -333,6 +346,41 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
                             invalid={Boolean(form.errors.business_category)}
                         />
                     </Field>
+                    <fieldset className="sm:col-span-2" aria-describedby={offerTypesError ? "biz-offer-types-error" : "biz-offer-types-hint"}>
+                        <legend className="mb-1.5 block text-xs font-bold text-slate-700">What does your business offer?</legend>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            {OFFER_TYPES.map(({ value, label, hint, icon: Icon }) => {
+                                const checked = form.data.offer_types.includes(value);
+                                return (
+                                    <label
+                                        key={value}
+                                        className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition ${
+                                            checked ? "border-[#111D38] bg-[#111D38]/[0.03]" : offerTypesError ? "border-rose-300" : "border-slate-200 hover:border-slate-300"
+                                        }`}
+                                    >
+                                        <input type="checkbox" checked={checked} onChange={toggleType(value)} className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#111D38]" />
+                                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${checked ? "bg-[#111D38] text-white" : "bg-slate-100 text-slate-500"}`}>
+                                            <Icon size={17} />
+                                        </span>
+                                        <span className="min-w-0">
+                                            <span className="block text-sm font-semibold text-slate-900">{label}</span>
+                                            <span className="block text-[11.5px] text-slate-500">{hint}</span>
+                                        </span>
+                                    </label>
+                                );
+                            })}
+                        </div>
+                        {offerTypesError ? (
+                            <p id="biz-offer-types-error" role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-700">
+                                <CircleAlert size={13} className="mt-0.5 shrink-0" />
+                                <span>{offerTypesError}</span>
+                            </p>
+                        ) : (
+                            <p id="biz-offer-types-hint" className="mt-1.5 text-[11.5px] text-slate-500">
+                                Tick both if you do both. You add the actual products and services in My Offerings.
+                            </p>
+                        )}
+                    </fieldset>
                     <LogoField business={business} locked={locked} />
                     <Field id="biz-description" label="Business Description (optional)" error={form.errors.description} wide>
                         <textarea
@@ -419,6 +467,19 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
                     )}
                 </div>
             </fieldset>
+
+            {/* Once the business is saved, the next step: adding what it sells (documents are in the panel beside). */}
+            {business && goToOfferings && (
+                <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-xs text-slate-500">
+                        {form.isDirty ? "Save your changes first." : "Business saved. Add the products and services members can get a discount on."}
+                    </p>
+                    <button type="button" onClick={goToOfferings} disabled={form.isDirty} className={`${primaryButton} shrink-0 self-start whitespace-nowrap sm:self-auto`}>
+                        <span>Next: Add your offerings</span>
+                        <ArrowRight size={14} />
+                    </button>
+                </div>
+            )}
         </form>
     );
 }
