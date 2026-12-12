@@ -155,6 +155,7 @@ export default function PartnerDashboard({
     offering_categories: offeringCategories = [],
     offerings_available: offeringsAvailable = true,
     can_manage_offerings: canManageOfferings = false,
+    recent_activity: recentActivity = [],
     flash,
 }) {
     const global = useSiteContent("global");
@@ -300,7 +301,15 @@ export default function PartnerDashboard({
         [],
     );
 
-    const primaryBranch = business?.locations?.find((l) => l.is_primary) || business?.locations?.[0];
+    // Partner Overview figures, from the offerings and discounts the dashboard already loaded.
+    const activeOfferings = offerings.filter((o) => o.status === "active");
+    const offeringCounts = {
+        approved: activeOfferings.filter((o) => o.review_status === "approved").length,
+        pending: activeOfferings.filter((o) => o.review_status === "pending").length,
+        rejected: activeOfferings.filter((o) => o.review_status === "rejected").length,
+    };
+    const liveDiscounts = offers.filter((o) => o.state === "live").length;
+    const waitingDiscounts = offers.filter((o) => o.state === "submitted" || o.state === "in_review").length;
 
     return (
         <div className="flex min-h-screen w-full bg-[#f5f7fb] font-sans text-slate-800 antialiased">
@@ -574,12 +583,12 @@ export default function PartnerDashboard({
                                                     {completedSteps} of {setupSteps.length} milestones
                                                 </span>
                                             </div>
-                                            <div className="mt-2 grid grid-cols-6 gap-1.5" aria-hidden="true">
+                                            <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${setupSteps.length}, minmax(0, 1fr))` }} aria-hidden="true">
                                                 {setupSteps.map((step) => (
                                                     <span
                                                         key={step.label}
                                                         className={`h-1.5 rounded-full transition-colors ${
-                                                            step.done ? "bg-emerald-400" : "bg-white/20"
+                                                            step.done ? "bg-[#4f7bff]" : "bg-white/20"
                                                         }`}
                                                     />
                                                 ))}
@@ -636,43 +645,53 @@ export default function PartnerDashboard({
                             <section aria-label="Key metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                                 {[
                                     {
-                                        label: "Member ID checks",
-                                        value: checks_last_30_days.toLocaleString(),
-                                        note: "Verified in the last 30 days",
-                                        icon: ShieldCheck,
-                                        tone: "bg-blue-50 text-[#111D38] ring-[#111D38]/10",
-                                        tab: "verify",
-                                    },
-                                    {
-                                        label: "Business review",
+                                        label: "Business registration",
                                         value: businessStatus.short,
                                         note: registration.detailsDone
-                                            ? `Documents ${registration.uploaded}/${registration.requiredCount} uploaded`
+                                            ? `Documents ${registration.uploaded}/${registration.requiredCount} · ${registration.branches} ${registration.branches === 1 ? "branch" : "branches"}`
                                             : "Not registered yet",
                                         icon: Building2,
                                         tone:
                                             registration.status === "approved"
-                                                ? "bg-emerald-50 text-emerald-700 ring-emerald-600/15"
+                                                ? "bg-blue-50 text-[#111D38] ring-[#111D38]/10"
                                                 : registration.status === "rejected"
                                                   ? "bg-rose-50 text-rose-700 ring-rose-600/15"
                                                   : "bg-amber-50 text-amber-700 ring-amber-600/15",
                                         tab: "business",
                                     },
                                     {
-                                        label: "Branches & stations",
-                                        value: String(registration.branches),
-                                        note: primaryBranch?.label ? `Main: ${primaryBranch.label}` : "Add places members visit",
-                                        icon: MapPin,
-                                        tone: "bg-indigo-50 text-indigo-700 ring-indigo-600/10",
-                                        tab: "branches",
+                                        label: "Products & services",
+                                        value: String(activeOfferings.length),
+                                        note: !offeringsAvailable
+                                            ? "Coming soon"
+                                            : activeOfferings.length === 0
+                                              ? "Add what you sell to members"
+                                              : `${offeringCounts.approved} approved · ${offeringCounts.pending} pending review${offeringCounts.rejected ? ` · ${offeringCounts.rejected} to fix` : ""}`,
+                                        icon: Package,
+                                        tone: offeringCounts.rejected ? "bg-rose-50 text-rose-700 ring-rose-600/15" : "bg-indigo-50 text-indigo-700 ring-indigo-600/10",
+                                        tab: "offerings",
                                     },
                                     {
-                                        label: "Unread updates",
-                                        value: String(unread),
-                                        note: unread > 0 ? "Open Partner Profile to read" : "You're all caught up",
-                                        icon: Bell,
-                                        tone: unread > 0 ? "bg-amber-50 text-amber-700 ring-amber-600/15" : "bg-slate-100 text-slate-600 ring-slate-500/10",
-                                        tab: "settings",
+                                        label: "Active discounts",
+                                        value: String(liveDiscounts),
+                                        note: !offersAvailable
+                                            ? "Coming soon"
+                                            : waitingDiscounts > 0
+                                              ? `${waitingDiscounts} waiting for RAVU approval`
+                                              : offers.length === 0
+                                                ? "Create your first member discount"
+                                                : "None waiting for approval",
+                                        icon: Tag,
+                                        tone: waitingDiscounts > 0 ? "bg-amber-50 text-amber-700 ring-amber-600/15" : "bg-blue-50 text-[#111D38] ring-[#111D38]/10",
+                                        tab: "offers",
+                                    },
+                                    {
+                                        label: "Member ID checks",
+                                        value: checks_last_30_days.toLocaleString(),
+                                        note: "Verified in the last 30 days",
+                                        icon: ShieldCheck,
+                                        tone: "bg-blue-50 text-[#111D38] ring-[#111D38]/10",
+                                        tab: "verify",
                                     },
                                 ].map((kpi) => {
                                     const Icon = kpi.icon;
@@ -784,6 +803,8 @@ export default function PartnerDashboard({
                                             {checkResult && <MemberResult result={checkResult} compact onReset={resetCheck} />}
                                         </div>
                                     </section>
+
+                                    <RecentActivity items={recentActivity} />
 
                                     <section className={`${cardClass} p-5 sm:p-6`}>
                                         <div className="flex items-center justify-between gap-3">
@@ -1425,5 +1446,40 @@ function Field({ id, label, error, children }) {
                 </p>
             )}
         </div>
+    );
+}
+
+const ACTIVITY_DOT = { positive: "bg-[#4f7bff]", negative: "bg-rose-500", neutral: "bg-slate-300" };
+
+/** The partner's own changes and RAVU's decisions on their offerings, newest first. */
+function RecentActivity({ items }) {
+    const when = (iso) =>
+        iso
+            ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" }).format(new Date(iso))
+            : "";
+    return (
+        <section className={`${cardClass} p-5 sm:p-6`}>
+            <h3 className="text-[15px] font-bold text-slate-950">Recent activity</h3>
+            <p className="mt-0.5 text-xs text-slate-500">Changes to your business, offerings and discounts.</p>
+            {items.length === 0 ? (
+                <p className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-5 text-center text-xs text-slate-500">
+                    Nothing yet. Your updates and RAVU&apos;s decisions appear here.
+                </p>
+            ) : (
+                <ol className="mt-4 space-y-3">
+                    {items.map((item) => (
+                        <li key={item.id} className="flex items-start gap-3">
+                            <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${ACTIVITY_DOT[item.tone] || ACTIVITY_DOT.neutral}`} aria-hidden="true" />
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-[13px] font-medium text-slate-800">{item.text}</span>
+                                <time dateTime={item.at} className="block text-[11.5px] text-slate-500">
+                                    {when(item.at)}
+                                </time>
+                            </span>
+                        </li>
+                    ))}
+                </ol>
+            )}
+        </section>
     );
 }

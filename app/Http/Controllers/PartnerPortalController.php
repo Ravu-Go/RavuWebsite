@@ -14,6 +14,7 @@ use App\Models\PartnerLicenceAccount;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\OfferTrackingService;
+use App\Services\PartnerActivityService;
 use App\Services\RavuApp\AppDatabase;
 use App\Support\AppSchema;
 use Carbon\CarbonImmutable;
@@ -60,6 +61,7 @@ class PartnerPortalController extends Controller
                 'result' => $log->details['result'] ?? 'not_found',
                 'checked_at' => $log->created_at?->toIso8601String(),
             ]), []),
+            'recent_activity' => $this->panel('recent_activity', fn () => app(PartnerActivityService::class)->recent($user, PartnerBusiness::ownedBy($user)), []),
             'checks_last_30_days' => $this->panel('checks_last_30_days', fn () => $this->memberChecks($user)->where('created_at', '>=', now()->subDays(30))->count(), 0),
             ...$this->panel('offers', fn () => $this->offerProps($user), [
                 'offers_available' => false,
