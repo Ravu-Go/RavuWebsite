@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BenefitsController;
+use App\Http\Controllers\BusinessTypeController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MobileAppController;
 use App\Http\Controllers\OfferingReviewController;
@@ -163,6 +164,16 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
 
         // Sign a partner out of every device (lost phone, shared login, suspension).
         Route::delete('/partner-businesses/{partner}/sessions', [PartnerSessionController::class, 'destroyForPartner'])->whereNumber('partner')->name('partner-businesses.sessions.destroy');
+
+        // The business types partners choose from when they register a business.
+        Route::prefix('business-types')->name('business-types.')->controller(BusinessTypeController::class)->group(function () {
+            Route::post('/', 'store')->name('store');
+            Route::put('/{type}', 'update')->name('update');
+            Route::post('/{type}/hide', 'hide')->name('hide');
+            Route::post('/{type}/show', 'show')->name('show');
+            Route::post('/{type}/move', 'move')->name('move');
+            Route::delete('/{type}', 'destroy')->name('destroy');
+        });
 
         Route::prefix('mobile')->name('mobile.')->controller(MobileAppController::class)->group(function () {
             Route::put('/versions', 'updateVersions')->name('versions');

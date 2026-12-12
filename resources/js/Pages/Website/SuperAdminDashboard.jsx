@@ -23,6 +23,7 @@ import {
     KeyRound,
     Layers,
     TicketPercent,
+    Tags,
     Loader2,
     LogOut,
     Menu,
@@ -50,6 +51,7 @@ import ContentEditor, {
     MediaUploadButton,
 } from "../../Components/admin/ContentEditor";
 import ActivityLog, { categoryStyle } from "../../Components/admin/ActivityLog";
+import BusinessTypes from "../../Components/admin/BusinessTypes";
 import MembershipPlans from "../../Components/admin/MembershipPlans";
 import MembershipRevenue from "../../Components/admin/MembershipRevenue";
 import MobileApp from "../../Components/admin/MobileApp";
@@ -211,6 +213,7 @@ export default function SuperAdminDashboard({
     activityLog = null,
     offers = null,
     offeringReviews = null,
+    businessTypes = null,
     activity = [],
     mediaMaxKb,
 }) {
@@ -295,6 +298,12 @@ export default function SuperAdminDashboard({
                 } else {
                     router.get("/super-admin", { section: "offers" }, { only: ["offers"], preserveState: true, preserveScroll: true, replace: true });
                 }
+                return;
+            }
+
+            if (nextSection === "business-types") {
+                // Always fetch: partners may have typed new types since.
+                router.get("/super-admin", { section: "business-types" }, { only: ["businessTypes"], preserveState: true, preserveScroll: true, replace: true });
                 return;
             }
 
@@ -468,6 +477,7 @@ export default function SuperAdminDashboard({
                 { id: "overview", label: "Overview", icon: BarChart3 },
                 { id: "partners", label: "Partners", icon: Building2 },
                 { id: "offerings", label: "Offering reviews", icon: Package, badge: partnerSummary?.offerings_to_review || null },
+                { id: "business-types", label: "Business types", icon: Tags },
                 { id: "activity", label: "Activity log", icon: ScrollText },
             ],
         },
@@ -672,6 +682,7 @@ export default function SuperAdminDashboard({
                         ) : (
                             <EditorSkeleton label={pages.find((p) => p.key === selectedKey)?.label} />
                         ))}
+                    {section === "business-types" && <BusinessTypes data={businessTypes} />}
                     {section === "offerings" && <OfferingReviews data={offeringReviews} loading={offeringsLoading} onChange={changeOfferings} />}
                     {section === "offers" && <OfferTracking data={offers} loading={offersLoading} onChange={changeOffers} />}
                     {section === "revenue" && <MembershipRevenue revenue={revenue} loading={revenueLoading} onRangeChange={changeRevenueRange} />}

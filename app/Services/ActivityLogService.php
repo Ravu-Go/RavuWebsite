@@ -231,6 +231,13 @@ class ActivityLogService
             'offer_submitted' => 'Proposed partner offer '.($d['code'] ?? ''),
             'offer_withdrawn' => 'Withdrew partner offer '.($d['code'] ?? ''),
             'offers_exported' => 'Exported offer redemptions',
+            'business_type_added' => 'Added business type '.($d['name'] ?? ''),
+            'business_type_updated' => 'Updated business type '.($d['name'] ?? ''),
+            'business_type_renamed' => 'Renamed business type '.($d['from'] ?? '').' to '.($d['name'] ?? '')
+                .(! empty($d['businesses']) ? " ({$d['businesses']} ".($d['businesses'] === 1 ? 'business' : 'businesses').' updated)' : ''),
+            'business_type_hidden' => 'Hid business type '.($d['name'] ?? '').' from partners',
+            'business_type_shown' => 'Showed business type '.($d['name'] ?? '').' to partners again',
+            'business_type_deleted' => 'Deleted business type '.($d['name'] ?? ''),
             'session_ended' => ($d['reason'] ?? null) === 'idle'
                 ? 'Signed out after inactivity'
                 : 'Signed out by RAVU: '.match ($d['reason'] ?? null) {
