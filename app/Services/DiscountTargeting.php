@@ -45,11 +45,13 @@ class DiscountTargeting
     {
         $excluded = array_map('intval', $terms['excluded_offering_ids'] ?? []);
 
-        return match ($terms['target_type'] ?? 'business') {
+        // Eloquent's only()/except() renumber the collection, so key the result by offering id again:
+        // the stacking check compares discounts by these keys.
+        return (match ($terms['target_type'] ?? 'business') {
             'offering' => $offerings->only(array_map('intval', $terms['target_offering_ids'] ?? [])),
             'category' => $offerings->filter(fn (Offering $o) => mb_strtolower($o->category) === mb_strtolower((string) ($terms['target_category'] ?? '')))->except($excluded),
             default => $offerings->except($excluded),
-        };
+        })->keyBy('id');
     }
 
     /**
