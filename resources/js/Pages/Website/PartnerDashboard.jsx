@@ -16,6 +16,7 @@ import {
     Mail,
     MapPin,
     Menu,
+    Package,
     MessageCircle,
     Phone,
     QrCode,
@@ -36,6 +37,7 @@ import logoImg from "../../../imgs/Logo.png";
 import { useSiteContent } from "../../content";
 import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, RegistrationUnavailable, registrationProgress } from "../../Components/partner/BusinessRegistration";
 import MemberOffers from "../../Components/partner/MemberOffers";
+import MyOfferings from "../../Components/partner/MyOfferings";
 import SessionTimeoutWarning from "../../Components/partner/SessionTimeoutWarning";
 
 /* --------------------------------- Helpers -------------------------------- */
@@ -148,6 +150,10 @@ export default function PartnerDashboard({
     offer_vehicle_types: offerVehicleTypes = [],
     can_propose_offers: canProposeOffers = false,
     offers_available: offersAvailable = true,
+    offerings = [],
+    offering_categories: offeringCategories = [],
+    offerings_available: offeringsAvailable = true,
+    can_manage_offerings: canManageOfferings = false,
     flash,
 }) {
     const global = useSiteContent("global");
@@ -268,6 +274,7 @@ export default function PartnerDashboard({
             items: [
                 { id: "business", label: "Business Registration", icon: Building2, pill: businessStatus.short, pillTone: registration.status === "approved" ? "emerald" : registration.status === "rejected" ? "rose" : "blue" },
                 { id: "branches", label: "Branches & Stations", icon: MapPin, pill: registration.branches > 0 ? String(registration.branches) : undefined },
+                { id: "offerings", label: "My Offerings", icon: Package, pill: offerings.some((o) => o.status === "active") ? String(offerings.filter((o) => o.status === "active").length) : undefined },
             ],
         },
         {
@@ -939,6 +946,19 @@ export default function PartnerDashboard({
                             vehicleTypes={offerVehicleTypes}
                             canPropose={canProposeOffers}
                             available={offersAvailable}
+                            businessStatus={business?.status}
+                            goToBusiness={() => go("business")}
+                        />
+                    )}
+
+                    {/* ============================ MY OFFERINGS ============================ */}
+                    {activeTab === "offerings" && (
+                        <MyOfferings
+                            offerings={offerings}
+                            categories={offeringCategories}
+                            available={offeringsAvailable}
+                            canManage={canManageOfferings}
+                            hasBusiness={Boolean(business)}
                             businessStatus={business?.status}
                             goToBusiness={() => go("business")}
                         />

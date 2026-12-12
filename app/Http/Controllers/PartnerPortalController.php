@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\MembershipPlan;
+use App\Models\Offering;
 use App\Models\OfferRequest;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
@@ -68,6 +69,12 @@ class PartnerPortalController extends Controller
                 'offer_vehicle_types' => [],
                 'can_propose_offers' => false,
             ]),
+            ...$this->panel('offerings', fn () => $this->offeringProps($user), [
+                'offerings_available' => false,
+                'offerings' => [],
+                'offering_categories' => [],
+                'can_manage_offerings' => false,
+            ]),
             ...$this->panel('business', fn () => $this->businessProps($user), [
                 'business' => null,
                 'business_available' => false,
@@ -110,6 +117,26 @@ class PartnerPortalController extends Controller
 
             return $fallback;
         }
+    }
+
+    /** The business's products and services, and suggestions for the offering form's category field. */
+    private function offeringProps(User $user): array
+    {
+        $business = PartnerBusiness::ownedBy($user);
+        $available = Offering::available();
+        $offerings = $business && $available
+            ? Offering::where('shop_id', $business->id)->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")->latest('id')->get()
+            : collect();
+
+        return [
+            'offerings_available' => $available,
+            'offerings' => $offerings->map->summary()->values(),
+            // The partner's own categories first, then RAVU's business types, so related offerings share a category.
+            'offering_categories' => $offerings->pluck('category')
+                ->merge(PartnerBusinessController::categoryOptions())
+                ->filter()->unique(fn ($name) => mb_strtolower($name))->values(),
+            'can_manage_offerings' => $available && $business !== null && ! $business->isLocked(),
+        ];
     }
 
     /** The business's offers with their codes and redemptions, and the choices for the offer form. */

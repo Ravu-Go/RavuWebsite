@@ -7,6 +7,7 @@ use App\Http\Controllers\MobileAppController;
 use App\Http\Controllers\PartnerBusinessController;
 use App\Http\Controllers\PartnerLicenceReviewController;
 use App\Http\Controllers\PartnerOfferController;
+use App\Http\Controllers\PartnerOfferingController;
 use App\Http\Controllers\PartnerPortalController;
 use App\Http\Controllers\PartnerSessionController;
 use App\Http\Controllers\SuperAdminController;
@@ -98,6 +99,13 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     // Partner ending their own device sessions.
     Route::delete('/partner/sessions/others', [PartnerSessionController::class, 'destroyOthers'])->name('partner.sessions.others');
     Route::delete('/partner/sessions/{key}', [PartnerSessionController::class, 'destroy'])->name('partner.sessions.destroy');
+
+    // My Offerings: the business's products and services, each reviewed by RAVU on its own.
+    Route::post('/partner/offerings', [PartnerOfferingController::class, 'store'])->middleware('throttle:30,1')->name('partner.offerings.store');
+    Route::post('/partner/offerings/{offering}', [PartnerOfferingController::class, 'update'])->whereNumber('offering')->middleware('throttle:30,1')->name('partner.offerings.update');
+    Route::post('/partner/offerings/{offering}/archive', [PartnerOfferingController::class, 'archive'])->whereNumber('offering')->middleware('throttle:30,1')->name('partner.offerings.archive');
+    Route::post('/partner/offerings/{offering}/restore', [PartnerOfferingController::class, 'restore'])->whereNumber('offering')->middleware('throttle:30,1')->name('partner.offerings.restore');
+    Route::get('/partner/offerings/{offering}/image', [PartnerOfferingController::class, 'image'])->whereNumber('offering')->name('partner.offerings.image');
 
     Route::get('/partner/offers/code', [PartnerOfferController::class, 'preview'])->middleware('throttle:60,1')->name('partner.offers.code');
     Route::post('/partner/offers', [PartnerOfferController::class, 'store'])->middleware('throttle:10,1')->name('partner.offers.store');

@@ -245,6 +245,7 @@ return new class extends Migration
             $t->unsignedSmallInteger('discount_percent')->nullable();
             $t->string('discount_code', 24)->nullable()->unique();
             $t->json('vehicle_types')->nullable();
+            self::discountTargeting($t);
             $t->unsignedInteger('version')->default(1);
             $t->timestamps();
         });
@@ -266,9 +267,10 @@ return new class extends Migration
             $t->json('terms');
             $t->string('audience', 10);
             $t->json('eligible_plans')->nullable();
-            $t->unsignedSmallInteger('discount_percent');
+            $t->unsignedSmallInteger('discount_percent')->nullable();
             $t->string('discount_code', 24)->unique();
             $t->json('vehicle_types')->nullable();
+            self::discountTargeting($t);
             $t->timestamp('starts_at');
             $t->timestamp('ends_at');
             $t->unsignedInteger('redemption_limit')->nullable();
@@ -360,5 +362,45 @@ return new class extends Migration
             $t->unsignedInteger('version')->default(1);
             $t->timestamps();
         });
+        // A partner business's products and services (RAVU API 2026_12_16_000001).
+        Schema::create('shop_offerings', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('shop_id');
+            $t->string('kind', 10);
+            $t->string('name', 160);
+            $t->string('category', 60);
+            $t->text('description')->nullable();
+            $t->string('pricing_model', 16)->default('fixed');
+            $t->unsignedBigInteger('price_tzs')->nullable();
+            $t->unsignedBigInteger('price_max_tzs')->nullable();
+            $t->string('availability', 12)->default('available');
+            $t->string('image_path')->nullable();
+            $t->string('image_mime', 100)->nullable();
+            $t->unsignedInteger('image_size')->nullable();
+            $t->string('image_sha256', 64)->nullable();
+            $t->string('status', 10)->default('active');
+            $t->string('review_status', 10)->default('pending');
+            $t->text('review_reason')->nullable();
+            $t->foreignId('reviewed_by')->nullable();
+            $t->timestamp('reviewed_at')->nullable();
+            $t->foreignId('created_by')->nullable();
+            $t->foreignId('updated_by')->nullable();
+            $t->unsignedInteger('version')->default(1);
+            $t->timestamps();
+        });
+    }
+
+    /** Discount targeting on offer requests and partner offers (RAVU API 2026_12_16_000002). */
+    private static function discountTargeting(Blueprint $t): void
+    {
+        $t->string('discount_type', 10)->default('percent');
+        $t->unsignedBigInteger('discount_amount_tzs')->nullable();
+        $t->string('target_type', 10)->default('business');
+        $t->json('target_offering_ids')->nullable();
+        $t->string('target_category', 60)->nullable();
+        $t->json('excluded_offering_ids')->nullable();
+        $t->json('location_ids')->nullable();
+        $t->unsignedBigInteger('min_purchase_tzs')->nullable();
+        $t->unsignedBigInteger('max_discount_tzs')->nullable();
     }
 };
