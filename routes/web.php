@@ -83,6 +83,10 @@ Route::middleware('auth')->group(function () {
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 
+// Keeps a signed-in session alive while the visitor is using the page (see SessionTimeout.jsx).
+// Session checks, including the idle timeout, run first, so an expired session cannot be revived.
+Route::post('/session/keep-alive', fn () => response()->noContent())->middleware('auth')->name('session.keep-alive');
+
 // Partner portal: RAVU app accounts with the partner (merchant) role.
 Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::post('/partner/session/keep-alive', fn () => response()->noContent())->name('partner.session.keep-alive');

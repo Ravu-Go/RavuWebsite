@@ -1,4 +1,5 @@
 import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
+import SessionTimeout from "../../Components/SessionTimeout";
 import {
     ArrowRight,
     ArrowUpRight,
@@ -497,6 +498,7 @@ export default function SuperAdminDashboard({
     return (
         <div className="flex min-h-screen bg-[#f5f7fb] text-slate-800 antialiased">
             <Head title={`${current?.label || "Admin"} — RAVU Admin`} />
+            <SessionTimeout />
 
             {/* ------------------------------ Sidebar ------------------------------ */}
             <aside

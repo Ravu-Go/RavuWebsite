@@ -10,6 +10,6 @@ installCloudflareSpaInterceptor();
 // Only server responses extend the idle deadline; rendering the warning never renews it.
 window.axios.interceptors.response.use((response) => {
     const seconds = Number(response.headers['x-session-expires-in']);
-    if (seconds > 0) window.dispatchEvent(new CustomEvent('partner-session-active', { detail: seconds }));
+    if (seconds > 0) window.dispatchEvent(new CustomEvent('session-active', { detail: seconds }));
     return response;
 });
