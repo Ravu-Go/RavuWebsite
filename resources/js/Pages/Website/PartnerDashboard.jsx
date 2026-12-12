@@ -322,7 +322,7 @@ export default function PartnerDashboard({
                         <div className="leading-tight">
                             <div className="flex items-center gap-2">
                                 <span className="text-[15px] font-bold tracking-tight text-white">RAVU</span>
-                                <span className="rounded-md border border-emerald-400/25 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                                <span className="rounded-md border border-[#4f7bff]/30 bg-[#4f7bff]/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#a9beff]">
                                     Partner
                                 </span>
                             </div>
@@ -358,7 +358,7 @@ export default function PartnerDashboard({
                     </div>
                     <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
                         <div
-                            className="h-full rounded-full bg-emerald-400 transition-all duration-500"
+                            className="h-full rounded-full bg-[#4f7bff] transition-all duration-500"
                             style={{ width: `${Math.round((completedSteps / setupSteps.length) * 100)}%` }}
                         />
                     </div>
