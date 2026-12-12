@@ -34,6 +34,14 @@ class OfferRequest extends Model
     /** Optional driver targeting, keyed by the RAVU app's vehicle_type. Empty means every driver. */
     public const VEHICLE_TYPES = ['motorcycle' => 'Boda boda', 'tuktuk' => 'Bajaji', 'car' => 'Taxi / private car'];
 
+    /** What a discount can cover: chosen offerings, a category of them, or the whole business. */
+    public const TARGET_TYPES = ['offering' => 'Individual offering', 'category' => 'Category', 'business' => 'Business-wide'];
+
+    public const DISCOUNT_TYPES = ['percent' => 'Percentage', 'amount' => 'Fixed amount (TZS)'];
+
+    /** Targeting columns (RAVU API 2026_12_16_000002), carried onto the live offer with the rest of its terms. */
+    public const TARGETING = ['discount_type', 'discount_amount_tzs', 'target_type', 'target_offering_ids', 'target_category', 'excluded_offering_ids', 'location_ids', 'min_purchase_tzs', 'max_discount_tzs'];
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -41,6 +49,8 @@ class OfferRequest extends Model
         return [
             'title' => 'array', 'terms' => 'array', 'eligible_plans' => 'array', 'vehicle_types' => 'array',
             'discount_percent' => 'integer', 'redemption_limit' => 'integer', 'version' => 'integer',
+            'discount_amount_tzs' => 'integer', 'min_purchase_tzs' => 'integer', 'max_discount_tzs' => 'integer',
+            'target_offering_ids' => 'array', 'excluded_offering_ids' => 'array', 'location_ids' => 'array',
             'starts_at' => 'immutable_datetime', 'ends_at' => 'immutable_datetime', 'decided_at' => 'immutable_datetime',
         ];
     }
@@ -55,6 +65,30 @@ class OfferRequest extends Model
     public static function available(): bool
     {
         return AppSchema::hasTable('offer_requests') && AppSchema::hasColumn('partner_offers', 'discount_code');
+    }
+
+    /** Whether the app's database can hold discount targeting yet. Until then every offer is a business-wide percentage. */
+    public static function targetingAvailable(): bool
+    {
+        return AppSchema::hasColumn('offer_requests', 'target_type') && AppSchema::hasColumn('partner_offers', 'target_type');
+    }
+
+    /**
+     * The discount's targeting terms, with the defaults of an offer made before targeting existed.
+     *
+     * @return array<string, mixed>
+     */
+    public function targeting(): array
+    {
+        $terms = [];
+        foreach (self::TARGETING as $column) {
+            $terms[$column] = $this->getAttribute($column);
+        }
+        $terms['discount_type'] ??= 'percent';
+        $terms['target_type'] ??= 'business';
+        $terms['discount_percent'] = $this->discount_percent;
+
+        return $terms;
     }
 
     public function business()

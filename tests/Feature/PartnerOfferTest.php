@@ -35,6 +35,14 @@ class PartnerOfferTest extends TestCase
         ], $extra);
     }
 
+    /** Dates for a further business-wide offer that doesn't overlap the first (one discount per offering at a time). */
+    private function later(int $slot, array $extra = []): array
+    {
+        $start = now('Africa/Dar_es_Salaam')->addMonths(2 * $slot);
+
+        return $extra + ['starts_on' => $start->toDateString(), 'ends_on' => $start->copy()->addMonth()->toDateString()];
+    }
+
     public function test_codes_are_the_business_prefix_d_and_the_percentage(): void
     {
         $this->assertSame('JUMAD10', DiscountCode::base('Juma Garage', 10));
@@ -73,8 +81,8 @@ class PartnerOfferTest extends TestCase
         $this->assertSame('live', $request->progress()['state']);
 
         // The same percentage again gets the next code; another percentage gets its own.
-        $this->actingAs($partner)->post('/partner/offers', $this->offer())->assertSessionHasNoErrors();
-        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 15]))->assertSessionHasNoErrors();
+        $this->actingAs($partner)->post('/partner/offers', $this->offer($this->later(1)))->assertSessionHasNoErrors();
+        $this->actingAs($partner)->post('/partner/offers', $this->offer($this->later(2, ['discount_percent' => 15])))->assertSessionHasNoErrors();
         $this->assertSame(['JUMAD10', 'JUMA2D10', 'JUMAD15'], OfferRequest::orderBy('id')->pluck('discount_code')->all());
 
         // A code already issued on a published offer is skipped too.
@@ -110,7 +118,7 @@ class PartnerOfferTest extends TestCase
             ->assertSessionHasErrors('vehicle_types.0');
 
         // A riders-only offer keeps no vehicle targeting even if some is sent.
-        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 20, 'audience' => 'clients', 'vehicle_types' => ['motorcycle']]))
+        $this->actingAs($partner)->post('/partner/offers', $this->offer($this->later(1, ['discount_percent' => 20, 'audience' => 'clients', 'vehicle_types' => ['motorcycle']])))
             ->assertSessionHasNoErrors();
         $this->assertNull(OfferRequest::latest('id')->first()->vehicle_types);
     }
@@ -131,7 +139,7 @@ class PartnerOfferTest extends TestCase
         $partner = $this->partnerWithBusiness();
         $other = $this->partnerWithBusiness('approved', 'Neema Fuel');
         $this->actingAs($partner)->post('/partner/offers', $this->offer());
-        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 5]));
+        $this->actingAs($partner)->post('/partner/offers', $this->offer($this->later(1, ['discount_percent' => 5])));
         [$first, $second] = OfferRequest::orderBy('id')->get()->all();
 
         $this->actingAs($other)->post("/partner/offers/{$first->id}/withdraw")->assertNotFound();
@@ -188,7 +196,7 @@ class PartnerOfferTest extends TestCase
     {
         $partner = $this->partnerWithBusiness();
         $this->liveOffer($partner);
-        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 25]));
+        $this->actingAs($partner)->post('/partner/offers', $this->offer($this->later(1, ['discount_percent' => 25])));
         $admin = $this->makeUser(['role' => 'administrator']);
 
         $this->actingAs($admin)->get('/super-admin?section=offers')->assertOk()->assertInertia(fn (Assert $page) => $page
@@ -366,7 +374,7 @@ class PartnerOfferTest extends TestCase
         $partner = $this->partnerWithBusiness();
         $other = $this->partnerWithBusiness('approved', 'Neema Fuel');
         $this->actingAs($partner)->post('/partner/offers', $this->offer());
-        $this->actingAs($partner)->post('/partner/offers', $this->offer(['discount_percent' => 15]));
+        $this->actingAs($partner)->post('/partner/offers', $this->offer($this->later(1, ['discount_percent' => 15])));
         [$unused, $used] = OfferRequest::orderBy('id')->get()->all();
         $usedOffer = (int) DB::table('partner_offers')->where('discount_code', 'JUMAD15')->value('id');
         DB::table('member_passes')->insert(['user_id' => $partner->id, 'partner_offer_id' => $usedOffer, 'code' => 'RVU-DEL', 'expires_at' => now(), 'created_at' => now(), 'updated_at' => now()]);

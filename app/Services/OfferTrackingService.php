@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Offering;
 use App\Models\OfferRequest;
 use App\Support\AppSchema;
+use App\Support\DiscountCalculator;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -32,11 +34,19 @@ class OfferTrackingService
         // Once a member has taken a pass the offer's terms are kept: it can no longer be edited or deleted.
         $offerIds = $progress->pluck('offer_id')->filter()->values()->all();
         $used = $offerIds ? DB::table('member_passes')->whereIn('partner_offer_id', $offerIds)->distinct()->pluck('partner_offer_id')->map(fn ($id) => (int) $id)->all() : [];
+        $targeting = app(DiscountTargeting::class);
+        $offerings = Offering::available() ? Offering::where('shop_id', $shopId)->active()->orderBy('name')->get()->keyBy('id') : collect();
 
         return $requests->map(fn (OfferRequest $r) => $this->requestRow($r, $progress[$r->id], $stats) + [
             'used' => in_array($progress[$r->id]['offer_id'], $used, true),
             'eligible_plans' => $r->eligible_plans ?? [],
             'vehicle_types' => $r->vehicle_types ?? [],
+            'discount' => $this->discountView($r),
+            // What the discount covers now, with member prices worked out here for offerings with a fixed price.
+            'targets' => $targeting->covered($r->targeting(), $offerings)->take(50)->map(fn (Offering $o) => [
+                'id' => $o->id, 'name' => $o->name, 'price_label' => $o->priceLabel(), 'review_status' => $o->review_status,
+                'preview' => DiscountCalculator::apply($o->knownPrice(), $r->targeting()),
+            ])->values()->all(),
             // A paused offer is the partner's to resume only if the partner paused it; otherwise RAVU did.
             'paused_by' => $progress[$r->id]['state'] === 'paused' ? (($actions[$r->id] ?? null) === 'offer_paused' ? 'partner' : 'ravu') : null,
         ])->values()->all();
@@ -103,6 +113,20 @@ class OfferTrackingService
                 'partner_offers.discount_code', 'partner_offers.discount_percent', 'partner_offers.title', 'partners.name as partner_name', 'shops.name as shop_name',
                 DB::raw($this->minor('quoted_amount').' as quoted_minor'), DB::raw($this->minor('paid_amount').' as paid_minor'),
                 DB::raw($this->minor('saving_amount').' as saving_minor')]);
+    }
+
+    /** The discount's value and targeting as the portal shows them. */
+    private function discountView(OfferRequest $r): array
+    {
+        $t = $r->targeting();
+
+        return [
+            'type' => $t['discount_type'], 'percent' => $t['discount_percent'], 'amount_tzs' => $t['discount_amount_tzs'],
+            'label' => DiscountCalculator::label($t), 'target_type' => $t['target_type'],
+            'target_offering_ids' => $t['target_offering_ids'] ?? [], 'target_category' => $t['target_category'],
+            'excluded_offering_ids' => $t['excluded_offering_ids'] ?? [], 'location_ids' => $t['location_ids'] ?? [],
+            'min_purchase_tzs' => $t['min_purchase_tzs'], 'max_discount_tzs' => $t['max_discount_tzs'],
+        ];
     }
 
     private function requestRow(OfferRequest $r, array $progress, array $stats, bool $admin = false): array
