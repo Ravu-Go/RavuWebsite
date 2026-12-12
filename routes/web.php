@@ -5,8 +5,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BenefitsController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MobileAppController;
-use App\Http\Controllers\PartnerBusinessController;
 use App\Http\Controllers\OfferingReviewController;
+use App\Http\Controllers\PartnerBusinessController;
 use App\Http\Controllers\PartnerLicenceReviewController;
 use App\Http\Controllers\PartnerOfferController;
 use App\Http\Controllers\PartnerOfferingController;
@@ -16,6 +16,7 @@ use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\EnsurePartnerPortalUser;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureSuperAdmin;
+use App\Models\ActivityLog;
 use App\Notifications\PartnerPortalNotification;
 use App\Services\SiteContentService;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -33,6 +34,7 @@ Route::get('/about-ravu', $contentPage('Website/AboutRavu', 'about'))->name('abo
 Route::get('/for-riders', $contentPage('Website/ForRiders', 'forRiders'))->name('for-riders');
 Route::get('/membership', $contentPage('Website/Membership', 'membership'))->name('membership');
 Route::get('/benefits', [BenefitsController::class, 'index'])->name('benefits');
+Route::get('/benefits/businesses/{business}/logo', [BenefitsController::class, 'logo'])->whereNumber('business')->middleware('throttle:240,1')->name('benefits.businesses.logo');
 Route::get('/benefits/offerings/{offering}/image', [BenefitsController::class, 'image'])->whereNumber('offering')->middleware('throttle:240,1')->name('benefits.offerings.image');
 Route::get('/partners', $contentPage('Website/Partners', 'partners'))->name('partners');
 Route::get('/how-it-works', $contentPage('Website/How_It_Works', 'howItWorks'))->name('how-it-works');
@@ -74,7 +76,7 @@ Route::middleware('auth')->group(function () {
         }
 
         $request->user()->sendEmailVerificationNotification();
-        \App\Models\ActivityLog::record('auth', 'verification_email_sent');
+        ActivityLog::record('auth', 'verification_email_sent');
 
         return back()->with('status', 'A new verification link has been sent to your email address.');
     })->middleware('throttle:6,1')->name('verification.send');
@@ -97,6 +99,9 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     // Business registration: details and branches in the RAVU app's shops tables, documents on the website.
     Route::post('/partner/business', [PartnerBusinessController::class, 'save'])->middleware('throttle:20,1')->name('partner.business.save');
     Route::put('/partner/business/branches', [PartnerBusinessController::class, 'saveLocations'])->middleware('throttle:20,1')->name('partner.business.branches');
+    Route::post('/partner/business/logo', [PartnerBusinessController::class, 'uploadLogo'])->middleware('throttle:20,1')->name('partner.business.logo.upload');
+    Route::delete('/partner/business/logo', [PartnerBusinessController::class, 'destroyLogo'])->middleware('throttle:20,1')->name('partner.business.logo.destroy');
+    Route::get('/partner/business/logo', [PartnerBusinessController::class, 'showLogo'])->name('partner.business.logo.show');
     Route::post('/partner/business/documents/{type}', [PartnerBusinessController::class, 'upload'])->middleware('throttle:20,1')->name('partner.business.documents.upload');
     Route::get('/partner/business/documents/{type}', [PartnerBusinessController::class, 'show'])->name('partner.business.documents.show');
     Route::post('/partner/business/branches/{location}/licence', [PartnerBusinessController::class, 'uploadBranchLicence'])->whereNumber('location')->middleware('throttle:20,1')->name('partner.business.branches.licence.upload');

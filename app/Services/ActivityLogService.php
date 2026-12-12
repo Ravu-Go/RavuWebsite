@@ -188,6 +188,7 @@ class ActivityLogService
             'partner_registered' => "{$partner} created a partner account",
             'application_status_changed' => "{$partner}: application moved from {$status($d['from'] ?? null)} to {$status($d['to'] ?? null)}",
             'business_profile_saved' => "{$partner} updated their business details",
+            'business_logo_saved' => ! empty($d['removed']) ? "{$partner} removed their business logo" : "{$partner} updated their business logo",
             'primary_location_saved' => "{$partner} updated their business location",
             'benefit_proposal_saved' => "{$partner} updated their proposed member benefit",
             'document_uploaded' => "{$partner} uploaded ".($d['filename'] ?? 'a document'),

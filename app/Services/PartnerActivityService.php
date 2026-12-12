@@ -47,6 +47,7 @@ class PartnerActivityService
 
         return match ($log->action) {
             'business_profile_saved' => 'You updated your business details',
+            'business_logo_saved' => ! empty($d['removed']) ? 'You removed your business logo' : 'You updated your business logo',
             'primary_location_saved' => 'You updated your business location',
             'partner_contact_updated' => 'You updated your contact details',
             'document_uploaded' => 'You uploaded '.($d['filename'] ?? 'a document'),

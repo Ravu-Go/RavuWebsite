@@ -2,9 +2,10 @@
 
 namespace App\Services;
 
-use App\Models\OfferRequest;
 use App\Models\Offering;
+use App\Models\OfferRequest;
 use App\Models\PartnerBusiness;
+use App\Models\PartnerLogo;
 use App\Support\AppSchema;
 use App\Support\DiscountCalculator;
 use Illuminate\Support\Collection;
@@ -51,12 +52,13 @@ class MemberDirectoryService
             ? Offering::whereIn('shop_id', $businesses->pluck('id')->all())->active()->where('review_status', 'approved')
                 ->where('availability', '!=', 'unavailable')->orderBy('name')->get()->groupBy('shop_id')
             : collect();
+        $logos = PartnerLogo::forBusinesses($businesses->pluck('id')->all());
         $byShop = $offers->groupBy('shop_id');
         $targets = app(DiscountTargeting::class);
 
         return [
             'available' => true,
-            'businesses' => $businesses->map(function (PartnerBusiness $business) use ($byShop, $offerings, $targeting, $targets) {
+            'businesses' => $businesses->map(function (PartnerBusiness $business) use ($byShop, $offerings, $targeting, $targets, $logos) {
                 $own = $offerings->get($business->id, collect())->keyBy('id');
                 $discounts = $byShop->get($business->id, collect())->map(fn ($offer) => $this->discount($offer, $targeting, $business));
 
@@ -64,6 +66,8 @@ class MemberDirectoryService
                     'id' => $business->id,
                     'name' => $business->name,
                     'category' => $business->business_category,
+                    'logo_url' => ($logo = $logos->get($business->id))
+                        ? route('benefits.businesses.logo', ['business' => $business->id, 'v' => $logo->cacheKey()]) : null,
                     'discounts' => $discounts->map(fn (array $d) => collect($d)->except('terms')->all())->values()->all(),
                     'offerings' => $this->offerings($own, $discounts, $targets),
                 ];
@@ -77,9 +81,14 @@ class MemberDirectoryService
         if ($offering->status !== 'active' || $offering->review_status !== 'approved') {
             return false;
         }
-        $business = $offering->business;
 
-        return $business && $business->status === 'approved' && ! $business->isLocked();
+        return $offering->business && $this->showsBusiness($offering->business);
+    }
+
+    /** Whether members may see this business's logo: an approved, unlocked business. */
+    public function showsBusiness(PartnerBusiness $business): bool
+    {
+        return $business->status === 'approved' && ! $business->isLocked();
     }
 
     private function discount(object $offer, bool $targeting, PartnerBusiness $business): array
