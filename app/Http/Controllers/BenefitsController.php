@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Offering;
+use App\Models\PartnerBusiness;
+use App\Models\PartnerLogo;
 use App\Services\MemberDirectoryService;
 use App\Services\SiteContentService;
 use Illuminate\Http\Request;
@@ -39,5 +41,14 @@ class BenefitsController extends Controller
             'Content-Security-Policy' => "default-src 'none'; sandbox",
             'Cache-Control' => 'public, max-age=3600',
         ], 'inline');
+    }
+
+    /** A listed business's logo, for members. A business that is not approved is not found. */
+    public function logo(int $business): StreamedResponse
+    {
+        $record = PartnerBusiness::whereKey($business)->first();
+        abort_unless($record && $this->directory->showsBusiness($record), 404);
+
+        return PartnerBusinessController::streamLogo(PartnerLogo::forBusiness($record->id), 'public, max-age=3600');
     }
 }

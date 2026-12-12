@@ -62,9 +62,19 @@ function OfferingCard({ item, noPriceNote }) {
 function BusinessCard({ business, noPriceNote }) {
     return (
         <article className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-5 sm:p-7">
-            <header className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                <h3 className="text-lg font-bold tracking-tight text-slate-950">{business.name}</h3>
-                {business.category && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{business.category}</p>}
+            <header className="flex items-center gap-3.5">
+                {business.logo_url && (
+                    <img
+                        src={business.logo_url}
+                        alt=""
+                        loading="lazy"
+                        className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1 sm:h-14 sm:w-14"
+                    />
+                )}
+                <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                    <h3 className="text-lg font-bold tracking-tight text-slate-950">{business.name}</h3>
+                    {business.category && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{business.category}</p>}
+                </div>
             </header>
 
             <ul className="mt-4 space-y-2.5">

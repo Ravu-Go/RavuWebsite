@@ -7,6 +7,7 @@ import {
     CircleAlert,
     Clock,
     Eye,
+    ImageIcon,
     FileText,
     Loader2,
     Lock,
@@ -43,15 +44,15 @@ const formatSize = (bytes) =>
 const PHOTO_TARGET_BYTES = 900 * 1024;
 const PHOTO_MAX_SIDE = 2400;
 
-async function shrinkPhoto(file) {
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size <= PHOTO_TARGET_BYTES || typeof createImageBitmap !== "function") return file;
+async function shrinkPhoto(file, { targetBytes = PHOTO_TARGET_BYTES, maxSide = PHOTO_MAX_SIDE } = {}) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size <= targetBytes || typeof createImageBitmap !== "function") return file;
     let bitmap;
     try {
         bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     } catch {
         return file;
     }
-    let scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    let scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
     let quality = 0.85;
     let blob = null;
     for (let attempt = 0; attempt < 6; attempt++) {
@@ -63,7 +64,7 @@ async function shrinkPhoto(file) {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
         blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
-        if (blob && blob.size <= PHOTO_TARGET_BYTES) break;
+        if (blob && blob.size <= targetBytes) break;
         if (quality > 0.66) quality -= 0.1;
         else scale *= 0.8;
     }
@@ -332,6 +333,7 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
                             invalid={Boolean(form.errors.business_category)}
                         />
                     </Field>
+                    <LogoField business={business} locked={locked} />
                     <Field id="biz-description" label="Business Description (optional)" error={form.errors.description} wide>
                         <textarea
                             id="biz-description"
@@ -418,6 +420,88 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
                 </div>
             </fieldset>
         </form>
+    );
+}
+
+const LOGO_MAX_BYTES = 2 * 1024 * 1024;
+
+/** The business's optional logo: uploaded on its own, straight away, once the business is saved. */
+function LogoField({ business, locked }) {
+    const input = useRef(null);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState(null);
+    const url = business?.logo_url;
+
+    const upload = async (e) => {
+        const picked = e.target.files?.[0];
+        e.target.value = "";
+        if (!picked) return;
+        setError(null);
+        if (!/^image\/(jpeg|png|webp)$/.test(picked.type)) {
+            setError("Upload the logo as a JPG, PNG or WebP picture.");
+            return;
+        }
+        setBusy(true);
+        try {
+            // PNG and WebP logos keep their transparency unless they are too big to send as they are.
+            const file = picked.size > LOGO_MAX_BYTES ? await shrinkPhoto(picked, { targetBytes: 600 * 1024, maxSide: 1024 }) : picked;
+            if (file.size > LOGO_MAX_BYTES) {
+                setError(`This picture (${formatSize(file.size)}) is larger than 2 MB. Choose a smaller one.`);
+                return;
+            }
+            const body = new FormData();
+            body.append("file", file);
+            const { data } = await window.axios.post("/partner/business/logo", body, { headers: { Accept: "application/json" } });
+            toast.success(data?.message || "Logo saved.");
+            router.reload({ only: ["business"] });
+        } catch (err) {
+            setError(uploadError(err));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const remove = () => {
+        setError(null);
+        router.delete("/partner/business/logo", {
+            preserveScroll: true,
+            onStart: () => setBusy(true),
+            onFinish: () => setBusy(false),
+        });
+    };
+
+    return (
+        <div className="sm:col-span-2">
+            <p className="mb-1.5 block text-xs font-bold text-slate-700">Business logo (optional)</p>
+            <div className="flex items-center gap-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">
+                    {url ? <img src={url} alt={`${business.name} logo`} className="h-full w-full object-contain" /> : <ImageIcon size={22} className="text-slate-300" aria-hidden="true" />}
+                </span>
+                <div className="min-w-0 flex-1">
+                    <p className="text-[11.5px] leading-relaxed text-slate-500">
+                        {business
+                            ? "Shown to RAVU members next to your discounts. A square JPG, PNG or WebP works best, up to 2 MB."
+                            : "Register your business first, then add a logo."}
+                    </p>
+                    {business && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                            <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={upload} aria-label="Upload business logo" tabIndex={-1} />
+                            <button type="button" disabled={locked || busy} onClick={() => input.current?.click()} className={`${secondaryButton} min-h-[36px] py-1.5 text-xs`}>
+                                {busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                                {url ? "Replace logo" : "Upload logo"}
+                            </button>
+                            {url && (
+                                <button type="button" disabled={locked || busy} onClick={remove} className={`${secondaryButton} min-h-[36px] py-1.5 text-xs`}>
+                                    <Trash2 size={14} />
+                                    Remove
+                                </button>
+                            )}
+                        </div>
+                    )}
+                </div>
+            </div>
+            {error && <UploadError error={error} />}
+        </div>
     );
 }
 

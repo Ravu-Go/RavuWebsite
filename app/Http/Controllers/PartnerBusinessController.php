@@ -7,6 +7,7 @@ use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
+use App\Models\PartnerLogo;
 use App\Models\User;
 use App\Services\BusinessIdentity;
 use App\Services\LicenceVerification\LicenceVerifier;
@@ -37,6 +38,11 @@ class PartnerBusinessController extends Controller
     private const FILE_TYPES = 'mimetypes:image/jpeg,image/png,image/webp,application/pdf';
 
     private const EXTENSIONS = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
+
+    /** A logo is a picture only (no SVG: it could carry script), up to 2 MB. */
+    private const LOGO_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+
+    private const LOGO_MAX_KB = 2048;
 
     /** Create the partner's business, or update it. */
     public function save(Request $request): RedirectResponse
@@ -235,6 +241,100 @@ class PartnerBusinessController extends Controller
         }
 
         return back()->with('success', "{$label} uploaded.");
+    }
+
+    /**
+     * Upload (or replace) the business's optional logo. It is not a registration document: the
+     * business does not go back for review, but the upload is logged for RAVU.
+     */
+    public function uploadLogo(Request $request): RedirectResponse|JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $business = $this->business($user);
+        $request->validate(['file' => ['required', 'file', 'mimetypes:'.implode(',', array_keys(self::LOGO_TYPES)), 'max:'.self::LOGO_MAX_KB]], [
+            'file.required' => 'Choose a picture for your logo.',
+            'file.uploaded' => 'The logo must be 2 MB or smaller.',
+            'file.mimetypes' => 'Upload the logo as a JPG, PNG or WebP picture.',
+            'file.max' => 'The logo must be 2 MB or smaller.',
+        ]);
+
+        $file = $request->file('file');
+        $mime = $file->getMimeType();
+        $disk = Storage::disk(config('partner.documents_disk'));
+        $path = $disk->putFileAs("partner-logos/{$business->id}", $file, Str::lower((string) Str::ulid()).'.'.self::LOGO_TYPES[$mime], 'private');
+        if (! $path) {
+            throw ValidationException::withMessages(['file' => 'The logo could not be saved. Please try again.']);
+        }
+
+        $previous = null;
+        try {
+            DB::transaction(function () use ($business, $file, $path, $mime, $user, &$previous) {
+                $business = PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail();
+                $this->ensureEditable($business);
+                $logo = PartnerLogo::firstOrNew(['key' => PartnerLogo::keyFor($business->id)]);
+                $previous = $logo->path;
+                $logo->fill([
+                    'business_id' => $business->id, 'path' => $path, 'mime' => $mime, 'size' => $file->getSize(),
+                    'sha256' => hash_file('sha256', $file->getRealPath()), 'uploaded_by' => $user->id, 'uploaded_at' => now(),
+                ])->save();
+            });
+        } catch (\Throwable $e) {
+            $disk->delete($path);
+            throw $e;
+        }
+        if ($previous && $previous !== $path) {
+            $disk->delete($previous);
+        }
+        ActivityLog::record('partner', 'business_logo_saved', ['business' => $business->name, 'removed' => false], $user);
+
+        if ($request->wantsJson()) {
+            return response()->json(['message' => 'Logo saved.']);
+        }
+
+        return back()->with('success', 'Logo saved.');
+    }
+
+    public function destroyLogo(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $business = $this->business($user);
+        $logo = PartnerLogo::forBusiness($business->id);
+        if (! $logo) {
+            return back()->with('success', 'No logo to remove.');
+        }
+        $path = $logo->path;
+        $logo->delete();
+        if ($path) {
+            Storage::disk(config('partner.documents_disk'))->delete($path);
+        }
+        ActivityLog::record('partner', 'business_logo_saved', ['business' => $business->name, 'removed' => true], $user);
+
+        return back()->with('success', 'Logo removed.');
+    }
+
+    /** The partner sees their own logo. */
+    public function showLogo(Request $request): StreamedResponse
+    {
+        $business = PartnerBusiness::ownedBy($request->user());
+        abort_unless($business, 404);
+
+        return self::streamLogo(PartnerLogo::forBusiness($business->id), 'private, max-age=86400');
+    }
+
+    /** Stream a logo picture inline, or 404 when there is none. */
+    public static function streamLogo(?PartnerLogo $logo, string $cacheControl): StreamedResponse
+    {
+        $disk = Storage::disk(config('partner.documents_disk'));
+        abort_unless($logo && $logo->path && isset(self::LOGO_TYPES[$logo->mime]) && $disk->exists($logo->path), 404);
+
+        return $disk->response($logo->path, null, [
+            'Content-Type' => $logo->mime,
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+            'Cache-Control' => $cacheControl,
+        ], 'inline');
     }
 
     /** Upload (or replace) the business licence of a branch that has its own licence. */

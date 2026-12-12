@@ -11,6 +11,7 @@ use App\Models\PartnerBusinessLocation;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
 use App\Models\PartnerLicenceAccount;
+use App\Models\PartnerLogo;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\OfferTrackingService;
@@ -21,6 +22,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -100,6 +102,7 @@ class PartnerPortalController extends Controller
      * falls back to a safe, empty value.
      *
      * @template TValue
+     *
      * @param  \Closure():TValue  $build
      * @param  TValue  $fallback
      * @return TValue
@@ -180,6 +183,7 @@ class PartnerPortalController extends Controller
         $locations = $this->panel('business.locations', fn () => $business ? $business->locations : collect(), null);
         $branchesAvailable = $locations !== null;
         $locations ??= collect();
+        $logo = $this->panel('business.logo', fn () => $business ? PartnerLogo::forBusiness($business->id) : null, null);
         $documentProps = $this->panel('business.document_summaries', fn () => $this->documentProps($documents, $checks), null);
 
         return [
@@ -190,6 +194,7 @@ class PartnerPortalController extends Controller
                 'name' => $business->name,
                 'business_category' => $business->business_category,
                 'description' => $business->description,
+                'logo_url' => $logo ? route('partner.business.logo.show', ['v' => $logo->cacheKey()]) : null,
                 'phone' => $business->phone,
                 'address' => $business->address,
                 'area_code' => $business->area_code,
@@ -227,7 +232,7 @@ class PartnerPortalController extends Controller
         ];
     }
 
-    private function documentProps(\Illuminate\Support\Collection $documents, \Illuminate\Support\Collection $checks): \Illuminate\Support\Collection
+    private function documentProps(Collection $documents, Collection $checks): Collection
     {
         return collect(config('partner.documents'))->map(fn (array $type, string $key) => [
             'type' => $key,
