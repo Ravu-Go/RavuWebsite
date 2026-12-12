@@ -1,7 +1,8 @@
-import { Link } from "@inertiajs/react";
+import { usePage } from "@inertiajs/react";
 import { Check } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import CommunitySection from "../../Components/CommunitySection";
+import MemberDirectory from "../../Components/MemberDirectory";
 import StickyShowcase from "../../Components/StickyShowcase";
 import { AppPromo, FeatureStrip, Hero } from "../../Components/sections";
 import {
@@ -14,7 +15,8 @@ import {
 import { iconFor } from "../../content/icons";
 
 export default function Benefits() {
-    const { seo, hero, features, slideshow, areas } = useSiteContent("benefits");
+    const { seo, hero, features, slideshow, areas, directory: directoryCopy } = useSiteContent("benefits");
+    const { directory } = usePage().props;
 
     return (
         <WebsiteLayout seo={seo}>
@@ -105,6 +107,9 @@ export default function Benefits() {
                     </div>
                 </div>
             </section>
+
+            {/* ------------------------------------------ LIVE PARTNER DISCOUNTS */}
+            <MemberDirectory content={directoryCopy} directory={directory} />
 
             <AppPromo />
 

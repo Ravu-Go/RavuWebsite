@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BenefitsController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MobileAppController;
 use App\Http\Controllers\PartnerBusinessController;
@@ -30,7 +31,8 @@ Route::get('/', $contentPage('Website/Home', 'home'))->name('home');
 Route::get('/about-ravu', $contentPage('Website/AboutRavu', 'about'))->name('about-ravu');
 Route::get('/for-riders', $contentPage('Website/ForRiders', 'forRiders'))->name('for-riders');
 Route::get('/membership', $contentPage('Website/Membership', 'membership'))->name('membership');
-Route::get('/benefits', $contentPage('Website/Benefits', 'benefits'))->name('benefits');
+Route::get('/benefits', [BenefitsController::class, 'index'])->name('benefits');
+Route::get('/benefits/offerings/{offering}/image', [BenefitsController::class, 'image'])->whereNumber('offering')->middleware('throttle:240,1')->name('benefits.offerings.image');
 Route::get('/partners', $contentPage('Website/Partners', 'partners'))->name('partners');
 Route::get('/how-it-works', $contentPage('Website/How_It_Works', 'howItWorks'))->name('how-it-works');
 Route::get('/support', $contentPage('Website/Support', 'support'))->name('support');

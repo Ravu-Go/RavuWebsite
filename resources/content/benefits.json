@@ -149,5 +149,14 @@
                 ]
             }
         ]
+    },
+    "directory": {
+        "eyebrow": "PARTNER DISCOUNTS",
+        "title": "Where members",
+        "highlight": "save today.",
+        "text": "Approved RAVU partners and the discounts live right now. Show your RAVU member pass at the counter. Prices shown are what members pay after the discount.",
+        "searchPlaceholder": "Search a business, product or service",
+        "empty": "New partner discounts are on the way. Check back soon, or open the RAVU app to see offers near you.",
+        "noPriceNote": "Final price at the counter: the discount comes off the price you are quoted."
     }
 }
