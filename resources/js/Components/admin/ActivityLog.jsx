@@ -18,6 +18,7 @@ import {
     X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import InfoTip from "../InfoTip";
 
 /* ==========================================================================
    Activity log — every recorded event in the portal, newest first.
@@ -263,8 +264,10 @@ export default function ActivityLog({ log, loading, onChange }) {
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">Workspace</p>
-                    <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">Activity log</h2>
-                    <p className="mt-0.5 text-[13px] text-slate-500">Everything recorded across the portal: sign-ins and failed attempts, partner activity, publishing, media, settings, account changes and access to private data.</p>
+                    <h2 className="flex items-center gap-2 mt-0.5 text-xl font-semibold tracking-tight text-slate-950">
+                        Activity log
+                        <InfoTip label="About Activity log">Everything recorded across the portal: sign-ins and failed attempts, partner activity, publishing, media, settings, account changes and access to private data.</InfoTip>
+                    </h2>
                 </div>
                 <a
                     href={`/super-admin/activity/export?${params}`}

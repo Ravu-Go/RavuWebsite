@@ -1,5 +1,6 @@
 import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
 import SessionTimeout from "../../Components/SessionTimeout";
+import InfoTip from "../../Components/InfoTip";
 import {
     ArrowRight,
     ArrowUpRight,
@@ -141,13 +142,18 @@ function Avatar({ name = "", size = "md", tone = "brand" }) {
     );
 }
 
-function Card({ title, description, action, children, className = "", bodyClassName = "" }) {
+function Card({ title, description, info, action, children, className = "", bodyClassName = "" }) {
     return (
         <section className={`rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${className}`}>
             {(title || action) && (
                 <header className="flex items-start justify-between gap-4 px-4 pb-2 pt-3.5 sm:px-5">
                     <div className="min-w-0">
-                        {title && <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">{title}</h3>}
+                        {title && (
+                            <div className="flex items-center gap-1.5">
+                                <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">{title}</h3>
+                                {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
+                            </div>
+                        )}
                         {description && <p className="mt-0.5 text-[12.5px] text-slate-500">{description}</p>}
                     </div>
                     {action}
@@ -179,12 +185,15 @@ function Kbd({ children, dark = false }) {
     );
 }
 
-function SectionHeading({ eyebrow, title, description, actions }) {
+function SectionHeading({ eyebrow, title, description, info, actions }) {
     return (
         <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
                 {eyebrow && <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">{eyebrow}</p>}
-                <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">{title}</h2>
+                <div className="mt-0.5 flex items-center gap-2">
+                    <h2 className="text-xl font-semibold tracking-tight text-slate-950">{title}</h2>
+                    {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
+                </div>
                 {description && <p className="mt-0.5 max-w-2xl text-[13px] text-slate-500">{description}</p>}
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -866,7 +875,7 @@ function Overview({ user, pages, partnerSummary, activity, go }) {
                 <div className="space-y-4 xl:col-span-2">
                     <Card
                         title="Newest partner accounts"
-                        description="Merchant accounts in the RAVU app, newest first"
+                        info="Merchant accounts in the RAVU app, newest first."
                         action={
                             <button type="button" onClick={() => go("partners")} className={btn.ghost}>
                                 View all <ArrowRight size={14} />
@@ -1186,7 +1195,10 @@ function LicenceReviewForm({ business, check }) {
                 form.post(`${base}/verify`, { preserveScroll: true });
             }}
         >
-            <p className="col-span-full text-[11.5px] text-slate-500">Open the licence, type what it shows, and verify. The same TIN and date checks apply.</p>
+            <p className="col-span-full flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-600">
+                Verify by hand
+                <InfoTip label="About verifying by hand">Open the licence, type what it shows, and verify. The same TIN and date checks apply.</InfoTip>
+            </p>
             {[
                 ["license_number", "Licence number", "text"],
                 ["license_tin", "TIN on licence", "text"],
@@ -1253,7 +1265,7 @@ function PartnersPanel({ summary }) {
             <SectionHeading
                 eyebrow="Partners"
                 title="Partner accounts"
-                description="A partner is a RAVU app account with the merchant role. Partners register their business and upload documents from their dashboard; review the business in the RAVU Admin console. Documents open here and each opening is logged."
+                info="A partner is a RAVU app account with the merchant role. Partners register their business and upload documents from their dashboard; review the business in the RAVU Admin console. Documents open here and each opening is logged."
             />
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {[
@@ -1269,7 +1281,7 @@ function PartnersPanel({ summary }) {
                     </div>
                 ))}
             </div>
-            <Card title="Newest accounts" description="Partners whose licence needs a person first, then the 12 most recent sign-ups, with their business and documents.">
+            <Card title="Newest accounts" info="Partners whose licence needs a person first, then the 12 most recent sign-ups, with their business and documents.">
                 <PartnerList items={summary?.recent || []} detailed />
             </Card>
         </div>
@@ -1465,9 +1477,11 @@ const inputClass =
 function Field({ label, error, hint, ...props }) {
     return (
         <label className="block">
-            <span className="text-[13px] font-medium text-slate-700">{label}</span>
+            <span className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700">
+                {label}
+                {hint && <InfoTip label={`About ${label}`}>{hint}</InfoTip>}
+            </span>
             <input className={`${inputClass} ${error ? "!border-rose-400 focus:!ring-rose-500/10" : ""}`} {...props} />
-            {hint && !error && <span className="mt-1.5 block text-[12px] text-slate-500">{hint}</span>}
             {error && <span className="mt-1.5 block text-[12px] font-medium text-rose-600">{error}</span>}
         </label>
     );
@@ -1497,7 +1511,7 @@ function AccountPanel({ user, mustChangePassword }) {
 
     return (
         <div className="space-y-4">
-            <SectionHeading eyebrow="Account" title="My account" description="Manage how you sign in to the RAVU admin console." />
+            <SectionHeading eyebrow="Account" title="My account" info="Manage how you sign in to the RAVU admin console." />
 
             {mustChangePassword && (
                 <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
@@ -1532,7 +1546,7 @@ function AccountPanel({ user, mustChangePassword }) {
                 </Card>
 
                 <div className="space-y-4 lg:col-span-2">
-                    <Card title="Password" description={mustChangePassword ? "Replace your one-time password." : "Change the password you sign in with."}>
+                    <Card title="Password" info={mustChangePassword ? "Replace your one-time password." : "Change the password you sign in with."}>
                         <form onSubmit={savePassword} className="border-t border-slate-100 px-4 py-4 sm:px-5">
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="sm:col-span-2">
@@ -1574,7 +1588,7 @@ function AccountPanel({ user, mustChangePassword }) {
                     </Card>
 
                     {!mustChangePassword && (
-                        <Card title="Sign-in details" description="Your email is what you sign in with.">
+                        <Card title="Sign-in details" info="Your email is what you sign in with.">
                             <form onSubmit={saveProfile} className="border-t border-slate-100 px-4 py-4 sm:px-5">
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <Field label="Name" autoComplete="name" value={profile.data.name} onChange={(e) => profile.setData("name", e.target.value)} error={profile.errors.name} required />

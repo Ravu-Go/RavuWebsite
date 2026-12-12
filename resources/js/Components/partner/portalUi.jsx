@@ -1,5 +1,6 @@
 import { CircleAlert, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
+import InfoTip from "../InfoTip";
 
 // Shared partner-portal building blocks, matching the styles of Business Registration and Partner Offers.
 export const inputClass =
@@ -31,14 +32,20 @@ export function StatusPill({ status, children }) {
 
 export const tzs = (amount) => `TZS ${Math.round(Number(amount) || 0).toLocaleString("en-GB")}`;
 
-/** A labelled form field with its error, like Business Registration's. */
-export function Field({ id, label, hint, error, wide = false, children }) {
+/**
+ * A labelled form field with its error, like Business Registration's. `optional` stays next to the
+ * label; `hint` (an explanation, a format, a limit) sits behind an (i) icon.
+ */
+export function Field({ id, label, hint, optional = false, error, wide = false, children }) {
     return (
         <div className={wide ? "sm:col-span-2" : undefined}>
-            <label htmlFor={id} className="mb-1.5 block text-xs font-bold text-slate-700">
-                {label}
-                {hint && <span className="ml-1.5 font-normal text-slate-400">{hint}</span>}
-            </label>
+            <div className="mb-1.5 flex items-center gap-1.5">
+                <label htmlFor={id} className="text-xs font-bold text-slate-700">
+                    {label}
+                    {optional && <span className="ml-1.5 font-normal text-slate-400">optional</span>}
+                </label>
+                {hint && <InfoTip label={`About ${typeof label === "string" ? label : "this field"}`}>{hint}</InfoTip>}
+            </div>
             {children}
             {error && (
                 <p id={`${id}-error`} role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-700">
@@ -54,14 +61,14 @@ export function Field({ id, label, hint, error, wide = false, children }) {
  * A modal dialog: Escape and the backdrop close it, focus moves into it and back to where it came
  * from, and Tab stays inside. Full-height sheet on phones, centred card from `sm` up.
  */
-export function Dialog({ title, description, onClose, children, footer, size = "lg" }) {
+export function Dialog({ title, description, info, onClose, children, footer, size = "lg" }) {
     const titleId = useId();
     const panel = useRef(null);
 
     useEffect(() => {
         const opener = document.activeElement;
         const focusable = () => panel.current?.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])') || [];
-        (panel.current?.querySelector("[data-autofocus]") || focusable()[0])?.focus();
+        (panel.current?.querySelector("[data-autofocus]") || [...focusable()].find((el) => !el.hasAttribute("data-infotip")))?.focus();
         const onKey = (e) => {
             if (e.key === "Escape") {
                 e.stopPropagation();
@@ -106,7 +113,10 @@ export function Dialog({ title, description, onClose, children, footer, size = "
             >
                 <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
                     <div className="min-w-0">
-                        <h2 id={titleId} className="text-base font-bold tracking-tight text-slate-950">{title}</h2>
+                        <div className="flex items-center gap-1.5">
+                            <h2 id={titleId} className="text-base font-bold tracking-tight text-slate-950">{title}</h2>
+                            {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
+                        </div>
                         {description && <p className="mt-0.5 text-[13px] leading-relaxed text-slate-500">{description}</p>}
                     </div>
                     <button type="button" onClick={onClose} aria-label="Close" className="-mr-1.5 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">

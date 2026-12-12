@@ -1,6 +1,7 @@
 import { AlertTriangle, Info, PlugZap } from "lucide-react";
 import { useState } from "react";
 import { ChartCard, columnPath, Delta, INK, niceTicks, StatTile, useWidth, ViewToggle } from "./chartKit";
+import InfoTip from "../InfoTip";
 
 /* ==========================================================================
    Membership revenue — subscription income by plan.
@@ -281,8 +282,10 @@ export default function MembershipRevenue({ revenue, loading, onRangeChange }) {
         <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
                 <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">Workspace</p>
-                <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">Membership revenue</h2>
-                <p className="mt-0.5 text-[13px] text-slate-500">Subscription income from RAVU membership plans.</p>
+                <h2 className="flex items-center gap-2 mt-0.5 text-xl font-semibold tracking-tight text-slate-950">
+                    Membership revenue
+                    <InfoTip label="About Membership revenue">Subscription income from RAVU membership plans.</InfoTip>
+                </h2>
             </div>
             {revenue.source.demo ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[12px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/20">
@@ -370,7 +373,7 @@ export default function MembershipRevenue({ revenue, loading, onRangeChange }) {
                     </StatTile>
                 </div>
 
-                <ChartCard title="Revenue by plan" description={`Successful payments per ${range.period}, stacked by plan`} actions={<ViewToggle table={table} onChange={setTable} />}>
+                <ChartCard title="Revenue by plan" info={`Successful payments per ${range.period}, stacked by plan.`} actions={<ViewToggle table={table} onChange={setTable} />}>
                     <ul className="mb-2 flex flex-wrap gap-x-5 gap-y-1.5">
                         {byPlan.map((p) => (
                             <li key={p.id} className="flex items-center gap-2 text-[12.5px] text-slate-600">
@@ -387,16 +390,16 @@ export default function MembershipRevenue({ revenue, loading, onRangeChange }) {
 
                 <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
                     <div className="min-w-0 xl:col-span-2">
-                        <ChartCard title="Plans" description={`Share of ${m.full(revenueTotal)} revenue in this period`}>
+                        <ChartCard title="Plans" info={`Share of ${m.full(revenueTotal)} revenue in this period.`}>
                             <PlanShare rows={byPlan} total={revenueTotal} colorOf={colorOf} m={m} />
                             <PlanTable rows={byPlan} total={revenueTotal} colorOf={colorOf} m={m} />
                         </ChartCard>
                     </div>
                     <div className="min-w-0 space-y-4">
-                        <ChartCard title="Payment methods" description="Revenue by how members paid">
+                        <ChartCard title="Payment methods" info="Revenue by how members paid.">
                             <Methods rows={byMethod} m={m} />
                         </ChartCard>
-                        <ChartCard title="Collections" description="Payment outcomes in this period">
+                        <ChartCard title="Collections" info="Payment outcomes in this period.">
                             <dl className="grid grid-cols-3 gap-3 text-[12px]">
                                 <div>
                                     <dt className="text-slate-500">Successful</dt>
@@ -417,7 +420,7 @@ export default function MembershipRevenue({ revenue, loading, onRangeChange }) {
                     </div>
                 </div>
 
-                <ChartCard title="Recent payments" description="Latest payment attempts across all plans">
+                <ChartCard title="Recent payments" info="Latest payment attempts across all plans.">
                     {recent.length === 0 ? (
                         <p className="py-4 text-center text-[13px] text-slate-500">No payments yet.</p>
                     ) : (

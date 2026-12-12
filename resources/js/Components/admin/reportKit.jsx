@@ -177,7 +177,7 @@ export function ColumnChart({ data, format = fmt, axis = fmt, ariaLabel, height 
  * Monthly trend with one measure at a time (switchable) and a table view.
  * metrics: [{ id, label, format, axis }]; trend rows carry every metric id.
  */
-export function TrendCard({ title, description, trend, metrics }) {
+export function TrendCard({ title, description, info, trend, metrics }) {
     const [metric, setMetric] = useState(metrics[0].id);
     const [table, setTable] = useState(false);
     const m = metrics.find((x) => x.id === metric) || metrics[0];
@@ -187,6 +187,7 @@ export function TrendCard({ title, description, trend, metrics }) {
         <ChartCard
             title={title}
             description={description}
+            info={info}
             actions={
                 <div className="flex flex-wrap items-center gap-2">
                     <Segmented options={metrics} value={metric} onChange={setMetric} label="Measure" />
