@@ -23,6 +23,7 @@ final class LicenceMessages
             L::INVALID_DATE => 'The licence dates could not be read or are not valid.',
             L::REJECTED_BY_REVIEWER => 'A RAVU reviewer could not accept this licence.',
             L::ON_HOLD_REVIEW => 'Your account is on hold, so a RAVU reviewer will check this licence.',
+            L::TIN_UNCLEAR => 'One digit of the TIN on the licence could not be read for certain, so a RAVU reviewer will check it.',
             L::HANDWRITING_REVIEW => 'The handwritten details on this licence will be checked by a RAVU reviewer.',
             L::LICENSE_EXPIRED => 'This licence has expired. Upload your renewed licence.',
             default => $code,

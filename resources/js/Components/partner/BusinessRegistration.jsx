@@ -16,6 +16,7 @@ import {
     Search,
     ShieldAlert,
     ShieldCheck,
+    Sparkles,
     Star,
     Trash2,
     Upload,
@@ -198,6 +199,9 @@ export function BusinessPanel({ business, documents, categories, areas, document
                 </div>
             </div>
 
+            {/* First-time onboarding hero: what to gather before filling in the form */}
+            {progress.status === "none" && <OnboardingHero documents={documents} />}
+
             <div className="grid gap-6 xl:grid-cols-12">
                 <BusinessDetailsForm business={business} categories={categories} areas={areas} locked={locked} />
                 <DocumentsCard business={business} documents={documents} available={documentsAvailable} locked={locked} progress={progress} limitKb={documentLimitKb} goToBranches={goToBranches} />
@@ -213,6 +217,39 @@ export function RegistrationUnavailable() {
             <p className="mt-2">Please retry to view your saved details and documents.</p>
             <button type="button" className={`${secondaryButton} mt-4`} onClick={() => router.reload()}>Retry</button>
         </div>
+    );
+}
+
+function OnboardingHero({ documents }) {
+    const requiredDocs = documents.filter((d) => d.required);
+    return (
+        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#061130] via-[#00289a] to-[#1241cc] p-6 text-white shadow-[0_12px_32px_-12px_rgba(0,40,154,0.45)] sm:p-8">
+            <div aria-hidden="true" className="ravu-pattern-dark pointer-events-none absolute inset-0 opacity-80" />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sky-400/20 blur-3xl" />
+            <div className="relative grid gap-6 lg:grid-cols-12 lg:items-center">
+                <div className="lg:col-span-7">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white">
+                        <Sparkles size={12} />
+                        Step 1 of 4 · takes about 5 minutes
+                    </span>
+                    <h2 className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">Add your business details</h2>
+                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-100/85">
+                        Fill in the form below with the details exactly as registered with TRA and your licensing authority. Once saved, you upload your documents and RAVU starts the review.
+                    </p>
+                </div>
+                <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-4 backdrop-blur-sm lg:col-span-5 sm:p-5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200">Have these ready</p>
+                    <ul className="mt-3 space-y-2 text-xs font-medium text-blue-50/90">
+                        {["TIN from your TRA certificate", "Business licence number and its expiry date", requiredDocs.length ? requiredDocs.map((d) => d.label).join(", ") : "Your supporting documents"].map((item) => (
+                            <li key={item} className="flex items-start gap-2">
+                                <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-emerald-300" />
+                                <span>{item}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </div>
+        </section>
     );
 }
 
@@ -246,9 +283,16 @@ function BusinessDetailsForm({ business, categories, areas, locked }) {
 
     return (
         <form onSubmit={submit} noValidate className={`${card} min-w-0 space-y-6 sm:p-7 xl:col-span-7`}>
-            <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
+            <div className="sticky top-16 z-10 -mx-5 flex flex-col justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-white/90 px-5 py-3.5 backdrop-blur-md sm:flex-row sm:items-center sm:px-7">
                 <div>
-                    <h2 className="text-lg font-bold tracking-tight text-slate-950">Business details</h2>
+                    <div className="flex items-center gap-2">
+                        <h2 className="text-lg font-bold tracking-tight text-slate-950">Business details</h2>
+                        {business && form.isDirty && (
+                            <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-800 ring-1 ring-inset ring-amber-600/20">
+                                Unsaved
+                            </span>
+                        )}
+                    </div>
                     <p className="mt-0.5 text-xs text-slate-500">As registered with TRA and your licensing authority.</p>
                 </div>
                 <button type="submit" disabled={locked || form.processing} className={`${primaryButton} self-start sm:self-auto`}>
@@ -521,7 +565,7 @@ function DocumentRow({ doc, locked, limitKb }) {
     const { upload, progress, error, uploading } = useDocumentUpload(`/partner/business/documents/${doc.type}`, limitKb, `${doc.label} uploaded.`);
 
     return (
-        <li className={`rounded-xl border p-4 transition ${doc.file ? "border-emerald-200/80 bg-emerald-50/40" : "border-slate-200/80 bg-slate-50/50"}`}>
+        <li className={`rounded-xl border p-4 transition hover:shadow-xs ${doc.file ? "border-emerald-200/80 bg-emerald-50/40 hover:border-emerald-300/80" : "border-slate-200/80 bg-slate-50/50 hover:border-slate-300"}`}>
             <div className="flex items-start gap-3">
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${doc.file ? "bg-emerald-600 text-white" : "bg-white text-slate-400 ring-1 ring-slate-200"}`}>
                     {doc.file ? <CheckCircle2 size={18} /> : <FileText size={18} />}

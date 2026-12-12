@@ -302,6 +302,10 @@ class PartnerLicenceVerificationTest extends TestCase
         // 3. Licence number and TIN.
         $this->assertSame(PartnerLicence::INVALID_LICENSE_NUMBER, $reason(self::digital(['number' => 'BL09999992026-2601010009'])));
         $this->assertSame(PartnerLicence::TIN_MISMATCH, $reason(self::digital(['tin' => '987-654-321'])));
+        // One digit off is more likely an OCR misread: a person checks it, and it is not counted.
+        $this->assertSame(PartnerLicence::TIN_UNCLEAR, $reason(self::digital(['tin' => '123-456-788'])));
+        $this->assertSame(PartnerLicence::MANUAL_REVIEW, PartnerLicence::sole()->status);
+        $this->assertSame(3, $this->account()->failed_retry_count);
         // 4. Dates.
         $this->assertSame(PartnerLicence::INVALID_DATE, $reason(self::digital(['expiry' => '2027-13-45'])));
         $this->assertSame(PartnerLicence::EXPIRED_LICENSE, $reason(self::digital(['issue' => '2025-11-01', 'expiry' => '2026-12-02'])));
@@ -420,7 +424,7 @@ class PartnerLicenceVerificationTest extends TestCase
 
         // A readable paper licence is checked like a digital one.
         $this->assertSame(PartnerLicence::VERIFIED, $this->upload($partner, self::paper('123-456-789', '16/03/2027'))->status);
-        $this->assertSame(PartnerLicence::TIN_MISMATCH, $this->upload($partner, self::paper('123-456-788', '16/03/2027'))->reason_code);
+        $this->assertSame(PartnerLicence::TIN_MISMATCH, $this->upload($partner, self::paper('987-654-321', '16/03/2027'))->reason_code);
 
         // Other businesses' licence checks are out of reach.
         $other = $this->partnerWithBusiness(['tin' => '987654321', 'business_licence_number' => 'BL09999992026-2601010002']);
