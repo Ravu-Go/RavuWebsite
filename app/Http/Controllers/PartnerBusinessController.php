@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\BusinessTypeList;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
 use App\Models\PartnerDocument;
@@ -85,6 +86,8 @@ class PartnerBusinessController extends Controller
             'description' => 'business description',
         ]);
         $data['consent_confirmed'] = true;
+        // A partner may type a type that isn't listed; one that matches a listed type takes its spelling.
+        $data['business_category'] = BusinessTypeList::canonical($data['business_category']);
         // Kept beside the business (the shops table has no column for it), and not reviewed by RAVU.
         $offerTypes = $data['offer_types'];
         unset($data['offer_types']);
@@ -612,36 +615,9 @@ class PartnerBusinessController extends Controller
             });
     }
 
-    /** @return list<string> */
+    /** @return list<string> The business types partners see, as super admins manage them. */
     public static function categoryOptions(): array
     {
-        // Read the API's public catalogue, not empty website tables shadowing the same names.
-        $names = collect();
-
-        foreach (['partner_categories' => 'name', 'partners' => 'category'] as $table => $column) {
-            $table = AppSchema::publicTable($table);
-            try {
-                if (AppSchema::hasColumn($table, $column)) {
-                    $names = $names->merge(DB::table($table)->whereNotNull($column)->distinct()->pluck($column));
-                }
-            } catch (\Throwable $exception) {
-                // One optional source must not hide categories from the other source.
-                report($exception);
-            }
-        }
-
-        $names = $names
-            ->map(function ($name) {
-                $translated = is_array($name) ? $name : json_decode((string) $name, true);
-
-                return trim((string) (is_array($translated) ? ($translated['en'] ?? reset($translated) ?: '') : $name));
-            })
-            ->filter()
-            ->unique(fn ($name) => mb_strtolower($name))
-            ->sortBy(fn ($name) => mb_strtolower($name))
-            ->values()
-            ->all();
-
-        return $names ?: config('partner.default_categories', []);
+        return BusinessTypeList::suggestions();
     }
 }

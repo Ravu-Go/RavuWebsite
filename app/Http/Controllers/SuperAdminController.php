@@ -53,6 +53,7 @@ class SuperAdminController extends Controller
             'activityLog' => fn () => $section === 'activity' ? app(ActivityLogService::class)->page($request) : null,
             'offers' => fn () => $section === 'offers' ? $this->offerTracking($request) : null,
             'offeringReviews' => fn () => $section === 'offerings' ? app(OfferingReviewService::class)->queue($request) : null,
+            'businessTypes' => fn () => $section === 'business-types' ? BusinessTypeController::adminView() : null,
         ]);
     }
 
