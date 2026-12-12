@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MobileAppController;
 use App\Http\Controllers\PartnerBusinessController;
+use App\Http\Controllers\OfferingReviewController;
 use App\Http\Controllers\PartnerLicenceReviewController;
 use App\Http\Controllers\PartnerOfferController;
 use App\Http\Controllers\PartnerOfferingController;
@@ -144,6 +145,10 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
         Route::post('/partner-businesses/{business}/licences/{licence}/verify', [PartnerLicenceReviewController::class, 'verify'])->whereNumber('licence')->name('partner-businesses.licences.verify');
         Route::post('/partner-businesses/{business}/licences/{licence}/reject', [PartnerLicenceReviewController::class, 'reject'])->whereNumber('licence')->name('partner-businesses.licences.reject');
         Route::post('/partner-businesses/{business}/licence-hold/release', [PartnerLicenceReviewController::class, 'release'])->name('partner-businesses.licence-hold.release');
+
+        Route::get('/offerings/{offering}/image', [OfferingReviewController::class, 'image'])->whereNumber('offering')->middleware('throttle:120,1')->name('offerings.image');
+        Route::post('/offerings/{offering}/approve', [OfferingReviewController::class, 'approve'])->whereNumber('offering')->name('offerings.approve');
+        Route::post('/offerings/{offering}/reject', [OfferingReviewController::class, 'reject'])->whereNumber('offering')->name('offerings.reject');
 
         // Sign a partner out of every device (lost phone, shared login, suspension).
         Route::delete('/partner-businesses/{partner}/sessions', [PartnerSessionController::class, 'destroyForPartner'])->whereNumber('partner')->name('partner-businesses.sessions.destroy');

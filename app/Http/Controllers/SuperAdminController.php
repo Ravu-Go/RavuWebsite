@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\OfferRequest;
+use App\Models\Offering;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
@@ -11,6 +12,7 @@ use App\Models\PartnerLicenceAccount;
 use App\Models\SiteContent;
 use App\Models\User;
 use App\Services\ActivityLogService;
+use App\Services\OfferingReviewService;
 use App\Services\Membership\MembershipRevenueService;
 use App\Services\MembershipPlanService;
 use App\Services\MobileAppConfigService;
@@ -50,6 +52,7 @@ class SuperAdminController extends Controller
             'mobile' => fn () => $section === 'mobile' ? app(MobileAppConfigService::class)->admin() : null,
             'activityLog' => fn () => $section === 'activity' ? app(ActivityLogService::class)->page($request) : null,
             'offers' => fn () => $section === 'offers' ? $this->offerTracking($request) : null,
+            'offeringReviews' => fn () => $section === 'offerings' ? app(OfferingReviewService::class)->queue($request) : null,
         ]);
     }
 
@@ -214,6 +217,7 @@ class SuperAdminController extends Controller
             'new_this_month' => (clone $partners)->where('created_at', '>=', now()->startOfMonth())->count(),
             'businesses_pending' => PartnerBusiness::whereIn('owner_id', (clone $partners)->select('id'))->where('status', 'pending')->count(),
             'licences_to_review' => $attention->count(),
+            'offerings_to_review' => Offering::available() ? Offering::query()->active()->where('review_status', 'pending')->count() : 0,
             'recent' => $this->withBusinesses($recent)->all(),
         ];
     }
