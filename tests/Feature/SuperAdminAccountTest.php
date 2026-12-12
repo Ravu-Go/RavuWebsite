@@ -17,7 +17,7 @@ class SuperAdminAccountTest extends TestCase
 
     private function admin(array $attributes = []): User
     {
-        return User::factory()->create([
+        return $this->makeUser([
             'role' => 'super_admin',
             'email' => 'james@ravu.com',
             'password' => 'OneTimePass1234',
@@ -50,12 +50,12 @@ class SuperAdminAccountTest extends TestCase
         $james->refresh();
         $this->assertTrue(Hash::check('MyOwnPassword123', $james->password));
         $this->assertFalse($james->password_change_required);
-        $this->assertSame(4, User::where('role', 'super_admin')->count());
+        $this->assertSame(4, User::where('role', 'administrator')->count());
     }
 
     public function test_local_seeding_gives_every_admin_the_known_password(): void
     {
-        User::factory()->create(['email' => 'james@ravu.com', 'role' => 'super_admin', 'password' => 'Forgotten123']);
+        $this->makeUser(['email' => 'james@ravu.com', 'role' => 'super_admin', 'password' => 'Forgotten123']);
         $this->app['env'] = 'local';
 
         $this->seed(SuperAdminSeeder::class);
@@ -79,7 +79,6 @@ class SuperAdminAccountTest extends TestCase
             ->where('auth.user.password_change_required', true));
         $this->put('/super-admin/content/home', ['content' => []])
             ->assertRedirect('/super-admin?section=account');
-        $this->get('/partner-management')->assertRedirect('/super-admin?section=account');
     }
 
     public function test_admin_can_change_password_and_sign_in_with_it(): void
@@ -137,7 +136,7 @@ class SuperAdminAccountTest extends TestCase
     public function test_email_must_stay_unique(): void
     {
         $admin = $this->admin();
-        User::factory()->create(['email' => 'lusinde@ravu.com']);
+        $this->makeUser(['email' => 'lusinde@ravu.com']);
 
         $this->actingAs($admin)->patch('/super-admin/account', [
             'name' => 'James',

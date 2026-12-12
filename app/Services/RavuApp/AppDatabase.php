@@ -8,10 +8,8 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Read-only access to the RAVU app's own database (the ravu-api PostgreSQL).
- *
- * The website never writes here. Use a database role that only has SELECT on
- * users, memberships, membership_plans, payments, member_passes and driver_profiles.
+ * Reads members, memberships and payments from the RAVU app's database (the website's
+ * own default connection, unless membership.database.connection names another).
  *
  * The API stores every timestamp in UTC; these helpers convert at the boundary so
  * the rest of the website keeps working in its own timezone.
@@ -22,7 +20,7 @@ class AppDatabase
 
     public function connection(): ConnectionInterface
     {
-        return DB::connection($this->config['connection'] ?? 'ravu_api');
+        return DB::connection($this->config['connection'] ?? null);
     }
 
     /** Count payments the API marks as simulated (local/staging test payments) as real income. */

@@ -1,6 +1,6 @@
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import CommunitySection from "../../Components/CommunitySection";
-import EcosystemSlideshow from "../../Components/EcosystemSlideshow";
+import StickyShowcase from "../../Components/StickyShowcase";
 import ViewportVideo from "../../Components/ViewportVideo";
 import headerVideo from "../../../imgs/Header.mp4";
 import headerPoster from "../../../imgs/Header.jpg";
@@ -13,6 +13,7 @@ import {
     useSiteContent,
 } from "../../content";
 import { iconFor } from "../../content/icons";
+import { MapPin } from "lucide-react";
 
 export default function Home() {
     const { seo, hero, features, slideshow, appShowcase } =
@@ -21,55 +22,41 @@ export default function Home() {
     return (
         <WebsiteLayout seo={seo}>
             {/* ---------------------------------------------------------- HERO */}
-            <section className="relative overflow-hidden bg-white pt-12 pb-10 sm:pt-16 sm:pb-14 lg:pt-20 lg:pb-16">
+            <section className="relative overflow-hidden bg-white pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16">
                 <div className="mx-auto max-w-7xl px-5 text-center sm:px-8">
                     {/* Eyebrow */}
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                        {hero.eyebrow}
-                    </p>
+                    {hero.eyebrow && (
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                            {hero.eyebrow}
+                        </p>
+                    )}
 
                     {/* Centered Headline */}
-                    <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-black leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-                        <Headline
-                            title={hero.title}
-                            highlight={hero.highlight}
-                            highlightClassName="text-[#1864E8]"
-                        />
+                    <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-bold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[4.5rem]">
+                        <Headline title={hero.title} highlight={hero.highlight} />
                     </h1>
 
                     {/* Centered Subhead */}
-                    <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                    <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 text-pretty sm:text-xl">
                         {hero.text}
                     </p>
 
                     {/* Centered App Store Buttons */}
-                    <div className="mt-8 flex justify-center">
+                    <div className="mt-10 flex justify-center">
                         <StoreButtons />
                     </div>
 
-                    {/* Centered Social Proof */}
-                    <div className="mt-6 flex items-center justify-center gap-3">
-                        <div className="flex -space-x-2 overflow-hidden">
-                            <img
-                                className="inline-block h-8 w-8 rounded-full ring-2 ring-white object-cover"
-                                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80"
-                                alt="Ravu community member"
+                    {/* Where RAVU is live (no stock avatars: they were placeholder faces) */}
+                    {hero.socialProof && (
+                        <p className="mx-auto mt-6 max-w-xs text-balance text-xs font-medium text-slate-600 sm:max-w-none">
+                            <MapPin
+                                size={14}
+                                className="-mt-0.5 mr-1 inline text-[#111D38]"
+                                aria-hidden="true"
                             />
-                            <img
-                                className="inline-block h-8 w-8 rounded-full ring-2 ring-white object-cover"
-                                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80"
-                                alt="Ravu driver"
-                            />
-                            <img
-                                className="inline-block h-8 w-8 rounded-full ring-2 ring-white object-cover"
-                                src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&h=120&q=80"
-                                alt="Ravu rider"
-                            />
-                        </div>
-                        <p className="text-xs font-medium leading-tight text-slate-600">
                             {hero.socialProof}
                         </p>
-                    </div>
+                    )}
                 </div>
 
                 {/* Edge-to-Edge Full-Width Header Video */}
@@ -93,20 +80,15 @@ export default function Home() {
                                     key={keyFor(feature, index)}
                                     className="flex items-center gap-4 py-4 sm:py-0 sm:px-6 first:pl-0 last:pr-0"
                                 >
-                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[#1864E8]">
+                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#111D38]">
                                         <Icon
                                             size={20}
-                                            className={
-                                                feature.icon === "Zap"
-                                                    ? "fill-[#1864E8]"
-                                                    : undefined
-                                            }
                                         />
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-bold text-slate-900">
+                                        <p className="text-sm font-bold text-slate-900">
                                             {feature.title}
-                                        </h3>
+                                        </p>
                                         <p className="mt-0.5 max-w-[210px] text-xs leading-relaxed text-slate-500">
                                             {feature.text}
                                         </p>
@@ -119,44 +101,42 @@ export default function Home() {
             </section>
 
             {/* ----------------------- INTERACTIVE ECOSYSTEM SLIDESHOW */}
-            <EcosystemSlideshow
+            <StickyShowcase
                 eyebrow={slideshow.eyebrow}
-                title={slideshow.title}
-                highlight={slideshow.highlight}
+                title={[slideshow.title, slideshow.highlight].filter(Boolean).join(" ")}
                 description={slideshow.description}
                 slides={toSlides(slideshow.slides, "home-slide")}
             />
 
-            {/* --------------------------------- THE RAVU APP (MAP SCREEN) */}
+            {/* --------------------------------- THE RAVU APP (PHONE SCREENS) */}
             <section className="overflow-hidden bg-white py-16 sm:py-24 lg:py-28">
-                <div className="mx-auto max-w-6xl px-5 sm:px-8">
-                    <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-                        {/* Map Phone Image on the Left */}
-                        <div className="flex justify-center lg:col-span-6">
-                            <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md">
-                                <img
-                                    src={resolveMedia(appShowcase.image)}
-                                    alt={appShowcase.imageAlt}
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="h-auto w-full select-none drop-shadow-xl"
-                                />
-                            </div>
+                <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                    <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+                        {/* Phone screens: the larger half, bleeding slightly past the column */}
+                        <div className="lg:col-span-7">
+                            <img
+                                src={resolveMedia(appShowcase.image)}
+                                alt={appShowcase.imageAlt}
+                                loading="lazy"
+                                decoding="async"
+                                className="mx-auto h-auto w-full max-w-2xl select-none drop-shadow-[0_30px_40px_rgba(15,23,42,0.18)] lg:max-w-none lg:w-[112%] lg:-ml-[6%]"
+                            />
                         </div>
 
-                        {/* Text & Store Badges on the Right */}
-                        <div className="lg:col-span-6">
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-                                {appShowcase.eyebrow}
-                            </p>
-                            <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.1]">
+                        {/* Text & store badges */}
+                        <div className="lg:col-span-5">
+                            {appShowcase.eyebrow && (
+                                <p className="text-sm font-medium text-[#111D38]">
+                                    {appShowcase.eyebrow}
+                                </p>
+                            )}
+                            <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.04]">
                                 <Headline
                                     title={appShowcase.title}
                                     highlight={appShowcase.highlight}
-                                    highlightClassName="text-[#1864E8]"
                                 />
                             </h2>
-                            <p className="mt-5 max-w-md text-sm leading-relaxed text-slate-600 sm:text-base">
+                            <p className="mt-5 max-w-md text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
                                 {appShowcase.text}
                             </p>
                             <div className="mt-8">
@@ -167,7 +147,7 @@ export default function Home() {
                 </div>
             </section>
 
-            {/* ----------------------- A GROWING COMMUNITY & STATS (CITY SKYLINE) */}
+            {/* ----------------------- PILOT STATUS & STATS (CITY SKYLINE) */}
             <CommunitySection />
         </WebsiteLayout>
     );

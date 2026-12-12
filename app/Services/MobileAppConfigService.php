@@ -119,7 +119,7 @@ class MobileAppConfigService
                 'dismissible' => $a->dismissible,
                 'ends_at' => $a->ends_at?->toIso8601String(),
             ])->values()->all(),
-            'features' => MobileFeature::query()->orderBy('key')->get()
+            'features' => MobileFeature::query()->get()->sortBy('key')
                 ->mapWithKeys(fn (MobileFeature $f) => [$f->key => $this->featureOn($f, $platform, $version)])
                 ->all(),
             'support' => $settings['support'],
@@ -145,7 +145,7 @@ class MobileAppConfigService
                 'ends_at' => $a->ends_at?->toIso8601String(),
                 'state' => $a->state(),
             ])->all(),
-            'features' => MobileFeature::query()->orderBy('name')->get()->map(fn (MobileFeature $f) => [
+            'features' => MobileFeature::query()->get()->sortBy('name')->values()->map(fn (MobileFeature $f) => [
                 ...$f->only(['id', 'key', 'name', 'description', 'enabled', 'platforms', 'min_app_version']),
                 'updated_at' => $f->updated_at?->toIso8601String(),
             ])->all(),
@@ -175,12 +175,11 @@ class MobileAppConfigService
 
     private function liveAnnouncements(?string $platform, ?string $version)
     {
-        return MobileAnnouncement::query()
-            ->where('is_active', true)
-            ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
-            ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()))
-            ->when($platform, fn ($q) => $q->whereIn('audience', ['all', $platform]))
-            ->get()
+        return MobileAnnouncement::query()->get()
+            ->filter(fn (MobileAnnouncement $a) => $a->is_active
+                && (! $a->starts_at || $a->starts_at->lte(now()))
+                && (! $a->ends_at || $a->ends_at->gt(now()))
+                && (! $platform || in_array($a->audience, ['all', $platform], true)))
             ->filter(fn (MobileAnnouncement $a) => ! $a->min_app_version || ($version && version_compare($version, $a->min_app_version, '>=')))
             ->sortBy([fn ($a, $b) => self::TONE_ORDER[$a->tone] <=> self::TONE_ORDER[$b->tone], fn ($a, $b) => $b->id <=> $a->id]);
     }

@@ -52,7 +52,7 @@ class SuperAdminSeeder extends Seeder
             if ($user) {
                 // Existing account: make sure it is a verified super admin, keep its credentials.
                 $user->forceFill([
-                    'role' => 'super_admin',
+                    'role' => self::role(),
                     'email_verified_at' => $user->email_verified_at ?? now(),
                 ])->save();
 
@@ -67,7 +67,7 @@ class SuperAdminSeeder extends Seeder
                 'name' => $admin['name'],
                 'email' => $admin['email'],
                 'password' => $password,
-                'role' => 'super_admin',
+                'role' => self::role(),
             ])->forceFill([
                 'email_verified_at' => now(),
                 'password_change_required' => true,
@@ -87,7 +87,7 @@ class SuperAdminSeeder extends Seeder
             $user->forceFill([
                 'name' => $user->name ?: $admin['name'],
                 'password' => self::LOCAL_PASSWORD,
-                'role' => 'super_admin',
+                'role' => self::role(),
                 'email_verified_at' => $user->email_verified_at ?? now(),
                 'password_change_required' => false,
             ])->save();
@@ -95,5 +95,11 @@ class SuperAdminSeeder extends Seeder
 
         $this->command?->info('Local super admins ready — password for every account: '.self::LOCAL_PASSWORD);
         $this->command?->table(['Email'], array_map(fn ($a) => [$a['email']], self::ADMINS));
+    }
+
+    /** The RAVU app's administrator role (website super admins are app administrators). */
+    private static function role(): string
+    {
+        return (string) (config('ravu_app.super_admin_roles')[0] ?? 'administrator');
     }
 }

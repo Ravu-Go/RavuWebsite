@@ -34,6 +34,12 @@ return [
 
     'lifetime' => (int) env('SESSION_LIFETIME', 120),
 
+    // Sign a Super Admin out after this many minutes without activity. 0 disables it.
+    // Partners use partner.idle_minutes. While the portal is open and the person is using it
+    // (typing, clicking, scrolling), the page keeps the session alive, so only real inactivity
+    // ends it. Keep this at or below the lifetime above.
+    'super_admin_idle_minutes' => (int) env('SUPER_ADMIN_IDLE_TIMEOUT', 30),
+
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
     /*

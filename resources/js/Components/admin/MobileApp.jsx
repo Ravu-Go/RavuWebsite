@@ -31,7 +31,7 @@ import toast from "react-hot-toast";
 
 const btn = {
     primary:
-        "inline-flex items-center justify-center gap-2 rounded-lg bg-[#00289a] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(0,40,154,0.25)] transition hover:bg-[#0032bd] disabled:cursor-not-allowed disabled:opacity-45",
+        "inline-flex items-center justify-center gap-2 rounded-lg bg-[#111D38] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25)] transition hover:bg-[#1c2d57] disabled:cursor-not-allowed disabled:opacity-45",
     secondary:
         "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition hover:bg-slate-50 disabled:opacity-45",
     danger:
@@ -40,7 +40,7 @@ const btn = {
 };
 
 const input =
-    "mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.04)] placeholder:text-slate-400 focus:border-[#00289a] focus:outline-none focus:ring-4 focus:ring-[#00289a]/10";
+    "mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.04)] placeholder:text-slate-400 focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10";
 
 const TONES = {
     info: { label: "Info", bar: "bg-blue-500", soft: "bg-blue-50 text-blue-900 ring-blue-600/15" },
@@ -110,7 +110,7 @@ function Switch({ checked, onChange, label, danger = false, disabled = false }) 
             aria-label={label}
             disabled={disabled}
             onClick={() => onChange(!checked)}
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00289a]/20 disabled:opacity-50 ${checked ? (danger ? "bg-rose-600" : "bg-emerald-500") : "bg-slate-300"}`}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[#111D38]/20 disabled:opacity-50 ${checked ? (danger ? "bg-rose-600" : "bg-emerald-500") : "bg-slate-300"}`}
         >
             <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition ${checked ? "translate-x-5" : "translate-x-0.5"}`} />
         </button>
@@ -170,7 +170,7 @@ function PhonePreview({ revision, platform, setPlatform, version, setVersion }) 
                         </div>
                     )}
                     {screen === "maintenance" && (
-                        <div className="flex h-full flex-col items-center justify-center bg-[#00289a] px-6 text-center text-white">
+                        <div className="flex h-full flex-col items-center justify-center bg-[#111D38] px-6 text-center text-white">
                             <Wrench size={30} className="opacity-90" />
                             <p className="mt-3 text-[15px] font-semibold">We'll be right back</p>
                             <p className="mt-1.5 text-[12px] leading-relaxed text-blue-100">{config.maintenance.message}</p>
@@ -179,12 +179,12 @@ function PhonePreview({ revision, platform, setPlatform, version, setVersion }) 
                     )}
                     {screen === "required" && (
                         <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-                            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#00289a] text-white">
+                            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#111D38] text-white">
                                 <Download size={22} />
                             </span>
                             <p className="mt-3 text-[15px] font-semibold text-slate-900">Update required</p>
                             <p className="mt-1.5 text-[12px] leading-relaxed text-slate-600">{update.message}</p>
-                            <span className="mt-4 rounded-lg bg-[#00289a] px-4 py-2 text-[12px] font-semibold text-white">Update now</span>
+                            <span className="mt-4 rounded-lg bg-[#111D38] px-4 py-2 text-[12px] font-semibold text-white">Update now</span>
                             <p className="mt-2 text-[10.5px] text-slate-400">Needs {update.min_version} or newer</p>
                         </div>
                     )}
@@ -362,7 +362,7 @@ function AnnouncementForm({ announcement, onClose }) {
     const tone = TONES[form.data.tone];
 
     return (
-        <form onSubmit={submit} className="rounded-2xl border border-[#00289a]/20 bg-white p-4 shadow-[0_8px_24px_-12px_rgba(0,40,154,0.25)] motion-safe:animate-pop sm:p-5">
+        <form onSubmit={submit} className="rounded-2xl border border-[#111D38]/20 bg-white p-4 shadow-[0_8px_24px_-12px_rgba(17,29,56,0.25)] motion-safe:animate-pop sm:p-5">
             <div className="flex items-center justify-between">
                 <h3 className="text-[14px] font-semibold text-slate-900">{announcement ? "Edit announcement" : "New announcement"}</h3>
                 <button type="button" onClick={onClose} className={btn.icon} aria-label="Close">
@@ -520,7 +520,7 @@ function FeatureForm({ feature, onClose }) {
         feature ? form.put(`/super-admin/mobile/features/${feature.id}`, opts) : form.post("/super-admin/mobile/features", opts);
     };
     return (
-        <form onSubmit={submit} className="rounded-2xl border border-[#00289a]/20 bg-white p-4 shadow-[0_8px_24px_-12px_rgba(0,40,154,0.25)] motion-safe:animate-pop sm:p-5">
+        <form onSubmit={submit} className="rounded-2xl border border-[#111D38]/20 bg-white p-4 shadow-[0_8px_24px_-12px_rgba(17,29,56,0.25)] motion-safe:animate-pop sm:p-5">
             <div className="flex items-center justify-between">
                 <h3 className="text-[14px] font-semibold text-slate-900">{feature ? "Edit feature switch" : "New feature switch"}</h3>
                 <button type="button" onClick={onClose} className={btn.icon} aria-label="Close">
@@ -777,7 +777,7 @@ export default function MobileApp({ mobile }) {
         <div className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#00289a]">Mobile app</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">Mobile app</p>
                     <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">App control</h2>
                     <p className="mt-0.5 text-[13px] text-slate-500">Changes reach the RAVU app the next time it opens. Everything here is recorded in the activity log.</p>
                 </div>
@@ -798,7 +798,7 @@ export default function MobileApp({ mobile }) {
                             role="tab"
                             aria-selected={tab === t.id}
                             onClick={() => choose(t.id)}
-                            className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition ${tab === t.id ? "bg-[#00289a] text-white shadow-sm" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
+                            className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition ${tab === t.id ? "bg-[#111D38] text-white shadow-sm" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
                         >
                             <Icon size={15} /> {t.label}
                             {badge ? <span className={`rounded-full px-1.5 text-[11px] ${tab === t.id ? "bg-white/20" : "bg-slate-100 text-slate-700"}`}>{badge}</span> : null}

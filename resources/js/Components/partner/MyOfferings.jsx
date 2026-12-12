@@ -1,0 +1,523 @@
+import { router, useForm } from "@inertiajs/react";
+import { Archive, ArchiveRestore, Building2, CircleAlert, ImagePlus, Package, Pencil, Plus, Search, Wrench } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+    cardClass,
+    ConfirmDialog,
+    Dialog,
+    Field,
+    inputClass,
+    primaryButton,
+    secondaryButton,
+    Segmented,
+    StatusPill,
+} from "./portalUi";
+
+export const KINDS = { product: { label: "Product", icon: Package }, service: { label: "Service", icon: Wrench } };
+
+export const PRICING_MODELS = [
+    ["fixed", "Fixed price"],
+    ["starting_from", "Starting from"],
+    ["range", "Price range"],
+    ["quote", "Request quotation"],
+    ["free", "Free service"],
+];
+
+const AVAILABILITY = {
+    available: { label: "Available", dot: "bg-[#4f7bff]" },
+    limited: { label: "Limited availability", dot: "bg-amber-500" },
+    unavailable: { label: "Currently unavailable", dot: "bg-slate-400" },
+};
+
+// Approval for an active offering; archived ones show as archived whatever their review said.
+const displayStatus = (o) => (o.status === "archived" ? "archived" : o.review_status);
+
+/**
+ * "My Offerings": the partner's products and services. Each is added and reviewed on its own; a business
+ * can register first and add its catalogue gradually.
+ */
+export default function MyOfferings({ offerings = [], categories = [], available = true, canManage = false, hasBusiness = false, businessStatus, goToBusiness }) {
+    const [query, setQuery] = useState("");
+    const [kind, setKind] = useState("all");
+    const [status, setStatus] = useState("all");
+    const [editing, setEditing] = useState(null); // null, "new" or an offering
+    const [viewing, setViewing] = useState(null);
+    const [archiving, setArchiving] = useState(null);
+    const [busy, setBusy] = useState(false);
+
+    const counts = useMemo(
+        () => ({
+            all: offerings.filter((o) => o.status === "active").length,
+            product: offerings.filter((o) => o.status === "active" && o.kind === "product").length,
+            service: offerings.filter((o) => o.status === "active" && o.kind === "service").length,
+            approved: offerings.filter((o) => displayStatus(o) === "approved").length,
+            pending: offerings.filter((o) => displayStatus(o) === "pending").length,
+        }),
+        [offerings],
+    );
+
+    const shown = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        return offerings.filter((o) => {
+            if (kind !== "all" && o.kind !== kind) return false;
+            if (status === "all" ? o.status === "archived" : displayStatus(o) !== status) return false;
+            return !q || [o.name, o.category, o.description].some((v) => (v || "").toLowerCase().includes(q));
+        });
+    }, [offerings, query, kind, status]);
+
+    const setArchived = (offering, archive) => {
+        setBusy(true);
+        router.post(`/partner/offerings/${offering.id}/${archive ? "archive" : "restore"}`, {}, {
+            preserveScroll: true,
+            onFinish: () => {
+                setBusy(false);
+                setArchiving(null);
+            },
+        });
+    };
+
+    const blocked = !available
+        ? "My Offerings opens here shortly. Talk to the RAVU team in the meantime."
+        : !hasBusiness
+          ? "Register your business first. You can then add its products and services here, one at a time."
+          : !canManage
+            ? `Your business is ${businessStatus}, so its offerings cannot be changed. Contact RAVU support.`
+            : null;
+
+    return (
+        <div className="space-y-6">
+            <section className={`${cardClass} p-5 sm:p-8`}>
+                <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
+                    <div className="max-w-xl">
+                        <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">My Offerings</h2>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                            List the products and services your business provides, one by one. RAVU reviews each offering before members see it. You
+                            can then give RAVU members a discount on the ones you choose under Discounts &amp; Offers.
+                        </p>
+                    </div>
+                    {canManage && (
+                        <button type="button" onClick={() => setEditing("new")} className={`${primaryButton} shrink-0`}>
+                            <Plus size={15} /> Add Offering
+                        </button>
+                    )}
+                </div>
+
+                {offerings.length > 0 && (
+                    <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-slate-100 pt-5 text-sm">
+                        <Stat label="Offerings" value={counts.all} />
+                        <Stat label="Approved" value={counts.approved} />
+                        <Stat label="Pending review" value={counts.pending} />
+                    </dl>
+                )}
+
+                {blocked && (
+                    <div className="mt-6 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="flex items-start gap-2.5 text-sm text-slate-700">
+                            <CircleAlert size={16} className="mt-0.5 shrink-0 text-slate-500" />
+                            {blocked}
+                        </p>
+                        {available && !hasBusiness && (
+                            <button type="button" onClick={goToBusiness} className={`${secondaryButton} shrink-0`}>
+                                <Building2 size={15} /> Business registration
+                            </button>
+                        )}
+                    </div>
+                )}
+            </section>
+
+            {offerings.length > 0 && (
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <label className="relative block w-full lg:max-w-xs">
+                        <span className="sr-only">Search offerings</span>
+                        <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or category" className={`${inputClass} bg-white pl-10`} />
+                    </label>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Segmented
+                            label="Offering type"
+                            value={kind}
+                            onChange={setKind}
+                            options={[["all", "All"], ["product", "Products", counts.product], ["service", "Services", counts.service]]}
+                        />
+                        <label className="sr-only" htmlFor="offering-status">Status</label>
+                        <select id="offering-status" value={status} onChange={(e) => setStatus(e.target.value)} className={`${inputClass} min-h-[42px] w-auto bg-white py-2`}>
+                            <option value="all">All statuses</option>
+                            <option value="approved">Approved</option>
+                            <option value="pending">Pending review</option>
+                            <option value="rejected">Not approved</option>
+                            <option value="archived">Archived</option>
+                        </select>
+                    </div>
+                </div>
+            )}
+
+            {offerings.length === 0 ? (
+                <section className={`${cardClass} flex flex-col items-center px-6 py-14 text-center`}>
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#111D38]/10 text-[#111D38]">
+                        <Package size={20} />
+                    </span>
+                    <p className="mt-4 text-sm font-semibold text-slate-900">No offerings yet</p>
+                    <p className="mt-1 max-w-sm text-sm text-slate-500">
+                        {canManage
+                            ? "Add your first product or service, such as an oil change or a set of tyres. Add more any time."
+                            : "Once your business is registered, the products and services you add appear here."}
+                    </p>
+                    {canManage && (
+                        <button type="button" onClick={() => setEditing("new")} className={`${primaryButton} mt-5`}>
+                            <Plus size={15} /> Add Offering
+                        </button>
+                    )}
+                </section>
+            ) : shown.length === 0 ? (
+                <section className={`${cardClass} px-6 py-10 text-center`}>
+                    <p className="text-sm font-semibold text-slate-900">No offerings match</p>
+                    <p className="mt-1 text-sm text-slate-500">Try another search, type or status.</p>
+                </section>
+            ) : (
+                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    {shown.map((offering) => (
+                        <OfferingCard
+                            key={offering.id}
+                            offering={offering}
+                            canManage={canManage}
+                            onView={() => setViewing(offering)}
+                            onEdit={() => setEditing(offering)}
+                            onArchive={() => setArchiving(offering)}
+                            onRestore={() => setArchived(offering, false)}
+                        />
+                    ))}
+                </ul>
+            )}
+
+            {editing && <OfferingForm offering={editing === "new" ? null : editing} categories={categories} onClose={() => setEditing(null)} />}
+            {viewing && (
+                <OfferingDetails
+                    offering={viewing}
+                    canManage={canManage}
+                    onClose={() => setViewing(null)}
+                    onEdit={() => {
+                        setEditing(viewing);
+                        setViewing(null);
+                    }}
+                />
+            )}
+            {archiving && (
+                <ConfirmDialog
+                    title={`Archive ${archiving.name}?`}
+                    confirmLabel="Archive offering"
+                    busy={busy}
+                    onClose={() => setArchiving(null)}
+                    onConfirm={() => setArchived(archiving, true)}
+                >
+                    Members will no longer see it, and it stops counting towards your discounts. You can restore it later from the Archived filter.
+                </ConfirmDialog>
+            )}
+        </div>
+    );
+}
+
+function Stat({ label, value }) {
+    return (
+        <div>
+            <dt className="text-xs font-medium text-slate-500">{label}</dt>
+            <dd className="mt-1 text-xl font-bold tabular-nums text-slate-950">{value}</dd>
+        </div>
+    );
+}
+
+function OfferingCard({ offering, canManage, onView, onEdit, onArchive, onRestore }) {
+    const Icon = KINDS[offering.kind]?.icon || Package;
+    const availability = AVAILABILITY[offering.availability] || AVAILABILITY.available;
+    const archived = offering.status === "archived";
+
+    return (
+        <li className={`${cardClass} flex flex-col overflow-hidden ${archived ? "opacity-75" : ""}`}>
+            <button type="button" onClick={onView} className="group flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#111D38]">
+                <div className="relative aspect-[16/9] w-full bg-slate-100">
+                    {offering.image_url ? (
+                        <img src={offering.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    ) : (
+                        <span className="flex h-full w-full items-center justify-center text-slate-300">
+                            <Icon size={30} />
+                        </span>
+                    )}
+                    <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-slate-700 shadow-xs">
+                        <Icon size={12} /> {KINDS[offering.kind]?.label}
+                    </span>
+                </div>
+                <div className="flex flex-1 flex-col p-4">
+                    <div className="flex items-start justify-between gap-3">
+                        <p className="min-w-0 truncate text-sm font-bold text-slate-950 group-hover:underline">{offering.name}</p>
+                        <StatusPill status={displayStatus(offering)} />
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-slate-500">{offering.category}</p>
+                    <div className="mt-3 flex items-center justify-between gap-3 text-xs">
+                        <span className="font-semibold text-slate-900">{offering.price_label || "No price listed"}</span>
+                        <span className="inline-flex items-center gap-1.5 text-slate-500">
+                            <span className={`h-1.5 w-1.5 rounded-full ${availability.dot}`} aria-hidden="true" />
+                            {availability.label}
+                        </span>
+                    </div>
+                    {offering.review_status === "rejected" && offering.review_reason && !archived && (
+                        <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-800">
+                            <span className="font-bold">RAVU&apos;s note: </span>
+                            {offering.review_reason}
+                        </p>
+                    )}
+                </div>
+            </button>
+            {canManage && (
+                <div className="flex border-t border-slate-100 text-[13px] font-semibold">
+                    {archived ? (
+                        <button type="button" onClick={onRestore} className="flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 text-slate-700 transition hover:bg-slate-50">
+                            <ArchiveRestore size={14} /> Restore
+                        </button>
+                    ) : (
+                        <>
+                            <button type="button" onClick={onEdit} className="flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 text-slate-700 transition hover:bg-slate-50">
+                                <Pencil size={14} /> Edit
+                            </button>
+                            <span className="w-px bg-slate-100" aria-hidden="true" />
+                            <button type="button" onClick={onArchive} className="flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 text-slate-500 transition hover:bg-slate-50 hover:text-slate-800">
+                                <Archive size={14} /> Archive
+                            </button>
+                        </>
+                    )}
+                </div>
+            )}
+        </li>
+    );
+}
+
+function OfferingDetails({ offering, canManage, onClose, onEdit }) {
+    const availability = AVAILABILITY[offering.availability] || AVAILABILITY.available;
+    const pricing = PRICING_MODELS.find(([key]) => key === offering.pricing_model)?.[1];
+    const status = displayStatus(offering);
+    const notes = {
+        pending: "RAVU is reviewing this offering. Members will see it once it is approved.",
+        approved: "Approved. Members can see this offering in the RAVU benefits directory when it has a RAVU discount.",
+        rejected: "RAVU did not approve this offering. Edit it and save to send it for review again.",
+        archived: "Archived. Members do not see it. Restore it to use it again.",
+    };
+
+    return (
+        <Dialog
+            title={offering.name}
+            description={`${KINDS[offering.kind]?.label} · ${offering.category}`}
+            onClose={onClose}
+            footer={
+                <>
+                    <button type="button" onClick={onClose} className={secondaryButton}>
+                        Close
+                    </button>
+                    {canManage && offering.status === "active" && (
+                        <button type="button" onClick={onEdit} className={primaryButton}>
+                            <Pencil size={15} /> Edit offering
+                        </button>
+                    )}
+                </>
+            }
+        >
+            {offering.image_url && <img src={offering.image_url} alt={offering.name} className="mb-5 aspect-[16/9] w-full rounded-xl object-cover" />}
+            <div className="flex flex-wrap items-center gap-2">
+                <StatusPill status={status} />
+                <span className="text-xs text-slate-500">{notes[status]}</span>
+            </div>
+            {offering.review_reason && status === "rejected" && (
+                <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-800">
+                    <span className="font-bold">RAVU&apos;s note: </span>
+                    {offering.review_reason}
+                </p>
+            )}
+            <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+                <Detail label="Price" value={offering.price_label || "No price listed"} />
+                {offering.kind === "service" && <Detail label="Pricing model" value={pricing} />}
+                <Detail label="Availability" value={availability.label} />
+                <Detail label="Last updated" value={offering.updated_at ? new Date(offering.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"} />
+                <div className="sm:col-span-2">
+                    <Detail label="Description" value={offering.description || "No description"} />
+                </div>
+            </dl>
+        </Dialog>
+    );
+}
+
+function Detail({ label, value }) {
+    return (
+        <div>
+            <dt className="text-xs font-medium text-slate-500">{label}</dt>
+            <dd className="mt-1 whitespace-pre-line font-medium text-slate-900">{value}</dd>
+        </div>
+    );
+}
+
+function OfferingForm({ offering, categories, onClose }) {
+    const editing = Boolean(offering);
+    const form = useForm({
+        kind: offering?.kind || "",
+        name: offering?.name || "",
+        category: offering?.category || "",
+        description: offering?.description || "",
+        pricing_model: offering?.pricing_model || "fixed",
+        price_tzs: offering?.price_tzs ?? "",
+        price_max_tzs: offering?.price_max_tzs ?? "",
+        availability: offering?.availability || "available",
+        image: null,
+        remove_image: false,
+        version: offering?.version,
+    });
+    const [preview, setPreview] = useState(offering?.image_url || null);
+    const isService = form.data.kind === "service";
+    const model = isService ? form.data.pricing_model : "fixed";
+    const needsPrice = model === "fixed" || model === "starting_from" || model === "range";
+    const set = (field) => (e) => form.setData(field, e.target.value);
+    const err = (field) => form.errors[field];
+    const aria = (field) => ({ "aria-invalid": Boolean(err(field)) || undefined, "aria-describedby": err(field) ? `offering-${field}-error` : undefined });
+
+    const submit = (e) => {
+        e.preventDefault();
+        form.transform((data) => ({
+            ...data,
+            pricing_model: model,
+            price_tzs: needsPrice ? data.price_tzs : "",
+            price_max_tzs: model === "range" ? data.price_max_tzs : "",
+            remove_image: data.remove_image ? 1 : 0,
+        }));
+        form.post(editing ? `/partner/offerings/${offering.id}` : "/partner/offerings", {
+            preserveScroll: true,
+            forceFormData: true,
+            onSuccess: onClose,
+        });
+    };
+
+    const chooseImage = (e) => {
+        const file = e.target.files?.[0] || null;
+        form.setData((data) => ({ ...data, image: file, remove_image: false }));
+        setPreview(file ? URL.createObjectURL(file) : offering?.image_url || null);
+    };
+
+    return (
+        <Dialog
+            title={editing ? `Edit ${offering.name}` : "Add Offering"}
+            description={editing ? "Changes to what members see go back to RAVU for review." : "Choose whether this is a product or a service. RAVU reviews it before members see it."}
+            onClose={onClose}
+            footer={
+                <>
+                    <button type="button" onClick={onClose} className={secondaryButton}>
+                        Cancel
+                    </button>
+                    <button type="submit" form="offering-form" disabled={form.processing || !form.data.kind} className={primaryButton}>
+                        {form.processing ? "Saving…" : editing ? "Save changes" : "Add offering"}
+                    </button>
+                </>
+            }
+        >
+            <form id="offering-form" onSubmit={submit} noValidate className="space-y-5">
+                {(err("business") || err("offering")) && (
+                    <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
+                        <CircleAlert size={16} className="mt-0.5 shrink-0" /> {err("business") || err("offering")}
+                    </p>
+                )}
+
+                <fieldset>
+                    <legend className="mb-2 text-xs font-bold text-slate-700">What are you adding?</legend>
+                    <div className="grid grid-cols-2 gap-3">
+                        {Object.entries(KINDS).map(([key, { label, icon: Icon }]) => (
+                            <label
+                                key={key}
+                                className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[#111D38]/10 ${
+                                    form.data.kind === key ? "border-[#111D38] bg-[#111D38]/[0.03]" : "border-slate-200 hover:border-slate-300"
+                                }`}
+                            >
+                                <input type="radio" name="kind" value={key} checked={form.data.kind === key} onChange={set("kind")} className="sr-only" data-autofocus={!editing && key === "product" ? true : undefined} />
+                                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${form.data.kind === key ? "bg-[#111D38] text-white" : "bg-slate-100 text-slate-500"}`}>
+                                    <Icon size={17} />
+                                </span>
+                                <span>
+                                    <span className="block text-sm font-bold text-slate-950">{label}</span>
+                                    <span className="block text-xs text-slate-500">{key === "product" ? "Something you sell" : "Work you do for a customer"}</span>
+                                </span>
+                            </label>
+                        ))}
+                    </div>
+                    {err("kind") && <p role="alert" className="mt-1.5 text-xs font-medium text-rose-700">{err("kind")}</p>}
+                </fieldset>
+
+                {form.data.kind && (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Field id="offering-name" label={isService ? "Service name" : "Product name"} error={err("name")} wide>
+                            <input id="offering-name" type="text" maxLength={160} value={form.data.name} onChange={set("name")} placeholder={isService ? "e.g. Oil change" : "e.g. Car tyre 175/65 R14"} className={inputClass} {...aria("name")} />
+                        </Field>
+                        <Field id="offering-category" label="Category" hint="Group similar offerings" error={err("category")}>
+                            <input id="offering-category" type="text" list="offering-categories" maxLength={60} value={form.data.category} onChange={set("category")} placeholder="e.g. Maintenance" className={inputClass} {...aria("category")} />
+                            <datalist id="offering-categories">
+                                {categories.map((c) => (
+                                    <option key={c} value={c} />
+                                ))}
+                            </datalist>
+                        </Field>
+                        <Field id="offering-availability" label="Availability" error={err("availability")}>
+                            <select id="offering-availability" value={form.data.availability} onChange={set("availability")} className={inputClass} {...aria("availability")}>
+                                {Object.entries(AVAILABILITY).map(([key, { label }]) => (
+                                    <option key={key} value={key}>{label}</option>
+                                ))}
+                            </select>
+                        </Field>
+                        <Field id="offering-description" label="Description" hint="optional" error={err("description")} wide>
+                            <textarea id="offering-description" rows={3} maxLength={2000} value={form.data.description} onChange={set("description")} placeholder="What is included, sizes, brands or how long it takes." className={inputClass} {...aria("description")} />
+                        </Field>
+
+                        {isService && (
+                            <Field id="offering-pricing" label="Pricing model" error={err("pricing_model")} wide>
+                                <select id="offering-pricing" value={form.data.pricing_model} onChange={set("pricing_model")} className={inputClass} {...aria("pricing_model")}>
+                                    {PRICING_MODELS.map(([key, label]) => (
+                                        <option key={key} value={key}>{label}</option>
+                                    ))}
+                                </select>
+                            </Field>
+                        )}
+                        {needsPrice && (
+                            <Field
+                                id="offering-price"
+                                label={model === "range" ? "Lowest price (TZS)" : model === "starting_from" ? "Starting price (TZS)" : "Regular price (TZS)"}
+                                hint={model === "fixed" ? "optional" : undefined}
+                                error={err("price_tzs")}
+                            >
+                                <input id="offering-price" type="number" inputMode="numeric" min={1} step={1} value={form.data.price_tzs} onChange={set("price_tzs")} placeholder="e.g. 50000" className={inputClass} {...aria("price_tzs")} />
+                            </Field>
+                        )}
+                        {model === "range" && (
+                            <Field id="offering-price-max" label="Highest price (TZS)" error={err("price_max_tzs")}>
+                                <input id="offering-price-max" type="number" inputMode="numeric" min={1} step={1} value={form.data.price_max_tzs} onChange={set("price_max_tzs")} placeholder="e.g. 120000" className={inputClass} {...aria("price_max_tzs")} />
+                            </Field>
+                        )}
+                        {(model === "quote" || model === "free") && (
+                            <p className="rounded-xl bg-slate-50 px-3.5 py-3 text-xs leading-relaxed text-slate-600 sm:col-span-2">
+                                {model === "quote" ? "Members ask you for a price. Discounts on this service show as a percentage, not a final price." : "This service is free for customers."}
+                            </p>
+                        )}
+
+                        <Field id="offering-image" label={isService ? "Service image" : "Product image"} hint="optional · JPG, PNG or WebP up to 2 MB" error={err("image")} wide>
+                            <div className="flex items-center gap-4">
+                                <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-slate-300">
+                                    {preview && !form.data.remove_image ? <img src={preview} alt="" className="h-full w-full object-cover" /> : <ImagePlus size={20} />}
+                                </span>
+                                <div className="flex flex-wrap gap-2">
+                                    <label className={`${secondaryButton} has-[:focus-visible]:outline-2`}>
+                                        <ImagePlus size={15} /> {preview && !form.data.remove_image ? "Change photo" : "Choose photo"}
+                                        <input id="offering-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} className="sr-only" />
+                                    </label>
+                                    {editing && offering.image_url && !form.data.image && !form.data.remove_image && (
+                                        <button type="button" onClick={() => form.setData("remove_image", true)} className="text-xs font-semibold text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline">
+                                            Remove photo
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        </Field>
+                    </div>
+                )}
+            </form>
+        </Dialog>
+    );
+}

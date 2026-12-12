@@ -2,12 +2,8 @@ import { Link } from "@inertiajs/react";
 import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import CommunitySection from "../../Components/CommunitySection";
-import EcosystemSlideshow from "../../Components/EcosystemSlideshow";
-import {
-    AppPromo,
-    FeatureStrip,
-    StoreButtons,
-} from "../../Components/sections";
+import StickyShowcase from "../../Components/StickyShowcase";
+import { AppPromo, FeatureStrip, Hero, StoreButtons } from "../../Components/sections";
 import {
     Headline,
     keyFor,
@@ -24,131 +20,43 @@ export default function ForRiders() {
     return (
         <WebsiteLayout seo={seo}>
             {/* ---------------------------------------------------------- HERO */}
-            <section className="relative overflow-hidden bg-white">
-                {/* Right-side blended background image on desktop */}
-                <div className="relative lg:min-h-[560px] xl:min-h-[600px] flex items-center">
-                    <div
-                        aria-hidden="true"
-                        className="hidden lg:block lg:absolute lg:inset-y-0 lg:right-0 lg:w-[64%] xl:w-[62%] select-none pointer-events-none"
-                    >
-                        <img
-                            src={heroImage}
-                            alt={hero.imageAlt}
-                            fetchPriority="high"
-                            decoding="async"
-                            className="h-full w-full object-cover object-center"
-                        />
-                        {/* Smooth white gradient blend on the left seam */}
-                        <div className="absolute inset-y-0 left-0 w-44 xl:w-56 bg-gradient-to-r from-white via-white/85 to-transparent" />
-                        {/* Subtle top & bottom edge softness */}
-                        <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-white/50 to-transparent" />
-                    </div>
-
-                    {/* Diagonal two-tone blue corner ribbon (bottom-right) */}
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute bottom-0 right-0 z-10 hidden h-36 w-36 overflow-hidden lg:block"
-                    >
-                        <div className="absolute -bottom-16 -right-16 h-36 w-56 -rotate-45 bg-[#1864E8] shadow-lg" />
-                        <div className="absolute -bottom-20 -right-12 h-32 w-56 -rotate-45 bg-[#0B3B8C]" />
-                    </div>
-
-                    {/* Foreground Content Container */}
-                    <div className="relative z-10 mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
-                        <div className="max-w-xl lg:max-w-[540px]">
-                            {/* Solid Royal Blue Pill Badge */}
-                            <span className="inline-flex items-center rounded-full bg-[#1246A8] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white shadow-2xs">
-                                {hero.eyebrow}
-                            </span>
-
-                            {/* Stacked Bold Headline */}
-                            <h1 className="mt-5 text-4xl font-black leading-[1.06] tracking-tight text-[#050B17] sm:text-5xl lg:text-[3.35rem]">
-                                <Headline
-                                    title={hero.title}
-                                    highlight={hero.highlight}
-                                    highlightClassName="text-[#1864E8]"
-                                />
-                            </h1>
-
-                            {/* Body Copy */}
-                            <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-[17px]">
-                                {hero.text}
-                            </p>
-
-                            {/* Primary & Secondary Action Buttons */}
-                            <div className="mt-7 flex flex-wrap items-center gap-3.5">
-                                <Link
-                                    href={hero.primaryCta.href}
-                                    prefetch
-                                    className="inline-flex items-center gap-2.5 rounded-xl bg-[#0B3B8C] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#00289a] active:scale-[0.98]"
-                                >
-                                    <span>{hero.primaryCta.label}</span>
-                                    <ArrowRight size={16} />
-                                </Link>
-                                <Link
-                                    href={hero.secondaryCta.href}
-                                    prefetch
-                                    className="inline-flex items-center rounded-xl border border-slate-300 bg-white/95 px-6 py-3.5 text-sm font-bold text-slate-900 shadow-2xs transition-colors hover:border-slate-400 hover:bg-slate-50"
-                                >
-                                    {hero.secondaryCta.label}
-                                </Link>
-                            </div>
-
-                            {/* App Store & Google Play Store Badges */}
-                            <div className="mt-6">
-                                <StoreButtons />
-                            </div>
-                        </div>
-
-                        {/* Mobile / Tablet Image Presentation */}
-                        <div className="relative mt-10 overflow-hidden rounded-2xl border border-slate-100 shadow-lg lg:hidden">
-                            <img
-                                src={heroImage}
-                                alt={hero.imageAlt}
-                                fetchPriority="high"
-                                decoding="async"
-                                className="h-auto w-full object-cover"
-                            />
-                            <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute bottom-0 right-0 h-20 w-20 overflow-hidden"
-                            >
-                                <div className="absolute -bottom-10 -right-10 h-20 w-32 -rotate-45 bg-[#1864E8]" />
-                                <div className="absolute -bottom-12 -right-8 h-16 w-32 -rotate-45 bg-[#0B3B8C]" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <Hero
+                eyebrow={hero.eyebrow}
+                title={hero.title}
+                highlight={hero.highlight}
+                text={hero.text}
+                primary={hero.primaryCta}
+                secondary={hero.secondaryCta}
+                media={heroImage}
+                mediaAlt={hero.imageAlt}
+            />
 
             {/* ------------------------------------------- 3 FEATURES STRIP */}
             <FeatureStrip items={features} />
 
             {/* ------------------------------------------- RIDER SLIDESHOW */}
-            <EcosystemSlideshow
+            <StickyShowcase
                 eyebrow={slideshow.eyebrow}
-                title={slideshow.title}
-                highlight={slideshow.highlight}
+                title={[slideshow.title, slideshow.highlight].filter(Boolean).join(" ")}
                 description={slideshow.description}
                 slides={toSlides(slideshow.slides, "rider-slide")}
             />
 
             {/* ------------------------------------------- APP IS THE FRONT DOOR */}
             <section className="bg-white py-16 sm:py-24">
-                <div className="mx-auto max-w-6xl px-5 sm:px-8">
+                <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
                         <div className="lg:col-span-6">
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
                                 {app.eyebrow}
                             </p>
-                            <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl lg:leading-[1.1]">
+                            <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
                                 <Headline
                                     title={app.title}
                                     highlight={app.highlight}
-                                    highlightClassName="text-[#1864E8]"
                                 />
                             </h2>
-                            <p className="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
+                            <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
                                 {app.text}
                             </p>
                             <div className="mt-8 flex flex-wrap items-center gap-3.5">
@@ -172,7 +80,7 @@ export default function ForRiders() {
 
                         <div className="lg:col-span-6">
                             <div className="rounded-3xl border border-slate-200/80 bg-slate-50/70 p-7 sm:p-9">
-                                <div className="inline-flex items-center gap-2 rounded-full bg-[#EBF3FE] px-3.5 py-1.5 text-xs font-bold text-[#1864E8]">
+                                <div className="inline-flex items-center gap-2 rounded-full bg-[#EBF3FE] px-3.5 py-1.5 text-xs font-bold text-[#111D38]">
                                     <ShieldCheck size={15} />
                                     <span>{app.listTitle}</span>
                                 </div>
@@ -183,7 +91,7 @@ export default function ForRiders() {
                                             key={keyFor(item, index)}
                                             className="flex items-start gap-3.5 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-2xs"
                                         >
-                                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EBF3FE] text-[#1864E8]">
+                                            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[#111D38]">
                                                 <Check
                                                     size={12}
                                                     strokeWidth={3}
@@ -203,16 +111,15 @@ export default function ForRiders() {
 
             {/* -------------------------------------------------- RIDER JOURNEY */}
             <section className="border-t border-slate-100 bg-slate-50/50 py-16 sm:py-24">
-                <div className="mx-auto max-w-6xl px-5 sm:px-8">
+                <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="mx-auto max-w-2xl text-center">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
                             {journey.eyebrow}
                         </p>
-                        <h2 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl lg:leading-[1.1]">
+                        <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
                             <Headline
                                 title={journey.title}
                                 highlight={journey.highlight}
-                                highlightClassName="text-[#1864E8]"
                             />
                         </h2>
                     </div>
@@ -223,7 +130,7 @@ export default function ForRiders() {
                                 key={keyFor(step, index)}
                                 className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs transition-all hover:border-slate-300 hover:shadow-md"
                             >
-                                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#EBF3FE] text-xs font-black text-[#1864E8]">
+                                <span className="inline-flex text-sm font-semibold tabular-nums text-[#111D38]">
                                     {String(index + 1).padStart(2, "0")}
                                 </span>
                                 <h3 className="mt-5 text-base font-bold text-slate-950">

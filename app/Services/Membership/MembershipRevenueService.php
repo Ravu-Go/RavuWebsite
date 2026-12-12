@@ -3,7 +3,6 @@
 namespace App\Services\Membership;
 
 use App\Contracts\MembershipRevenueSource;
-use App\Services\PartnerInsightsService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Throwable;
@@ -17,14 +16,20 @@ use Throwable;
  */
 class MembershipRevenueService
 {
+    public const RANGES = [
+        '30d' => ['day', 30],
+        '12w' => ['week', 12],
+        '12m' => ['month', 12],
+    ];
+
     public const DEFAULT_RANGE = '12m';
 
     public function __construct(private readonly MembershipRevenueSource $source) {}
 
     public function build(string $range): array
     {
-        $range = array_key_exists($range, PartnerInsightsService::RANGES) ? $range : self::DEFAULT_RANGE;
-        [$unit, $count] = PartnerInsightsService::RANGES[$range];
+        $range = array_key_exists($range, self::RANGES) ? $range : self::DEFAULT_RANGE;
+        [$unit, $count] = self::RANGES[$range];
 
         $source = ['label' => $this->source->label(), 'demo' => $this->source->isDemo()];
 

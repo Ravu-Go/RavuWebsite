@@ -3,14 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
-use App\Models\Partner;
-use App\Models\PartnerApplication;
-use App\Models\PartnerApplicationStatusHistory;
-use App\Models\PartnerAuditLog;
-use App\Models\PartnerCategory;
 use App\Models\User;
 use App\Services\RavuApp\AppDatabase;
-use App\Support\RavuAppAccounts;
+use App\Services\SignupCodeSender;
 use App\Support\LoginProfile;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\PasswordReset;
@@ -30,9 +25,39 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class AuthController extends Controller
 {
-    public function showLogin(): Response
+    public function showLogin(Request $request): Response|RedirectResponse
     {
-        return Inertia::render('Website/Login', ['status' => session('status')]);
+        if ($home = $this->portalHomeForSignedInUser($request)) {
+            return redirect()->to($home);
+        }
+
+        // Reasons passed in the URL: from a failed Google sign-in, or from the edge worker
+        // when the server could not finish a sign-in request.
+        $notice = match (true) {
+            $request->query('notice') === 'unavailable' => 'Sign-in could not be completed right now. Please try again shortly.',
+            $request->has('signed_out') => \App\Http\Middleware\EndRevokedSessions::MESSAGES[(string) $request->query('signed_out')] ?? null,
+            default => \App\Http\Controllers\GoogleAuthController::FAILURES[(string) $request->query('google')] ?? null,
+        };
+
+        return Inertia::render('Website/Login', ['status' => session('status'), 'notice' => $notice]);
+    }
+
+    /**
+     * Where an already signed-in partner or super admin belongs: their portal, not the sign-in
+     * or sign-up form. Null for guests and for accounts that cannot open a portal, who still
+     * see the form (and can sign in as someone else).
+     */
+    private function portalHomeForSignedInUser(Request $request): ?string
+    {
+        /** @var User|null $user */
+        $user = $request->user();
+        if (! $user || ! $user->isActiveAccount()) {
+            return null;
+        }
+
+        $role = $user->portalRole();
+
+        return in_array($role, ['partner', 'super_admin'], true) ? LoginProfile::homeFor($role) : null;
     }
 
     public function login(Request $request): SymfonyResponse
@@ -60,8 +85,7 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => 'This account is not active. Contact RAVU support.']);
         }
 
-        if (! in_array($role, ['partner', 'partner_reviewer', 'super_admin'], true)
-            || ($role === 'partner' && ! $user->partners()->exists())) {
+        if (! in_array($role, ['partner', 'super_admin'], true)) {
             ActivityLog::record('auth', 'sign_in_denied', ['email' => $user->email, 'reason' => 'No partner portal access'], user: $user);
             throw ValidationException::withMessages(['email' => 'This account does not have RAVU Partner Portal access.']);
         }
@@ -73,43 +97,75 @@ class AuthController extends Controller
         return redirect()->to(LoginProfile::homeFor($role))->with('success', 'Welcome back to the RAVU Partner Portal.');
     }
 
-    public function register(Request $request): RedirectResponse
+    /*
+    |--------------------------------------------------------------------------
+    | Partner sign-up
+    |--------------------------------------------------------------------------
+    | 1. Account: email, phone and password. A 6-digit code goes to WhatsApp or email.
+    | 2. Verify: the partner enters the code.
+    | 3. Business: business details; only then are the user and partner records created.
+    | Steps 1-2 live in the session, so an abandoned sign-up leaves no account behind.
+    */
+
+    private const SIGNUP_KEY = 'partner_signup';
+
+    private const CODE_TTL_MINUTES = 10;
+
+    private const MAX_CODE_ATTEMPTS = 5;
+
+    private const MAX_CODE_SENDS = 5;
+
+    private const RESEND_COOLDOWN_SECONDS = 60;
+
+    public function showRegister(Request $request, SignupCodeSender $sender): Response|RedirectResponse
     {
-        // Fields follow the RAVU app's partner record (name, category, address, phone,
-        // optional location) plus the contact person who signs in.
+        if ($home = $this->portalHomeForSignedInUser($request)) {
+            return redirect()->to($home);
+        }
+
+        $signup = $request->session()->get(self::SIGNUP_KEY);
+
+        return Inertia::render('Website/Register', [
+            'notice' => \App\Http\Controllers\GoogleAuthController::FAILURES[(string) $request->query('google')] ?? null,
+            'policyLinks' => [
+                'terms' => config('partner.terms_url', '#terms'),
+                'privacy' => config('partner.privacy_url', '#privacy'),
+            ],
+            'channels' => $sender->channels(),
+            'signup' => $signup ? [
+                'step' => 'verify',
+                'email' => $signup['email'],
+                'phone' => $signup['phone'],
+                'channel' => $signup['channel'],
+                'destination' => $signup['channel'] === 'whatsapp' ? $this->maskPhone($signup['phone']) : $this->maskEmail($signup['email']),
+                'resendIn' => max(0, ($signup['sent_at'] + self::RESEND_COOLDOWN_SECONDS) - now()->timestamp),
+            ] : ['step' => 'account'],
+        ]);
+    }
+
+    /** Step 1: check the account details and send the first code. */
+    public function startSignup(Request $request, SignupCodeSender $sender): RedirectResponse
+    {
         $validated = $request->validate([
-            'business_name' => ['required', 'string', 'max:255'],
-            'category_id' => ['required', 'string', 'max:120'],
-            'address' => ['required', 'string', 'max:255'],
-            'business_phone' => ['nullable', 'string', 'max:50'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'name' => ['required', 'string', 'max:255'],
-            'position' => ['nullable', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255'],
             'phone' => ['required', 'string', 'max:50'],
-            'preferred_communication' => ['nullable', 'in:email,phone,whatsapp'],
-            'password' => ['required', 'confirmed', PasswordRule::min(8)],
-            'terms' => ['required', 'accepted'],
-            'privacy' => ['required', 'accepted'],
+            'password' => ['required', 'string', PasswordRule::min(8)],
+            'channel' => ['required', 'in:'.implode(',', $sender->channels())],
+            'terms' => ['accepted'],
         ], [
-            'business_name.required' => 'Enter your business name.',
-            'category_id.required' => 'Choose or type your business category.',
-            'address.required' => 'Enter your business address.',
+            'terms.accepted' => 'Accept the Terms and Privacy Policy to continue.',
+            'channel.in' => 'Choose where to send your code.',
         ]);
 
         $email = strtolower(trim($validated['email']));
         $phone = $this->appPhone($validated['phone']);
-        $businessPhone = filled($validated['business_phone'] ?? null) ? $this->appPhone($validated['business_phone']) : $phone;
 
         $errors = [];
         if (! $phone) {
             $errors['phone'] = 'Enter a Tanzanian mobile number, e.g. 0712 345 678.';
         } elseif (User::where('phone', $phone)->exists()) {
             $errors['phone'] = 'This phone number already has a RAVU account. Sign in, or use another number.';
-        }
-        if (! $businessPhone) {
-            $errors['business_phone'] = 'Enter a Tanzanian phone number, e.g. 0712 345 678.';
         }
         if (User::whereRaw('LOWER(email) = ?', [$email])->exists()) {
             $errors['email'] = 'This email already has a RAVU account. Sign in instead.';
@@ -118,85 +174,162 @@ class AuthController extends Controller
             throw ValidationException::withMessages($errors);
         }
 
-        $user = DB::transaction(function () use ($validated, $request, $email, $phone, $businessPhone) {
-            $now = now();
-            $shared = RavuAppAccounts::shared();
-            $preferred = $validated['preferred_communication'] ?? 'whatsapp';
+        $signup = [
+            'name' => trim($validated['name']),
+            'email' => $email,
+            'phone' => $phone,
+            'password' => Hash::make($validated['password']),
+            'channel' => $validated['channel'],
+            'terms_accepted_at' => now(),
+            'sends' => 0,
+            'sent_at' => 0,
+        ];
 
-            $user = new User;
-            $user->forceFill(array_merge([
-                'name' => trim($validated['name']),
-                'position' => trim($validated['position'] ?? '') ?: 'Partner Representative',
-                'email' => $email,
-                'phone' => $phone,
-                'preferred_communication' => $preferred,
-                'password' => Hash::make($validated['password']),
-                'role' => $shared ? config('ravu_app.partner_role', 'partner') : 'partner',
-                'terms_accepted_at' => $now,
-                'privacy_accepted_at' => $now,
-                'terms_version' => config('partner.terms_version', 'v1'),
-                'privacy_version' => config('partner.privacy_version', 'v1'),
-            ], $shared ? [
-                // Columns the RAVU app's users table has beyond Laravel's defaults.
-                'status' => 'active',
-                'whatsapp_opt_in' => $preferred === 'whatsapp',
-            ] : []))->save();
+        $signup = $this->issueCode($request, $sender, $signup, $signup['channel'] === 'whatsapp' ? 'phone' : 'email');
+        ActivityLog::record('auth', 'signup_code_sent', ['email' => $email, 'channel' => $signup['channel']]);
 
-            $registeredName = trim($validated['business_name']);
-            $category = $this->resolveCategory(trim($validated['category_id']));
-            $location = [
-                'address' => trim($validated['address']),
-                'phone' => $businessPhone,
-                'latitude' => $validated['latitude'] ?? null,
-                'longitude' => $validated['longitude'] ?? null,
-            ];
+        return redirect()->route('register');
+    }
 
-            // The RAVU app's own partner directory: a draft for staff to verify in the app.
-            $appPartnerId = $shared ? DB::table(config('ravu_app.partners_table', 'public.partners'))->insertGetId([
-                'name' => $registeredName,
-                'category' => $category->name,
-                ...$location,
-                'status' => 'draft',
-                'created_by' => $user->id,
-                'updated_by' => $user->id,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]) : null;
+    /** Step 2: check the code. */
+    public function verifySignup(Request $request): RedirectResponse
+    {
+        $signup = $this->pendingSignup($request);
+        $code = preg_replace('/\D+/', '', (string) $request->input('code'));
 
-            $partner = Partner::create([
-                'registered_name' => $registeredName,
-                'trading_name' => $registeredName,
-                'partner_category_id' => $category->id,
-                'status' => 'onboarding',
-                'app_partner_id' => $appPartnerId,
-                ...$location,
-            ]);
-            $partner->users()->attach($user->id, ['role' => 'owner']);
-            $application = PartnerApplication::create(['partner_id' => $partner->id, 'status' => 'draft']);
-            PartnerApplicationStatusHistory::create([
-                'partner_application_id' => $application->id,
-                'new_status' => 'draft',
-                'changed_by' => $user->id,
-                'comment' => 'Partner account created.',
-            ]);
-            PartnerAuditLog::create([
-                'partner_id' => $partner->id,
-                'user_id' => $user->id,
-                'action' => 'account_registered',
-                'subject_type' => PartnerApplication::class,
-                'subject_id' => $application->id,
-                'ip_address' => $request->ip(),
-            ]);
+        if (strlen($code) !== 6) {
+            throw ValidationException::withMessages(['code' => 'Enter the 6-digit code.']);
+        }
+        if (($signup['attempts'] ?? 0) >= self::MAX_CODE_ATTEMPTS) {
+            throw ValidationException::withMessages(['code' => 'Too many wrong codes. Send a new code.']);
+        }
+        if (now()->timestamp > $signup['expires_at']) {
+            throw ValidationException::withMessages(['code' => 'This code has expired. Send a new code.']);
+        }
 
-            return $user;
-        });
+        if (! hash_equals($signup['code_hash'], $this->hashCode($code))) {
+            $signup['attempts'] = ($signup['attempts'] ?? 0) + 1;
+            $request->session()->put(self::SIGNUP_KEY, $signup);
+            $left = self::MAX_CODE_ATTEMPTS - $signup['attempts'];
 
+            throw ValidationException::withMessages(['code' => $left > 0
+                ? "That code is not right. {$left} ".($left === 1 ? 'try' : 'tries').' left.'
+                : 'Too many wrong codes. Send a new code.']);
+        }
+
+        // Someone may have registered the same email or phone since step 1.
+        if (User::whereRaw('LOWER(email) = ?', [$signup['email']])->exists() || User::where('phone', $signup['phone'])->exists()) {
+            $request->session()->forget(self::SIGNUP_KEY);
+
+            return redirect()->route('register')->withErrors(['email' => 'This email or phone number already has a RAVU account. Sign in instead.']);
+        }
+
+        $now = now();
+        $user = new User;
+        $user->forceFill([
+            'name' => $signup['name'],
+            'email' => $signup['email'],
+            'phone' => $signup['phone'],
+            'password' => $signup['password'],
+            'role' => config('ravu_app.partner_role', 'merchant'),
+            'status' => 'active',
+            // The code proved they own this inbox or WhatsApp number.
+            'email_verified_at' => $signup['channel'] === 'email' ? $now : null,
+            'phone_verified_at' => $signup['channel'] === 'whatsapp' ? $now : null,
+            'whatsapp_opt_in' => $signup['channel'] === 'whatsapp',
+        ])->save();
+        $request->session()->forget(self::SIGNUP_KEY);
+
+        ActivityLog::record('auth', 'partner_registered', ['email' => $user->email, 'channel' => $signup['channel']], $user, $user);
         event(new Registered($user));
         Auth::login($user);
         $request->session()->regenerate();
         LoginProfile::capture($request, $user, 'password');
 
-        return redirect()->to('/partner-dashboard')->with('success', 'Partner account created! Welcome to your RAVU Partner Portal.');
+        return redirect()->to('/partner-dashboard')->with('success', 'Partner account created. Welcome to RAVU.');
+    }
+
+    /** Send a new code, optionally to the other channel. */
+    public function resendSignupCode(Request $request, SignupCodeSender $sender): RedirectResponse
+    {
+        $signup = $this->pendingSignup($request);
+        $channel = $request->input('channel', $signup['channel']);
+
+        if (! in_array($channel, $sender->channels(), true)) {
+            throw ValidationException::withMessages(['code' => 'That option is not available. Use email instead.']);
+        }
+        $wait = ($signup['sent_at'] + self::RESEND_COOLDOWN_SECONDS) - now()->timestamp;
+        if ($wait > 0) {
+            throw ValidationException::withMessages(['code' => "Wait {$wait} seconds before sending another code."]);
+        }
+
+        $signup['channel'] = $channel;
+        $this->issueCode($request, $sender, $signup, 'code');
+
+        return redirect()->route('register')->with('success', 'A new code is on its way.');
+    }
+
+    /** Go back to step 1 to change the email, phone or password. */
+    public function restartSignup(Request $request): RedirectResponse
+    {
+        $request->session()->forget(self::SIGNUP_KEY);
+
+        return redirect()->route('register');
+    }
+
+    /** The sign-up in progress, or back to step 1 when there is none. */
+    private function pendingSignup(Request $request): array
+    {
+        $signup = $request->session()->get(self::SIGNUP_KEY);
+        if (! $signup) {
+            throw ValidationException::withMessages(['email' => 'Your sign-up session expired. Start again.'])->redirectTo(route('register'));
+        }
+
+        return $signup;
+    }
+
+    /** Generate, store and send a fresh code. Errors are reported on $errorField. */
+    private function issueCode(Request $request, SignupCodeSender $sender, array $signup, string $errorField): array
+    {
+        if (($signup['sends'] ?? 0) >= self::MAX_CODE_SENDS) {
+            throw ValidationException::withMessages([$errorField => 'Too many codes sent. Wait an hour and start again.']);
+        }
+
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        if (! $sender->send($signup['channel'], $signup['email'], $signup['phone'], $code)) {
+            throw ValidationException::withMessages([$errorField => $signup['channel'] === 'whatsapp'
+                ? 'We could not send a WhatsApp code to that number. Check it, or get the code by email.'
+                : 'We could not send the email. Check the address and try again.']);
+        }
+
+        $signup['code_hash'] = $this->hashCode($code);
+        $signup['expires_at'] = now()->addMinutes(self::CODE_TTL_MINUTES)->timestamp;
+        $signup['attempts'] = 0;
+        $signup['sends'] = ($signup['sends'] ?? 0) + 1;
+        $signup['sent_at'] = now()->timestamp;
+        $request->session()->put(self::SIGNUP_KEY, $signup);
+
+        return $signup;
+    }
+
+    private function hashCode(string $code): string
+    {
+        return hash_hmac('sha256', $code, (string) config('app.key'));
+    }
+
+    private function maskEmail(string $email): string
+    {
+        [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
+
+        return Str::substr($local, 0, 2).str_repeat('•', max(1, Str::length($local) - 2)).'@'.$domain;
+    }
+
+    private function maskPhone(string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', $phone);
+
+        return '+'.Str::substr($digits, 0, 3).' ••• ••• '.Str::substr($digits, -3);
     }
 
     public function showForgotPassword(): Response
@@ -271,31 +404,6 @@ class AuthController extends Controller
     /** The RAVU app stores phones as E.164 (+255…); other numbers are kept as typed outside shared mode. */
     private function appPhone(string $value): ?string
     {
-        $normalised = AppDatabase::phone($value);
-        if ($normalised || RavuAppAccounts::shared()) {
-            return $normalised;
-        }
-
-        return trim($value) !== '' ? trim($value) : null;
-    }
-
-    /** A category picked from the list (by id) or typed in (matched by name, else created). */
-    private function resolveCategory(string $value): PartnerCategory
-    {
-        $category = ctype_digit($value) ? PartnerCategory::find((int) $value) : null;
-        $category ??= PartnerCategory::whereRaw('LOWER(name) = ?', [Str::lower($value)])->first();
-
-        if ($category) {
-            return $category;
-        }
-
-        $baseSlug = Str::slug($value) ?: 'business';
-        $slug = $baseSlug;
-        $suffix = 2;
-        while (PartnerCategory::where('slug', $slug)->exists()) {
-            $slug = $baseSlug.'-'.$suffix++;
-        }
-
-        return PartnerCategory::create(['name' => $value, 'slug' => $slug]);
+        return AppDatabase::phone($value);
     }
 }

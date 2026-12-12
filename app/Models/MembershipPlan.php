@@ -4,73 +4,66 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * A RAVU membership plan.
+ * A RAVU membership plan, read from the RAVU app's membership_plans table.
  *
- * Lifecycle: draft (being prepared, editable, deletable) → active (open for
- * sign-ups) → retired (closed to new members; existing members keep it).
- * Plans people have used are retired, never deleted.
+ * Read-only on the website: plans and prices are changed in the RAVU Admin console,
+ * where each change goes through the app's approval (membership_plan_drafts). Every
+ * app plan is a yearly plan; "active" plans are open for sign-up, others are retired.
  */
 class MembershipPlan extends Model
 {
-    public const INTERVALS = ['month', 'quarter', 'year'];
+    protected $table = 'membership_plans';
 
-    public const STATUSES = ['draft', 'active', 'retired'];
-
-    protected $fillable = [
-        'slug', 'name', 'tagline', 'description', 'benefits', 'interval', 'price', 'currency', 'trial_days',
-        'member_limit', 'status', 'is_featured', 'is_sample', 'sort_order', 'published_at', 'retired_at', 'created_by', 'updated_by',
-    ];
+    protected $guarded = ['*'];
 
     protected function casts(): array
     {
-        return [
-            'benefits' => 'array',
-            'price' => 'integer',
-            'trial_days' => 'integer',
-            'member_limit' => 'integer',
-            'is_featured' => 'boolean',
-            'is_sample' => 'boolean',
-            'published_at' => 'datetime',
-            'retired_at' => 'datetime',
-        ];
-    }
-
-    public function prices(): HasMany
-    {
-        return $this->hasMany(MembershipPlanPrice::class)->latest('id');
+        return ['benefits' => 'array', 'active' => 'boolean', 'annual_amount' => 'integer', 'grace_days' => 'integer'];
     }
 
     public function scopeOrdered(Builder $query): Builder
     {
-        return $query->orderBy('sort_order')->orderBy('id');
+        return $query->orderBy('annual_amount')->orderBy('id');
     }
 
-    public function isDraft(): bool
+    public function getSlugAttribute(): string
     {
-        return $this->status === 'draft';
+        return (string) $this->getAttributeFromArray('code');
     }
 
-    /** Price per month, for comparisons and MRR. */
+    public function getPriceAttribute(): int
+    {
+        return (int) $this->getAttributeFromArray('annual_amount');
+    }
+
+    public function getIntervalAttribute(): string
+    {
+        return 'year';
+    }
+
+    public function getStatusAttribute(): string
+    {
+        return $this->active ? 'active' : 'retired';
+    }
+
+    /** Benefits as plain lines, whether the app stored strings or {en, sw} pairs. */
+    public function benefitLines(): array
+    {
+        return collect($this->benefits ?? [])
+            ->map(fn ($benefit) => is_array($benefit) ? ($benefit['en'] ?? $benefit['title'] ?? reset($benefit)) : $benefit)
+            ->filter(fn ($line) => is_string($line) && $line !== '')
+            ->values()->all();
+    }
+
     public function monthlyPrice(): float
     {
-        return match ($this->interval) {
-            'year' => $this->price / 12,
-            'quarter' => $this->price / 3,
-            default => (float) $this->price,
-        };
+        return $this->price / 12;
     }
 
-    /**
-     * A price change existing members haven't reached yet. Only the latest change counts:
-     * a newer decision (e.g. "keep their price") replaces an earlier pending one.
-     */
-    public function pendingChange(): ?MembershipPlanPrice
+    public function save(array $options = []): bool
     {
-        $latest = $this->prices->first();
-
-        return $latest && $latest->existing_members === 'next_renewal' && $latest->existing_effective_at?->isFuture() ? $latest : null;
+        throw new \LogicException('Membership plans are changed in the RAVU Admin console, not on the website.');
     }
 }

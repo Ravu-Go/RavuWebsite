@@ -280,7 +280,7 @@ export default function MembershipRevenue({ revenue, loading, onRangeChange }) {
     const header = (
         <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#00289a]">Workspace</p>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">Workspace</p>
                 <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">Membership revenue</h2>
                 <p className="mt-0.5 text-[13px] text-slate-500">Subscription income from RAVU membership plans.</p>
             </div>
@@ -339,7 +339,7 @@ export default function MembershipRevenue({ revenue, loading, onRangeChange }) {
                             type="button"
                             onClick={() => r.id !== revenue.range && onRangeChange(r.id)}
                             aria-pressed={r.id === revenue.range}
-                            className={`rounded-lg px-3 py-1.5 text-[13px] font-semibold transition ${r.id === revenue.range ? "bg-[#00289a] text-white shadow-sm" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
+                            className={`rounded-lg px-3 py-1.5 text-[13px] font-semibold transition ${r.id === revenue.range ? "bg-[#111D38] text-white shadow-sm" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
                         >
                             Last {r.label}
                         </button>

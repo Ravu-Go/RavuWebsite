@@ -80,14 +80,14 @@ class AuthActivitySubscriber
 
         $since = now()->subHour();
         if ($user instanceof User) {
-            $lastSuccess = ActivityLog::where('user_id', $user->id)->where('action', 'signed_in')->max('created_at');
+            $lastSuccess = ActivityLog::where('actor_id', $user->id)->where('action', 'signed_in')->max('created_at');
             if ($lastSuccess && $lastSuccess > $since) {
                 $since = $lastSuccess;
             }
         }
 
         return ActivityLog::where('action', 'sign_in_failed')
-            ->where('details->email', $email)
+            ->where('changes->details->email', $email)
             ->where('created_at', '>', $since)
             ->count();
     }
