@@ -97,16 +97,73 @@ class IdleTimeoutTest extends TestCase
         $this->assertAuthenticatedAs($partner);
     }
 
-    public function test_a_super_admin_is_not_idle_timed_out(): void
+    public function test_a_super_admin_idle_past_the_limit_is_signed_out(): void
     {
         $admin = $this->makeUser(['role' => 'super_admin']);
 
         $this->actingAs($admin)
-            ->withSession([EndRevokedSessions::IDLE_KEY => now()->subMinutes(45)->timestamp])
+            ->withSession([EndRevokedSessions::IDLE_KEY => now()->subMinutes(31)->timestamp])
             ->get('/super-admin')
-            ->assertOk();
+            ->assertRedirect('/login?signed_out=idle');
+
+        $this->assertGuest();
+    }
+
+    public function test_a_super_admin_still_active_within_the_limit_stays_signed_in(): void
+    {
+        $admin = $this->makeUser(['role' => 'super_admin']);
+
+        $this->actingAs($admin)
+            ->withSession([EndRevokedSessions::IDLE_KEY => now()->subMinutes(25)->timestamp])
+            ->get('/super-admin')
+            ->assertOk()
+            ->assertHeader('X-Session-Expires-In', '1800')
+            ->assertInertia(fn (Assert $page) => $page->where('auth.idleSeconds', 1800));
 
         $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_the_super_admin_timeout_can_be_disabled(): void
+    {
+        config(['session.super_admin_idle_minutes' => 0]);
+        $admin = $this->makeUser(['role' => 'super_admin']);
+
+        $this->actingAs($admin)
+            ->withSession([EndRevokedSessions::IDLE_KEY => now()->subHours(3)->timestamp])
+            ->get('/super-admin')
+            ->assertOk()
+            ->assertHeaderMissing('X-Session-Expires-In');
+
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_activity_keeps_any_portal_session_alive(): void
+    {
+        foreach ([['merchant', 9, '600'], ['super_admin', 29, '1800']] as [$role, $minutesAgo, $seconds]) {
+            $user = $this->makeUser(['role' => $role]);
+            $this->actingAs($user)
+                ->withSession([EndRevokedSessions::IDLE_KEY => now()->subMinutes($minutesAgo)->timestamp])
+                ->postJson('/session/keep-alive')
+                ->assertNoContent()
+                ->assertHeader('X-Session-Expires-In', $seconds)
+                ->assertSessionHas(EndRevokedSessions::IDLE_KEY, now()->timestamp);
+            $this->assertAuthenticatedAs($user);
+        }
+    }
+
+    public function test_activity_cannot_revive_an_idle_session(): void
+    {
+        $admin = $this->makeUser(['role' => 'super_admin']);
+        $this->actingAs($admin)
+            ->withSession([EndRevokedSessions::IDLE_KEY => now()->subMinutes(30)->timestamp])
+            ->postJson('/session/keep-alive')
+            ->assertUnauthorized();
+        $this->assertGuest();
+    }
+
+    public function test_keep_alive_requires_a_signed_in_visitor(): void
+    {
+        $this->postJson('/session/keep-alive')->assertUnauthorized();
     }
 
     public function test_the_login_page_explains_an_idle_sign_out(): void

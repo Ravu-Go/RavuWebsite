@@ -63,13 +63,13 @@ class EndRevokedSessions
         if (($current = $request->user()) instanceof User && $request->hasSession()) {
             $request->session()->put(self::PASSWORD_KEY, self::fingerprint($current));
 
-            // Stamp this request's time so the next one can measure how long the partner was away.
-            if ($current->portalRole() === 'partner') {
+            // Stamp this request's time so the next one can measure how long the visitor was away.
+            // The portals ping the keep-alive route while the visitor is using the page, so the
+            // stamp only goes stale once they stop.
+            $minutes = self::idleMinutes($current);
+            if ($minutes > 0) {
                 $request->session()->put(self::IDLE_KEY, now()->timestamp);
-                $minutes = (int) config('partner.idle_minutes', 10);
-                if ($minutes > 0) {
-                    $response->headers->set('X-Session-Expires-In', (string) ($minutes * 60));
-                }
+                $response->headers->set('X-Session-Expires-In', (string) ($minutes * 60));
             }
         }
 
@@ -77,18 +77,28 @@ class EndRevokedSessions
     }
 
     /**
-     * Whether a partner's session has been idle past the configured limit. Super Admins and other
-     * roles are never timed out this way, and a limit of 0 disables it. The first request after
+     * Minutes without activity after which this account's session ends: the partner limit for
+     * partners, the Super Admin limit for Super Admins, and never for anyone else. 0 disables it.
+     */
+    public static function idleMinutes(User $user): int
+    {
+        $minutes = match ($user->portalRole()) {
+            'partner' => (int) config('partner.idle_minutes', 10),
+            'super_admin' => (int) config('session.super_admin_idle_minutes', 30),
+            default => 0,
+        };
+
+        return max(0, $minutes);
+    }
+
+    /**
+     * Whether the session has been idle past the account's limit. The first request after
      * sign-in has no stamp yet, so it is never counted as idle.
      */
     private function idleTimedOut(Request $request, User $user): bool
     {
-        if ($user->portalRole() !== 'partner' || ! $request->hasSession()) {
-            return false;
-        }
-
-        $minutes = (int) config('partner.idle_minutes', 10);
-        if ($minutes <= 0) {
+        $minutes = self::idleMinutes($user);
+        if ($minutes <= 0 || ! $request->hasSession()) {
             return false;
         }
 

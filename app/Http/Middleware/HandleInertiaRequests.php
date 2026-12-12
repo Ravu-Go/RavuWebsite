@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use App\Services\SiteContentService;
 use App\Support\LoginProfile;
 use Illuminate\Http\Request;
@@ -50,8 +51,8 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'auth' => [
                 'user' => $user,
-                'idleSeconds' => $user && $user['role'] === 'partner'
-                    ? max(0, (int) config('partner.idle_minutes', 10)) * 60 : 0,
+                // Seconds without activity before the session ends; 0 means it never idles out.
+                'idleSeconds' => $authUser instanceof User ? EndRevokedSessions::idleMinutes($authUser) * 60 : 0,
                 // Captured on the previous successful login; drives "Continue as …".
                 'rememberedProfile' => fn () => LoginProfile::read($request),
                 'googleEnabled' => (bool) (config('services.google.client_id') && config('services.google.client_secret')),
