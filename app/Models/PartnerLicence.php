@@ -59,6 +59,9 @@ class PartnerLicence extends Model
     /** A paper licence whose handwritten fields OCR could not read: a person reads them. */
     public const HANDWRITING_REVIEW = 'HANDWRITTEN_FIELDS_UNREADABLE';
 
+    /** The TIN read is one digit off the business's: likely an OCR misread, so a person checks it. */
+    public const TIN_UNCLEAR = 'TIN_POSSIBLY_MISREAD';
+
     /** The licence's expiry date has passed (set by the daily reminder run). */
     public const LICENSE_EXPIRED = 'LICENSE_EXPIRED';
 

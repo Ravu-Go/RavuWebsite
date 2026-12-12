@@ -17,6 +17,9 @@ class TesseractLicenceReader implements LicenceTextReader
     /** Images narrower than this are enlarged before reading: Tesseract wants ~300 dpi text. */
     private const MIN_WIDTH = 1800;
 
+    /** Orientation confidence above which the first answer is trusted. */
+    private const SURE_ORIENTATION = 5.0;
+
     public function orientation(string $path, string $mime): int
     {
         if ($mime === 'application/pdf') {
@@ -24,10 +27,21 @@ class TesseractLicenceReader implements LicenceTextReader
         }
         $work = $this->workDir();
         try {
-            // Orientation detection (osd) needs no text recognition: about a second.
-            $out = $this->run([config('partner.licence_verification.tesseract'), $this->prepare($path, $mime, 0, null, $work), 'stdout', '--psm', '0'], allowFailure: true);
+            // Orientation detection (osd) needs no text recognition: about a second. The paper
+            // form's pink pattern hides its text from it, so a doubtful answer is asked again
+            // with the pattern filtered out, and the surer answer wins.
+            $best = [0, 0.0];
+            foreach ([null, 140] as $redCutoff) {
+                $out = $this->run([config('partner.licence_verification.tesseract'), $this->prepare($path, $mime, 0, $redCutoff, $work), 'stdout', '--psm', '0'], allowFailure: true);
+                if (preg_match('/Rotate:\s*(\d+)/', $out, $m) && preg_match('/Orientation confidence:\s*([\d.]+)/', $out, $c) && (float) $c[1] > $best[1]) {
+                    $best = [(int) $m[1] % 360, (float) $c[1]];
+                }
+                if ($best[1] >= self::SURE_ORIENTATION) {
+                    break;
+                }
+            }
 
-            return preg_match('/Rotate:\s*(90|180|270)/', $out, $m) ? (int) $m[1] : 0;
+            return in_array($best[0], [90, 180, 270], true) ? $best[0] : 0;
         } finally {
             File::deleteDirectory($work);
         }
@@ -88,7 +102,13 @@ class TesseractLicenceReader implements LicenceTextReader
         }
 
         if (imagesx($image) < self::MIN_WIDTH) {
-            $image = imagescale($image, self::MIN_WIDTH, -1, IMG_BICUBIC) ?: $image;
+            // imagecopyresampled works on every GD build (imagescale's bicubic mode does not).
+            $height = (int) round(imagesy($image) * self::MIN_WIDTH / imagesx($image));
+            $larger = imagecreatetruecolor(self::MIN_WIDTH, $height);
+            if (! imagecopyresampled($larger, $image, 0, 0, 0, 0, self::MIN_WIDTH, $height, imagesx($image), imagesy($image))) {
+                throw new LicenceReadFailed('Could not enlarge the image.');
+            }
+            $image = $larger;
         }
         if ($rotation % 360 !== 0) {
             // GD turns counter-clockwise; $rotation is clockwise.

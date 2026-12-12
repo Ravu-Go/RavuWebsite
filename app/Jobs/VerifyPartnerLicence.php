@@ -19,6 +19,10 @@ class VerifyPartnerLicence
 
     public function handle(LicenceVerifier $verifier): void
     {
+        // Reading a turned or patterned scan can take most of a minute (several OCR passes);
+        // the web request's own time limit (often 30 s) would cut it off.
+        set_time_limit(max(180, (int) config('partner.licence_verification.timeout') * 3));
+
         $licence = PartnerLicence::where('key', $this->licenceKey)->first();
         if ($licence) {
             $verifier->verify($licence);

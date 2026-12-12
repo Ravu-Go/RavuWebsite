@@ -97,6 +97,11 @@ class LicenceVerifier
         }
         $this->keepRead($licence, $parsed);
         if (! $parsed->compliant()) {
+            // Only a page that partly looked like a licence gets the "too small" hint.
+            if ($this->tooSmall && $parsed->anchorScore >= 3) {
+                $licence->reason_detail = 'The photo is too small to read: take it closer, with the whole licence filling the frame, or upload the PDF.';
+            }
+
             return $this->fail($licence, $business, $account, L::LAYOUT_MISMATCH);
         }
 
@@ -112,6 +117,12 @@ class LicenceVerifier
 
         // 3-4. Number, TIN, dates.
         if ($problem = $this->fieldProblem($licence, $business, $parsed->layout, $parsed->licenceNumber, $parsed->tin, $parsed->issueDate, $parsed->expiryDate)) {
+            // OCR misreads a digit now and then (small or blurred photos); a TIN one digit off is
+            // more likely that than a different business, so a person looks instead of a failure.
+            if ($problem === L::TIN_MISMATCH && self::oneDigitOff($parsed->tin, $this->systemTin($licence, $business))) {
+                return $this->toReviewer($licence, $business, L::TIN_UNCLEAR);
+            }
+
             return $this->fail($licence, $business, $account, $problem);
         }
 
@@ -185,7 +196,7 @@ class LicenceVerifier
         L::forBusinesses([$business->id])->get()
             ->filter(fn (L $licence) => $licence->status === L::MANUAL_REVIEW && $licence->reason_code === L::ON_HOLD_REVIEW)
             ->each(function (L $licence) {
-                $licence->fill(['status' => L::PENDING, 'reason_code' => null])->save();
+                $licence->fill(['status' => L::PENDING, 'reason_code' => null, 'reason_detail' => null])->save();
                 VerifyPartnerLicence::dispatch($licence->key)->afterResponse();
             });
     }
@@ -200,6 +211,12 @@ class LicenceVerifier
 
         return $label ? "licence for {$label}" : 'branch licence';
     }
+
+    /** Photos narrower than this (shorter side, pixels) seldom read: the partner is told why. */
+    private const SMALL_IMAGE = 650;
+
+    /** Whether the licence being read is a small photo. */
+    private bool $tooSmall = false;
 
     /** Red-channel cut-offs tried when the plain read does not match a layout (pink paper form). */
     private const RED_CUTOFFS = [125, 140, 110];
@@ -218,6 +235,8 @@ class LicenceVerifier
         $local = tempnam(sys_get_temp_dir(), 'licence');
         file_put_contents($local, $disk->get($document->path));
         $mime = (string) $document->mime;
+        $size = $mime === 'application/pdf' ? false : @getimagesize($local);
+        $this->tooSmall = $size && min($size[0], $size[1]) < self::SMALL_IMAGE;
 
         try {
             try {
@@ -231,7 +250,7 @@ class LicenceVerifier
                 if ($parsed->compliant() && ($parsed->tin || $parsed->layout === 'digital')) {
                     return $parsed;
                 }
-                if (! $best || ($parsed->compliant() && ! $best->compliant()) || ($parsed->compliant() === $best->compliant() && $parsed->anchorScore > $best->anchorScore)) {
+                if (! $best || $parsed->quality() > $best->quality()) {
                     $best = $parsed;
                 }
             }
@@ -240,6 +259,23 @@ class LicenceVerifier
         } finally {
             @unlink($local);
         }
+    }
+
+    /** The TIN the licence must carry: the branch's own TIN when it has one, otherwise the business's. */
+    private function systemTin(L $licence, PartnerBusiness $business): ?string
+    {
+        $branch = $licence->location_id ? $business->locations->firstWhere('id', $licence->location_id) : null;
+
+        return LicenceParser::normaliseTin($branch && ! $branch->uses_business_tin ? $branch->tin : $business->tin);
+    }
+
+    private static function oneDigitOff(?string $a, ?string $b): bool
+    {
+        if (! $a || ! $b || strlen($a) !== strlen($b)) {
+            return false;
+        }
+
+        return count(array_diff_assoc(str_split($a), str_split($b))) === 1;
     }
 
     private function keepRead(L $licence, ParsedLicence $parsed): void
@@ -273,8 +309,7 @@ class LicenceVerifier
             return L::INVALID_LICENSE_NUMBER;
         }
 
-        // TIN: the branch's own TIN when it has one, otherwise the business's.
-        $systemTin = LicenceParser::normaliseTin($branch && ! $branch->uses_business_tin ? $branch->tin : $business->tin);
+        $systemTin = $this->systemTin($licence, $business);
         if (! $tin || ! $systemTin || $tin !== $systemTin) {
             return L::TIN_MISMATCH;
         }
@@ -387,7 +422,7 @@ class LicenceVerifier
             }
             $account->save();
 
-            $licence->fill(['status' => L::REJECTED, 'reason_code' => $reason, 'reason_detail' => null, 'checked_at' => now()]);
+            $licence->fill(['status' => L::REJECTED, 'reason_code' => $reason, 'checked_at' => now()]);
             $licence->remember(L::REJECTED, $reason);
             $licence->save();
 
@@ -406,7 +441,7 @@ class LicenceVerifier
             $this->notifyOwner($business, LicenceMessages::held($which));
             $this->notifyAdmins(LicenceMessages::adminHeld($business->name, $failed));
         } else {
-            $this->notifyOwner($business, LicenceMessages::failed($which, LicenceMessages::reason($reason), $held));
+            $this->notifyOwner($business, LicenceMessages::failed($which, LicenceMessages::reason($reason, $licence->reason_detail), $held));
         }
 
         return $licence;

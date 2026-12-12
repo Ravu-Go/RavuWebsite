@@ -26,4 +26,12 @@ final class ParsedLicence
     {
         return $this->layout !== null;
     }
+
+    /** How good a read this is, to choose between reads: a matched layout, then fields read, then labels found. */
+    public function quality(): int
+    {
+        $fields = count(array_filter([$this->licenceNumber, $this->tin, $this->expiryDate, $this->issueDate]));
+
+        return ($this->compliant() ? 1000 : 0) + $fields * 100 + $this->anchorScore;
+    }
 }
