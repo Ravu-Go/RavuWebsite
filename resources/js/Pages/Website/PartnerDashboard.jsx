@@ -7,7 +7,6 @@ import {
     Building2,
     CalendarDays,
     CheckCircle2,
-    ChevronRight,
     CircleAlert,
     Clock,
     LayoutDashboard,
@@ -38,6 +37,7 @@ import { useSiteContent } from "../../content";
 import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, RegistrationUnavailable, registrationProgress } from "../../Components/partner/BusinessRegistration";
 import MemberOffers from "../../Components/partner/MemberOffers";
 import MyOfferings from "../../Components/partner/MyOfferings";
+import PortalSearch from "../../Components/partner/PortalSearch";
 import SessionTimeout from "../../Components/SessionTimeout";
 import InfoTip from "../../Components/InfoTip";
 
@@ -228,7 +228,10 @@ export default function PartnerDashboard({
     const completedSteps = setupSteps.filter((s) => s.done).length;
     const nextStep = setupSteps.find((step) => !step.done && step.tab);
 
-    const go = (tab) => {
+    // What the top-bar search opened, so Products & Services can show that one offering.
+    const [offeringQuery, setOfferingQuery] = useState("");
+    const go = (tab, { query = "" } = {}) => {
+        setOfferingQuery(tab === "offerings" ? query : "");
         setActiveTab(tab);
         setMobileMenuOpen(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -288,7 +291,7 @@ export default function PartnerDashboard({
             items: [
                 { id: "business", label: "Business Registration", icon: Building2, pill: businessStatus.short, pillTone: registration.status === "approved" ? "emerald" : registration.status === "rejected" ? "rose" : "blue" },
                 { id: "branches", label: "Branches & Stations", icon: MapPin, pill: registration.branches > 0 ? String(registration.branches) : undefined },
-                { id: "offerings", label: "My Offerings", icon: Package, pill: offerings.some((o) => o.status === "active") ? String(offerings.filter((o) => o.status === "active").length) : undefined },
+                { id: "offerings", label: "Products & Services", icon: Package, pill: offerings.some((o) => o.status === "active") ? String(offerings.filter((o) => o.status === "active").length) : undefined },
                 { id: "offers", label: "Discounts & Offers", icon: Tag, pill: offers.some((o) => o.state === "live") ? `${offers.filter((o) => o.state === "live").length} live` : undefined, pillTone: "emerald" },
             ],
         },
@@ -302,6 +305,30 @@ export default function PartnerDashboard({
 
     const allNavItems = navGroups.flatMap((g) => g.items.map((item) => ({ ...item, group: g.label })));
     const current = allNavItems.find((item) => item.id === activeTab);
+
+    const searchItems = useMemo(
+        () => [
+            ...allNavItems.map((item) => ({ key: `tab-${item.id}`, label: item.label, detail: item.group, group: "Go to", icon: item.icon, onSelect: () => go(item.id) })),
+            ...offerings.map((o) => ({
+                key: `offering-${o.id}`,
+                label: o.name,
+                detail: [o.kind === "service" ? "Service" : "Product", o.category, o.status === "archived" ? "Archived" : null].filter(Boolean).join(" · "),
+                group: "Products & Services",
+                icon: Package,
+                onSelect: () => go("offerings", { query: o.name }),
+            })),
+            ...offers.map((o) => ({
+                key: `offer-${o.id}`,
+                label: o.title?.en || o.discount_code || "Discount",
+                detail: [o.discount_code, o.title?.sw].filter(Boolean).join(" · "),
+                group: "Discounts & Offers",
+                icon: Tag,
+                onSelect: () => go("offers"),
+            })),
+        ],
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [offerings, offers, business?.status, unread],
+    );
 
     const filteredChecks = useMemo(() => {
         if (checksFilter === "active") return recentChecks.filter((c) => c.result === "active");
@@ -495,31 +522,19 @@ export default function PartnerDashboard({
             {/* ---------------------------- Main Workspace ---------------------------- */}
             <div className="flex min-w-0 flex-1 flex-col">
                 <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200/70 bg-white/85 px-4 backdrop-blur-xl sm:px-8">
-                    <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                         <button
                             type="button"
                             aria-label="Open menu"
                             aria-expanded={mobileMenuOpen}
                             aria-controls="partner-sidebar"
                             onClick={() => setMobileMenuOpen(true)}
-                            className="-ml-1 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 text-slate-700 transition hover:bg-slate-100 lg:hidden"
+                            className="-ml-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 text-slate-700 transition hover:bg-slate-100 lg:hidden"
                         >
                             <Menu size={18} />
                         </button>
-                        <div className="min-w-0">
-                            <nav className="hidden items-center gap-1.5 text-[12px] font-medium text-slate-500 sm:flex" aria-label="Breadcrumb">
-                                <span>Partner Portal</span>
-                                {current?.group && (
-                                    <>
-                                        <ChevronRight size={12} className="text-slate-300" />
-                                        <span>{current.group}</span>
-                                    </>
-                                )}
-                            </nav>
-                            <h1 className="truncate text-[16px] font-bold tracking-tight text-slate-950 sm:text-lg">
-                                {current?.label}
-                            </h1>
-                        </div>
+                        <h1 className="sr-only">{current?.label}</h1>
+                        <PortalSearch items={searchItems} placeholder="Search products, services, discounts" />
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
@@ -1095,6 +1110,8 @@ export default function PartnerDashboard({
                             hasBusiness={Boolean(business)}
                             businessStatus={business?.status}
                             offerTypes={business?.offer_types || []}
+                            businessType={business?.business_type}
+                            initialQuery={offeringQuery}
                             goToBusiness={() => go("business")}
                         />
                     )}

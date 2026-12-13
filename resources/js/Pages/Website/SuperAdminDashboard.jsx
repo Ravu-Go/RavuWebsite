@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
 import SessionTimeout from "../../Components/SessionTimeout";
 import InfoTip from "../../Components/InfoTip";
+import Select from "../../Components/Select";
 import {
     ArrowRight,
     ArrowUpRight,
@@ -1390,21 +1391,15 @@ function ContentWorkspace({ page, pages, draft, media, mediaMaxKb, onDirtyChange
     return (
         <div className="space-y-4">
             <div className="sticky top-16 z-20 -mx-4 border-b border-slate-200/70 bg-[#f5f7fb]/90 px-4 py-3 backdrop-blur-xl sm:-mx-8 sm:px-8">
-                <label className="mb-3 block lg:hidden">
-                    <span className="sr-only">Page to edit</span>
-                    <select
+                <div className="mb-3 lg:hidden">
+                    <Select
+                        aria-label="Page to edit"
+                        size="sm"
                         value={page.key}
-                        onChange={(e) => onSwitchPage(e.target.value)}
-                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800 shadow-[0_1px_2px_rgba(16,24,40,0.05)]"
-                    >
-                        {pages.map((p) => (
-                            <option key={p.key} value={p.key}>
-                                {p.label}
-                                {p.has_draft ? " • draft" : ""}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                        onChange={onSwitchPage}
+                        options={pages.map((p) => [p.key, `${p.label}${p.has_draft ? " • draft" : ""}`])}
+                    />
+                </div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2.5">

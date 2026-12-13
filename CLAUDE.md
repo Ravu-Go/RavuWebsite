@@ -22,6 +22,13 @@ or heading they explain. Labels, values, status, empty states and error messages
 Shared pieces already take this: `Field hint`, `Dialog info`, and `info` on the admin `Card`,
 `SectionHeading` and `ChartCard`.
 
+## Dropdowns use the shared Select (always)
+
+Every dropdown in every form (partner portal and Super Admin) uses `resources/js/Components/Select.jsx`,
+styled like the Business category picker: a field-style button with a chevron and a white list card that
+ticks the chosen row. Don't add a native `<select>`. Use `size="sm"` for compact admin filters; long lists
+get a search box automatically.
+
 ## Before opening a PR
 
 - Run `npm run build` and fix anything it reports.

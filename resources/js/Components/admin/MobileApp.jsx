@@ -24,6 +24,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import InfoTip from "../InfoTip";
+import Select from "../Select";
 
 /* ==========================================================================
    Mobile app control — remote settings the RAVU app reads at launch from
@@ -160,10 +161,7 @@ function PhonePreview({ revision, platform, setPlatform, version, setVersion }) 
             }
         >
             <div className="mb-3 flex gap-2">
-                <select value={platform} onChange={(e) => setPlatform(e.target.value)} className={`${input} !mt-0`} aria-label="Platform">
-                    <option value="android">Android</option>
-                    <option value="ios">iPhone</option>
-                </select>
+                <Select aria-label="Platform" size="sm" className="w-32" value={platform} onChange={setPlatform} options={[["android", "Android"], ["ios", "iPhone"]]} />
                 <input value={version} onChange={(e) => setVersion(e.target.value.trim())} className={`${input} !mt-0 w-28`} placeholder="1.0.0" aria-label="App version" />
             </div>
 
@@ -384,22 +382,10 @@ function AnnouncementForm({ announcement, onClose }) {
                         <textarea value={form.data.body} onChange={(e) => form.setData("body", e.target.value)} maxLength={280} rows={3} className={`${input} field-sizing-content`} required />
                     </Field>
                     <Field label="Style">
-                        <select value={form.data.tone} onChange={(e) => form.setData("tone", e.target.value)} className={input}>
-                            {Object.entries(TONES).map(([id, t]) => (
-                                <option key={id} value={id}>
-                                    {t.label}
-                                </option>
-                            ))}
-                        </select>
+                        <Select size="sm" className="mt-1" value={form.data.tone} onChange={(tone) => form.setData("tone", tone)} options={Object.entries(TONES).map(([id, t]) => [id, t.label])} />
                     </Field>
                     <Field label="Who sees it">
-                        <select value={form.data.audience} onChange={(e) => form.setData("audience", e.target.value)} className={input}>
-                            {Object.entries(AUDIENCE).map(([id, label]) => (
-                                <option key={id} value={id}>
-                                    {label}
-                                </option>
-                            ))}
-                        </select>
+                        <Select size="sm" className="mt-1" value={form.data.audience} onChange={(audience) => form.setData("audience", audience)} options={Object.entries(AUDIENCE)} />
                     </Field>
                     <Field label="Button label (optional)" error={form.errors.cta_label}>
                         <input value={form.data.cta_label} onChange={(e) => form.setData("cta_label", e.target.value)} maxLength={30} placeholder="e.g. See offer" className={input} />
@@ -553,13 +539,7 @@ function FeatureForm({ feature, onClose }) {
                     <input value={form.data.key} onChange={(e) => form.setData((d) => ({ ...d, key: e.target.value, keyTouched: true }))} placeholder="fleet_dashboard" className={`${input} font-mono text-[13px]`} required />
                 </Field>
                 <Field label="Platforms">
-                    <select value={form.data.platforms} onChange={(e) => form.setData("platforms", e.target.value)} className={input}>
-                        {Object.entries(AUDIENCE).map(([id, label]) => (
-                            <option key={id} value={id}>
-                                {label.replace("users", "platforms")}
-                            </option>
-                        ))}
-                    </select>
+                    <Select size="sm" className="mt-1" value={form.data.platforms} onChange={(platforms) => form.setData("platforms", platforms)} options={Object.entries(AUDIENCE).map(([id, label]) => [id, label.replace("users", "platforms")])} />
                 </Field>
                 <Field label="Needs app version (optional)" error={form.errors.min_app_version}>
                     <input value={form.data.min_app_version} onChange={(e) => form.setData("min_app_version", e.target.value.trim())} placeholder="e.g. 1.4.0" className={input} />

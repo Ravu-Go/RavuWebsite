@@ -30,6 +30,7 @@ import { Field } from "./portalUi";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import TinInput from "./TinInput";
+import Select from "../Select";
 
 export const card = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-6";
 export const inputClass =
@@ -355,27 +356,15 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
 
                 <FormSection title="Type and category">
                     <Field id="biz-type" label="Business type" hint="The broad section members find you under in the RAVU app, e.g. Maintenance & repairs." error={form.errors.business_type}>
-                        <div className="relative">
-                            <select
-                                id="biz-type"
-                                value={form.data.business_type}
-                                onChange={chooseType}
-                                aria-invalid={Boolean(form.errors.business_type)}
-                                aria-describedby={form.errors.business_type ? "biz-type-error" : undefined}
-                                className={`${inputClass} cursor-pointer appearance-none pr-10 ${form.data.business_type ? "" : "text-slate-400"}`}
-                            >
-                                <option value="" disabled>
-                                    Choose a type
-                                </option>
-                                {form.data.business_type && !businessTypes.includes(form.data.business_type) && <option value={form.data.business_type}>{form.data.business_type}</option>}
-                                {businessTypes.map((type) => (
-                                    <option key={type} value={type} className="text-slate-900">
-                                        {type}
-                                    </option>
-                                ))}
-                            </select>
-                            <ChevronDown size={16} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-                        </div>
+                        <Select
+                            id="biz-type"
+                            value={form.data.business_type}
+                            onChange={(type) => chooseType({ target: { value: type } })}
+                            placeholder="Choose a type"
+                            invalid={Boolean(form.errors.business_type)}
+                            describedBy={form.errors.business_type ? "biz-type-error" : undefined}
+                            options={[...(form.data.business_type && !businessTypes.includes(form.data.business_type) ? [form.data.business_type] : []), ...businessTypes].map((type) => [type, type])}
+                        />
                     </Field>
                     <Field id="biz-category" label="Business category" hint="The specific kind of business, e.g. Car wash. Type your own if it isn't listed." error={form.errors.business_category}>
                         <CategoryCombobox
@@ -389,7 +378,7 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                     <fieldset className="sm:col-span-2" aria-describedby={offerTypesError ? "biz-offer-types-error" : undefined}>
                         <legend className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-700">
                             What does your business offer?
-                            <InfoTip label="About what your business offers">Tick both if you do both. You add the actual products and services in My Offerings.</InfoTip>
+                            <InfoTip label="About what your business offers">Tick both if you do both. You add the actual products and services under Products &amp; Services.</InfoTip>
                         </legend>
                         <div className="grid gap-3 sm:grid-cols-2">
                             {OFFER_TYPES.map(({ value, label, hint, icon: Icon }) => {
@@ -512,7 +501,7 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                         {form.isDirty ? "Save your changes first." : "Business saved. Add the products and services members can get a discount on."}
                     </p>
                     <button type="button" onClick={goToOfferings} disabled={form.isDirty} className={`${primaryButton} shrink-0 self-start whitespace-nowrap sm:self-auto`}>
-                        <span>Next: Add your offerings</span>
+                        <span>Next: Add products &amp; services</span>
                         <ArrowRight size={14} />
                     </button>
                 </div>
@@ -1274,14 +1263,15 @@ function AreaField({ id, areas, value, onChange, error }) {
     return (
         <Field id={id} label="Area" error={error}>
             {areas.length ? (
-                <select id={id} value={value} onChange={onChange} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} className={inputClass}>
-                    <option value="">Choose an area</option>
-                    {areas.map((a) => (
-                        <option key={a.code} value={a.code}>
-                            {a.name}
-                        </option>
-                    ))}
-                </select>
+                <Select
+                    id={id}
+                    value={value}
+                    onChange={(code) => onChange({ target: { value: code, type: "select" } })}
+                    placeholder="Choose an area"
+                    invalid={Boolean(error)}
+                    describedBy={error ? `${id}-error` : undefined}
+                    options={areas.map((a) => [a.code, a.name])}
+                />
             ) : (
                 <input id={id} type="text" placeholder="e.g. Kinondoni" value={value} onChange={onChange} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} className={inputClass} />
             )}

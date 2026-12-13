@@ -13,6 +13,8 @@ import {
     StatusPill,
 } from "./portalUi";
 import InfoTip from "../InfoTip";
+import { offeringProfile } from "./offeringProfiles";
+import Select from "../Select";
 
 export const KINDS = { product: { label: "Product", icon: Package }, service: { label: "Service", icon: Wrench } };
 
@@ -34,11 +36,13 @@ const AVAILABILITY = {
 const displayStatus = (o) => (o.status === "archived" ? "archived" : o.review_status);
 
 /**
- * "My Offerings": the partner's products and services. Each is added and reviewed on its own; a business
- * can register first and add its catalogue gradually.
+ * "Products & Services": the partner's products and services. Each is added and reviewed on its own; a
+ * business can register first and add its catalogue gradually. The wording, suggestions and the add/edit
+ * form follow the business type chosen in Business Registration (see offeringProfiles.js).
  */
-export default function MyOfferings({ offerings = [], categories = [], available = true, canManage = false, hasBusiness = false, businessStatus, offerTypes = [], goToBusiness }) {
-    const [query, setQuery] = useState("");
+export default function MyOfferings({ offerings = [], categories = [], available = true, canManage = false, hasBusiness = false, businessStatus, offerTypes = [], businessType, initialQuery = "", goToBusiness }) {
+    const profile = offeringProfile(businessType);
+    const [query, setQuery] = useState(initialQuery);
     const [kind, setKind] = useState("all");
     const [status, setStatus] = useState("all");
     const [editing, setEditing] = useState(null); // null, "new" or an offering
@@ -78,7 +82,7 @@ export default function MyOfferings({ offerings = [], categories = [], available
     };
 
     const blocked = !available
-        ? "My Offerings opens here shortly. Talk to the RAVU team in the meantime."
+        ? "Products & Services opens here shortly. Talk to the RAVU team in the meantime."
         : !hasBusiness
           ? "Register your business first. You can then add its products and services here, one at a time."
           : !canManage
@@ -91,23 +95,24 @@ export default function MyOfferings({ offerings = [], categories = [], available
                 <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                     <div className="max-w-xl">
                         <div className="flex items-center gap-2">
-                            <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">My Offerings</h2>
-                            <InfoTip label="About My Offerings">
-                                List the products and services your business provides, one by one. RAVU reviews each offering before members see it. You
-                                can then give RAVU members a discount on the ones you choose under Discounts &amp; Offers.
+                            <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">Products &amp; Services</h2>
+                            <InfoTip label="About Products & Services">
+                                {profile.intro} RAVU reviews each one before members see it. You can then give RAVU members a discount on the ones you
+                                choose under Discounts &amp; Offers.
                             </InfoTip>
                         </div>
+                        {businessType && <p className="mt-1 text-sm text-slate-500">{businessType}</p>}
                     </div>
                     {canManage && (
                         <button type="button" onClick={() => setEditing("new")} className={`${primaryButton} shrink-0`}>
-                            <Plus size={15} /> Add Offering
+                            <Plus size={15} /> {addLabel(profile, offerTypes)}
                         </button>
                     )}
                 </div>
 
                 {offerings.length > 0 && (
                     <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-slate-100 pt-5 text-sm">
-                        <Stat label="Offerings" value={counts.all} />
+                        <Stat label="Listed" value={counts.all} />
                         <Stat label="Approved" value={counts.approved} />
                         <Stat label="Pending review" value={counts.pending} />
                     </dl>
@@ -142,14 +147,14 @@ export default function MyOfferings({ offerings = [], categories = [], available
                             onChange={setKind}
                             options={[["all", "All"], ["product", "Products", counts.product], ["service", "Services", counts.service]]}
                         />
-                        <label className="sr-only" htmlFor="offering-status">Status</label>
-                        <select id="offering-status" value={status} onChange={(e) => setStatus(e.target.value)} className={`${inputClass} min-h-[42px] w-auto bg-white py-2`}>
-                            <option value="all">All statuses</option>
-                            <option value="approved">Approved</option>
-                            <option value="pending">Pending review</option>
-                            <option value="rejected">Not approved</option>
-                            <option value="archived">Archived</option>
-                        </select>
+                        <Select
+                            id="offering-status"
+                            aria-label="Status"
+                            value={status}
+                            onChange={setStatus}
+                            className="w-48"
+                            options={[["all", "All statuses"], ["approved", "Approved"], ["pending", "Pending review"], ["rejected", "Not approved"], ["archived", "Archived"]]}
+                        />
                     </div>
                 </div>
             )}
@@ -159,15 +164,15 @@ export default function MyOfferings({ offerings = [], categories = [], available
                     <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#111D38]/10 text-[#111D38]">
                         <Package size={20} />
                     </span>
-                    <p className="mt-4 text-sm font-semibold text-slate-900">No offerings yet</p>
+                    <p className="mt-4 text-sm font-semibold text-slate-900">No products or services yet</p>
                     <p className="mt-1 max-w-sm text-sm text-slate-500">
                         {canManage
-                            ? "Add your first product or service, such as an oil change or a set of tyres. Add more any time."
+                            ? profile.empty
                             : "Once your business is registered, the products and services you add appear here."}
                     </p>
                     {canManage && (
                         <button type="button" onClick={() => setEditing("new")} className={`${primaryButton} mt-5`}>
-                            <Plus size={15} /> Add Offering
+                            <Plus size={15} /> {addLabel(profile, offerTypes)}
                         </button>
                     )}
                 </section>
@@ -192,7 +197,7 @@ export default function MyOfferings({ offerings = [], categories = [], available
                 </ul>
             )}
 
-            {editing && <OfferingForm offering={editing === "new" ? null : editing} categories={categories} offerTypes={offerTypes} onClose={() => setEditing(null)} />}
+            {editing && <OfferingForm offering={editing === "new" ? null : editing} categories={categories} offerTypes={offerTypes} profile={profile} onClose={() => setEditing(null)} />}
             {viewing && (
                 <OfferingDetails
                     offering={viewing}
@@ -217,6 +222,14 @@ export default function MyOfferings({ offerings = [], categories = [], available
             )}
         </div>
     );
+}
+
+/** "Add service", "Add product" or "Add product or service", from what the business usually adds. */
+function addLabel(profile, offerTypes) {
+    const only = offerTypes.length === 1 ? offerTypes[0] : profile.primary && offerTypes.length === 0 ? profile.primary : null;
+    if (only === "service") return `Add ${profile.service.name.replace(/ name$/, "").toLowerCase()}`;
+    if (only === "product") return `Add ${profile.product.name.replace(/ name$/, "").toLowerCase()}`;
+    return "Add product or service";
 }
 
 function Stat({ label, value }) {
@@ -354,15 +367,17 @@ function Detail({ label, value }) {
     );
 }
 
-function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
+function OfferingForm({ offering, categories, offerTypes = [], profile, onClose }) {
     const editing = Boolean(offering);
+    // A business that offers only products (or only services) starts there, then its type's usual kind;
+    // it can still pick the other.
+    const startKind = offerTypes.length === 1 ? offerTypes[0] : profile.primary || "";
     const form = useForm({
-        // A business that offers only products (or only services) starts there; it can still pick the other.
-        kind: offering?.kind || (offerTypes.length === 1 ? offerTypes[0] : ""),
+        kind: offering?.kind || startKind,
         name: offering?.name || "",
         category: offering?.category || "",
         description: offering?.description || "",
-        pricing_model: offering?.pricing_model || "fixed",
+        pricing_model: offering?.pricing_model || profile.service.defaultPricing,
         price_tzs: offering?.price_tzs ?? "",
         price_max_tzs: offering?.price_max_tzs ?? "",
         availability: offering?.availability || "available",
@@ -372,9 +387,19 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
     });
     const [preview, setPreview] = useState(offering?.image_url || null);
     const isService = form.data.kind === "service";
+    const words = isService ? profile.service : profile.product;
+    // The business type's pricing models, plus whatever an offering being edited already uses.
+    const pricingModels = PRICING_MODELS.filter(([key]) => profile.service.pricing.includes(key) || key === offering?.pricing_model);
+    // Categories the partner already uses first, then the ones usual for their business type.
+    const categoryOptions = [...new Set([...categories, ...words.categories])];
     const model = isService ? form.data.pricing_model : "fixed";
     const needsPrice = model === "fixed" || model === "starting_from" || model === "range";
     const set = (field) => (e) => form.setData(field, e.target.value);
+    const chooseKind = (e) => {
+        const kind = e.target.value;
+        // A pricing model the new kind's type doesn't use goes back to that type's default.
+        form.setData((data) => ({ ...data, kind, pricing_model: profile.service.pricing.includes(data.pricing_model) ? data.pricing_model : profile.service.defaultPricing }));
+    };
     const err = (field) => form.errors[field];
     const aria = (field) => ({ "aria-invalid": Boolean(err(field)) || undefined, "aria-describedby": err(field) ? `offering-${field}-error` : undefined });
 
@@ -402,7 +427,7 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
 
     return (
         <Dialog
-            title={editing ? `Edit ${offering.name}` : "Add Offering"}
+            title={editing ? `Edit ${offering.name}` : addLabel(profile, offerTypes)}
             info={editing ? "Changes to what members see go back to RAVU for review." : "Choose whether this is a product or a service. RAVU reviews it before members see it."}
             onClose={onClose}
             footer={
@@ -411,7 +436,7 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
                         Cancel
                     </button>
                     <button type="submit" form="offering-form" disabled={form.processing || !form.data.kind} className={primaryButton}>
-                        {form.processing ? "Saving…" : editing ? "Save changes" : "Add offering"}
+                        {form.processing ? "Saving…" : editing ? "Save changes" : isService ? `Add ${profile.service.name.replace(/ name$/, "").toLowerCase()}` : form.data.kind ? `Add ${profile.product.name.replace(/ name$/, "").toLowerCase()}` : "Add"}
                     </button>
                 </>
             }
@@ -426,14 +451,16 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
                 <fieldset>
                     <legend className="mb-2 text-xs font-bold text-slate-700">What are you adding?</legend>
                     <div className="grid grid-cols-2 gap-3">
-                        {Object.entries(KINDS).map(([key, { label, icon: Icon }]) => (
+                        {Object.entries(KINDS)
+                            .sort(([a], [b]) => (b === profile.primary) - (a === profile.primary))
+                            .map(([key, { label, icon: Icon }]) => (
                             <label
                                 key={key}
                                 className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[#111D38]/10 ${
                                     form.data.kind === key ? "border-[#111D38] bg-[#111D38]/[0.03]" : "border-slate-200 hover:border-slate-300"
                                 }`}
                             >
-                                <input type="radio" name="kind" aria-label={label} value={key} checked={form.data.kind === key} onChange={set("kind")} className="sr-only" data-autofocus={!editing && key === "product" ? true : undefined} />
+                                <input type="radio" name="kind" aria-label={label} value={key} checked={form.data.kind === key} onChange={chooseKind} className="sr-only" data-autofocus={!editing && key === (profile.primary || "product") ? true : undefined} />
                                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${form.data.kind === key ? "bg-[#111D38] text-white" : "bg-slate-100 text-slate-500"}`}>
                                     <Icon size={17} />
                                 </span>
@@ -449,26 +476,29 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
 
                 {form.data.kind && (
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <Field id="offering-name" label={isService ? "Service name" : "Product name"} error={err("name")} wide>
-                            <input id="offering-name" type="text" maxLength={160} value={form.data.name} onChange={set("name")} placeholder={isService ? "e.g. Oil change" : "e.g. Car tyre 175/65 R14"} className={inputClass} {...aria("name")} />
+                        <Field id="offering-name" label={words.name} error={err("name")} wide>
+                            <input id="offering-name" type="text" maxLength={160} value={form.data.name} onChange={set("name")} placeholder={words.namePlaceholder} className={inputClass} {...aria("name")} />
                         </Field>
                         <Field id="offering-category" label="Category" hint="Group similar offerings under the same category." error={err("category")}>
-                            <input id="offering-category" type="text" list="offering-categories" maxLength={60} value={form.data.category} onChange={set("category")} placeholder="e.g. Maintenance" className={inputClass} {...aria("category")} />
+                            <input id="offering-category" type="text" list="offering-categories" maxLength={60} value={form.data.category} onChange={set("category")} placeholder={words.categories[0] ? `e.g. ${words.categories[0]}` : "e.g. Maintenance"} className={inputClass} {...aria("category")} />
                             <datalist id="offering-categories">
-                                {categories.map((c) => (
+                                {categoryOptions.map((c) => (
                                     <option key={c} value={c} />
                                 ))}
                             </datalist>
                         </Field>
                         <Field id="offering-availability" label="Availability" error={err("availability")}>
-                            <select id="offering-availability" value={form.data.availability} onChange={set("availability")} className={inputClass} {...aria("availability")}>
-                                {Object.entries(AVAILABILITY).map(([key, { label }]) => (
-                                    <option key={key} value={key}>{label}</option>
-                                ))}
-                            </select>
+                            <Select
+                                id="offering-availability"
+                                value={form.data.availability}
+                                onChange={(v) => form.setData("availability", v)}
+                                invalid={Boolean(err("availability"))}
+                                describedBy={err("availability") ? "offering-availability-error" : undefined}
+                                options={Object.entries(AVAILABILITY).map(([key, { label }]) => [key, label])}
+                            />
                         </Field>
                         <Field id="offering-description" label="Description" optional error={err("description")} wide>
-                            <textarea id="offering-description" rows={3} maxLength={2000} value={form.data.description} onChange={set("description")} placeholder="What is included, sizes, brands or how long it takes." className={inputClass} {...aria("description")} />
+                            <textarea id="offering-description" rows={3} maxLength={2000} value={form.data.description} onChange={set("description")} placeholder={words.description} className={inputClass} {...aria("description")} />
                         </Field>
 
                         {isService && (
@@ -483,17 +513,20 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
                                           : undefined
                                 }
                                 error={err("pricing_model")} wide>
-                                <select id="offering-pricing" value={form.data.pricing_model} onChange={set("pricing_model")} className={inputClass} {...aria("pricing_model")}>
-                                    {PRICING_MODELS.map(([key, label]) => (
-                                        <option key={key} value={key}>{label}</option>
-                                    ))}
-                                </select>
+                                <Select
+                                    id="offering-pricing"
+                                    value={form.data.pricing_model}
+                                    onChange={(v) => form.setData("pricing_model", v)}
+                                    invalid={Boolean(err("pricing_model"))}
+                                    describedBy={err("pricing_model") ? "offering-pricing_model-error" : undefined}
+                                    options={pricingModels}
+                                />
                             </Field>
                         )}
                         {needsPrice && (
                             <Field
                                 id="offering-price"
-                                label={model === "range" ? "Lowest price (TZS)" : model === "starting_from" ? "Starting price (TZS)" : "Regular price (TZS)"}
+                                label={model === "range" ? `Lowest ${words.price.toLowerCase()} (TZS)` : model === "starting_from" ? `Starting ${words.price.toLowerCase()} (TZS)` : `${words.price} (TZS)`}
                                 optional={model === "fixed"}
                                 error={err("price_tzs")}
                             >
@@ -501,12 +534,12 @@ function OfferingForm({ offering, categories, offerTypes = [], onClose }) {
                             </Field>
                         )}
                         {model === "range" && (
-                            <Field id="offering-price-max" label="Highest price (TZS)" error={err("price_max_tzs")}>
+                            <Field id="offering-price-max" label={`Highest ${words.price.toLowerCase()} (TZS)`} error={err("price_max_tzs")}>
                                 <input id="offering-price-max" type="number" inputMode="numeric" min={1} step={1} value={form.data.price_max_tzs} onChange={set("price_max_tzs")} placeholder="e.g. 120000" className={inputClass} {...aria("price_max_tzs")} />
                             </Field>
                         )}
 
-                        <Field id="offering-image" label={isService ? "Service image" : "Product image"} optional hint="JPG, PNG or WebP, up to 2 MB." error={err("image")} wide>
+                        <Field id="offering-image" label={`${words.name.replace(/ name$/, "")} image`} optional hint="JPG, PNG or WebP, up to 2 MB." error={err("image")} wide>
                             <div className="flex items-center gap-4">
                                 <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-slate-300">
                                     {preview && !form.data.remove_image ? <img src={preview} alt="" className="h-full w-full object-cover" /> : <ImagePlus size={20} />}

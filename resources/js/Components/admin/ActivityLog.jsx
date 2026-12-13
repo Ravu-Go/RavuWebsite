@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import InfoTip from "../InfoTip";
+import Select from "../Select";
 
 /* ==========================================================================
    Activity log — every recorded event in the portal, newest first.
@@ -306,21 +307,22 @@ export default function ActivityLog({ log, loading, onChange }) {
                         </button>
                     )}
                 </label>
-                <select value={filters.user ?? ""} onChange={(e) => set({ user: e.target.value || null, p: 1 })} className={selectClass} aria-label="Person">
-                    <option value="">Everyone</option>
-                    {log.people.map((person) => (
-                        <option key={person.id} value={person.id}>
-                            {person.name}
-                        </option>
-                    ))}
-                </select>
-                <select value={filters.period} onChange={(e) => set({ period: e.target.value, p: 1 })} className={selectClass} aria-label="Period">
-                    {PERIODS.map((period) => (
-                        <option key={period.id} value={period.id}>
-                            {period.label}
-                        </option>
-                    ))}
-                </select>
+                <Select
+                    aria-label="Person"
+                    size="sm"
+                    className="w-44"
+                    value={filters.user ?? ""}
+                    onChange={(user) => set({ user: user || null, p: 1 })}
+                    options={[["", "Everyone"], ...log.people.map((person) => [String(person.id), person.name])]}
+                />
+                <Select
+                    aria-label="Period"
+                    size="sm"
+                    className="w-40"
+                    value={filters.period}
+                    onChange={(period) => set({ period, p: 1 })}
+                    options={PERIODS.map((period) => [period.id, period.label])}
+                />
             </div>
 
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Type">
