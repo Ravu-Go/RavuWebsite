@@ -2,6 +2,7 @@ import { router, useForm } from "@inertiajs/react";
 import { Ban, Building2, CalendarDays, CircleAlert, Pause, Pencil, Play, Plus, Power, Tag, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import InfoTip from "../InfoTip";
+import Select from "../Select";
 
 const inputClass =
     "min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 sm:text-sm";
@@ -636,13 +637,7 @@ function OfferForm({ offer = null, plans, audiences, vehicleTypes = [], offering
                     </div>
 
                     <Field id="offer-audience" label="Who can use it" error={errors.audience}>
-                        <select id="offer-audience" value={data.audience} onChange={(e) => changeAudience(e.target.value)} className={`${inputClass} max-w-xs`}>
-                            {audiences.map((a) => (
-                                <option key={a.value} value={a.value}>
-                                    {a.label}
-                                </option>
-                            ))}
-                        </select>
+                        <Select id="offer-audience" value={data.audience} onChange={changeAudience} className="max-w-xs" options={audiences.map((a) => [a.value, a.label])} />
                     </Field>
 
                     {driversTargeted && vehicleTypes.length > 0 && (
@@ -773,7 +768,7 @@ function TargetPicker({ data, setData, errors, offerings, goToOfferings }) {
                 <p className="mt-2 text-xs text-slate-600">
                     To discount particular products or services, add them first under{" "}
                     <button type="button" onClick={goToOfferings} className="font-semibold text-[#111D38] underline underline-offset-2">
-                        My Offerings
+                        Products &amp; Services
                     </button>
                     .
                 </p>
@@ -787,14 +782,7 @@ function TargetPicker({ data, setData, errors, offerings, goToOfferings }) {
             {data.target_type === "category" && (
                 <div className="mt-3 max-w-xs">
                     <Field id="offer-category" label="Category" error={errors.target_category}>
-                        <select id="offer-category" value={data.target_category} onChange={(e) => setData("target_category", e.target.value)} className={inputClass}>
-                            <option value="">Choose a category</option>
-                            {categories.map((c) => (
-                                <option key={c} value={c}>
-                                    {c}
-                                </option>
-                            ))}
-                        </select>
+                        <Select id="offer-category" value={data.target_category} onChange={(c) => setData("target_category", c)} placeholder="Choose a category" options={categories.map((c) => [c, c])} />
                     </Field>
                 </div>
             )}

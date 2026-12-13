@@ -1,5 +1,6 @@
 import { CalendarDays } from "lucide-react";
 import { useState } from "react";
+import Select from "../Select";
 import { ChartCard, columnPath, fmt, INK, niceTicks, useWidth, ViewToggle } from "./chartKit";
 
 /* ==========================================================================
@@ -44,31 +45,36 @@ export function PeriodPicker({ period, years = [], onChange, allowYear = true, l
         if (m && isFuture(y, m)) m = String(now.getMonth() + 1).padStart(2, "0");
         onChange(m ? `${y}-${m}` : y);
     };
-    const select = "h-9 rounded-lg border border-slate-200 bg-white pl-2.5 pr-7 text-[13px] font-semibold text-slate-800 focus:border-[#111D38] focus:outline-none focus:ring-2 focus:ring-[#111D38]/20";
 
     return (
         <div className="flex flex-wrap items-center gap-2" aria-busy={loading}>
             <CalendarDays size={16} className="text-slate-400" aria-hidden="true" />
-            <label className="sr-only" htmlFor="period-month">Month</label>
-            <select id="period-month" className={select} value={month} onChange={(e) => choose(year, e.target.value)} disabled={loading}>
-                {allowYear && <option value="">Whole year</option>}
-                {MONTHS.map((label, i) => {
-                    const m = String(i + 1).padStart(2, "0");
-                    return (
-                        <option key={m} value={m} disabled={isFuture(year, m)}>
-                            {label}
-                        </option>
-                    );
-                })}
-            </select>
-            <label className="sr-only" htmlFor="period-year">Year</label>
-            <select id="period-year" className={select} value={year} onChange={(e) => choose(e.target.value, month)} disabled={loading}>
-                {(years.length ? years : [now.getFullYear()]).map((y) => (
-                    <option key={y} value={y}>
-                        {y}
-                    </option>
-                ))}
-            </select>
+            <Select
+                id="period-month"
+                aria-label="Month"
+                size="sm"
+                className="w-36"
+                value={month}
+                onChange={(m) => choose(year, m)}
+                disabled={loading}
+                options={[
+                    ...(allowYear ? [{ value: "", label: "Whole year" }] : []),
+                    ...MONTHS.map((label, i) => {
+                        const m = String(i + 1).padStart(2, "0");
+                        return { value: m, label, disabled: isFuture(year, m) };
+                    }),
+                ]}
+            />
+            <Select
+                id="period-year"
+                aria-label="Year"
+                size="sm"
+                className="w-24"
+                value={year}
+                onChange={(y) => choose(y, month)}
+                disabled={loading}
+                options={(years.length ? years : [now.getFullYear()]).map((y) => [y, String(y)])}
+            />
             {loading && <span className="text-[12px] text-slate-400">Updating…</span>}
         </div>
     );

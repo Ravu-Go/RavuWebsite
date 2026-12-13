@@ -16,6 +16,7 @@ import toast from "react-hot-toast";
 import { BUNDLED_MEDIA, thumbFor } from "../../content";
 import { ICON_NAMES, iconFor } from "../../content/icons";
 import InfoTip from "../InfoTip";
+import Select from "../Select";
 
 /* ==========================================================================
    Schema-driven content editor.
@@ -304,13 +305,7 @@ const Field = memo(function Field({ name, path, value, schema, hasHighlight = fa
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
                     <Icon size={18} />
                 </span>
-                <select id={fieldId} value={value || ""} onChange={(e) => onChange(path, e.target.value)} className={common}>
-                    {ICON_NAMES.map((icon) => (
-                        <option key={icon} value={icon}>
-                            {icon}
-                        </option>
-                    ))}
-                </select>
+                <Select id={fieldId} size="sm" className="w-full" value={value || ""} onChange={(icon) => onChange(path, icon)} invalid={Boolean(error)} options={ICON_NAMES.map((icon) => [icon, icon])} />
             </div>
         );
     } else if (name === "image") {
