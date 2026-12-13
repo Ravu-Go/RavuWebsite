@@ -367,8 +367,6 @@ function Detail({ label, value }) {
     );
 }
 
-const OTHER_CATEGORY = "__other__";
-
 function OfferingForm({ offering, categories, offerTypes = [], profile, onClose }) {
     const editing = Boolean(offering);
     // A business that offers only products (or only services) starts there, then its type's usual kind;
@@ -394,16 +392,7 @@ function OfferingForm({ offering, categories, offerTypes = [], profile, onClose 
     const pricingModels = PRICING_MODELS.filter(([key]) => profile.service.pricing.includes(key) || key === offering?.pricing_model);
     // RAVU's product categories (and the partner's own); the business type's usual ones only when RAVU has none.
     const categoryList = categories.length ? categories : words.categories;
-    const knownCategory = (name) => categoryList.some((c) => c.toLowerCase() === name.trim().toLowerCase());
-    const [customCategory, setCustomCategory] = useState(Boolean(offering?.category) && !knownCategory(offering.category));
-    const categoryOptions = [...categoryList.map((c) => [c, c]), [OTHER_CATEGORY, "Other (type your own)"]];
-    // A listed category saved in another spelling shows as that list entry.
-    const listedCategory = customCategory ? OTHER_CATEGORY : categoryList.find((c) => c.toLowerCase() === form.data.category.trim().toLowerCase()) || form.data.category;
-    const chooseCategory = (value) => {
-        const other = value === OTHER_CATEGORY;
-        setCustomCategory(other);
-        form.setData("category", other ? "" : value);
-    };
+    const categoryOptions = categoryList.map((c) => [c, c]);
     const model = isService ? form.data.pricing_model : "fixed";
     const needsPrice = model === "fixed" || model === "starting_from" || model === "range";
     const set = (field) => (e) => form.setData(field, e.target.value);
@@ -494,26 +483,14 @@ function OfferingForm({ offering, categories, offerTypes = [], profile, onClose 
                         <Field id="offering-category" label="Category" hint="Group similar offerings under the same category." error={err("category")}>
                             <Select
                                 id="offering-category"
-                                value={listedCategory}
-                                onChange={chooseCategory}
-                                placeholder="Choose a category"
+                                creatable
+                                value={form.data.category}
+                                onChange={(v) => form.setData("category", v)}
+                                placeholder="Choose or add a category"
                                 options={categoryOptions}
-                                invalid={Boolean(err("category")) && !customCategory}
+                                invalid={Boolean(err("category"))}
                                 describedBy={err("category") ? "offering-category-error" : undefined}
                             />
-                            {customCategory && (
-                                <input
-                                    type="text"
-                                    maxLength={60}
-                                    value={form.data.category}
-                                    onChange={set("category")}
-                                    placeholder="Name your category"
-                                    aria-label="Your category"
-                                    autoFocus
-                                    className={`${inputClass} mt-2`}
-                                    {...aria("category")}
-                                />
-                            )}
                         </Field>
                         <Field id="offering-availability" label="Availability" error={err("availability")}>
                             <Select

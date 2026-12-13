@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Search } from "lucide-react";
+import { Check, ChevronDown, Plus, Search } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -9,6 +9,8 @@ import { createPortal } from "react-dom";
  * dialog's scrolling body never clips it, and it opens upwards when there is no room below.
  *
  * options: [{ value, label, disabled? }] or [[value, label]]. onChange receives the value.
+ * creatable: the list always has its search box, and typing a name that isn't listed offers
+ * "Add “name”" (as the Business category picker does); the value is then that typed text.
  */
 
 const SIZES = {
@@ -28,6 +30,7 @@ export default function Select({
     describedBy,
     disabled = false,
     size = "md",
+    creatable = false,
     className = "",
     "aria-label": ariaLabel,
 }) {
@@ -41,10 +44,14 @@ export default function Select({
     const listRef = useRef(null);
     const searchRef = useRef(null);
     const listId = useId();
-    const searchable = items.length >= SEARCH_FROM;
+    const searchable = creatable || items.length >= SEARCH_FROM;
 
     const q = query.trim().toLowerCase();
-    const rows = q ? items.filter((o) => String(o.label).toLowerCase().includes(q)) : items;
+    const matches = q ? items.filter((o) => String(o.label).toLowerCase().includes(q)) : items;
+    const canAdd = creatable && q.length > 0 && !items.some((o) => String(o.label).toLowerCase() === q);
+    const rows = canAdd ? [...matches, { value: query.trim(), label: query.trim(), isAdd: true }] : matches;
+    // A typed value that isn't on the list still shows in the field.
+    const shownLabel = selected ? selected.label : creatable && value ? String(value) : null;
 
     const measure = () => {
         const rect = buttonRef.current?.getBoundingClientRect();
@@ -156,7 +163,7 @@ export default function Select({
                 aria-label={ariaLabel}
                 className={`flex w-full cursor-pointer items-center justify-between gap-2 border border-slate-200 bg-slate-50/70 text-left font-medium text-slate-900 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-rose-300 ${SIZES[size] || SIZES.md}`}
             >
-                <span className={selected ? "truncate" : "truncate font-normal text-slate-400"}>{selected ? selected.label : placeholder}</span>
+                <span className={shownLabel ? "truncate" : "truncate font-normal text-slate-400"}>{shownLabel ?? placeholder}</span>
                 <ChevronDown size={16} className={`shrink-0 text-slate-400 transition ${open ? "rotate-180" : ""}`} aria-hidden="true" />
             </button>
 
@@ -180,7 +187,7 @@ export default function Select({
                                         setActive(0);
                                     }}
                                     onKeyDown={onListKey}
-                                    placeholder="Search…"
+                                    placeholder={creatable ? "Search or type your own…" : "Search…"}
                                     aria-label="Search the list"
                                     aria-controls={listId}
                                     aria-activedescendant={rows[active] ? `${listId}-${active}` : undefined}
@@ -199,12 +206,12 @@ export default function Select({
                             className="overflow-auto p-1.5 focus:outline-none"
                             style={{ maxHeight: place.max }}
                         >
-                            {rows.length === 0 && <li className="px-3 py-6 text-center text-sm text-slate-400">Nothing matches.</li>}
+                            {rows.length === 0 && <li className="px-3 py-6 text-center text-sm text-slate-400">{creatable ? "Type to add your own." : "Nothing matches."}</li>}
                             {rows.map((row, index) => {
                                 const isSelected = row === selected;
                                 return (
                                     <li
-                                        key={String(row.value)}
+                                        key={row.isAdd ? "__add__" : String(row.value)}
                                         id={`${listId}-${index}`}
                                         data-index={index}
                                         role="option"
@@ -217,8 +224,20 @@ export default function Select({
                                             row.disabled ? "cursor-not-allowed text-slate-300" : index === active ? "cursor-pointer bg-[#00289a]/[0.07] text-[#00289a]" : "cursor-pointer text-slate-700"
                                         }`}
                                     >
-                                        <span className="truncate">{row.label}</span>
-                                        {isSelected && <Check size={15} className="shrink-0 text-[#00289a]" aria-hidden="true" />}
+                                        <span className="truncate">
+                                            {row.isAdd ? (
+                                                <>
+                                                    Add <span className="font-semibold">“{row.label}”</span>
+                                                </>
+                                            ) : (
+                                                row.label
+                                            )}
+                                        </span>
+                                        {row.isAdd ? (
+                                            <Plus size={15} className="shrink-0 text-slate-400" aria-hidden="true" />
+                                        ) : (
+                                            isSelected && <Check size={15} className="shrink-0 text-[#00289a]" aria-hidden="true" />
+                                        )}
                                     </li>
                                 );
                             })}
