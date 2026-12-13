@@ -8,6 +8,7 @@ use App\Models\Offering;
 use App\Models\OfferRequest;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
+use App\Models\PartnerBusinessType;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
 use App\Models\PartnerLicenceAccount;
@@ -91,6 +92,8 @@ class PartnerPortalController extends Controller
                 'documents' => $this->documentProps(collect(), collect()),
                 'document_limit_kb' => 2048,
                 'categories' => config('partner.default_categories', []),
+                'business_types' => config('partner.business_types', []),
+                'category_types' => [],
                 'areas' => [],
             ]),
         ]);
@@ -193,6 +196,7 @@ class PartnerPortalController extends Controller
             'branches_available' => $branchesAvailable,
             'business' => $business ? [
                 'name' => $business->name,
+                'business_type' => $this->panel('business.business_type', fn () => PartnerBusinessType::forBusiness($business->id), null),
                 'business_category' => $business->business_category,
                 'description' => $business->description,
                 'offer_types' => $this->panel('business.offer_types', fn () => PartnerOfferTypes::forBusiness($business->id), []),
@@ -229,6 +233,8 @@ class PartnerPortalController extends Controller
             'licence_account' => $this->panel('business.licence_account', fn () => $business ? PartnerLicenceAccount::forBusiness($business->id)->summary() : null, null),
             'documents' => $documentProps ?? $this->documentProps(collect(), collect()),
             'document_limit_kb' => PartnerBusinessController::uploadLimitKb(),
+            'business_types' => $this->panel('business.business_types', fn () => PartnerBusinessController::businessTypeOptions(), config('partner.business_types', [])),
+            'category_types' => $this->panel('business.category_types', fn () => PartnerBusinessController::categoryTypes(), []),
             'categories' => $this->panel('business.categories', fn () => PartnerBusinessController::categoryOptions(), config('partner.default_categories', [])),
             'areas' => $this->panel('business.areas', fn () => PartnerBusinessController::areaOptions()->values(), collect()),
         ];

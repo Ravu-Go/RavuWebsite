@@ -25,7 +25,7 @@ class BusinessTypesTest extends TestCase
     private function register(User $partner, string $type, string $tin = '123456789'): void
     {
         $this->actingAs($partner)->post('/partner/business', [
-            'name' => 'Juma Garage', 'business_category' => $type, 'offer_types' => ['service'],
+            'name' => 'Juma Garage', 'business_category' => $type, 'offer_types' => ['service'], 'business_type' => 'Maintenance & repairs',
             'phone' => '0712 345 678', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni',
             'tin' => $tin, 'consent_confirmed' => true,
         ])->assertSessionHasNoErrors();
@@ -121,6 +121,6 @@ class BusinessTypesTest extends TestCase
     {
         $admin = $this->makeUser(['role' => 'super_admin']);
         $this->actingAs($admin)->post('/super-admin/business-types/nosuchtype/hide')
-            ->assertSessionHasErrors(['type' => 'That business type was changed or removed by someone else. The list has been refreshed.']);
+            ->assertSessionHasErrors(['type' => 'That business category was changed or removed by someone else. The list has been refreshed.']);
     }
 }

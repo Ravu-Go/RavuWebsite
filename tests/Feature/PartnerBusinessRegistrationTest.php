@@ -6,7 +6,9 @@ use App\Http\Controllers\PartnerBusinessController;
 use App\Http\Middleware\EndRevokedSessions;
 use App\Models\ActivityLog;
 use App\Models\PartnerBusiness;
+use App\Models\PartnerBusinessType;
 use App\Models\PartnerDocument;
+use App\Models\PartnerOfferTypes;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -105,8 +107,31 @@ class PartnerBusinessRegistrationTest extends TestCase
         $this->actingAs($partner)->post('/partner/business', $this->details(['offer_types' => ['service']]))
             ->assertSessionHasNoErrors()->assertSessionHas('success', 'Business details saved.');
         $this->assertSame('approved', $business->fresh()->status);
-        $this->assertSame(['service'], \App\Models\PartnerOfferTypes::forBusiness($business->id));
+        $this->assertSame(['service'], PartnerOfferTypes::forBusiness($business->id));
         $this->actingAs($partner)->post('/partner/business', $this->details(['offer_types' => ['service']]))->assertSessionHas('success', 'No changes to save.');
+    }
+
+    public function test_the_business_chooses_a_type_from_the_list_beside_its_category(): void
+    {
+        $partner = $this->partner();
+
+        $this->actingAs($partner)->post('/partner/business', $this->details(['business_type' => '']))->assertSessionHasErrors(['business_type' => 'Choose your business type.']);
+        $this->actingAs($partner)->post('/partner/business', $this->details(['business_type' => 'Space travel']))->assertSessionHasErrors(['business_type' => 'Choose a business type from the list.']);
+        $this->assertNull(PartnerBusiness::ownedBy($partner));
+
+        $this->actingAs($partner)->post('/partner/business', $this->details())->assertSessionHasNoErrors();
+        $business = PartnerBusiness::ownedBy($partner);
+        $this->assertSame('Garage and repairs', $business->business_category);
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('business.business_type', 'Maintenance & repairs')
+            ->where('business_types', config('partner.business_types')));
+
+        // The type is the partner's own grouping: changing only it keeps an approved business approved.
+        $business->forceFill(['status' => 'approved'])->save();
+        $this->actingAs($partner)->post('/partner/business', $this->details(['business_type' => 'Spare parts']))
+            ->assertSessionHasNoErrors()->assertSessionHas('success', 'Business details saved.');
+        $this->assertSame('approved', $business->fresh()->status);
+        $this->assertSame('Spare parts', PartnerBusinessType::forBusiness($business->id));
     }
 
     private function details(array $overrides = []): array
@@ -117,6 +142,7 @@ class PartnerBusinessRegistrationTest extends TestCase
             'tin' => '123-456-789', 'business_licence_number' => 'BL-2026-0042',
             'business_licence_expires_on' => now()->addYear()->format('Y-m-d'), 'consent_confirmed' => true,
             'offer_types' => ['product', 'service'],
+            'business_type' => 'Maintenance & repairs',
             ...$overrides,
         ];
     }

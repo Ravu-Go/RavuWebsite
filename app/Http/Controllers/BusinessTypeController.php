@@ -165,7 +165,7 @@ class BusinessTypeController extends Controller
                 return $index;
             }
         }
-        throw ValidationException::withMessages(['type' => 'That business type was changed or removed by someone else. The list has been refreshed.']);
+        throw ValidationException::withMessages(['type' => 'That business category was changed or removed by someone else. The list has been refreshed.']);
     }
 
     private function guardDuplicate(array $types, string $name, ?string $except = null): void

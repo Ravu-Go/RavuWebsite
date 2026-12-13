@@ -49,6 +49,9 @@ return [
         'term_tolerance_days' => 31,
     ],
 
+    // Business types (the RAVU app's partner sections), used until the app's business_types table exists.
+    'business_types' => ['Maintenance & repairs', 'Spare parts', 'Insurance', 'Legal assistance', 'Health & welfare', 'Training & business'],
+
     // Suggested when the RAVU app has no partner categories set up yet.
     'default_categories' => [
         'Automotive', 'Food & Restaurants', 'Retail', 'Healthcare', 'Hospitality', 'Education',

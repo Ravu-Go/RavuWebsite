@@ -486,7 +486,7 @@ export default function SuperAdminDashboard({
                 { id: "overview", label: "Overview", icon: BarChart3 },
                 { id: "partners", label: "Partners", icon: Building2 },
                 { id: "offerings", label: "Offering reviews", icon: Package, badge: partnerSummary?.offerings_to_review || null },
-                { id: "business-types", label: "Business types", icon: Tags },
+                { id: "business-types", label: "Business categories", icon: Tags },
                 { id: "activity", label: "Activity log", icon: ScrollText },
             ],
         },
