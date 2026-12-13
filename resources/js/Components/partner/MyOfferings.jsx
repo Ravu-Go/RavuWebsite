@@ -367,6 +367,8 @@ function Detail({ label, value }) {
     );
 }
 
+const OTHER_CATEGORY = "__other__";
+
 function OfferingForm({ offering, categories, offerTypes = [], profile, onClose }) {
     const editing = Boolean(offering);
     // A business that offers only products (or only services) starts there, then its type's usual kind;
@@ -390,8 +392,18 @@ function OfferingForm({ offering, categories, offerTypes = [], profile, onClose 
     const words = isService ? profile.service : profile.product;
     // The business type's pricing models, plus whatever an offering being edited already uses.
     const pricingModels = PRICING_MODELS.filter(([key]) => profile.service.pricing.includes(key) || key === offering?.pricing_model);
-    // Categories the partner already uses first, then the ones usual for their business type.
-    const categoryOptions = [...new Set([...categories, ...words.categories])];
+    // RAVU's product categories (and the partner's own); the business type's usual ones only when RAVU has none.
+    const categoryList = categories.length ? categories : words.categories;
+    const knownCategory = (name) => categoryList.some((c) => c.toLowerCase() === name.trim().toLowerCase());
+    const [customCategory, setCustomCategory] = useState(Boolean(offering?.category) && !knownCategory(offering.category));
+    const categoryOptions = [...categoryList.map((c) => [c, c]), [OTHER_CATEGORY, "Other (type your own)"]];
+    // A listed category saved in another spelling shows as that list entry.
+    const listedCategory = customCategory ? OTHER_CATEGORY : categoryList.find((c) => c.toLowerCase() === form.data.category.trim().toLowerCase()) || form.data.category;
+    const chooseCategory = (value) => {
+        const other = value === OTHER_CATEGORY;
+        setCustomCategory(other);
+        form.setData("category", other ? "" : value);
+    };
     const model = isService ? form.data.pricing_model : "fixed";
     const needsPrice = model === "fixed" || model === "starting_from" || model === "range";
     const set = (field) => (e) => form.setData(field, e.target.value);
@@ -480,12 +492,28 @@ function OfferingForm({ offering, categories, offerTypes = [], profile, onClose 
                             <input id="offering-name" type="text" maxLength={160} value={form.data.name} onChange={set("name")} placeholder={words.namePlaceholder} className={inputClass} {...aria("name")} />
                         </Field>
                         <Field id="offering-category" label="Category" hint="Group similar offerings under the same category." error={err("category")}>
-                            <input id="offering-category" type="text" list="offering-categories" maxLength={60} value={form.data.category} onChange={set("category")} placeholder={words.categories[0] ? `e.g. ${words.categories[0]}` : "e.g. Maintenance"} className={inputClass} {...aria("category")} />
-                            <datalist id="offering-categories">
-                                {categoryOptions.map((c) => (
-                                    <option key={c} value={c} />
-                                ))}
-                            </datalist>
+                            <Select
+                                id="offering-category"
+                                value={listedCategory}
+                                onChange={chooseCategory}
+                                placeholder="Choose a category"
+                                options={categoryOptions}
+                                invalid={Boolean(err("category")) && !customCategory}
+                                describedBy={err("category") ? "offering-category-error" : undefined}
+                            />
+                            {customCategory && (
+                                <input
+                                    type="text"
+                                    maxLength={60}
+                                    value={form.data.category}
+                                    onChange={set("category")}
+                                    placeholder="Name your category"
+                                    aria-label="Your category"
+                                    autoFocus
+                                    className={`${inputClass} mt-2`}
+                                    {...aria("category")}
+                                />
+                            )}
                         </Field>
                         <Field id="offering-availability" label="Availability" error={err("availability")}>
                             <Select

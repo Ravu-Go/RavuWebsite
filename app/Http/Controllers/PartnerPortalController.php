@@ -25,6 +25,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -142,12 +143,40 @@ class PartnerPortalController extends Controller
         return [
             'offerings_available' => $available,
             'offerings' => $offerings->map->summary()->values(),
-            // The partner's own categories first, then RAVU's business types, so related offerings share a category.
-            'offering_categories' => $offerings->pluck('category')
-                ->merge(PartnerBusinessController::categoryOptions())
+            // RAVU's product categories from the app database, then any the partner already uses.
+            'offering_categories' => collect(self::productCategories())
+                ->merge($offerings->pluck('category'))
                 ->filter()->unique(fn ($name) => mb_strtolower($name))->values(),
             'can_manage_offerings' => $available && $business !== null && ! $business->isLocked(),
         ];
+    }
+
+    /**
+     * The active product categories in the RAVU app's catalogue (product_categories), by English name.
+     * Empty when the table isn't there or can't be read, so the form falls back to its own suggestions.
+     *
+     * @return list<string>
+     */
+    public static function productCategories(): array
+    {
+        try {
+            if (! AppSchema::hasTable('product_categories')) {
+                return [];
+            }
+
+            return DB::table(AppSchema::publicTable('product_categories'))->where('active', true)->orderBy('slug')->pluck('name')
+                ->map(function ($name) {
+                    $decoded = json_decode((string) $name, true);
+                    $name = is_array($decoded) ? ($decoded['en'] ?? reset($decoded) ?: '') : (string) $name;
+
+                    return trim(mb_substr(trim((string) $name), 0, 60));
+                })->filter()->unique(fn ($name) => mb_strtolower($name))->values()->all();
+        } catch (\Throwable $exception) {
+            // An unreadable table must not stop partners adding products.
+            report($exception);
+
+            return [];
+        }
     }
 
     /** The business's offers with their codes and redemptions, and the choices for the offer form. */
