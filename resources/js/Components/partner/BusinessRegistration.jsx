@@ -2,9 +2,7 @@ import { router, useForm, usePage } from "@inertiajs/react";
 import {
     ArrowRight,
     Building2,
-    Check,
     CheckCircle2,
-    ChevronDown,
     CircleAlert,
     Clock,
     Eye,
@@ -16,7 +14,6 @@ import {
     Package,
     Plus,
     Save,
-    Search,
     ShieldAlert,
     ShieldCheck,
     Sparkles,
@@ -367,12 +364,15 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                         />
                     </Field>
                     <Field id="biz-category" label="Business category" hint="The specific kind of business, e.g. Car wash. Type your own if it isn't listed." error={form.errors.business_category}>
-                        <CategoryCombobox
+                        <Select
                             id="biz-category"
+                            creatable
                             value={form.data.business_category}
-                            options={categoryOptions}
+                            options={categoryOptions.map((c) => [c, c])}
                             onChange={(value) => form.setData("business_category", value)}
+                            placeholder="Choose or add your category"
                             invalid={Boolean(form.errors.business_category)}
+                            describedBy={form.errors.business_category ? "biz-category-error" : undefined}
                         />
                     </Field>
                     <fieldset className="sm:col-span-2" aria-describedby={offerTypesError ? "biz-offer-types-error" : undefined}>
@@ -1284,142 +1284,6 @@ function FormSection({ title, children }) {
         <div>
             <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">{title}</h3>
             <div className="grid gap-4 sm:grid-cols-2">{children}</div>
-        </div>
-    );
-}
-
-/**
- * A searchable business-category picker: shows the known categories, filters as you type, and still
- * lets a partner enter a type that isn't on the list (no separate "Other" step). Works inside the
- * disabled fieldset, so it locks with the rest of the form.
- */
-function CategoryCombobox({ id, value, options, onChange, invalid }) {
-    const [open, setOpen] = useState(false);
-    const [query, setQuery] = useState("");
-    const [active, setActive] = useState(0);
-    const rootRef = useRef(null);
-    const searchRef = useRef(null);
-
-    const q = query.trim().toLowerCase();
-    const matches = q ? options.filter((o) => o.toLowerCase().includes(q)) : options;
-    const canAdd = q.length > 0 && !options.some((o) => o.toLowerCase() === q);
-    const rows = canAdd ? [...matches, { add: query.trim() }] : matches;
-
-    useEffect(() => {
-        if (!open) return undefined;
-        const onDocClick = (event) => {
-            if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
-        };
-        document.addEventListener("mousedown", onDocClick);
-        return () => document.removeEventListener("mousedown", onDocClick);
-    }, [open]);
-
-    useEffect(() => {
-        if (open) {
-            setActive(0);
-            searchRef.current?.focus();
-        } else {
-            setQuery("");
-        }
-    }, [open]);
-
-    const choose = (row) => {
-        onChange(typeof row === "string" ? row : row.add);
-        setOpen(false);
-    };
-
-    const onKeyDown = (event) => {
-        if (event.key === "ArrowDown") {
-            event.preventDefault();
-            setActive((i) => Math.min(i + 1, rows.length - 1));
-        } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            setActive((i) => Math.max(i - 1, 0));
-        } else if (event.key === "Enter" && rows[active] != null) {
-            event.preventDefault();
-            choose(rows[active]);
-        } else if (event.key === "Escape") {
-            event.preventDefault();
-            setOpen(false);
-        }
-    };
-
-    return (
-        <div ref={rootRef} className="relative">
-            <button
-                type="button"
-                id={id}
-                onClick={() => setOpen((o) => !o)}
-                aria-haspopup="listbox"
-                aria-expanded={open}
-                aria-invalid={invalid || undefined}
-                aria-describedby={invalid ? `${id}-error` : undefined}
-                className={`${inputClass} flex items-center justify-between gap-2 text-left`}
-            >
-                <span className={value ? "truncate" : "truncate font-normal text-slate-400"}>
-                    {value || "Choose or add your category"}
-                </span>
-                <ChevronDown size={16} className={`shrink-0 text-slate-400 transition ${open ? "rotate-180" : ""}`} />
-            </button>
-
-            {open && (
-                <div className="absolute z-20 mt-1.5 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_12px_32px_rgba(16,24,40,0.12)]">
-                    <div className="flex items-center gap-2 border-b border-slate-100 px-3">
-                        <Search size={15} className="shrink-0 text-slate-400" />
-                        <input
-                            ref={searchRef}
-                            type="text"
-                            value={query}
-                            onChange={(event) => {
-                                setQuery(event.target.value);
-                                setActive(0);
-                            }}
-                            onKeyDown={onKeyDown}
-                            placeholder="Search or type a category…"
-                            className="min-h-[42px] w-full bg-transparent text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
-                        />
-                    </div>
-                    <ul role="listbox" aria-label="Business category" className="max-h-60 overflow-auto p-1.5">
-                        {rows.length === 0 && (
-                            <li className="px-3 py-6 text-center text-sm text-slate-400">Type to add your business category.</li>
-                        )}
-                        {rows.map((row, index) => {
-                            const isAdd = typeof row !== "string";
-                            const label = isAdd ? row.add : row;
-                            const selected = !isAdd && value === row;
-                            return (
-                                <li key={isAdd ? "__add__" : row}>
-                                    <button
-                                        type="button"
-                                        role="option"
-                                        aria-selected={selected}
-                                        onMouseEnter={() => setActive(index)}
-                                        onClick={() => choose(row)}
-                                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition ${
-                                            index === active ? "bg-[#00289a]/[0.07] text-[#00289a]" : "text-slate-700"
-                                        }`}
-                                    >
-                                        <span className="truncate">
-                                            {isAdd ? (
-                                                <>
-                                                    Add <span className="font-semibold">“{label}”</span>
-                                                </>
-                                            ) : (
-                                                label
-                                            )}
-                                        </span>
-                                        {isAdd ? (
-                                            <Plus size={15} className="shrink-0 text-slate-400" />
-                                        ) : (
-                                            selected && <Check size={15} className="shrink-0 text-[#00289a]" />
-                                        )}
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </div>
-            )}
         </div>
     );
 }

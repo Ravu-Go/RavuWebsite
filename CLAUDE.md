@@ -27,7 +27,7 @@ Shared pieces already take this: `Field hint`, `Dialog info`, and `info` on the 
 Every dropdown in every form (partner portal and Super Admin) uses `resources/js/Components/Select.jsx`,
 styled like the Business category picker: a field-style button with a chevron and a white list card that
 ticks the chosen row. Don't add a native `<select>`. Use `size="sm"` for compact admin filters; long lists
-get a search box automatically.
+get a search box automatically. Where people may add their own entry (business and product categories), pass `creatable`.
 
 ## Before opening a PR
 
