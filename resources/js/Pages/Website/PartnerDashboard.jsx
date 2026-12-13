@@ -576,32 +576,6 @@ export default function PartnerDashboard({
                     </div>
                 </header>
 
-                {/* Quick tab switcher */}
-                <div className="sticky top-16 z-20 border-b border-slate-200/60 bg-[#f5f7fb]/90 backdrop-blur-md">
-                    <div className="flex gap-1.5 overflow-x-auto px-4 py-2.5 sm:px-8">
-                        {allNavItems.map((item) => {
-                            const active = activeTab === item.id;
-                            const Icon = item.icon;
-                            return (
-                                <button
-                                    key={item.id}
-                                    type="button"
-                                    onClick={() => go(item.id)}
-                                    aria-current={active ? "page" : undefined}
-                                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition ${
-                                        active
-                                            ? "border-[#00289a] bg-[#00289a] text-white shadow-sm"
-                                            : "border-slate-200/80 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
-                                    }`}
-                                >
-                                    <Icon size={13} className={active ? "text-sky-200" : "text-slate-400"} />
-                                    {item.label}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-
                 <main key={activeTab} className="w-full flex-1 space-y-6 px-4 py-5 motion-safe:animate-rise sm:px-8 sm:py-7">
                     {/* ============================== OVERVIEW ============================== */}
                     {activeTab === "overview" && (
