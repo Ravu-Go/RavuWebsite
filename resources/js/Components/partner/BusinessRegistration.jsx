@@ -270,6 +270,7 @@ const OFFER_TYPES = [
 function BusinessDetailsForm({ business, categories, areas, locked, goToOfferings }) {
     const form = useForm({
         name: business?.name || "",
+        business_type: business?.business_type || "",
         business_category: business?.business_category || "",
         description: business?.description || "",
         offer_types: business?.offer_types || [],
@@ -279,8 +280,16 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
         tin: business?.tin || "",
         consent_confirmed: Boolean(business),
     });
-    const { errors } = usePage().props;
+    const { errors, business_types: businessTypes = [], category_types: categoryTypes = {} } = usePage().props;
     const set = (field) => (e) => form.setData(field, e.target.type === "checkbox" ? e.target.checked : e.target.value);
+    // A category the RAVU catalogue links to a type is offered under that type only; the rest under every type.
+    const typeOf = (category) => categoryTypes[String(category || "").trim().toLowerCase()];
+    const categoryOptions = form.data.business_type ? categories.filter((c) => !typeOf(c) || typeOf(c) === form.data.business_type) : categories;
+    const chooseType = (e) => {
+        const type = e.target.value;
+        const linked = typeOf(form.data.business_category);
+        form.setData((data) => ({ ...data, business_type: type, business_category: linked && linked !== type ? "" : data.business_category }));
+    };
     const toggleType = (value) => (e) =>
         form.setData("offer_types", OFFER_TYPES.map((t) => t.value).filter((v) => (v === value ? e.target.checked : form.data.offer_types.includes(v))));
     const offerTypesError = form.errors.offer_types || form.errors["offer_types.0"] || form.errors["offer_types.1"];
@@ -328,8 +337,8 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
             <fieldset disabled={locked} className="space-y-6">
                 <legend className="sr-only">Business registration details</legend>
 
-                <FormSection title="About the business">
-                    <Field id="biz-name" label="Business name" error={form.errors.name}>
+                <FormSection title="Business identity">
+                    <Field id="biz-name" label="Business name" error={form.errors.name} wide>
                         <input
                             id="biz-name"
                             type="text"
@@ -341,11 +350,38 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                             className={inputClass}
                         />
                     </Field>
-                    <Field id="biz-category" label="Business type" error={form.errors.business_category}>
+                    <LogoField business={business} locked={locked} />
+                </FormSection>
+
+                <FormSection title="Type and category">
+                    <Field id="biz-type" label="Business type" hint="The broad section members find you under in the RAVU app, e.g. Maintenance & repairs." error={form.errors.business_type}>
+                        <div className="relative">
+                            <select
+                                id="biz-type"
+                                value={form.data.business_type}
+                                onChange={chooseType}
+                                aria-invalid={Boolean(form.errors.business_type)}
+                                aria-describedby={form.errors.business_type ? "biz-type-error" : undefined}
+                                className={`${inputClass} cursor-pointer appearance-none pr-10 ${form.data.business_type ? "" : "text-slate-400"}`}
+                            >
+                                <option value="" disabled>
+                                    Choose a type
+                                </option>
+                                {form.data.business_type && !businessTypes.includes(form.data.business_type) && <option value={form.data.business_type}>{form.data.business_type}</option>}
+                                {businessTypes.map((type) => (
+                                    <option key={type} value={type} className="text-slate-900">
+                                        {type}
+                                    </option>
+                                ))}
+                            </select>
+                            <ChevronDown size={16} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                        </div>
+                    </Field>
+                    <Field id="biz-category" label="Business category" hint="The specific kind of business, e.g. Car wash. Type your own if it isn't listed." error={form.errors.business_category}>
                         <CategoryCombobox
                             id="biz-category"
                             value={form.data.business_category}
-                            options={categories}
+                            options={categoryOptions}
                             onChange={(value) => form.setData("business_category", value)}
                             invalid={Boolean(form.errors.business_category)}
                         />
@@ -384,7 +420,6 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                             </p>
                         )}
                     </fieldset>
-                    <LogoField business={business} locked={locked} />
                     <Field id="biz-description" label="Business Description" optional error={form.errors.description} wide>
                         <textarea
                             id="biz-description"
@@ -1264,7 +1299,7 @@ function FormSection({ title, children }) {
 }
 
 /**
- * A searchable business-type picker: shows the known categories, filters as you type, and still
+ * A searchable business-category picker: shows the known categories, filters as you type, and still
  * lets a partner enter a type that isn't on the list (no separate "Other" step). Works inside the
  * disabled fieldset, so it locks with the rest of the form.
  */
@@ -1332,7 +1367,7 @@ function CategoryCombobox({ id, value, options, onChange, invalid }) {
                 className={`${inputClass} flex items-center justify-between gap-2 text-left`}
             >
                 <span className={value ? "truncate" : "truncate font-normal text-slate-400"}>
-                    {value || "Choose or add your business type"}
+                    {value || "Choose or add your category"}
                 </span>
                 <ChevronDown size={16} className={`shrink-0 text-slate-400 transition ${open ? "rotate-180" : ""}`} />
             </button>
@@ -1350,13 +1385,13 @@ function CategoryCombobox({ id, value, options, onChange, invalid }) {
                                 setActive(0);
                             }}
                             onKeyDown={onKeyDown}
-                            placeholder="Search or type a type…"
+                            placeholder="Search or type a category…"
                             className="min-h-[42px] w-full bg-transparent text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none"
                         />
                     </div>
-                    <ul role="listbox" aria-label="Business type" className="max-h-60 overflow-auto p-1.5">
+                    <ul role="listbox" aria-label="Business category" className="max-h-60 overflow-auto p-1.5">
                         {rows.length === 0 && (
-                            <li className="px-3 py-6 text-center text-sm text-slate-400">Type to add your business type.</li>
+                            <li className="px-3 py-6 text-center text-sm text-slate-400">Type to add your business category.</li>
                         )}
                         {rows.map((row, index) => {
                             const isAdd = typeof row !== "string";

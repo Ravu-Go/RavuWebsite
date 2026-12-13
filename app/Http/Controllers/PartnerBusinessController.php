@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\BusinessTypeList;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
+use App\Models\PartnerBusinessType;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
 use App\Models\PartnerLogo;
@@ -60,6 +61,7 @@ class PartnerBusinessController extends Controller
         ]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:160'],
+            'business_type' => ['required', 'string', Rule::in(self::businessTypeOptions())],
             'business_category' => ['required', 'string', 'max:60'],
             'description' => ['nullable', 'string', 'max:4000'],
             'offer_types' => ['required', 'array', 'min:1'],
@@ -81,8 +83,10 @@ class PartnerBusinessController extends Controller
             'offer_types.required' => 'Choose products, services or both.',
             'offer_types.min' => 'Choose products, services or both.',
             'offer_types.*.in' => 'Choose products, services or both.',
+            'business_type.required' => 'Choose your business type.',
+            'business_type.in' => 'Choose a business type from the list.',
         ], [
-            'business_category' => 'business type',
+            'business_category' => 'business category',
             'description' => 'business description',
         ]);
         $data['consent_confirmed'] = true;
@@ -90,7 +94,8 @@ class PartnerBusinessController extends Controller
         $data['business_category'] = BusinessTypeList::canonical($data['business_category']);
         // Kept beside the business (the shops table has no column for it), and not reviewed by RAVU.
         $offerTypes = $data['offer_types'];
-        unset($data['offer_types']);
+        $businessType = $data['business_type'];
+        unset($data['offer_types'], $data['business_type']);
         // The partner doesn't type the licence number/expiry; an empty value means "not set", so
         // store null (keeping the both-null pair) rather than an empty string. An absent value is
         // left untouched, so a licence already read and locked in is not wiped on an edit.
@@ -103,7 +108,7 @@ class PartnerBusinessController extends Controller
         $created = ! $business;
         $changed = false;
         $typesChanged = false;
-        DB::transaction(function () use (&$business, &$changed, &$typesChanged, $user, $data, $offerTypes) {
+        DB::transaction(function () use (&$business, &$changed, &$typesChanged, $user, $data, $offerTypes, $businessType) {
             BusinessIdentity::lock();
             $business = $business ? PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail() : new PartnerBusiness;
             $this->ensureEditable($business);
@@ -114,6 +119,7 @@ class PartnerBusinessController extends Controller
             }
             if ($business->exists && ! $business->isDirty()) {
                 $typesChanged = PartnerOfferTypes::store($business->id, $offerTypes);
+                $typesChanged = PartnerBusinessType::store($business->id, $businessType) || $typesChanged;
 
                 return;
             }
@@ -121,6 +127,7 @@ class PartnerBusinessController extends Controller
             $business->save();
             $changed = true;
             PartnerOfferTypes::store($business->id, $offerTypes);
+            PartnerBusinessType::store($business->id, $businessType);
 
             // Like the RAVU API: a new business operates from its registered address until branches are added.
             if (! $business->locations()->exists()) {
@@ -619,5 +626,53 @@ class PartnerBusinessController extends Controller
     public static function categoryOptions(): array
     {
         return BusinessTypeList::suggestions();
+    }
+
+    /** @return list<string> The business types partners choose from: the RAVU app's business_types, in its order. */
+    public static function businessTypeOptions(): array
+    {
+        try {
+            if (AppSchema::hasTable('business_types')) {
+                $names = DB::table(AppSchema::publicTable('business_types'))->orderBy('id')->pluck('name')
+                    ->map(fn ($name) => trim((string) $name))->filter()->unique()->values()->all();
+                if ($names) {
+                    return $names;
+                }
+            }
+        } catch (\Throwable $exception) {
+            // An unreadable table must not leave partners without a list.
+            report($exception);
+        }
+
+        return config('partner.business_types', []);
+    }
+
+    /**
+     * Which business type each category belongs to, where the RAVU app's catalogue says so
+     * (partner_categories.business_type_id), keyed by the category's name in lower case.
+     *
+     * @return array<string, string>
+     */
+    public static function categoryTypes(): array
+    {
+        try {
+            $categories = AppSchema::publicTable('partner_categories');
+            if (! AppSchema::hasTable('business_types') || ! AppSchema::hasColumn($categories, 'business_type_id')) {
+                return [];
+            }
+
+            return DB::table($categories.' as c')->join(AppSchema::publicTable('business_types').' as t', 't.id', '=', 'c.business_type_id')
+                ->get(['c.name', 't.name as type'])
+                ->mapWithKeys(function ($row) {
+                    $name = json_decode((string) $row->name, true);
+                    $name = is_array($name) ? ($name['en'] ?? reset($name) ?: '') : (string) $row->name;
+
+                    return [mb_strtolower(BusinessTypeList::tidy($name)) => (string) $row->type];
+                })->filter(fn ($type, $name) => $name !== '')->all();
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return [];
+        }
     }
 }
