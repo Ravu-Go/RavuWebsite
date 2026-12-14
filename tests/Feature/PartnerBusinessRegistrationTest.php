@@ -116,8 +116,8 @@ class PartnerBusinessRegistrationTest extends TestCase
     {
         $partner = $this->partner();
 
-        $this->actingAs($partner)->post('/partner/business', $this->details(['business_type' => '']))->assertSessionHasErrors(['business_type' => 'Choose your business type.']);
-        $this->actingAs($partner)->post('/partner/business', $this->details(['business_type' => 'Space travel']))->assertSessionHasErrors(['business_type' => 'Choose a business type from the list.']);
+        $this->actingAs($partner)->post('/partner/business', $this->details(['business_type' => '']))->assertSessionHasErrors(['business_type' => 'Choose your business category.']);
+        $this->actingAs($partner)->post('/partner/business', $this->details(['business_type' => 'Space travel']))->assertSessionHasErrors(['business_type' => 'Choose a business category from the list.']);
         $this->assertNull(PartnerBusiness::ownedBy($partner));
 
         $this->actingAs($partner)->post('/partner/business', $this->details())->assertSessionHasNoErrors();

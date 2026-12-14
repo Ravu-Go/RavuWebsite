@@ -4,7 +4,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 /* ==========================================================================
-   Business categories — the list partners choose from when they register a
+   Business types — the list partners choose from when they register a
    business. Partners can still type their own; those show at the bottom so
    an admin can add them to the list. Every change is in the activity log.
    ========================================================================== */
@@ -47,11 +47,11 @@ function TypeForm({ type, onDone, submitLabel }) {
     return (
         <form onSubmit={submit} className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
             <div className="flex-1">
-                <label htmlFor={`bt-name-${id}`} className="sr-only">Business category</label>
+                <label htmlFor={`bt-name-${id}`} className="sr-only">Business type</label>
                 <input
                     id={`bt-name-${id}`}
                     className={input}
-                    placeholder="Business category, e.g. Car wash"
+                    placeholder="Business type, e.g. Car wash"
                     value={form.data.name}
                     maxLength={60}
                     onChange={(e) => form.setData("name", e.target.value)}
@@ -112,14 +112,14 @@ export default function BusinessTypes({ data }) {
         <div className="space-y-4">
             <div>
                 <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">Partners</p>
-                <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">Business categories</h2>
+                <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">Business types</h2>
                 <p className="mt-0.5 max-w-2xl text-[13px] text-slate-500">
                     The list partners choose from when they register a business. If theirs isn't listed they can type it, and it shows below so you can add it.
                 </p>
             </div>
 
             <section className="rounded-xl border border-slate-200 bg-white p-4" aria-labelledby="bt-add">
-                <h3 id="bt-add" className="mb-2.5 text-[13px] font-semibold text-slate-900">Add a business category</h3>
+                <h3 id="bt-add" className="mb-2.5 text-[13px] font-semibold text-slate-900">Add a business type</h3>
                 <TypeForm />
             </section>
 
@@ -137,7 +137,7 @@ export default function BusinessTypes({ data }) {
                     </p>
                 )}
                 {types.length === 0 ? (
-                    <p className="px-4 py-6 text-center text-[13px] text-slate-500">No business categories yet. Add the first one above.</p>
+                    <p className="px-4 py-6 text-center text-[13px] text-slate-500">No business types yet. Add the first one above.</p>
                 ) : (
                     <ul className="divide-y divide-slate-100">
                         {types.map((type, index) => (
@@ -201,7 +201,7 @@ export default function BusinessTypes({ data }) {
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white" aria-labelledby="bt-typed">
                 <div className="border-b border-slate-200 bg-slate-50 px-4 py-2.5">
                     <h3 id="bt-typed" className="text-[13px] font-semibold text-slate-900">Typed by partners</h3>
-                    <p className="text-[12px] text-slate-500">Business categories partners entered that aren't on the list. Other partners don't see these until you add them.</p>
+                    <p className="text-[12px] text-slate-500">Business types partners entered that aren't on the list. Other partners don't see these until you add them.</p>
                 </div>
                 {typed.length === 0 ? (
                     <p className="px-4 py-5 text-center text-[13px] text-slate-500">Every registered business uses a category from the list.</p>

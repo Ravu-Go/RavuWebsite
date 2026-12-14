@@ -364,26 +364,26 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                     <LogoField business={business} locked={locked} />
                 </FormSection>
 
-                <FormSection title="Type and category">
-                    <Field id="biz-type" label="Business type" hint="The broad section members find you under in the RAVU app, e.g. Maintenance & repairs." error={form.errors.business_type}>
+                <FormSection title="Category and type">
+                    <Field id="biz-type" label="Business category" hint="The broad section members find you under in the RAVU app, e.g. Maintenance & repairs." error={form.errors.business_type}>
                         <Select
                             id="biz-type"
                             value={form.data.business_type}
                             onChange={(type) => chooseType({ target: { value: type } })}
-                            placeholder="Choose a type"
+                            placeholder="Choose a category"
                             invalid={Boolean(form.errors.business_type)}
                             describedBy={form.errors.business_type ? "biz-type-error" : undefined}
                             options={[...(form.data.business_type && !businessTypes.includes(form.data.business_type) ? [form.data.business_type] : []), ...businessTypes].map((type) => [type, type])}
                         />
                     </Field>
-                    <Field id="biz-category" label="Business category" hint="The specific kind of business, e.g. Car wash. Type your own if it isn't listed." error={form.errors.business_category}>
+                    <Field id="biz-category" label="Business type" hint="The specific kind of business, e.g. Car wash. Type your own if it isn't listed." error={form.errors.business_category}>
                         <Select
                             id="biz-category"
                             creatable
                             value={form.data.business_category}
                             options={categoryOptions.map((c) => [c, c])}
                             onChange={(value) => form.setData("business_category", value)}
-                            placeholder="Choose or add your category"
+                            placeholder="Choose or add your type"
                             invalid={Boolean(form.errors.business_category)}
                             describedBy={form.errors.business_category ? "biz-category-error" : undefined}
                         />

@@ -121,6 +121,6 @@ class BusinessTypesTest extends TestCase
     {
         $admin = $this->makeUser(['role' => 'super_admin']);
         $this->actingAs($admin)->post('/super-admin/business-types/nosuchtype/hide')
-            ->assertSessionHasErrors(['type' => 'That business category was changed or removed by someone else. The list has been refreshed.']);
+            ->assertSessionHasErrors(['type' => 'That business type was changed or removed by someone else. The list has been refreshed.']);
     }
 }
