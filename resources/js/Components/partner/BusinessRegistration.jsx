@@ -291,7 +291,6 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
     });
     const { errors, business_types: businessTypes = [], category_types: categoryTypes = {}, regions = {} } = usePage().props;
     const regionNames = Object.keys(regions);
-    const districts = regions[form.data.region] || [];
     const set = (field) => (e) => form.setData(field, e.target.type === "checkbox" ? e.target.checked : e.target.value);
     // A category the RAVU catalogue links to a type is offered under that type only; the rest under every type.
     const typeOf = (category) => categoryTypes[String(category || "").trim().toLowerCase()];
@@ -489,29 +488,14 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                 </FormSection>
 
                 <FormSection title="Business location">
-                    <Field id="biz-region" label="Region" error={form.errors.region}>
-                        <Select
-                            id="biz-region"
-                            value={form.data.region}
-                            onChange={(region) => form.setData((data) => ({ ...data, region, district: region === data.region ? data.district : "" }))}
-                            placeholder="Choose a region"
-                            invalid={Boolean(form.errors.region)}
-                            describedBy={form.errors.region ? "biz-region-error" : undefined}
-                            options={regionNames.map((r) => [r, r])}
-                        />
-                    </Field>
-                    <Field id="biz-district" label="District" error={form.errors.district}>
-                        <Select
-                            id="biz-district"
-                            value={form.data.district}
-                            onChange={(district) => form.setData("district", district)}
-                            placeholder={form.data.region ? "Choose a district" : "Choose a region first"}
-                            disabled={!form.data.region}
-                            invalid={Boolean(form.errors.district)}
-                            describedBy={form.errors.district ? "biz-district-error" : undefined}
-                            options={districts.map((d) => [d, d])}
-                        />
-                    </Field>
+                    <RegionDistrictFields
+                        id="biz"
+                        regions={regions}
+                        region={form.data.region}
+                        district={form.data.district}
+                        onChange={(region, district) => form.setData((data) => ({ ...data, region, district }))}
+                        errors={{ region: form.errors.region, district: form.errors.district }}
+                    />
                     <AreaField id="biz-area" areas={areas} value={form.data.area_code} onChange={set("area_code")} error={form.errors.area_code} />
                     <Field id="biz-address" label="Physical address" hint="Street, building and a landmark members can find, e.g. Kawawa Road, near Morocco." error={form.errors.address} wide>
                         <input
@@ -526,7 +510,15 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                             className={inputClass}
                         />
                     </Field>
-                    <GpsField form={form} disabled={locked} />
+                    <GpsField
+                        id="biz-gps"
+                        name={form.data.name || "your business"}
+                        latitude={form.data.latitude}
+                        longitude={form.data.longitude}
+                        onChange={(latitude, longitude) => form.setData((data) => ({ ...data, latitude, longitude }))}
+                        error={form.errors.latitude || form.errors.longitude}
+                        disabled={locked}
+                    />
                     <CoverageField form={form} regionNames={regionNames} />
                     <OperatingHoursField form={form} />
                     <div className="sm:col-span-2">
@@ -862,6 +854,10 @@ const emptyBranch = (primary = false) => ({
     label: "",
     address: "",
     area_code: "",
+    region: "",
+    district: "",
+    latitude: "",
+    longitude: "",
     phone: "",
     is_primary: primary,
     uses_business_tin: true,
@@ -901,7 +897,7 @@ const branchRows = (locations) =>
 
 function BranchesForm({ business, areas, limitKb }) {
     const form = useForm({ locations: branchRows(business.locations) });
-    const { errors } = usePage().props;
+    const { errors, regions = {} } = usePage().props;
     const locked = Boolean(business.locked);
     // "same": every location trades under the business licence. "different": some locations
     // (each restaurant of a chain, say) hold their own licence, and attach it.
@@ -927,6 +923,8 @@ function BranchesForm({ business, areas, limitKb }) {
                 return i === index ? { ...branch, [field]: value } : branch;
             }),
         );
+    // Several fields of one branch at once (region with district, latitude with longitude).
+    const updateMany = (index, values) => form.setData("locations", form.data.locations.map((branch, i) => (i === index ? { ...branch, ...values } : branch)));
     const add = () => form.setData("locations", [...form.data.locations, { ...emptyBranch(false), uses_business_licence: licenceMode === "same" }]);
     const remove = (index) => {
         const next = form.data.locations.filter((_, i) => i !== index);
@@ -1027,13 +1025,30 @@ function BranchesForm({ business, areas, limitKb }) {
                             <Field id={`b${i}-label`} label="Branch name" error={err(i, "label")}>
                                 <input id={`b${i}-label`} type="text" placeholder="e.g. Kariakoo Station" value={branch.label} onChange={(e) => update(i, "label", e.target.value)} aria-invalid={Boolean(err(i, "label"))} className={inputClass} />
                             </Field>
-                            <AreaField id={`b${i}-area`} areas={areas} value={branch.area_code} onChange={(e) => update(i, "area_code", e.target.value)} error={err(i, "area_code")} />
-                            <Field id={`b${i}-address`} label="Street address" error={err(i, "address")} wide>
-                                <input id={`b${i}-address`} type="text" value={branch.address} onChange={(e) => update(i, "address", e.target.value)} aria-invalid={Boolean(err(i, "address"))} className={inputClass} />
-                            </Field>
-                            <Field id={`b${i}-phone`} label="Branch phone" optional error={err(i, "phone")} wide>
+                            <Field id={`b${i}-phone`} label="Branch phone" optional error={err(i, "phone")}>
                                 <input id={`b${i}-phone`} type="tel" inputMode="tel" placeholder="0712 345 678" value={branch.phone} onChange={(e) => update(i, "phone", e.target.value)} aria-invalid={Boolean(err(i, "phone"))} className={inputClass} />
                             </Field>
+                            <RegionDistrictFields
+                                id={`b${i}`}
+                                regions={regions}
+                                region={branch.region}
+                                district={branch.district}
+                                onChange={(region, district) => updateMany(i, { region, district })}
+                                errors={{ region: err(i, "region"), district: err(i, "district") }}
+                            />
+                            <AreaField id={`b${i}-area`} areas={areas} value={branch.area_code} onChange={(e) => update(i, "area_code", e.target.value)} error={err(i, "area_code")} />
+                            <Field id={`b${i}-address`} label="Physical address" hint="Street, building and a landmark members can find, e.g. Kawawa Road, near Morocco." error={err(i, "address")} wide>
+                                <input id={`b${i}-address`} type="text" placeholder="e.g. Kawawa Road, near Morocco" value={branch.address} onChange={(e) => update(i, "address", e.target.value)} aria-invalid={Boolean(err(i, "address"))} className={inputClass} />
+                            </Field>
+                            <GpsField
+                                id={`b${i}-gps`}
+                                name={branch.label || `branch ${i + 1}`}
+                                latitude={branch.latitude}
+                                longitude={branch.longitude}
+                                onChange={(latitude, longitude) => updateMany(i, { latitude, longitude })}
+                                error={err(i, "latitude") || err(i, "longitude")}
+                                disabled={locked}
+                            />
                         </div>
 
                         <div className="space-y-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5">
@@ -1367,12 +1382,45 @@ function hoursForForm(saved) {
     );
 }
 
-/** The business's GPS point: typed, or taken from the device's location. */
-function GpsField({ form, disabled }) {
+// Rough bounding box of Tanzania (as config/tanzania.php), so the map only shows a point that can be right.
+const TZ_BOUNDS = { lat: [-11.8, -0.9], lng: [29.2, 40.6] };
+const pointIn = (lat, lng) => {
+    const a = Number(lat);
+    const b = Number(lng);
+    if (lat === "" || lng === "" || lat == null || lng == null || !Number.isFinite(a) || !Number.isFinite(b)) return null;
+    return a >= TZ_BOUNDS.lat[0] && a <= TZ_BOUNDS.lat[1] && b >= TZ_BOUNDS.lng[0] && b <= TZ_BOUNDS.lng[1] ? [a, b] : null;
+};
+
+/** A map (OpenStreetMap) with a pin on the location acquired. */
+function LocationMap({ point, title }) {
+    const [lat, lng] = point;
+    const d = 0.004;
+    const src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d * 1.6},${lat - d},${lng + d * 1.6},${lat + d}&layer=mapnik&marker=${lat},${lng}`;
+    return (
+        <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+            <iframe title={title} src={src} loading="lazy" referrerPolicy="no-referrer" className="block h-56 w-full sm:h-64" />
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white px-3 py-2">
+                <span className="font-mono text-[11px] text-slate-500">
+                    {lat.toFixed(5)}, {lng.toFixed(5)}
+                </span>
+                <a
+                    href={`https://www.google.com/maps?q=${encodeURIComponent(`${lat},${lng}`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#00289a] hover:underline"
+                >
+                    Open in Google Maps
+                    <ExternalLink size={12} />
+                </a>
+            </div>
+        </div>
+    );
+}
+
+/** A GPS point: typed, or taken from the device's location, then shown on a map. */
+function GpsField({ id, latitude, longitude, onChange, error, disabled, name = "your business" }) {
     const [locating, setLocating] = useState(false);
-    const error = form.errors.latitude || form.errors.longitude;
-    const { latitude, longitude } = form.data;
-    const hasPoint = latitude !== "" && longitude !== "" && latitude !== null && longitude !== null;
+    const point = error ? null : pointIn(latitude, longitude);
     const locate = () => {
         if (!navigator.geolocation) {
             toast.error("This browser can't share its location. Type the coordinates instead.");
@@ -1382,11 +1430,7 @@ function GpsField({ form, disabled }) {
         navigator.geolocation.getCurrentPosition(
             (position) => {
                 setLocating(false);
-                form.setData((data) => ({
-                    ...data,
-                    latitude: Number(position.coords.latitude.toFixed(6)),
-                    longitude: Number(position.coords.longitude.toFixed(6)),
-                }));
+                onChange(Number(position.coords.latitude.toFixed(6)), Number(position.coords.longitude.toFixed(6)));
             },
             () => {
                 setLocating(false);
@@ -1399,36 +1443,36 @@ function GpsField({ form, disabled }) {
     return (
         <div className="sm:col-span-2">
             <div className="mb-1.5 flex items-center gap-1.5">
-                <span id="biz-gps-label" className="text-xs font-bold text-slate-700">
+                <span id={`${id}-label`} className="text-xs font-bold text-slate-700">
                     GPS location<span className="ml-1.5 font-normal text-slate-400">optional</span>
                 </span>
                 <InfoTip label="About GPS location">
-                    Helps members find you on a map. Standing at your business, tap Use my location, or copy the coordinates from Google Maps (press and hold on the spot).
+                    Shows members where to find you on a map. Standing at the location, tap Use my location, or copy the coordinates from Google Maps (press and hold on the spot).
                 </InfoTip>
             </div>
             <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
                 <input
-                    id="biz-latitude"
+                    id={`${id}-latitude`}
                     type="text"
                     inputMode="decimal"
                     aria-label="Latitude"
-                    aria-describedby="biz-gps-label"
+                    aria-describedby={`${id}-label`}
                     placeholder="Latitude, e.g. -6.7924"
                     value={latitude ?? ""}
-                    onChange={(e) => form.setData("latitude", e.target.value.trim())}
-                    aria-invalid={Boolean(form.errors.latitude)}
+                    onChange={(e) => onChange(e.target.value.trim(), longitude ?? "")}
+                    aria-invalid={Boolean(error)}
                     className={`${inputClass} font-mono`}
                 />
                 <input
-                    id="biz-longitude"
+                    id={`${id}-longitude`}
                     type="text"
                     inputMode="decimal"
                     aria-label="Longitude"
-                    aria-describedby="biz-gps-label"
+                    aria-describedby={`${id}-label`}
                     placeholder="Longitude, e.g. 39.2083"
                     value={longitude ?? ""}
-                    onChange={(e) => form.setData("longitude", e.target.value.trim())}
-                    aria-invalid={Boolean(form.errors.longitude)}
+                    onChange={(e) => onChange(latitude ?? "", e.target.value.trim())}
+                    aria-invalid={Boolean(error)}
                     className={`${inputClass} font-mono`}
                 />
                 <button type="button" onClick={locate} disabled={disabled || locating} className={`${secondaryButton} min-h-[44px] whitespace-nowrap`}>
@@ -1436,24 +1480,46 @@ function GpsField({ form, disabled }) {
                     <span>Use my location</span>
                 </button>
             </div>
-            {hasPoint && !error && (
-                <a
-                    href={`https://www.google.com/maps?q=${encodeURIComponent(`${latitude},${longitude}`)}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#00289a] hover:underline"
-                >
-                    Check it on Google Maps
-                    <ExternalLink size={12} />
-                </a>
-            )}
             {error && (
                 <p role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-700">
                     <CircleAlert size={13} className="mt-0.5 shrink-0" />
                     <span>{error}</span>
                 </p>
             )}
+            {point && <LocationMap point={point} title={`Map of ${name}`} />}
         </div>
+    );
+}
+
+/** Region and district: the district list follows the region chosen. */
+function RegionDistrictFields({ id, regions, region, district, onChange, errors = {} }) {
+    const districts = regions[region] || [];
+    return (
+        <>
+            <Field id={`${id}-region`} label="Region" error={errors.region}>
+                <Select
+                    id={`${id}-region`}
+                    value={region}
+                    onChange={(value) => onChange(value, value === region ? district : "")}
+                    placeholder="Choose a region"
+                    invalid={Boolean(errors.region)}
+                    describedBy={errors.region ? `${id}-region-error` : undefined}
+                    options={Object.keys(regions).map((r) => [r, r])}
+                />
+            </Field>
+            <Field id={`${id}-district`} label="District" error={errors.district}>
+                <Select
+                    id={`${id}-district`}
+                    value={district}
+                    onChange={(value) => onChange(region, value)}
+                    placeholder={region ? "Choose a district" : "Choose a region first"}
+                    disabled={!region}
+                    invalid={Boolean(errors.district)}
+                    describedBy={errors.district ? `${id}-district-error` : undefined}
+                    options={districts.map((d) => [d, d])}
+                />
+            </Field>
+        </>
     );
 }
 

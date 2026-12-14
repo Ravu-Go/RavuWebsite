@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\MembershipPlan;
 use App\Models\Offering;
 use App\Models\OfferRequest;
+use App\Models\PartnerBranchProfile;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
 use App\Models\PartnerBusinessProfile;
@@ -218,6 +219,12 @@ class PartnerPortalController extends Controller
         $branchesAvailable = $locations !== null;
         $locations ??= collect();
         $logo = $this->panel('business.logo', fn () => $business ? PartnerLogo::forBusiness($business->id) : null, null);
+        $profile = $this->panel('business.profile', fn () => $business ? PartnerBusinessProfile::forBusiness($business->id) : null, null)
+            ?? array_fill_keys(PartnerBusinessProfile::FIELDS, null);
+        $branchProfiles = $this->panel('business.branch_profiles', fn () => PartnerBranchProfile::forLocations($locations->pluck('id')->all()), collect());
+        // The main location starts from the business's own location until its branch details are saved.
+        $branchProfile = fn (PartnerBusinessLocation $location) => $branchProfiles->get($location->id)
+            ?? ($location->is_primary ? array_intersect_key($profile, array_flip(PartnerBranchProfile::FIELDS)) : array_fill_keys(PartnerBranchProfile::FIELDS, null));
         $documentProps = $this->panel('business.document_summaries', fn () => $this->documentProps($documents, $checks), null);
 
         return [
@@ -236,7 +243,7 @@ class PartnerPortalController extends Controller
                 'area_code' => $business->area_code,
                 'tin' => PartnerBusiness::formatTin($business->tin),
                 // BRELA number, region and district, GPS point, coverage and hours.
-                ...$this->panel('business.profile', fn () => PartnerBusinessProfile::forBusiness($business->id), array_fill_keys(PartnerBusinessProfile::FIELDS, null)),
+                ...$profile,
                 'business_licence_number' => $business->business_licence_number,
                 'business_licence_expires_on' => $business->business_licence_expires_on?->format('Y-m-d'),
                 'status' => $business->status,
@@ -250,6 +257,7 @@ class PartnerPortalController extends Controller
                     'label' => $location->label,
                     'address' => $location->address,
                     'area_code' => $location->area_code,
+                    ...$branchProfile($location),
                     'phone' => $location->phone,
                     'is_primary' => $location->is_primary,
                     'uses_business_tin' => $location->uses_business_tin,

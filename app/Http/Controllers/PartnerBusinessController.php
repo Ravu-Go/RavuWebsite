@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\BusinessTypeList;
+use App\Models\PartnerBranchProfile;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
 use App\Models\PartnerBusinessProfile;
@@ -207,6 +208,12 @@ class PartnerBusinessController extends Controller
             'tin' => filled($location['tin'] ?? null) ? preg_replace('/[\s-]/', '', (string) $location['tin']) : null,
         ]) : $location)->values()->all();
         $request->merge(['locations' => $locations]);
+        $regions = self::regions();
+        $bounds = config('tanzania.bounds');
+        // A district must be one of its own row's region.
+        $districtRules = collect($locations)->mapWithKeys(fn ($location, $i) => ["locations.{$i}.district" => ['required', 'string', Rule::in(
+            is_array($location) && is_string($location['region'] ?? null) ? ($regions[$location['region']] ?? []) : []
+        )]])->all();
 
         $data = $request->validate([
             'locations' => ['required', 'array', 'min:1', 'max:50'],
@@ -222,6 +229,10 @@ class PartnerBusinessController extends Controller
             'locations.*.uses_business_licence' => ['boolean'],
             'locations.*.business_licence_number' => ['nullable', 'required_if:locations.*.uses_business_licence,false', 'string', 'max:50'],
             'locations.*.business_licence_expires_on' => ['nullable', 'required_if:locations.*.uses_business_licence,false', 'date_format:Y-m-d', 'after:today'],
+            'locations.*.region' => ['required', 'string', Rule::in(array_keys($regions))],
+            ...$districtRules,
+            'locations.*.latitude' => ['nullable', 'required_with:locations.*.longitude', 'numeric', 'between:'.implode(',', $bounds['lat'])],
+            'locations.*.longitude' => ['nullable', 'required_with:locations.*.latitude', 'numeric', 'between:'.implode(',', $bounds['lng'])],
         ], [
             'locations.*.phone.regex' => 'Enter a Tanzanian mobile number, e.g. 0712 345 678.',
             'locations.*.tin.regex' => 'A TIN has 9 digits.',
@@ -229,6 +240,14 @@ class PartnerBusinessController extends Controller
             'locations.*.business_licence_number.required_if' => 'Enter this branch’s licence number, or tick “Same licence as the business”.',
             'locations.*.business_licence_expires_on.required_if' => 'Enter this branch’s licence expiry date.',
             'locations.*.business_licence_expires_on.after' => 'This licence has expired.',
+            'locations.*.region.required' => 'Choose this branch’s region.',
+            'locations.*.region.in' => 'Choose a region from the list.',
+            'locations.*.district.required' => 'Choose this branch’s district.',
+            'locations.*.district.in' => 'Choose a district in the region you chose.',
+            'locations.*.latitude.between' => 'This point is outside Tanzania. Check the latitude (it starts with a minus, e.g. -6.7924).',
+            'locations.*.longitude.between' => 'This point is outside Tanzania. Check the longitude, e.g. 39.2083.',
+            'locations.*.latitude.required_with' => 'Enter both the latitude and the longitude, or neither.',
+            'locations.*.longitude.required_with' => 'Enter both the latitude and the longitude, or neither.',
         ]);
 
         $rows = collect($data['locations'])->map(function (array $location) {
@@ -244,6 +263,12 @@ class PartnerBusinessController extends Controller
                 'uses_business_licence' => $sharesLicence,
                 'business_licence_number' => $sharesLicence ? null : $location['business_licence_number'],
                 'business_licence_expires_on' => $sharesLicence ? null : $location['business_licence_expires_on'],
+                // Kept beside the branch (see PartnerBranchProfile), not in shop_locations.
+                'profile' => [
+                    'region' => $location['region'], 'district' => $location['district'],
+                    'latitude' => filled($location['latitude'] ?? null) ? round((float) $location['latitude'], 6) : null,
+                    'longitude' => filled($location['longitude'] ?? null) ? round((float) $location['longitude'], 6) : null,
+                ],
             ];
         });
         if ($rows->where('is_primary', true)->count() > 1) {
@@ -273,9 +298,16 @@ class PartnerBusinessController extends Controller
             }
             $existing = $business->locations()->get()->keyBy('id');
             foreach ($rows->sortBy('is_primary') as $row) {
-                $attributes = collect($row)->except('id')->all();
-                $row['id'] ? $existing->get($row['id'])->fill($attributes)->save() : $business->locations()->create($attributes);
+                $attributes = collect($row)->except(['id', 'profile'])->all();
+                if ($row['id']) {
+                    $location = $existing->get($row['id']);
+                    $location->fill($attributes)->save();
+                } else {
+                    $location = $business->locations()->create($attributes);
+                }
+                PartnerBranchProfile::store($business->id, $location->id, $row['profile']);
             }
+            PartnerBranchProfile::forget($removed->all());
             $staleDocuments->each->delete();
             // Their licence checks go with them (no reminders for a licence that is gone).
             PartnerLicence::whereIn('key', $staleDocuments->map(fn (PartnerDocument $document) => PartnerLicence::keyFor($business->id, $document->location_id))->all())->delete();
