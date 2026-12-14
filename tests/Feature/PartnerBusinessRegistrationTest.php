@@ -6,6 +6,7 @@ use App\Http\Controllers\PartnerBusinessController;
 use App\Http\Middleware\EndRevokedSessions;
 use App\Models\ActivityLog;
 use App\Models\PartnerBusiness;
+use App\Models\PartnerBusinessProfile;
 use App\Models\PartnerBusinessType;
 use App\Models\PartnerDocument;
 use App\Models\PartnerOfferTypes;
@@ -134,6 +135,76 @@ class PartnerBusinessRegistrationTest extends TestCase
         $this->assertSame('Spare parts', PartnerBusinessType::forBusiness($business->id));
     }
 
+    public function test_a_partner_records_the_brela_number_location_coverage_and_hours(): void
+    {
+        $partner = $this->partner();
+
+        $this->actingAs($partner)->post('/partner/business', $this->details([
+            'brela_number' => '', 'region' => 'Atlantis', 'district' => 'Kinondoni',
+        ]))->assertSessionHasErrors(['brela_number' => 'Enter your BRELA registration number.', 'region']);
+        // A district must be in the region chosen.
+        $this->actingAs($partner)->post('/partner/business', $this->details(['region' => 'Arusha', 'district' => 'Kinondoni']))
+            ->assertSessionHasErrors(['district' => 'Choose a district in the region you chose.']);
+        // A point outside Tanzania (latitude typed without its minus) and an open day without times.
+        $this->actingAs($partner)->post('/partner/business', $this->details([
+            'latitude' => '6.79', 'longitude' => '39.2',
+            'coverage' => 'regions', 'coverage_regions' => [],
+            'operating_hours' => ['mon' => ['mode' => 'open', 'opens' => '08:00', 'closes' => '']],
+        ]))->assertSessionHasErrors(['latitude', 'coverage_regions', 'operating_hours.mon.closes']);
+        $this->assertNull(PartnerBusiness::ownedBy($partner));
+
+        $this->actingAs($partner)->post('/partner/business', $this->details([
+            'brela_number' => ' 154 321 ', 'latitude' => '-6.7924', 'longitude' => '39.2083',
+            'coverage' => 'regions', 'coverage_regions' => ['Pwani', 'Dar es Salaam'],
+            'operating_hours' => [
+                'sun' => ['mode' => 'closed', 'opens' => '09:00'],
+                'mon' => ['mode' => 'open', 'opens' => '08:00', 'closes' => '18:00'],
+                'tue' => ['mode' => '24h'],
+                'wed' => ['mode' => ''],
+            ],
+        ]))->assertSessionHasNoErrors();
+        $business = PartnerBusiness::ownedBy($partner);
+        $profile = PartnerBusinessProfile::forBusiness($business->id);
+        $this->assertSame('154 321', $profile['brela_number']);
+        $this->assertSame(['Dar es Salaam', 'Pwani'], $profile['coverage_regions']);
+        $this->assertSame([
+            'mon' => ['mode' => 'open', 'opens' => '08:00', 'closes' => '18:00'],
+            'tue' => ['mode' => '24h'],
+            'sun' => ['mode' => 'closed'],
+        ], $profile['operating_hours']);
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('business.brela_number', '154 321')
+            ->where('business.region', 'Dar es Salaam')
+            ->where('business.district', 'Kinondoni')
+            ->where('business.latitude', -6.7924)
+            ->where('business.longitude', 39.2083)
+            ->where('regions.Arusha', config('tanzania.regions.Arusha')));
+
+        // Hours and coverage are the partner's own description: an approved business stays approved.
+        $business->forceFill(['status' => 'approved'])->save();
+        $this->actingAs($partner)->post('/partner/business', $this->details([
+            'brela_number' => '154 321', 'latitude' => '-6.7924', 'longitude' => '39.2083', 'coverage' => 'nationwide',
+        ]))->assertSessionHasNoErrors()->assertSessionHas('success', 'Business details saved.');
+        $this->assertSame('approved', $business->fresh()->status);
+        $this->assertNull(PartnerBusinessProfile::forBusiness($business->id)['operating_hours']);
+
+        // The registration number and location are registered details: a change goes back for review.
+        $this->actingAs($partner)->post('/partner/business', $this->details([
+            'brela_number' => '154 321', 'latitude' => '-6.7924', 'longitude' => '39.2083', 'coverage' => 'nationwide',
+            'region' => 'Dar es Salaam', 'district' => 'Ubungo',
+        ]))->assertSessionHasNoErrors()->assertSessionHas('success', 'Business details saved. RAVU will review the changes.');
+        $this->assertSame('pending', $business->fresh()->status);
+        $this->assertSame('Ubungo', PartnerBusinessProfile::forBusiness($business->id)['district']);
+    }
+
+    public function test_a_brela_number_belongs_to_one_business(): void
+    {
+        $this->actingAs($this->partner())->post('/partner/business', $this->details())->assertSessionHasNoErrors();
+        $this->actingAs($this->partner())->post('/partner/business', $this->details(['tin' => '987-654-321', 'business_licence_number' => 'BL-2026-0099', 'brela_number' => '154321']))
+            ->assertSessionHasErrors(['brela_number' => 'Another business is already registered with this BRELA number.']);
+        $this->assertSame(1, PartnerBusiness::count());
+    }
+
     private function details(array $overrides = []): array
     {
         return [
@@ -141,6 +212,7 @@ class PartnerBusinessRegistrationTest extends TestCase
             'phone' => '0712 345 678', 'address' => 'Kawawa Road, Kinondoni', 'area_code' => 'Kinondoni',
             'tin' => '123-456-789', 'business_licence_number' => 'BL-2026-0042',
             'business_licence_expires_on' => now()->addYear()->format('Y-m-d'), 'consent_confirmed' => true,
+            'brela_number' => '154321', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni',
             'offer_types' => ['product', 'service'],
             'business_type' => 'Maintenance & repairs',
             ...$overrides,

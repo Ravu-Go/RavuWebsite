@@ -3,24 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
-use App\Models\OfferRequest;
 use App\Models\Offering;
+use App\Models\OfferRequest;
 use App\Models\PartnerBusiness;
+use App\Models\PartnerBusinessProfile;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
 use App\Models\PartnerLicenceAccount;
 use App\Models\SiteContent;
 use App\Models\User;
 use App\Services\ActivityLogService;
-use App\Services\OfferingReviewService;
 use App\Services\Membership\MembershipRevenueService;
 use App\Services\MembershipPlanService;
 use App\Services\MobileAppConfigService;
+use App\Services\OfferingReviewService;
 use App\Services\OfferTrackingService;
 use App\Services\SiteContentService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -227,15 +229,16 @@ class SuperAdminController extends Controller
      * Each partner with the business they registered (the newest) and its documents, so
      * staff can open the files the RAVU Admin console has no copy of.
      */
-    private function withBusinesses(\Illuminate\Support\Collection $users): \Illuminate\Support\Collection
+    private function withBusinesses(Collection $users): Collection
     {
         $businesses = PartnerBusiness::with('locations')->whereIn('owner_id', $users->pluck('id'))->orderBy('id')->get()->keyBy('owner_id');
         $documents = PartnerDocument::forBusinesses($businesses->pluck('id')->all())->get()->groupBy('business_id');
         $checks = PartnerLicence::forBusinesses($businesses->pluck('id')->all())->get()->groupBy('business_id');
         $accounts = PartnerLicenceAccount::whereIn('key', $businesses->pluck('id')->map(fn ($id) => PartnerLicenceAccount::KEY_PREFIX.$id)->all())->get()->keyBy('business_id');
         $types = config('partner.documents');
+        $profiles = PartnerBusinessProfile::whereIn('key', $businesses->pluck('id')->map(fn ($id) => PartnerBusinessProfile::keyFor($id))->all())->get()->keyBy('business_id');
 
-        return $users->map(function (User $user) use ($businesses, $documents, $checks, $accounts, $types) {
+        return $users->map(function (User $user) use ($businesses, $documents, $checks, $accounts, $types, $profiles) {
             $business = $businesses->get($user->id);
             $all = $business ? $documents->get($business->id, collect()) : collect();
             $files = $all->whereNull('location_id')->keyBy('type');
@@ -254,6 +257,8 @@ class SuperAdminController extends Controller
                     'category' => $business->business_category,
                     'status' => $business->status,
                     'tin' => PartnerBusiness::formatTin($business->tin),
+                    'brela' => $profiles->get($business->id)?->brela_number,
+                    'location' => collect([$profiles->get($business->id)?->district, $profiles->get($business->id)?->region])->filter()->join(', ') ?: null,
                     'licence' => $business->business_licence_number,
                     'licence_expires_on' => $business->business_licence_expires_on?->format('Y-m-d'),
                     'supporting_documents_due_at' => $business->supportingDocumentsDueAt()?->toDateString(),
