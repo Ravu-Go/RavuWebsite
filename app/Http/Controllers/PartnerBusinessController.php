@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\BusinessTypeList;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
+use App\Models\PartnerBusinessProfile;
 use App\Models\PartnerBusinessType;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
@@ -58,7 +59,12 @@ class PartnerBusinessController extends Controller
         $request->merge([
             'tin' => preg_replace('/[\s-]/', '', (string) $request->input('tin')),
             'phone' => AppDatabase::phone((string) $request->input('phone')) ?? $request->input('phone'),
+            // BRELA numbers are shown in capitals; spaces around the parts don't matter.
+            'brela_number' => Str::upper(trim(preg_replace('/\s+/', ' ', (string) $request->input('brela_number')))),
+            'operating_hours' => self::tidyHours($request->input('operating_hours')),
         ]);
+        $regions = self::regions();
+        $bounds = config('tanzania.bounds');
         $data = $request->validate([
             'name' => ['required', 'string', 'max:160'],
             'business_type' => ['required', 'string', Rule::in(self::businessTypeOptions())],
@@ -75,6 +81,18 @@ class PartnerBusinessController extends Controller
             'business_licence_number' => ['nullable', 'required_with:business_licence_expires_on', 'string', 'max:50'],
             'business_licence_expires_on' => ['nullable', 'required_with:business_licence_number', 'date_format:Y-m-d', 'after:today'],
             'consent_confirmed' => ['accepted'],
+            'brela_number' => ['required', 'string', 'max:30', 'regex:/^[A-Z0-9][A-Z0-9\/.\- ]*$/'],
+            'region' => ['required', 'string', Rule::in(array_keys($regions))],
+            'district' => ['required', 'string', Rule::in(is_string($request->input('region')) ? ($regions[$request->input('region')] ?? []) : [])],
+            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:'.implode(',', $bounds['lat'])],
+            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:'.implode(',', $bounds['lng'])],
+            'coverage' => ['nullable', 'string', Rule::in(array_keys(PartnerBusinessProfile::COVERAGE))],
+            'coverage_regions' => ['nullable', 'array', 'required_if:coverage,regions'],
+            'coverage_regions.*' => ['string', 'distinct', Rule::in(array_keys($regions))],
+            'operating_hours' => ['nullable', 'array:'.implode(',', array_keys(PartnerBusinessProfile::DAYS))],
+            'operating_hours.*.mode' => ['required', Rule::in(PartnerBusinessProfile::DAY_MODES)],
+            'operating_hours.*.opens' => ['nullable', 'required_if:operating_hours.*.mode,open', 'date_format:H:i'],
+            'operating_hours.*.closes' => ['nullable', 'required_if:operating_hours.*.mode,open', 'date_format:H:i', 'different:operating_hours.*.opens'],
         ], [
             'phone.regex' => 'Enter a Tanzanian mobile number, e.g. 0712 345 678.',
             'tin.regex' => 'A TIN has 9 digits, e.g. 123-456-789.',
@@ -85,10 +103,27 @@ class PartnerBusinessController extends Controller
             'offer_types.*.in' => 'Choose products, services or both.',
             'business_type.required' => 'Choose your business type.',
             'business_type.in' => 'Choose a business type from the list.',
+            'brela_number.required' => 'Enter your BRELA registration number.',
+            'brela_number.regex' => 'Use only the letters, numbers, dashes and slashes on your BRELA certificate.',
+            'region.required' => 'Choose your region.',
+            'region.in' => 'Choose a region from the list.',
+            'district.required' => 'Choose your district.',
+            'district.in' => 'Choose a district in the region you chose.',
+            'latitude.between' => 'This point is outside Tanzania. Check the latitude (it starts with a minus, e.g. -6.7924).',
+            'longitude.between' => 'This point is outside Tanzania. Check the longitude, e.g. 39.2083.',
+            'latitude.required_with' => 'Enter both the latitude and the longitude, or neither.',
+            'longitude.required_with' => 'Enter both the latitude and the longitude, or neither.',
+            'coverage_regions.required_if' => 'Choose the regions you serve.',
+            'operating_hours.*.opens.required_if' => 'Enter the opening time.',
+            'operating_hours.*.closes.required_if' => 'Enter the closing time.',
+            'operating_hours.*.closes.different' => 'The closing time must differ from the opening time.',
         ], [
             'business_category' => 'business category',
             'description' => 'business description',
+            'brela_number' => 'BRELA registration number',
         ]);
+        $profile = self::profileFrom($data);
+        $data = array_diff_key($data, array_flip(PartnerBusinessProfile::FIELDS));
         $data['consent_confirmed'] = true;
         // A partner may type a type that isn't listed; one that matches a listed type takes its spelling.
         $data['business_category'] = BusinessTypeList::canonical($data['business_category']);
@@ -108,26 +143,34 @@ class PartnerBusinessController extends Controller
         $created = ! $business;
         $changed = false;
         $typesChanged = false;
-        DB::transaction(function () use (&$business, &$changed, &$typesChanged, $user, $data, $offerTypes, $businessType) {
+        DB::transaction(function () use (&$business, &$changed, &$typesChanged, $user, $data, $offerTypes, $businessType, $profile) {
             BusinessIdentity::lock();
             $business = $business ? PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail() : new PartnerBusiness;
             $this->ensureEditable($business);
             $business->fill($data);
             BusinessIdentity::validate($business, []);
+            // Checked under the same lock as the TIN, so two partners can't claim one number at once.
+            if (PartnerBusinessProfile::brelaTaken($profile['brela_number'], $business->id)) {
+                throw ValidationException::withMessages(['brela_number' => 'Another business is already registered with this BRELA number.']);
+            }
             if (! $business->exists) {
                 $business->forceFill(['owner_id' => $user->id, 'status' => 'pending', 'created_by' => $user->id]);
             }
-            if ($business->exists && ! $business->isDirty()) {
-                $typesChanged = PartnerOfferTypes::store($business->id, $offerTypes);
-                $typesChanged = PartnerBusinessType::store($business->id, $businessType) || $typesChanged;
+            if ($business->exists) {
+                $profileChanged = PartnerBusinessProfile::store($business->id, $profile);
+                if (! $business->isDirty() && ! $profileChanged['reviewed']) {
+                    $typesChanged = PartnerOfferTypes::store($business->id, $offerTypes);
+                    $typesChanged = PartnerBusinessType::store($business->id, $businessType) || $typesChanged || $profileChanged['other'];
 
-                return;
+                    return;
+                }
             }
             $business->markChanged($user);
             $business->save();
             $changed = true;
             PartnerOfferTypes::store($business->id, $offerTypes);
             PartnerBusinessType::store($business->id, $businessType);
+            PartnerBusinessProfile::store($business->id, $profile);
 
             // Like the RAVU API: a new business operates from its registered address until branches are added.
             if (! $business->locations()->exists()) {
@@ -586,6 +629,57 @@ class PartnerBusinessController extends Controller
         if ($business?->isLocked()) {
             throw ValidationException::withMessages(['business' => 'This business is '.$business->status.'. Contact RAVU to make changes.']);
         }
+    }
+
+    /** @return array<string, list<string>> Tanzania's regions, each with its districts. */
+    public static function regions(): array
+    {
+        return config('tanzania.regions', []);
+    }
+
+    /** The details kept in the business profile, from validated input. */
+    private static function profileFrom(array $data): array
+    {
+        $coverage = $data['coverage'] ?? null;
+
+        return [
+            'brela_number' => $data['brela_number'],
+            'region' => $data['region'],
+            'district' => $data['district'],
+            'latitude' => filled($data['latitude'] ?? null) ? round((float) $data['latitude'], 6) : null,
+            'longitude' => filled($data['longitude'] ?? null) ? round((float) $data['longitude'], 6) : null,
+            'coverage' => $coverage,
+            // Regions are listed only for "In selected regions", in the list's order.
+            'coverage_regions' => $coverage === 'regions'
+                ? array_values(array_intersect(array_keys(self::regions()), (array) ($data['coverage_regions'] ?? [])))
+                : [],
+            'operating_hours' => $data['operating_hours'] ?? null,
+        ];
+    }
+
+    /**
+     * Operating hours as the form sends them, reduced to the days that are set, each with only
+     * the times its mode needs. A week with no day set is no hours at all (null).
+     */
+    private static function tidyHours(mixed $hours): ?array
+    {
+        if (! is_array($hours)) {
+            return null;
+        }
+        $days = [];
+        // In week order, so the same hours always compare equal.
+        $hours = array_replace(array_intersect_key(array_fill_keys(array_keys(PartnerBusinessProfile::DAYS), null), $hours), $hours);
+        foreach ($hours as $day => $value) {
+            $mode = is_array($value) ? ($value['mode'] ?? '') : '';
+            if ($mode === '' || $mode === null) {
+                continue;
+            }
+            $days[$day] = $mode === 'open'
+                ? ['mode' => $mode, 'opens' => $value['opens'] ?? null, 'closes' => $value['closes'] ?? null]
+                : ['mode' => $mode];
+        }
+
+        return $days ?: null;
     }
 
     /** Active RAVU operating areas when the app has any; otherwise the area as typed. */

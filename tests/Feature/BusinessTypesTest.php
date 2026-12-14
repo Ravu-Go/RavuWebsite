@@ -27,7 +27,7 @@ class BusinessTypesTest extends TestCase
         $this->actingAs($partner)->post('/partner/business', [
             'name' => 'Juma Garage', 'business_category' => $type, 'offer_types' => ['service'], 'business_type' => 'Maintenance & repairs',
             'phone' => '0712 345 678', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni',
-            'tin' => $tin, 'consent_confirmed' => true,
+            'tin' => $tin, 'consent_confirmed' => true, 'brela_number' => 'B'.preg_replace('/\D/', '', $tin), 'region' => 'Dar es Salaam', 'district' => 'Kinondoni',
         ])->assertSessionHasNoErrors();
     }
 

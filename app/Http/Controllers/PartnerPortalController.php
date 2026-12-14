@@ -8,6 +8,7 @@ use App\Models\Offering;
 use App\Models\OfferRequest;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
+use App\Models\PartnerBusinessProfile;
 use App\Models\PartnerBusinessType;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
@@ -234,6 +235,8 @@ class PartnerPortalController extends Controller
                 'address' => $business->address,
                 'area_code' => $business->area_code,
                 'tin' => PartnerBusiness::formatTin($business->tin),
+                // BRELA number, region and district, GPS point, coverage and hours.
+                ...$this->panel('business.profile', fn () => PartnerBusinessProfile::forBusiness($business->id), array_fill_keys(PartnerBusinessProfile::FIELDS, null)),
                 'business_licence_number' => $business->business_licence_number,
                 'business_licence_expires_on' => $business->business_licence_expires_on?->format('Y-m-d'),
                 'status' => $business->status,
@@ -266,6 +269,7 @@ class PartnerPortalController extends Controller
             'category_types' => $this->panel('business.category_types', fn () => PartnerBusinessController::categoryTypes(), []),
             'categories' => $this->panel('business.categories', fn () => PartnerBusinessController::categoryOptions(), config('partner.default_categories', [])),
             'areas' => $this->panel('business.areas', fn () => PartnerBusinessController::areaOptions()->values(), collect()),
+            'regions' => PartnerBusinessController::regions(),
         ];
     }
 

@@ -187,7 +187,8 @@ class PartnerLicenceVerificationTest extends TestCase
             'name' => 'Juma Garage', 'business_category' => 'Garage and repairs', 'description' => 'Repairs',
             'phone' => '0712 345 678', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni',
             'tin' => '123-456-789', 'business_licence_number' => self::NUMBER,
-            'business_licence_expires_on' => '2027-06-18', 'consent_confirmed' => true, 'offer_types' => ['service'], 'business_type' => 'Maintenance & repairs', ...$details,
+            'business_licence_expires_on' => '2027-06-18', 'consent_confirmed' => true, 'offer_types' => ['service'], 'business_type' => 'Maintenance & repairs', 'brela_number' => 'B'.preg_replace('/\D/', '', $details['tin'] ?? '123456789'),
+            'region' => 'Dar es Salaam', 'district' => 'Kinondoni', ...$details,
         ])->assertSessionHasNoErrors();
 
         return $partner;
@@ -252,7 +253,7 @@ class PartnerLicenceVerificationTest extends TestCase
         $this->actingAs($partner)->post('/partner/business', [
             'name' => 'Juma Garage', 'business_category' => 'Garage and repairs', 'description' => 'Repairs',
             'phone' => '0712 345 678', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni',
-            'tin' => '123-456-789', 'consent_confirmed' => true, 'offer_types' => ['service'], 'business_type' => 'Maintenance & repairs',
+            'tin' => '123-456-789', 'consent_confirmed' => true, 'offer_types' => ['service'], 'business_type' => 'Maintenance & repairs', 'brela_number' => '154321', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni',
         ])->assertSessionHasNoErrors();
 
         return $partner;

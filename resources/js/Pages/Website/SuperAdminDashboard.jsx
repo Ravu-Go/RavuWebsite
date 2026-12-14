@@ -997,7 +997,7 @@ function PartnerBusiness({ business }) {
                 </span>
             </div>
             <p className="mt-1 text-[12px] text-slate-500">
-                {[business.category, business.tin && `TIN ${business.tin}`, business.licence && `Licence ${business.licence}`].filter(Boolean).join(" · ")}
+                {[business.category, business.location, business.brela && `BRELA ${business.brela}`, business.tin && `TIN ${business.tin}`, business.licence && `Licence ${business.licence}`].filter(Boolean).join(" · ")}
                 {business.licence_expires_on ? ` (expires ${business.licence_expires_on})` : ""}
             </p>
             {[true, false].map((isRequired) => (

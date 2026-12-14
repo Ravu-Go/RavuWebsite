@@ -5,6 +5,9 @@ import {
     CheckCircle2,
     CircleAlert,
     Clock,
+    Copy,
+    Crosshair,
+    ExternalLink,
     Eye,
     ImageIcon,
     FileText,
@@ -207,7 +210,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
             {progress.status === "none" && <OnboardingHero documents={documents} />}
 
             <div className="grid gap-6 xl:grid-cols-12">
-                <BusinessDetailsForm business={business} categories={categories} areas={areas} locked={locked} goToOfferings={goToOfferings} />
+                <BusinessDetailsForm business={business} categories={categories} areas={areas} locked={locked} goToOfferings={goToOfferings} goToBranches={goToBranches} />
                 <DocumentsCard business={business} documents={documents} available={documentsAvailable} locked={locked} progress={progress} limitKb={documentLimitKb} goToBranches={goToBranches} />
             </div>
         </div>
@@ -265,7 +268,7 @@ const OFFER_TYPES = [
     { value: "service", label: "Services", hint: "Work you do, e.g. repairs or insurance.", icon: Wrench },
 ];
 
-function BusinessDetailsForm({ business, categories, areas, locked, goToOfferings }) {
+function BusinessDetailsForm({ business, categories, areas, locked, goToOfferings, goToBranches }) {
     const form = useForm({
         name: business?.name || "",
         business_type: business?.business_type || "",
@@ -276,9 +279,19 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
         address: business?.address || "",
         area_code: business?.area_code || "",
         tin: business?.tin || "",
+        brela_number: business?.brela_number || "",
+        region: business?.region || "",
+        district: business?.district || "",
+        latitude: business?.latitude ?? "",
+        longitude: business?.longitude ?? "",
+        coverage: business?.coverage || "",
+        coverage_regions: business?.coverage_regions || [],
+        operating_hours: hoursForForm(business?.operating_hours),
         consent_confirmed: Boolean(business),
     });
-    const { errors, business_types: businessTypes = [], category_types: categoryTypes = {} } = usePage().props;
+    const { errors, business_types: businessTypes = [], category_types: categoryTypes = {}, regions = {} } = usePage().props;
+    const regionNames = Object.keys(regions);
+    const districts = regions[form.data.region] || [];
     const set = (field) => (e) => form.setData(field, e.target.type === "checkbox" ? e.target.checked : e.target.value);
     // A category the RAVU catalogue links to a type is offered under that type only; the rest under every type.
     const typeOf = (category) => categoryTypes[String(category || "").trim().toLowerCase()];
@@ -424,6 +437,20 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                 </FormSection>
 
                 <FormSection title="Registration & compliance">
+                    <Field id="biz-brela" label="BRELA registration number" hint="The number on your BRELA certificate of incorporation or business name registration." error={form.errors.brela_number}>
+                        <input
+                            id="biz-brela"
+                            type="text"
+                            autoCapitalize="characters"
+                            spellCheck={false}
+                            placeholder="e.g. 154321"
+                            value={form.data.brela_number}
+                            onChange={(e) => form.setData("brela_number", e.target.value.toUpperCase())}
+                            aria-invalid={Boolean(form.errors.brela_number)}
+                            aria-describedby={form.errors.brela_number ? "biz-brela-error" : undefined}
+                            className={`${inputClass} font-mono`}
+                        />
+                    </Field>
                     <Field id="biz-tin" label="TIN" hint="9 digits, formatted as 123-456-789." error={form.errors.tin}>
                         <TinInput
                             id="biz-tin"
@@ -444,7 +471,7 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                     )}
                 </FormSection>
 
-                <FormSection title="Contact and primary address">
+                <FormSection title="Contact">
                     <Field id="biz-phone" label="Business phone" error={form.errors.phone}>
                         <input
                             id="biz-phone"
@@ -459,8 +486,34 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                             className={inputClass}
                         />
                     </Field>
+                </FormSection>
+
+                <FormSection title="Business location">
+                    <Field id="biz-region" label="Region" error={form.errors.region}>
+                        <Select
+                            id="biz-region"
+                            value={form.data.region}
+                            onChange={(region) => form.setData((data) => ({ ...data, region, district: region === data.region ? data.district : "" }))}
+                            placeholder="Choose a region"
+                            invalid={Boolean(form.errors.region)}
+                            describedBy={form.errors.region ? "biz-region-error" : undefined}
+                            options={regionNames.map((r) => [r, r])}
+                        />
+                    </Field>
+                    <Field id="biz-district" label="District" error={form.errors.district}>
+                        <Select
+                            id="biz-district"
+                            value={form.data.district}
+                            onChange={(district) => form.setData("district", district)}
+                            placeholder={form.data.region ? "Choose a district" : "Choose a region first"}
+                            disabled={!form.data.region}
+                            invalid={Boolean(form.errors.district)}
+                            describedBy={form.errors.district ? "biz-district-error" : undefined}
+                            options={districts.map((d) => [d, d])}
+                        />
+                    </Field>
                     <AreaField id="biz-area" areas={areas} value={form.data.area_code} onChange={set("area_code")} error={form.errors.area_code} />
-                    <Field id="biz-address" label="Street address" error={form.errors.address} wide>
+                    <Field id="biz-address" label="Physical address" hint="Street, building and a landmark members can find, e.g. Kawawa Road, near Morocco." error={form.errors.address} wide>
                         <input
                             id="biz-address"
                             type="text"
@@ -473,6 +526,28 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                             className={inputClass}
                         />
                     </Field>
+                    <GpsField form={form} disabled={locked} />
+                    <CoverageField form={form} regionNames={regionNames} />
+                    <OperatingHoursField form={form} />
+                    <div className="sm:col-span-2">
+                        <div className="mb-1.5 flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-slate-700">Branch registration</span>
+                            <InfoTip label="About branch registration">Register every other place members can use your offers, each with its own address and, where it has one, its own licence.</InfoTip>
+                        </div>
+                        <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-sm font-medium text-slate-700">
+                                {business?.locations?.length > 1
+                                    ? `${business.locations.length - 1} other ${business.locations.length === 2 ? "branch" : "branches"} registered`
+                                    : "No other branches registered"}
+                            </p>
+                            {goToBranches && (
+                                <button type="button" onClick={goToBranches} disabled={!business} className={`${secondaryButton} shrink-0 self-start sm:self-auto`}>
+                                    <MapPin size={14} />
+                                    <span>{business ? "Manage branches" : "Save the business first"}</span>
+                                </button>
+                            )}
+                        </div>
+                    </div>
                 </FormSection>
 
                 <div>
@@ -1259,9 +1334,243 @@ function BranchLicenceFile({ branch, saved, locked, limitKb }) {
     );
 }
 
+const DAYS = [
+    ["mon", "Monday"],
+    ["tue", "Tuesday"],
+    ["wed", "Wednesday"],
+    ["thu", "Thursday"],
+    ["fri", "Friday"],
+    ["sat", "Saturday"],
+    ["sun", "Sunday"],
+];
+const DAY_MODES = [
+    ["", "Not set"],
+    ["closed", "Closed"],
+    ["open", "Open"],
+    ["24h", "Open 24 hours"],
+];
+const COVERAGE = [
+    ["premises", "At our premises only"],
+    ["district", "Across our district"],
+    ["region", "Across our region"],
+    ["regions", "In selected regions"],
+    ["nationwide", "Nationwide"],
+];
+
+/** Saved hours (only the days that are set) as the form's full week. */
+function hoursForForm(saved) {
+    return Object.fromEntries(
+        DAYS.map(([day]) => {
+            const value = saved?.[day] || {};
+            return [day, { mode: value.mode || "", opens: value.opens || "", closes: value.closes || "" }];
+        }),
+    );
+}
+
+/** The business's GPS point: typed, or taken from the device's location. */
+function GpsField({ form, disabled }) {
+    const [locating, setLocating] = useState(false);
+    const error = form.errors.latitude || form.errors.longitude;
+    const { latitude, longitude } = form.data;
+    const hasPoint = latitude !== "" && longitude !== "" && latitude !== null && longitude !== null;
+    const locate = () => {
+        if (!navigator.geolocation) {
+            toast.error("This browser can't share its location. Type the coordinates instead.");
+            return;
+        }
+        setLocating(true);
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                setLocating(false);
+                form.setData((data) => ({
+                    ...data,
+                    latitude: Number(position.coords.latitude.toFixed(6)),
+                    longitude: Number(position.coords.longitude.toFixed(6)),
+                }));
+            },
+            () => {
+                setLocating(false);
+                toast.error("Couldn't get your location. Allow location access, or type the coordinates.");
+            },
+            { enableHighAccuracy: true, timeout: 15000 },
+        );
+    };
+
+    return (
+        <div className="sm:col-span-2">
+            <div className="mb-1.5 flex items-center gap-1.5">
+                <span id="biz-gps-label" className="text-xs font-bold text-slate-700">
+                    GPS location<span className="ml-1.5 font-normal text-slate-400">optional</span>
+                </span>
+                <InfoTip label="About GPS location">
+                    Helps members find you on a map. Standing at your business, tap Use my location, or copy the coordinates from Google Maps (press and hold on the spot).
+                </InfoTip>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                <input
+                    id="biz-latitude"
+                    type="text"
+                    inputMode="decimal"
+                    aria-label="Latitude"
+                    aria-describedby="biz-gps-label"
+                    placeholder="Latitude, e.g. -6.7924"
+                    value={latitude ?? ""}
+                    onChange={(e) => form.setData("latitude", e.target.value.trim())}
+                    aria-invalid={Boolean(form.errors.latitude)}
+                    className={`${inputClass} font-mono`}
+                />
+                <input
+                    id="biz-longitude"
+                    type="text"
+                    inputMode="decimal"
+                    aria-label="Longitude"
+                    aria-describedby="biz-gps-label"
+                    placeholder="Longitude, e.g. 39.2083"
+                    value={longitude ?? ""}
+                    onChange={(e) => form.setData("longitude", e.target.value.trim())}
+                    aria-invalid={Boolean(form.errors.longitude)}
+                    className={`${inputClass} font-mono`}
+                />
+                <button type="button" onClick={locate} disabled={disabled || locating} className={`${secondaryButton} min-h-[44px] whitespace-nowrap`}>
+                    {locating ? <Loader2 size={14} className="animate-spin" /> : <Crosshair size={14} />}
+                    <span>Use my location</span>
+                </button>
+            </div>
+            {hasPoint && !error && (
+                <a
+                    href={`https://www.google.com/maps?q=${encodeURIComponent(`${latitude},${longitude}`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-[#00289a] hover:underline"
+                >
+                    Check it on Google Maps
+                    <ExternalLink size={12} />
+                </a>
+            )}
+            {error && (
+                <p role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-700">
+                    <CircleAlert size={13} className="mt-0.5 shrink-0" />
+                    <span>{error}</span>
+                </p>
+            )}
+        </div>
+    );
+}
+
+/** Where the business serves members, and which regions when it is more than one. */
+function CoverageField({ form, regionNames }) {
+    const chosen = form.data.coverage_regions || [];
+    const toggle = (region) => (e) =>
+        form.setData("coverage_regions", regionNames.filter((r) => (r === region ? e.target.checked : chosen.includes(r))));
+    const regionsError = form.errors.coverage_regions || Object.entries(form.errors).find(([key]) => key.startsWith("coverage_regions."))?.[1];
+
+    return (
+        <>
+            <Field id="biz-coverage" label="Service coverage area" optional hint="How far you serve members: only at your premises, or out to them (deliveries, call-outs, mobile services)." error={form.errors.coverage}>
+                <Select
+                    id="biz-coverage"
+                    value={form.data.coverage}
+                    onChange={(coverage) => form.setData("coverage", coverage)}
+                    placeholder="Choose your coverage"
+                    invalid={Boolean(form.errors.coverage)}
+                    describedBy={form.errors.coverage ? "biz-coverage-error" : undefined}
+                    options={COVERAGE}
+                />
+            </Field>
+            {form.data.coverage === "regions" && (
+                <fieldset className="sm:col-span-2" aria-describedby={regionsError ? "biz-coverage-regions-error" : undefined}>
+                    <legend className="mb-1.5 text-xs font-bold text-slate-700">
+                        Regions you serve <span className="ml-1 font-normal text-slate-400">{chosen.length} chosen</span>
+                    </legend>
+                    <div className={`grid max-h-56 grid-cols-2 gap-x-3 gap-y-1 overflow-y-auto rounded-xl border p-3 sm:grid-cols-3 ${regionsError ? "border-rose-300" : "border-slate-200"}`}>
+                        {regionNames.map((region) => (
+                            <label key={region} className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
+                                <input type="checkbox" checked={chosen.includes(region)} onChange={toggle(region)} className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#111D38]" />
+                                <span className="min-w-0 truncate">{region}</span>
+                            </label>
+                        ))}
+                    </div>
+                    {regionsError && (
+                        <p id="biz-coverage-regions-error" role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-700">
+                            <CircleAlert size={13} className="mt-0.5 shrink-0" />
+                            <span>{regionsError}</span>
+                        </p>
+                    )}
+                </fieldset>
+            )}
+        </>
+    );
+}
+
+/** Opening hours for each day of the week: closed, open between two times, or open 24 hours. */
+function OperatingHoursField({ form }) {
+    const hours = form.data.operating_hours;
+    const setDay = (day, field, value) => form.setData("operating_hours", { ...hours, [day]: { ...hours[day], [field]: value } });
+    const copyMonday = () => form.setData("operating_hours", Object.fromEntries(DAYS.map(([day]) => [day, { ...hours.mon }])));
+    const dayError = (day) => form.errors[`operating_hours.${day}.opens`] || form.errors[`operating_hours.${day}.closes`] || form.errors[`operating_hours.${day}.mode`];
+    const timeClass = "min-h-[36px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-[13px] font-medium text-slate-900 focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10";
+
+    return (
+        <div className="sm:col-span-2">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                    <span className="whitespace-nowrap text-xs font-bold text-slate-700">
+                        Operating hours<span className="ml-1.5 font-normal text-slate-400">optional</span>
+                    </span>
+                    <InfoTip label="About operating hours">Shown to members so they know when to visit. A day you leave as Not set isn&apos;t shown.</InfoTip>
+                </div>
+                <button
+                    type="button"
+                    onClick={copyMonday}
+                    disabled={!hours.mon.mode}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold text-[#00289a] hover:bg-[#00289a]/[0.06] disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent"
+                >
+                    <Copy size={12} />
+                    Copy Monday to all
+                </button>
+            </div>
+            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                {DAYS.map(([day, name]) => {
+                    const value = hours[day];
+                    const error = dayError(day);
+                    return (
+                        <div key={day} className="px-3 py-2.5">
+                            <div className="grid grid-cols-[5.5rem_1fr] items-center gap-x-3 gap-y-2 sm:grid-cols-[6.5rem_11rem_1fr]">
+                                <span className="text-[13px] font-semibold text-slate-800">{name}</span>
+                                <Select
+                                    id={`biz-hours-${day}`}
+                                    size="sm"
+                                    aria-label={`${name} hours`}
+                                    value={value.mode}
+                                    onChange={(mode) => setDay(day, "mode", mode)}
+                                    invalid={Boolean(error)}
+                                    options={DAY_MODES}
+                                />
+                                {value.mode === "open" && (
+                                    <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
+                                        <input type="time" aria-label={`${name} opens`} value={value.opens} onChange={(e) => setDay(day, "opens", e.target.value)} className={timeClass} />
+                                        <span className="text-xs text-slate-400">to</span>
+                                        <input type="time" aria-label={`${name} closes`} value={value.closes} onChange={(e) => setDay(day, "closes", e.target.value)} className={timeClass} />
+                                    </div>
+                                )}
+                            </div>
+                            {error && (
+                                <p role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-700">
+                                    <CircleAlert size={13} className="mt-0.5 shrink-0" />
+                                    <span>{error}</span>
+                                </p>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
+
 function AreaField({ id, areas, value, onChange, error }) {
     return (
-        <Field id={id} label="Area" error={error}>
+        <Field id={id} label="RAVU area" hint="The RAVU operating area members browse by in the app." error={error}>
             {areas.length ? (
                 <Select
                     id={id}
