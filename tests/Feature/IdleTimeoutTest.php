@@ -13,6 +13,8 @@ class IdleTimeoutTest extends TestCase
 
     public function test_a_partner_can_extend_the_session_before_expiry(): void
     {
+        // Frozen so the request and the assertion read the same second.
+        $this->freezeSecond();
         $partner = $this->makeUser(['role' => 'merchant']);
         $this->actingAs($partner)
             ->withSession([EndRevokedSessions::IDLE_KEY => now()->subMinutes(9)->timestamp])
