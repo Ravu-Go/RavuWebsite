@@ -438,8 +438,8 @@ class PartnerLicenceVerificationTest extends TestCase
         $partner = $this->partnerWithBusiness();
         $main = PartnerBusiness::sole()->locations->sole();
         $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
-            ['id' => $main->id, 'label' => 'Main', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'is_primary' => true],
-            ['label' => 'Mlimani', 'address' => 'Sam Nujoma Road', 'area_code' => 'Kinondoni', 'uses_business_tin' => false, 'tin' => '555-666-777',
+            ['id' => $main->id, 'label' => 'Main', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'is_primary' => true],
+            ['label' => 'Mlimani', 'address' => 'Sam Nujoma Road', 'area_code' => 'Kinondoni', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'uses_business_tin' => false, 'tin' => '555-666-777',
                 'uses_business_licence' => false, 'business_licence_number' => 'BL07777772026-2601010007', 'business_licence_expires_on' => '2027-06-18'],
         ]])->assertSessionHasNoErrors();
         $branch = PartnerBusiness::sole()->locations->firstWhere('label', 'Mlimani');
