@@ -195,6 +195,8 @@ class ActivityLogService
             'offering_added' => "{$partner} added the ".($d['kind'] ?? 'offering').' '.($d['offering'] ?? ''),
             'offering_updated' => "{$partner} updated ".($d['offering'] ?? 'an offering'),
             'offering_archived' => "{$partner} archived ".($d['offering'] ?? 'an offering'),
+            'business_deleted' => "{$partner} deleted their business ".($d['business'] ?? ''),
+            'account_deleted' => "{$partner} deleted their partner account",
             'offering_restored' => "{$partner} restored ".($d['offering'] ?? 'an offering'),
             'offering_reviewed' => ($d['offering'] ?? 'An offering').(isset($d['business']) ? " by {$d['business']}" : '').' marked '.$status($d['status'] ?? null),
             'member_checked' => "{$partner} checked member ".($d['code'] ?? '').' ('.$status($d['result'] ?? null).')',

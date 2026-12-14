@@ -38,6 +38,7 @@ import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, RegistrationUnavailable,
 import MemberOffers from "../../Components/partner/MemberOffers";
 import MyOfferings from "../../Components/partner/MyOfferings";
 import PortalSearch from "../../Components/partner/PortalSearch";
+import { DeleteAccountCard } from "../../Components/partner/DangerZone";
 import SessionTimeout from "../../Components/SessionTimeout";
 import InfoTip from "../../Components/InfoTip";
 
@@ -1282,6 +1283,10 @@ export default function PartnerDashboard({
                                     </div>
                                 )}
                             </aside>
+
+                            <div className="min-w-0 xl:col-span-12">
+                                <DeleteAccountCard account={account} businessName={business?.name} />
+                            </div>
                         </div>
                     )}
                 </main>

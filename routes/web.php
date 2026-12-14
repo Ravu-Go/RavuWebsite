@@ -8,6 +8,7 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MobileAppController;
 use App\Http\Controllers\OfferingReviewController;
 use App\Http\Controllers\PartnerBusinessController;
+use App\Http\Controllers\PartnerDeletionController;
 use App\Http\Controllers\PartnerLicenceReviewController;
 use App\Http\Controllers\PartnerOfferController;
 use App\Http\Controllers\PartnerOfferingController;
@@ -96,8 +97,10 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::get('/partner-dashboard', [PartnerPortalController::class, 'index'])->name('partner-dashboard');
     Route::get('/partner-portal', [PartnerPortalController::class, 'index'])->name('partner-portal');
     Route::patch('/partner/account', [PartnerPortalController::class, 'saveAccount'])->name('partner.account.update');
+    Route::delete('/partner/account', [PartnerDeletionController::class, 'destroyAccount'])->middleware('throttle:6,1')->name('partner.account.destroy');
     Route::post('/partner/members/verify', [PartnerPortalController::class, 'verifyMember'])->middleware('throttle:30,1')->name('partner.members.verify');
     // Business registration: details and branches in the RAVU app's shops tables, documents on the website.
+    Route::delete('/partner/business', [PartnerDeletionController::class, 'destroyBusiness'])->middleware('throttle:6,1')->name('partner.business.destroy');
     Route::post('/partner/business', [PartnerBusinessController::class, 'save'])->middleware('throttle:20,1')->name('partner.business.save');
     Route::put('/partner/business/branches', [PartnerBusinessController::class, 'saveLocations'])->middleware('throttle:20,1')->name('partner.business.branches');
     Route::post('/partner/business/logo', [PartnerBusinessController::class, 'uploadLogo'])->middleware('throttle:20,1')->name('partner.business.logo.upload');

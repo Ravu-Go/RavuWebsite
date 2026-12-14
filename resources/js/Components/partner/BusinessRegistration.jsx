@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import InfoTip from "../InfoTip";
 import { Field } from "./portalUi";
+import { DeleteBusinessCard } from "./DangerZone";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import TinInput from "./TinInput";
@@ -213,6 +214,8 @@ export function BusinessPanel({ business, documents, categories, areas, document
                 <BusinessDetailsForm business={business} categories={categories} areas={areas} locked={locked} goToOfferings={goToOfferings} goToBranches={goToBranches} />
                 <DocumentsCard business={business} documents={documents} available={documentsAvailable} locked={locked} progress={progress} limitKb={documentLimitKb} goToBranches={goToBranches} />
             </div>
+
+            <DeleteBusinessCard business={business} />
         </div>
     );
 }
