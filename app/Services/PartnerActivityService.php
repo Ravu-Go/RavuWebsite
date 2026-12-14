@@ -50,6 +50,7 @@ class PartnerActivityService
             'business_logo_saved' => ! empty($d['removed']) ? 'You removed your business logo' : 'You updated your business logo',
             'primary_location_saved' => 'You updated your business location',
             'partner_contact_updated' => 'You updated your contact details',
+            'business_deleted' => 'You deleted '.($d['business'] ?? 'your business'),
             'document_uploaded' => 'You uploaded '.($d['filename'] ?? 'a document'),
             'partner_document_deleted' => 'You removed a document',
             'partner_document_deletion_requested' => 'You asked RAVU to remove a document',
