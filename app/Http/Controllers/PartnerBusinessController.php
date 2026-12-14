@@ -101,8 +101,8 @@ class PartnerBusinessController extends Controller
             'offer_types.required' => 'Choose products, services or both.',
             'offer_types.min' => 'Choose products, services or both.',
             'offer_types.*.in' => 'Choose products, services or both.',
-            'business_type.required' => 'Choose your business type.',
-            'business_type.in' => 'Choose a business type from the list.',
+            'business_type.required' => 'Choose your business category.',
+            'business_type.in' => 'Choose a business category from the list.',
             'brela_number.required' => 'Enter your BRELA registration number.',
             'brela_number.regex' => 'Use only the letters, numbers, dashes and slashes on your BRELA certificate.',
             'region.required' => 'Choose your region.',
@@ -118,7 +118,8 @@ class PartnerBusinessController extends Controller
             'operating_hours.*.closes.required_if' => 'Enter the closing time.',
             'operating_hours.*.closes.different' => 'The closing time must differ from the opening time.',
         ], [
-            'business_category' => 'business category',
+            // On the form the broad section is the "Business category" and the specific kind the "Business type".
+            'business_category' => 'business type',
             'description' => 'business description',
             'brela_number' => 'BRELA registration number',
         ]);
