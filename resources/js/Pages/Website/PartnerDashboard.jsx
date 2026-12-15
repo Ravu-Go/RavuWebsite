@@ -37,6 +37,7 @@ import { useSiteContent } from "../../content";
 import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, RegistrationUnavailable, registrationProgress } from "../../Components/partner/BusinessRegistration";
 import MemberOffers from "../../Components/partner/MemberOffers";
 import MyOfferings from "../../Components/partner/MyOfferings";
+import { dailyInspiration } from "../../Components/partner/dailyInspiration";
 import PortalSearch from "../../Components/partner/PortalSearch";
 import { DeleteAccountCard } from "../../Components/partner/DangerZone";
 import SessionTimeout from "../../Components/SessionTimeout";
@@ -601,10 +602,11 @@ export default function PartnerDashboard({
 
                                         <h2 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-[28px]">
                                             {greeting()}
-                                            {firstName ? `, ${firstName}` : ""}.{" "}
+                                            {firstName ? `, ${firstName}` : ""}
+                                            {registration.detailsDone ? "!" : "."}{" "}
                                             <span className="text-blue-200">
                                                 {registration.detailsDone
-                                                    ? "Check RAVU members at your counter."
+                                                    ? dailyInspiration(business?.business_type, business?.id ?? business?.name)
                                                     : "Register your business to join the network."}
                                             </span>{" "}
                                             <InfoTip tone="dark" label="What to do next" className="align-middle">
