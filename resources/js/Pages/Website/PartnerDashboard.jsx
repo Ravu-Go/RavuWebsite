@@ -1,32 +1,24 @@
 import { Head, Link, router, useForm } from "@inertiajs/react";
 import {
     ArrowRight,
-    ArrowUpRight,
-    BadgeCheck,
     Bell,
     Building2,
-    CalendarDays,
     CheckCircle2,
     CircleAlert,
-    Clock,
-    LayoutDashboard,
+    House,
     Loader2,
     LogOut,
     Mail,
     MapPin,
     Menu,
-    Package,
     MessageCircle,
+    Package,
     Phone,
-    QrCode,
     RotateCcw,
     Save,
-    Search,
     Settings,
     ShieldCheck,
-    Sparkles,
     Tag,
-    UserRound,
     X,
     XCircle,
 } from "lucide-react";
@@ -64,14 +56,14 @@ const getInitials = (name = "") =>
         .join("") || "R";
 
 const inputClass =
-    "min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 sm:text-sm";
-const cardClass = "rounded-2xl border border-slate-200/70 bg-white shadow-[0_2px_8px_rgba(16,24,40,0.035)]";
+    "min-h-[44px] w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-colors focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 sm:text-sm";
+const cardClass = "rounded-2xl border border-slate-200 bg-white";
 const primaryButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111D38] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25),inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-[#1c2d57] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#111D38] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#1c2d57] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
 
-// What a Member ID check can say about a member.
+// What a Member ID check can say about a member. The verdict is the instruction the counter acts on.
 const RESULTS = {
     active: {
         label: "Active member",
@@ -105,45 +97,41 @@ const RESULTS = {
 
 const TONES = {
     emerald: {
-        box: "border-emerald-200/90 bg-emerald-50/55",
-        header: "border-emerald-200/70 bg-emerald-100/60",
+        band: "border-emerald-200 bg-emerald-50",
         icon: "bg-emerald-600 text-white",
-        pill: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20",
+        verdict: "text-emerald-900",
+        pill: "bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-600/20",
         dot: "bg-emerald-500",
-        text: "text-emerald-800",
     },
     amber: {
-        box: "border-amber-200/90 bg-amber-50/55",
-        header: "border-amber-200/70 bg-amber-100/60",
+        band: "border-amber-200 bg-amber-50",
         icon: "bg-amber-500 text-white",
-        pill: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/20",
+        verdict: "text-amber-950",
+        pill: "bg-amber-50 text-amber-900 ring-1 ring-inset ring-amber-600/20",
         dot: "bg-amber-500",
-        text: "text-amber-800",
     },
     rose: {
-        box: "border-rose-200/90 bg-rose-50/55",
-        header: "border-rose-200/70 bg-rose-100/60",
+        band: "border-rose-200 bg-rose-50",
         icon: "bg-rose-600 text-white",
-        pill: "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20",
+        verdict: "text-rose-900",
+        pill: "bg-rose-50 text-rose-800 ring-1 ring-inset ring-rose-600/20",
         dot: "bg-rose-500",
-        text: "text-rose-800",
     },
 };
 
+// Colour of the business status dot in the rail.
+const STATUS_DOT = { approved: "bg-emerald-400", rejected: "bg-rose-400", none: "bg-slate-500", suspended: "bg-slate-400", archived: "bg-slate-400" };
+
 /**
  * Partner portal: a RAVU app account with the partner (merchant) role.
- * Member ID checks, business registration (details, documents, branches), contact details and
- * updates are live, and partner offers are proposed here with their discount codes and tracked to redemption.
+ * Home is the counter: check a Member ID and read the verdict, with the next setup step beside it.
+ * Business registration (details, documents, branches), products and services, member discounts,
+ * contact details and updates each have their own page.
  */
-/** Stable empty default, so the sync effect below does not loop when the prop is missing. */
-const NO_DAYS = [];
-
 export default function PartnerDashboard({
     account,
     notifications = [],
     checks = [],
-    checks_last_30_days = 0,
-    checks_last_7_days: checksByDay = NO_DAYS,
     business = null,
     business_available: businessAvailable = true,
     branches_available: branchesAvailable = true,
@@ -177,12 +165,11 @@ export default function PartnerDashboard({
     const [checking, setChecking] = useState(false);
     const [checkResult, setCheckResult] = useState(null);
     const [recentChecks, setRecentChecks] = useState(checks);
-    const [checksFilter, setChecksFilter] = useState("all");
-    const terminalInputRef = useRef(null);
+    const checkInputRef = useRef(null);
+    const checkPanelRef = useRef(null);
+    const focusCheckOnHome = useRef(false);
 
     useEffect(() => setRecentChecks(checks), [checks]);
-    const [weekChecks, setWeekChecks] = useState(checksByDay);
-    useEffect(() => setWeekChecks(checksByDay), [checksByDay]);
 
     // Each response's flash, so the same message (e.g. two uploads) still shows twice.
     useEffect(() => {
@@ -199,6 +186,14 @@ export default function PartnerDashboard({
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [mobileMenuOpen]);
+
+    // "Check a member" from another page lands on Home with the cursor in the ID box.
+    useEffect(() => {
+        if (activeTab === "overview" && focusCheckOnHome.current) {
+            focusCheckOnHome.current = false;
+            checkInputRef.current?.focus({ preventScroll: true });
+        }
+    }, [activeTab]);
 
     const form = useForm({
         name: account.name || "",
@@ -229,6 +224,7 @@ export default function PartnerDashboard({
     ];
     const completedSteps = setupSteps.filter((s) => s.done).length;
     const nextStep = setupSteps.find((step) => !step.done && step.tab);
+    const setupDone = completedSteps === setupSteps.length;
 
     // What the top-bar search opened, so Products & Services can show that one offering.
     const [offeringQuery, setOfferingQuery] = useState("");
@@ -238,25 +234,25 @@ export default function PartnerDashboard({
         setMobileMenuOpen(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
+    const goCheck = () => {
+        focusCheckOnHome.current = true;
+        go("overview");
+    };
 
-    const verifyMember = async (e, { codeOverride, stayOnTab = false } = {}) => {
+    const verifyMember = async (e, { codeOverride } = {}) => {
         e?.preventDefault();
         const code = (codeOverride ?? memberCode).trim();
         if (!code || checking) return;
-        if (codeOverride !== undefined) setMemberCode(code);
-        if (!stayOnTab) setActiveTab("verify");
+        if (codeOverride !== undefined) {
+            setMemberCode(code);
+            checkPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
         setChecking(true);
         try {
             const { data } = await window.axios.post("/partner/members/verify", { code });
             setCheckResult(data);
             setRecentChecks((list) =>
                 [{ id: `new-${Date.now()}`, code: data.code, name: data.name ?? null, result: data.result, checked_at: new Date().toISOString() }, ...list].slice(0, 12),
-            );
-            // The last day is today: count the new check in the 7-day chart too.
-            setWeekChecks((days) =>
-                days.map((day, i) =>
-                    i === days.length - 1 ? { ...day, total: day.total + 1, active: day.active + (data.result === "active" ? 1 : 0) } : day,
-                ),
             );
         } catch (error) {
             toast.error(
@@ -272,7 +268,7 @@ export default function PartnerDashboard({
     const resetCheck = () => {
         setMemberCode("");
         setCheckResult(null);
-        terminalInputRef.current?.focus();
+        checkInputRef.current?.focus();
     };
 
     const saveAccount = (e) => {
@@ -280,42 +276,24 @@ export default function PartnerDashboard({
         form.patch("/partner/account", { preserveScroll: true });
     };
 
-    const navGroups = [
-        {
-            label: "Operations",
-            items: [
-                { id: "overview", label: "Partner Overview", icon: LayoutDashboard },
-                { id: "verify", label: "Verify Member ID", icon: QrCode, pill: "Live", pillTone: "emerald" },
-            ],
-        },
-        {
-            label: "Business",
-            items: [
-                { id: "business", label: "Business Registration", icon: Building2, pill: businessStatus.short, pillTone: registration.status === "approved" ? "emerald" : registration.status === "rejected" ? "rose" : "blue" },
-                { id: "branches", label: "Branches & Stations", icon: MapPin, pill: registration.branches > 0 ? String(registration.branches) : undefined },
-                { id: "offerings", label: "Products & Services", icon: Package, pill: offerings.some((o) => o.status === "active") ? String(offerings.filter((o) => o.status === "active").length) : undefined },
-                { id: "offers", label: "Discounts & Offers", icon: Tag, pill: offers.some((o) => o.state === "live") ? `${offers.filter((o) => o.state === "live").length} live` : undefined, pillTone: "emerald" },
-            ],
-        },
-        {
-            label: "Account",
-            items: [
-                { id: "settings", label: "Partner Profile", icon: Settings, pill: unread > 0 ? String(unread) : undefined, pillTone: "amber" },
-            ],
-        },
+    const navItems = [
+        { id: "overview", label: "Home", icon: House },
+        { id: "business", label: "Business", icon: Building2, alert: registration.status === "rejected" ? "Fix" : undefined },
+        { id: "branches", label: "Branches", icon: MapPin },
+        { id: "offerings", label: "Products & services", icon: Package },
+        { id: "offers", label: "Discounts", icon: Tag },
+        { id: "settings", label: "Profile", icon: Settings, alert: unread > 0 ? String(unread) : undefined },
     ];
-
-    const allNavItems = navGroups.flatMap((g) => g.items.map((item) => ({ ...item, group: g.label })));
-    const current = allNavItems.find((item) => item.id === activeTab);
+    const current = navItems.find((item) => item.id === activeTab);
 
     const searchItems = useMemo(
         () => [
-            ...allNavItems.map((item) => ({ key: `tab-${item.id}`, label: item.label, detail: item.group, group: "Go to", icon: item.icon, onSelect: () => go(item.id) })),
+            ...navItems.map((item) => ({ key: `tab-${item.id}`, label: item.label, detail: "Page", group: "Go to", icon: item.icon, onSelect: () => go(item.id) })),
             ...offerings.map((o) => ({
                 key: `offering-${o.id}`,
                 label: o.name,
                 detail: [o.kind === "service" ? "Service" : "Product", o.category, o.status === "archived" ? "Archived" : null].filter(Boolean).join(" · "),
-                group: "Products & Services",
+                group: "Products & services",
                 icon: Package,
                 onSelect: () => go("offerings", { query: o.name }),
             })),
@@ -323,7 +301,7 @@ export default function PartnerDashboard({
                 key: `offer-${o.id}`,
                 label: o.title?.en || o.discount_code || "Discount",
                 detail: [o.discount_code, o.title?.sw].filter(Boolean).join(" · "),
-                group: "Discounts & Offers",
+                group: "Discounts",
                 icon: Tag,
                 onSelect: () => go("offers"),
             })),
@@ -332,39 +310,8 @@ export default function PartnerDashboard({
         [offerings, offers, business?.status, unread],
     );
 
-    const filteredChecks = useMemo(() => {
-        if (checksFilter === "active") return recentChecks.filter((c) => c.result === "active");
-        if (checksFilter === "issues") return recentChecks.filter((c) => c.result !== "active");
-        return recentChecks;
-    }, [recentChecks, checksFilter]);
-
-    const todayLabel = useMemo(
-        () => new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(new Date()),
-        [],
-    );
-
-    // Partner Overview figures, from the offerings and discounts the dashboard already loaded.
-    const activeOfferings = offerings.filter((o) => o.status === "active");
-    const offeringCounts = {
-        approved: activeOfferings.filter((o) => o.review_status === "approved").length,
-        pending: activeOfferings.filter((o) => o.review_status === "pending").length,
-        rejected: activeOfferings.filter((o) => o.review_status === "rejected").length,
-    };
-    const liveDiscounts = offers.filter((o) => o.state === "live").length;
-    const waitingDiscounts = offers.filter((o) => o.state === "submitted" || o.state === "in_review").length;
-
-    // Checks per day for the last 7 days (counted on the server, Tanzania time), oldest first.
-    const activity7 = weekChecks.map((day) => ({
-        ...day,
-        label: new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(new Date(`${day.date}T12:00:00Z`)),
-    }));
-    const activityMax = Math.max(1, ...activity7.map((d) => d.total));
-    const weekTotal = activity7.reduce((sum, d) => sum + d.total, 0);
-    const weekActive = activity7.reduce((sum, d) => sum + d.active, 0);
-    const successRate = weekTotal ? Math.round((weekActive / weekTotal) * 100) : null;
-
     return (
-        <div className="flex min-h-screen w-full bg-[#f8f9fb] font-sans text-slate-800 antialiased">
+        <div className="flex min-h-screen w-full bg-[#f6f8fb] font-sans text-slate-800 antialiased selection:bg-[#111D38]/15">
             <Head title={`${current?.label || "Partner Portal"} — RAVU Partner`} />
             <SessionTimeout />
 
@@ -373,133 +320,81 @@ export default function PartnerDashboard({
                     type="button"
                     aria-label="Close navigation menu"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] transition-opacity lg:hidden"
+                    className="fixed inset-0 z-40 bg-slate-950/50 transition-opacity lg:hidden"
                 />
             )}
 
-            {/* -------------------------------- Sidebar ------------------------------- */}
+            {/* --------------------------------- Rail -------------------------------- */}
             <aside
                 id="partner-sidebar"
-                className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[252px] shrink-0 flex-col overflow-hidden bg-[#111D38] text-slate-300 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+                className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[240px] shrink-0 flex-col bg-[#111D38] text-slate-300 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
                     mobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
                 }`}
             >
-                {/* Brand Header */}
-                <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-5">
-                    <div className="flex items-center gap-3">
-                        <img src={logoImg} alt="RAVU" className="h-9 w-9 rounded-xl object-cover ring-1 ring-white/15" />
-                        <div className="leading-tight">
-                            <div className="flex items-center gap-2">
-                                <span className="text-[15px] font-bold tracking-tight text-white">RAVU</span>
-                                <span className="rounded-md border border-[#4f7bff]/30 bg-[#4f7bff]/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#a9beff]">
-                                    Partner
-                                </span>
-                            </div>
-                            <p className="text-[11px] font-medium text-slate-400">Merchant Portal</p>
-                        </div>
+                <div className="flex h-16 shrink-0 items-center justify-between px-5">
+                    <div className="flex items-center gap-2.5">
+                        <img src={logoImg} alt="" className="h-8 w-8 rounded-lg object-cover" />
+                        <span className="text-[15px] font-bold tracking-tight text-white">
+                            RAVU <span className="font-medium text-slate-400">Partner</span>
+                        </span>
                     </div>
                     <button
                         type="button"
                         aria-label="Close navigation menu"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-white/10 hover:text-white lg:hidden"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
                     >
                         <X size={18} />
                     </button>
                 </div>
 
-                {/* Business quick-status pill in sidebar */}
-                <div className="relative mx-3 mt-3.5 rounded-xl border border-white/10 p-3">
-                    <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-[12px] font-semibold text-white">
-                            {business?.name || account.name}
-                        </span>
-                        <span className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-semibold text-emerald-400">
-                            <BadgeCheck size={12} />
-                            <span className="capitalize">{account.status}</span>
-                        </span>
-                    </div>
-                    <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                        <span>{business ? businessStatus.label : "Business not registered"}</span>
-                        <span className="font-semibold text-slate-300 tabular-nums">
-                            {completedSteps}/{setupSteps.length}
-                        </span>
-                    </div>
-                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
-                        <div
-                            className="h-full rounded-full bg-[#4f7bff] transition-all duration-500"
-                            style={{ width: `${Math.round((completedSteps / setupSteps.length) * 100)}%` }}
-                        />
-                    </div>
-                </div>
+                {/* Whose portal this is, and where the business stands */}
+                <button
+                    type="button"
+                    onClick={() => go("business")}
+                    className="mx-3 mb-2 cursor-pointer rounded-lg px-2 py-2 text-left transition-colors hover:bg-white/[0.06]"
+                >
+                    <span className="block truncate text-[13px] font-semibold text-white">{business?.name || "Your business"}</span>
+                    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400">
+                        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT[registration.status] || "bg-amber-400"}`} aria-hidden="true" />
+                        {businessStatus.label}
+                    </span>
+                </button>
 
-                {/* Grouped Navigation */}
-                <nav className="relative mt-2 flex-1 overflow-y-auto overscroll-contain px-3 pb-4" aria-label="Partner portal">
-                    {navGroups.map((group) => (
-                        <div key={group.label} className="mt-4 first:mt-2">
-                            <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                                {group.label}
-                            </p>
-                            <div className="space-y-0.5">
-                                {group.items.map((item) => {
-                                    const Icon = item.icon;
-                                    const active = activeTab === item.id;
-                                    const pillStyles = {
-                                        emerald: "bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-400/25",
-                                        amber: "bg-amber-500/20 text-amber-300 ring-1 ring-inset ring-amber-400/30",
-                                        rose: "bg-rose-500/20 text-rose-300 ring-1 ring-inset ring-rose-400/30",
-                                        blue: "bg-[#4f7bff]/15 text-[#a9beff] ring-1 ring-inset ring-[#4f7bff]/30",
-                                    };
-                                    return (
-                                        <button
-                                            key={item.id}
-                                            type="button"
-                                            aria-current={active ? "page" : undefined}
-                                            onClick={() => go(item.id)}
-                                            className={`group relative flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition ${
-                                                active
-                                                    ? "bg-white/[0.09] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                                                    : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
-                                            }`}
-                                        >
-                                            {active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-[#4f7bff]" />}
-                                            <span className="flex min-w-0 items-center gap-3">
-                                                <Icon
-                                                    size={17}
-                                                    className={`shrink-0 transition ${active ? "text-[#7d9dff]" : "text-slate-400 group-hover:text-slate-200"}`}
-                                                />
-                                                <span className="truncate">{item.label}</span>
-                                            </span>
-                                            {item.pill !== undefined && (
-                                                <span
-                                                    className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold tabular-nums ${
-                                                        item.pillTone
-                                                            ? pillStyles[item.pillTone]
-                                                            : active
-                                                              ? "bg-white/15 text-white"
-                                                              : "bg-white/[0.07] text-slate-300"
-                                                    }`}
-                                                >
-                                                    {item.pill}
-                                                </span>
-                                            )}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    ))}
+                <nav className="flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-3 py-2" aria-label="Partner portal">
+                    {navItems.map((item) => {
+                        const Icon = item.icon;
+                        const active = activeTab === item.id;
+                        return (
+                            <button
+                                key={item.id}
+                                type="button"
+                                aria-current={active ? "page" : undefined}
+                                onClick={() => go(item.id)}
+                                className={`flex min-h-[42px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-[13.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white/60 ${
+                                    active ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                                }`}
+                            >
+                                <Icon size={17} className={`shrink-0 ${active ? "text-white" : "text-slate-400"}`} aria-hidden="true" />
+                                <span className="flex-1 truncate text-left">{item.label}</span>
+                                {item.alert && (
+                                    <span className="shrink-0 rounded-full bg-rose-500 px-1.5 py-px text-[10.5px] font-bold text-white tabular-nums">
+                                        {item.alert}
+                                    </span>
+                                )}
+                            </button>
+                        );
+                    })}
                 </nav>
 
-                {/* Sidebar Footer */}
-                <div className="relative shrink-0 border-t border-white/10 p-3">
-                    <div className="flex items-center gap-2 rounded-xl border border-white/10 p-2">
+                <div className="shrink-0 border-t border-white/10 p-3">
+                    <div className="flex items-center gap-1">
                         <button
                             type="button"
                             onClick={() => go("settings")}
-                            className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg p-1 text-left transition hover:bg-white/[0.06]"
+                            className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-white/[0.06]"
                         >
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-xs font-bold text-white ring-1 ring-white/15">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white">
                                 {getInitials(account.name)}
                             </span>
                             <span className="min-w-0">
@@ -511,11 +406,11 @@ export default function PartnerDashboard({
                             href="/logout"
                             method="post"
                             as="button"
-                            className="cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-rose-500/15 hover:text-rose-300"
+                            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
                             aria-label="Sign out"
                             title="Sign out"
                         >
-                            <LogOut size={15} />
+                            <LogOut size={16} />
                         </Link>
                     </div>
                 </div>
@@ -523,539 +418,111 @@ export default function PartnerDashboard({
 
             {/* ---------------------------- Main Workspace ---------------------------- */}
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between gap-4 border-b border-slate-200/70 bg-white/90 px-4 backdrop-blur-xl sm:px-8">
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <button
-                            type="button"
-                            aria-label="Open menu"
-                            aria-expanded={mobileMenuOpen}
-                            aria-controls="partner-sidebar"
-                            onClick={() => setMobileMenuOpen(true)}
-                            className="-ml-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 text-slate-700 transition hover:bg-slate-100 lg:hidden"
-                        >
-                            <Menu size={18} />
-                        </button>
-                        <h1 className="hidden shrink-0 text-sm font-semibold text-slate-900 sm:block">{current?.label}</h1>
-                        <PortalSearch items={searchItems} placeholder="Search products, services, discounts" />
+                <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200 bg-white px-4 sm:px-7">
+                    <button
+                        type="button"
+                        aria-label="Open menu"
+                        aria-expanded={mobileMenuOpen}
+                        aria-controls="partner-sidebar"
+                        onClick={() => setMobileMenuOpen(true)}
+                        className="-ml-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 lg:hidden"
+                    >
+                        <Menu size={20} />
+                    </button>
+                    <h1 className="hidden shrink-0 text-[15px] font-semibold text-slate-950 md:block md:w-44">{current?.label}</h1>
+                    <div className="min-w-0 flex-1">
+                        <PortalSearch items={searchItems} placeholder="Search products, discounts, pages" />
                     </div>
-
-                    <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-                        {business && (
-                            <button
-                                type="button"
-                                onClick={() => go("business")}
-                                className={`hidden cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-semibold ring-1 ring-inset transition hover:opacity-85 md:inline-flex ${businessStatus.pill}`}
-                            >
-                                <span className={`h-1.5 w-1.5 rounded-full ${registration.status === "approved" ? "bg-emerald-500" : registration.status === "rejected" ? "bg-rose-500" : "bg-amber-500"}`} />
-                                {businessStatus.label}
-                            </button>
-                        )}
-
+                    <div className="flex shrink-0 items-center gap-2">
                         <button
                             type="button"
                             onClick={() => go("settings")}
-                            className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
-                            aria-label={unread > 0 ? `${unread} unread updates` : "Updates and profile"}
-                            title="Updates & profile"
+                            className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                            aria-label={unread > 0 ? `${unread} unread updates` : "Updates"}
+                            title="Updates"
                         >
-                            <Bell size={17} />
+                            <Bell size={18} />
                             {unread > 0 && (
-                                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#111D38] px-1 text-[10px] font-bold text-white ring-2 ring-white tabular-nums">
+                                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white tabular-nums">
                                     {unread}
                                 </span>
                             )}
                         </button>
-
-                        <button
-                            type="button"
-                            onClick={() => go("verify")}
-                            className={activeTab === "verify" ? `${secondaryButton}` : `${primaryButton}`}
-                        >
-                            <QrCode size={15} />
-                            <span className="hidden sm:inline">Verify Member ID</span>
-                            <span className="sm:hidden">Verify</span>
-                        </button>
+                        {activeTab !== "overview" && (
+                            <button type="button" onClick={goCheck} className={primaryButton}>
+                                <ShieldCheck size={16} />
+                                <span className="hidden sm:inline">Check a member</span>
+                                <span className="sm:hidden">Check</span>
+                            </button>
+                        )}
                     </div>
                 </header>
 
-                <main key={activeTab} className="mx-auto w-full max-w-[1480px] flex-1 space-y-6 px-4 py-6 motion-safe:animate-rise sm:px-8 sm:py-8">
-                    {/* ============================== OVERVIEW ============================== */}
+                <main key={activeTab} className="mx-auto w-full max-w-[1200px] flex-1 space-y-6 px-4 py-6 motion-safe:animate-rise sm:px-7 sm:py-8">
+                    {/* ================================ HOME ================================ */}
                     {activeTab === "overview" && (
                         <>
-                            {/* Hero Banner */}
-                            <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_8px_30px_-24px_rgba(17,29,56,0.35)] sm:p-8">
-                                <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-blue-100/70 blur-3xl" />
+                            <section>
+                                <h2 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-[28px]">
+                                    {greeting()}
+                                    {firstName ? `, ${firstName}` : ""}
+                                </h2>
+                                <p className="mt-1 text-[15px] text-slate-600">
+                                    {registration.detailsDone
+                                        ? dailyInspiration(business?.business_type, business?.id ?? business?.name)
+                                        : "Register your business to join the RAVU partner network."}
+                                </p>
+                            </section>
 
-                                <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                                    <div className="max-w-2xl">
-                                        <div className="flex flex-wrap items-center gap-2.5 text-[12px] font-medium text-slate-500">
-                                            <span className="inline-flex items-center gap-1.5">
-                                                <CalendarDays size={13} />
-                                                {todayLabel}
-                                            </span>
-                                            <span className="text-slate-300">•</span>
-                                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
-                                                {business ? `${business.name} · ${businessStatus.short}` : "Partner Onboarding"}
-                                            </span>
-                                        </div>
-
-                                        <h2 className="mt-4 max-w-3xl text-2xl font-semibold tracking-tight text-slate-950 sm:text-[30px]">
-                                            {greeting()}
-                                            {firstName ? `, ${firstName}` : ""}
-                                            {registration.detailsDone ? "!" : "."}{" "}
-                                            <span className="text-slate-500">
-                                                {registration.detailsDone
-                                                    ? dailyInspiration(business?.business_type, business?.id ?? business?.name)
-                                                    : "Register your business to join the network."}
-                                            </span>{" "}
-                                            <InfoTip label="What to do next" className="align-middle">
-                                                {registration.detailsDone
-                                                    ? "Verify any member's RAVU ID in seconds before applying your member discount, or manage your branches and documents."
-                                                    : "Add your business details, TIN and licence, then upload your documents. RAVU reviews them before agreeing your partner offers."}
+                            {/* Phones read: check, next step, recent checks, activity. Desktop puts the setup column beside the check. */}
+                            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
+                                    {/* The counter: check a Member ID */}
+                                    <section ref={checkPanelRef} aria-labelledby="check-heading" className={`${cardClass} min-w-0 scroll-mt-24 p-5 sm:p-7 lg:col-start-1 lg:row-start-1`}>
+                                        <div className="flex items-center gap-1.5">
+                                            <h2 id="check-heading" className="text-lg font-semibold tracking-tight text-slate-950">
+                                                Check a member
+                                            </h2>
+                                            <InfoTip label="How to check a member">
+                                                Ask the member to open the RAVU app and show their Member ID, for example RAVU-00042. Check it here, then match the
+                                                name and vehicle plate before giving the member price.
                                             </InfoTip>
-                                        </h2>
-
-                                        {/* Inline readiness meter */}
-                                        <div className="mt-5 max-w-md">
-                                            <div className="flex items-center justify-between text-[11.5px] font-semibold text-blue-100">
-                                                <span className="text-slate-600">Partner setup</span>
-                                                <span className="tabular-nums text-slate-500">
-                                                    {completedSteps} of {setupSteps.length} milestones
-                                                </span>
-                                            </div>
-                                            <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${setupSteps.length}, minmax(0, 1fr))` }} aria-hidden="true">
-                                                {setupSteps.map((step) => (
-                                                    <span
-                                                        key={step.label}
-                                                        className={`h-1.5 rounded-full transition-colors ${
-                                                            step.done ? "bg-[#3158c9]" : "bg-slate-200"
-                                                        }`}
-                                                    />
-                                                ))}
-                                            </div>
                                         </div>
-                                    </div>
-
-                                    <div className="flex flex-wrap items-center gap-3 self-start lg:self-end">
-                                        {nextStep ? (
-                                            <button
-                                                type="button"
-                                                onClick={() => go(nextStep.tab)}
-                                                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111D38] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1c2d57]"
-                                            >
-                                                {nextStep.cta}
-                                                <ArrowRight size={15} />
-                                            </button>
-                                        ) : (
-                                            <button
-                                                type="button"
-                                                onClick={() => go("verify")}
-                                                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111D38] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1c2d57]"
-                                            >
-                                                <QrCode size={15} />
-                                                Open Counter Terminal
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                            </section>
-
-                            {/* Review feedback or unread alert */}
-                            {business?.status === "rejected" && (
-                                <div className="flex flex-col justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50/80 p-4 sm:flex-row sm:items-center sm:px-5">
-                                    <div className="flex items-start gap-3">
-                                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white">
-                                            <CircleAlert size={16} />
-                                        </span>
-                                        <div>
-                                            <p className="text-sm font-bold text-rose-950">Changes requested on your business registration</p>
-                                            <p className="mt-0.5 text-xs text-rose-800">
-                                                {business.review_reason || "Review RAVU's feedback and update your details or documents to resubmit."}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <button type="button" onClick={() => go("business")} className={`${secondaryButton} shrink-0 border-rose-200 text-rose-800 hover:bg-rose-100/70`}>
-                                        Review registration
-                                        <ArrowRight size={14} />
-                                    </button>
-                                </div>
-                            )}
-
-                            {/* 4-Card KPI Strip */}
-                            <section aria-label="Key metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                                {[
-                                    {
-                                        label: "Business registration",
-                                        value: businessStatus.short,
-                                        note: registration.detailsDone
-                                            ? `Documents ${registration.uploaded}/${registration.requiredCount} · ${registration.branches} ${registration.branches === 1 ? "branch" : "branches"}`
-                                            : "Not registered yet",
-                                        icon: Building2,
-                                        tone:
-                                            registration.status === "approved"
-                                                ? "bg-blue-50 text-[#111D38] ring-[#111D38]/10"
-                                                : registration.status === "rejected"
-                                                  ? "bg-rose-50 text-rose-700 ring-rose-600/15"
-                                                  : "bg-amber-50 text-amber-700 ring-amber-600/15",
-                                        tab: "business",
-                                    },
-                                    {
-                                        label: "Products & services",
-                                        value: String(activeOfferings.length),
-                                        note: !offeringsAvailable
-                                            ? "Coming soon"
-                                            : activeOfferings.length === 0
-                                              ? "Add what you sell to members"
-                                              : `${offeringCounts.approved} approved · ${offeringCounts.pending} pending review${offeringCounts.rejected ? ` · ${offeringCounts.rejected} to fix` : ""}`,
-                                        icon: Package,
-                                        tone: offeringCounts.rejected ? "bg-rose-50 text-rose-700 ring-rose-600/15" : "bg-indigo-50 text-indigo-700 ring-indigo-600/10",
-                                        tab: "offerings",
-                                    },
-                                    {
-                                        label: "Active discounts",
-                                        value: String(liveDiscounts),
-                                        note: !offersAvailable
-                                            ? "Coming soon"
-                                            : waitingDiscounts > 0
-                                              ? `${waitingDiscounts} waiting for RAVU approval`
-                                              : offers.length === 0
-                                                ? "Create your first member discount"
-                                                : "None waiting for approval",
-                                        icon: Tag,
-                                        tone: waitingDiscounts > 0 ? "bg-amber-50 text-amber-700 ring-amber-600/15" : "bg-blue-50 text-[#111D38] ring-[#111D38]/10",
-                                        tab: "offers",
-                                    },
-                                    {
-                                        label: "Member ID checks",
-                                        value: checks_last_30_days.toLocaleString(),
-                                        note: "Verified in the last 30 days",
-                                        icon: ShieldCheck,
-                                        tone: "bg-blue-50 text-[#111D38] ring-[#111D38]/10",
-                                        tab: "verify",
-                                    },
-                                ].map((kpi) => {
-                                    const Icon = kpi.icon;
-                                    return (
-                                        <button
-                                            key={kpi.label}
-                                            type="button"
-                                            onClick={() => go(kpi.tab)}
-                                            className={`${cardClass} group flex cursor-pointer flex-col justify-between p-5 text-left transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md`}
-                                        >
-                                            <div className="flex items-center justify-between gap-3">
-                                                <span className="text-[11.5px] font-semibold uppercase tracking-wider text-slate-500">
-                                                    {kpi.label}
-                                                </span>
-                                                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${kpi.tone}`}>
-                                                    <Icon size={17} />
-                                                </span>
-                                            </div>
-                                            <div className="mt-4 flex items-end justify-between gap-2">
-                                                <div className="min-w-0">
-                                                    <p className="text-2xl font-bold tracking-tight text-slate-950 tabular-nums sm:text-[26px]">
-                                                        {kpi.value}
-                                                    </p>
-                                                    <p className="mt-1 truncate text-xs font-medium text-slate-500">{kpi.note}</p>
-                                                </div>
-                                                <ArrowUpRight
-                                                    size={15}
-                                                    className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#111D38]"
-                                                />
-                                            </div>
-                                        </button>
-                                    );
-                                })}
-                            </section>
-
-                            {/* Workspace Grid */}
-                            <div className="grid gap-6 xl:grid-cols-12">
-                                <div className="min-w-0 space-y-6 xl:col-span-7">
-                                    {/* Recent Checks Table */}
-                                    <section className={`${cardClass} flex min-w-0 flex-col p-5 sm:p-6`}>
-                                        <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
-                                            <div>
-                                                <h2 className="flex items-center gap-1.5 text-[15px] font-bold tracking-tight text-slate-950">
-                                                    Recent Member ID Checks
-                                                    <InfoTip label="About recent member ID checks">Counter verifications recorded from this partner account.</InfoTip>
-                                                </h2>
-                                            </div>
-                                            {recentChecks.length > 0 && (
-                                                <div className="inline-flex self-start rounded-xl border border-slate-200/80 bg-slate-50 p-0.5 text-xs sm:self-auto" role="group" aria-label="Filter recent checks">
-                                                    {[
-                                                        ["all", "All"],
-                                                        ["active", "Active"],
-                                                        ["issues", "Other"],
-                                                    ].map(([key, label]) => (
-                                                        <button
-                                                            key={key}
-                                                            type="button"
-                                                            onClick={() => setChecksFilter(key)}
-                                                            className={`cursor-pointer rounded-lg px-2.5 py-1 font-semibold transition ${
-                                                                checksFilter === key
-                                                                    ? "bg-white text-slate-950 shadow-xs"
-                                                                    : "text-slate-500 hover:text-slate-800"
-                                                            }`}
-                                                        >
-                                                            {label}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <ChecksTable
-                                            checks={filteredChecks}
-                                            totalCount={recentChecks.length}
-                                            onStart={() => go("verify")}
-                                            onRecheck={(code) => verifyMember(null, { codeOverride: code })}
-                                            onClearFilter={() => setChecksFilter("all")}
+                                        <MemberCodeForm
+                                            inputRef={checkInputRef}
+                                            code={memberCode}
+                                            setCode={setMemberCode}
+                                            onSubmit={(e) => verifyMember(e)}
+                                            checking={checking}
                                         />
+                                        {checkResult && <MemberResult result={checkResult} onReset={resetCheck} />}
                                     </section>
 
-                                    {/* 7-day activity */}
-                                    {activity7.length > 0 && (
-                                        <section className={`${cardClass} flex min-w-0 flex-col p-5 sm:p-6`}>
-                                            <div className="flex flex-wrap items-center justify-between gap-3">
-                                                <div>
-                                                    <h2 className="flex items-center gap-1.5 text-[15px] font-bold tracking-tight text-slate-950">
-                                                        Check activity · last 7 days
-                                                        <InfoTip label="About check activity">Counter verifications per day from this account.</InfoTip>
-                                                    </h2>
-                                                </div>
-                                                {successRate !== null && (
-                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11.5px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-600/20 tabular-nums">
-                                                        <ShieldCheck size={13} />
-                                                        {successRate}% active results
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <p className="sr-only">
-                                                {activity7.map((day) => `${day.label}: ${day.total} ${day.total === 1 ? "check" : "checks"}`).join(", ")}.
-                                            </p>
-                                            <div className="mt-5 flex flex-1 items-end justify-between gap-2.5 sm:gap-4" aria-hidden="true">
-                                                {activity7.map((day) => (
-                                                    <div key={day.date} className="flex min-w-0 flex-1 flex-col items-center gap-2">
-                                                        <span className="text-[11px] font-bold text-slate-700 tabular-nums">{day.total || ""}</span>
-                                                        <div
-                                                            className={`w-full max-w-[42px] rounded-t-lg transition-all duration-500 ${
-                                                                day.total ? "bg-gradient-to-t from-[#00289a] to-[#4f7bff]" : "bg-slate-200/70"
-                                                            }`}
-                                                            style={{ height: `${Math.max(6, Math.round((day.total / activityMax) * 110))}px` }}
-                                                        />
-                                                        <span className="text-[11px] font-semibold text-slate-400">{day.label}</span>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </section>
+                                <div className="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block lg:min-w-0 lg:space-y-6">
+                                    {(!setupDone || business?.status === "rejected") && (
+                                        <div className="order-2 min-w-0 lg:order-none">
+                                            <SetupCard
+                                                steps={setupSteps}
+                                                completed={completedSteps}
+                                                nextStep={nextStep}
+                                                business={business}
+                                                go={go}
+                                            />
+                                        </div>
                                     )}
+                                    <div className="order-4 min-w-0 lg:order-none">
+                                        <RecentActivity items={recentActivity} />
+                                    </div>
                                 </div>
 
-                                {/* Right Rail: Quick Check + Setup Checklist */}
-                                <div className="space-y-6 xl:col-span-5">
-                                    <section className={`${cardClass} overflow-hidden`}>
-                                        <div className="border-b border-slate-100 bg-[#111D38]/[0.04] px-5 py-4 sm:px-6">
-                                            <div className="flex items-center justify-between gap-2">
-                                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#111D38]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#111D38]">
-                                                    <Sparkles size={12} />
-                                                    Instant counter check
-                                                </span>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => go("verify")}
-                                                    className="cursor-pointer text-xs font-semibold text-[#111D38] hover:underline"
-                                                >
-                                                    Full terminal →
-                                                </button>
-                                            </div>
-                                            <h3 className="mt-2.5 flex items-center gap-1.5 text-[15px] font-bold text-slate-950">
-                                                Quick Member ID Check
-                                                <InfoTip label="About the quick member ID check">Enter the RAVU ID shown in the member&apos;s app before applying a member price.</InfoTip>
-                                            </h3>
-                                        </div>
-                                        <div className="p-5 sm:px-6">
-                                            <MemberCodeForm
-                                                code={memberCode}
-                                                setCode={setMemberCode}
-                                                onSubmit={(e) => verifyMember(e, { stayOnTab: true })}
-                                                checking={checking}
-                                                compact
-                                            />
-                                            {checkResult && <MemberResult result={checkResult} compact onReset={resetCheck} />}
-                                        </div>
-                                    </section>
-
-                                    <RecentActivity items={recentActivity} />
-
-                                    <section className={`${cardClass} p-5 sm:p-6`}>
-                                        <div className="flex items-center justify-between gap-3">
-                                            <div>
-                                                <h3 className="flex items-center gap-1.5 text-[15px] font-bold text-slate-950">
-                                                    Getting started
-                                                    <InfoTip label="About getting started">Steps to launch your RAVU partner listing.</InfoTip>
-                                                </h3>
-                                            </div>
-                                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 tabular-nums">
-                                                {completedSteps}/{setupSteps.length}
-                                            </span>
-                                        </div>
-                                        <ul className="mt-4 space-y-2">
-                                            {setupSteps.map((step) => (
-                                                <li
-                                                    key={step.label}
-                                                    className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition ${
-                                                        step.done
-                                                            ? "border-emerald-200/60 bg-emerald-50/40 text-slate-500"
-                                                            : "border-slate-200/80 bg-slate-50/50 text-slate-800"
-                                                    }`}
-                                                >
-                                                    <span className="flex min-w-0 items-center gap-2.5">
-                                                        {step.done ? (
-                                                            <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
-                                                        ) : (
-                                                            <span className="h-4 w-4 shrink-0 rounded-full border-2 border-slate-300 bg-white" />
-                                                        )}
-                                                        <span className={step.done ? "line-through decoration-slate-300" : ""}>{step.label}</span>
-                                                    </span>
-                                                    {!step.done && step.tab && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => go(step.tab)}
-                                                            className="shrink-0 cursor-pointer rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#111D38] ring-1 ring-slate-200 transition hover:bg-[#111D38] hover:text-white hover:ring-[#111D38]"
-                                                        >
-                                                            Complete
-                                                        </button>
-                                                    )}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </section>
+                                <div className="order-3 min-w-0 lg:col-start-1 lg:row-start-2">
+                                    <RecentChecks
+                                        checks={recentChecks}
+                                        checking={checking}
+                                        onRecheck={(code) => verifyMember(null, { codeOverride: code })}
+                                    />
                                 </div>
                             </div>
                         </>
-                    )}
-
-                    {/* ============================= VERIFY TERMINAL ============================ */}
-                    {activeTab === "verify" && (
-                        <div className="grid gap-6 xl:grid-cols-12">
-                            <section className={`${cardClass} min-w-0 p-5 sm:p-8 xl:col-span-7`}>
-                                <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <h2 className="text-lg font-bold tracking-tight text-slate-950">RAVU Member ID Terminal</h2>
-                                            <InfoTip label="About the member ID terminal">
-                                                Check a member&apos;s RAVU ID before applying a member price on fuel, spare parts, garage work or insurance.
-                                            </InfoTip>
-                                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                                                Live lookup
-                                            </span>
-                                        </div>
-                                        {activity7.length > 0 && (
-                                            <dl className="mt-4 grid grid-cols-3 gap-3">
-                                                <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 p-3">
-                                                    <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Checks · 7 days</dt>
-                                                    <dd className="mt-1 text-xl font-bold text-slate-950 tabular-nums">{weekTotal}</dd>
-                                                </div>
-                                                <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 p-3">
-                                                    <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Active results</dt>
-                                                    <dd className="mt-1 text-xl font-bold text-emerald-700 tabular-nums">{weekActive}</dd>
-                                                </div>
-                                                <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 p-3">
-                                                    <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Needs attention</dt>
-                                                    <dd className={`mt-1 text-xl font-bold tabular-nums ${weekTotal - weekActive > 0 ? "text-amber-700" : "text-slate-950"}`}>
-                                                        {weekTotal - weekActive}
-                                                    </dd>
-                                                </div>
-                                            </dl>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <MemberCodeForm
-                                    inputRef={terminalInputRef}
-                                    code={memberCode}
-                                    setCode={setMemberCode}
-                                    onSubmit={(e) => verifyMember(e)}
-                                    checking={checking}
-                                />
-
-                                {checkResult ? (
-                                    <MemberResult result={checkResult} onReset={resetCheck} />
-                                ) : (
-                                    <div className="mt-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-6 py-10 text-center">
-                                        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-400 shadow-xs">
-                                            <QrCode size={24} />
-                                        </span>
-                                        <p className="mt-3 text-sm font-bold text-slate-800">Ready for counter check</p>
-                                        <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-slate-500">
-                                            Type or paste a member&apos;s ID (for example <span className="font-mono font-semibold text-slate-700">RAVU-00042</span>) to confirm their membership status and vehicle plate.
-                                        </p>
-                                    </div>
-                                )}
-                            </section>
-
-                            <aside className={`${cardClass} flex min-w-0 flex-col justify-between p-5 sm:p-7 xl:col-span-5`}>
-                                <div>
-                                    <div className="flex items-center justify-between gap-2">
-                                        <div>
-                                            <h3 className="flex items-center gap-1.5 text-[15px] font-bold text-slate-950">
-                                                Recent checks
-                                                <InfoTip label="About recent checks">Tap any ID to re-verify it instantly.</InfoTip>
-                                            </h3>
-                                        </div>
-                                        {recentChecks.length > 0 && (
-                                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 tabular-nums">
-                                                {recentChecks.length}
-                                            </span>
-                                        )}
-                                    </div>
-
-                                    {recentChecks.length === 0 ? (
-                                        <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-5 text-center text-xs text-slate-500">
-                                            No checks recorded yet from this account.
-                                        </div>
-                                    ) : (
-                                        <ul className="mt-4 space-y-2.5">
-                                            {recentChecks.slice(0, 7).map((check) => {
-                                                const meta = RESULTS[check.result] || RESULTS.not_found;
-                                                const tone = TONES[meta.tone];
-                                                return (
-                                                    <li key={check.id}>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => verifyMember(null, { codeOverride: check.code })}
-                                                            className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-slate-50/60 p-3 text-left transition hover:border-[#111D38]/30 hover:bg-white hover:shadow-xs"
-                                                        >
-                                                            <div className="min-w-0">
-                                                                <div className="flex items-center gap-2">
-                                                                    <span className="font-mono text-xs font-bold text-[#111D38]">{check.code}</span>
-                                                                    {check.name && <span className="truncate text-xs font-semibold text-slate-900">{check.name}</span>}
-                                                                </div>
-                                                                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">
-                                                                    <Clock size={11} />
-                                                                    {formatTime(check.checked_at)}
-                                                                </p>
-                                                            </div>
-                                                            <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tone.pill}`}>
-                                                                <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
-                                                                {meta.label}
-                                                            </span>
-                                                        </button>
-                                                    </li>
-                                                );
-                                            })}
-                                        </ul>
-                                    )}
-                                </div>
-
-                                <p className="mt-6 flex items-center gap-1.5 border-t border-slate-100 pt-4 text-xs font-bold text-slate-900">
-                                    <ShieldCheck size={14} className="text-[#111D38]" />
-                                    Counter verification tip
-                                    <InfoTip label="Counter verification tip">
-                                        Ask the member to open the RAVU app and show their Member ID. Match the short name and vehicle plate ending before applying a member price.
-                                    </InfoTip>
-                                </p>
-                            </aside>
-                        </div>
                     )}
 
                     {/* ============================ PARTNER OFFERS =========================== */}
@@ -1298,18 +765,16 @@ export default function PartnerDashboard({
 
 /* ------------------------------- Subcomponents ------------------------------ */
 
-function MemberCodeForm({ code, setCode, onSubmit, checking, compact = false, inputRef }) {
-    const inputId = compact ? "member-code-quick" : "member-code";
+function MemberCodeForm({ code, setCode, onSubmit, checking, inputRef }) {
     return (
-        <form onSubmit={onSubmit} className={compact ? "space-y-3" : "mt-5 flex flex-col gap-3 sm:flex-row"}>
-            <label htmlFor={inputId} className="sr-only">
+        <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <label htmlFor="member-code" className="sr-only">
                 RAVU Member ID
             </label>
             <div className="relative flex-1">
-                <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
                 <input
                     ref={inputRef}
-                    id={inputId}
+                    id="member-code"
                     type="text"
                     autoComplete="off"
                     autoCorrect="off"
@@ -1318,214 +783,187 @@ function MemberCodeForm({ code, setCode, onSubmit, checking, compact = false, in
                     enterKeyHint="search"
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
-                    placeholder="RAVU ID, e.g. RAVU-00042"
-                    className="min-h-[46px] w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-9 font-mono text-base font-bold text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 sm:text-sm"
+                    placeholder="Member ID, e.g. RAVU-00042"
+                    className="h-14 w-full rounded-xl border border-slate-300 bg-white pl-4 pr-11 text-lg font-semibold tracking-wide text-slate-950 caret-[#111D38] placeholder:text-base placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 transition-colors focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10"
                 />
                 {code && (
                     <button
                         type="button"
-                        onClick={() => setCode("")}
+                        onClick={() => {
+                            setCode("");
+                            inputRef?.current?.focus();
+                        }}
                         aria-label="Clear Member ID"
-                        className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+                        className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
                     >
-                        <X size={14} />
+                        <X size={16} />
                     </button>
                 )}
             </div>
-            <button type="submit" disabled={checking || !code.trim()} className={`${primaryButton} min-h-[46px] ${compact ? "w-full" : "px-6"}`}>
+            <button type="submit" disabled={checking || !code.trim()} className={`${primaryButton} h-14 rounded-xl px-7 text-[15px]`}>
                 {checking ? (
                     <>
-                        <Loader2 size={15} className="animate-spin" />
-                        <span>Checking…</span>
+                        <Loader2 size={17} className="animate-spin" />
+                        Checking…
                     </>
-                ) : compact ? (
-                    "Check member →"
                 ) : (
-                    "Verify Member ID"
+                    "Check"
                 )}
             </button>
         </form>
     );
 }
 
-function MemberResult({ result, compact = false, onReset }) {
+/** The answer to a check: the instruction first, in large type, then who it is. */
+function MemberResult({ result, onReset }) {
     const meta = RESULTS[result.result] || RESULTS.not_found;
     const tone = TONES[meta.tone];
     const Icon = meta.icon;
     const details = [
         ["Plan", result.plan],
         [result.result === "active" ? "Valid until" : "Ended", result.valid_until ? formatDate(result.valid_until) : null],
-        ["Vehicle", [result.vehicle, result.plate].filter(Boolean).join(" • ") || null],
+        ["Vehicle", [result.vehicle, result.plate].filter(Boolean).join(" · ") || null],
     ].filter(([, value]) => value);
 
     return (
-        <div className={`mt-5 overflow-hidden rounded-2xl border ${tone.box}`} role="status" aria-live="polite">
-            <div className={`flex items-center justify-between gap-3 border-b px-4 py-2.5 ${tone.header}`}>
-                <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-900">
-                    <span className={`h-2 w-2 rounded-full ${tone.dot}`} />
-                    {meta.verdict}
+        <div className={`mt-5 rounded-xl border p-5 motion-safe:animate-rise sm:p-6 ${tone.band}`} role="status" aria-live="polite">
+            <div className="flex items-start gap-4">
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${tone.icon}`} aria-hidden="true">
+                    <Icon size={22} />
                 </span>
-                <span className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${tone.pill}`}>{meta.label}</span>
-            </div>
-
-            <div className={compact ? "space-y-3.5 p-4" : "space-y-5 p-5 sm:p-6"}>
-                <div className="flex items-center gap-3.5">
-                    <div className={`flex shrink-0 items-center justify-center rounded-2xl shadow-xs ${compact ? "h-10 w-10" : "h-12 w-12"} ${tone.icon}`}>
-                        <Icon size={compact ? 20 : 24} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                        <h3 className={`flex items-center gap-1.5 font-bold text-slate-950 ${compact ? "text-base" : "text-lg"}`}>
-                            {result.name ? (
-                                <>
-                                    <UserRound size={16} className="shrink-0 text-slate-400" />
-                                    <span className="truncate">{result.name}</span>
-                                </>
-                            ) : (
-                                "Unknown Member ID"
-                            )}
-                        </h3>
-                        <p className="text-xs text-slate-600">
-                            ID: <strong className="font-mono text-slate-900">{result.code}</strong>
-                        </p>
-                    </div>
-                </div>
-
-                {details.length > 0 && (
-                    <dl className={`grid gap-3 rounded-xl border border-white/90 bg-white/85 p-3.5 ${compact ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
-                        {details.map(([label, value]) => (
-                            <div key={label} className="min-w-0">
-                                <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</dt>
-                                <dd className="mt-0.5 truncate text-xs font-bold text-slate-900">{value}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                )}
-
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className={`text-xs font-semibold ${tone.text}`}>{meta.advice}</p>
-                    {onReset && !compact && (
-                        <button type="button" onClick={onReset} className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50">
-                            <RotateCcw size={12} />
-                            Check another
-                        </button>
-                    )}
+                <div className="min-w-0 flex-1">
+                    <p className={`flex items-center gap-1.5 text-xl font-bold tracking-tight sm:text-2xl ${tone.verdict}`}>
+                        {meta.verdict}
+                        <InfoTip label={`About “${meta.label}”`}>{meta.advice}</InfoTip>
+                    </p>
+                    <p className="mt-1 text-sm text-slate-700">
+                        <span className="font-semibold text-slate-950">{result.name || "Unknown member"}</span>
+                        <span className="mx-1.5 text-slate-400">·</span>
+                        <span className="whitespace-nowrap font-mono">{result.code}</span>
+                        <span className="mx-1.5 text-slate-400">·</span>
+                        {meta.label}
+                    </p>
                 </div>
             </div>
+
+            {details.length > 0 && (
+                <dl className="mt-5 grid gap-x-6 gap-y-3 border-t border-slate-900/10 pt-4 sm:grid-cols-3">
+                    {details.map(([label, value]) => (
+                        <div key={label} className="min-w-0">
+                            <dt className="text-xs text-slate-600">{label}</dt>
+                            <dd className="mt-0.5 truncate text-sm font-semibold text-slate-950">{value}</dd>
+                        </div>
+                    ))}
+                </dl>
+            )}
+
+            <button type="button" onClick={onReset} className={`${secondaryButton} mt-5 border-slate-900/10`}>
+                <RotateCcw size={15} />
+                Check another member
+            </button>
         </div>
     );
 }
 
-function ChecksTable({ checks, totalCount = 0, onStart, onRecheck, onClearFilter }) {
-    if (totalCount === 0) {
-        return (
-            <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-400">
-                    <ShieldCheck size={20} />
-                </span>
-                <p className="mt-3 text-sm font-bold text-slate-800">No member checks yet</p>
-                <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500">
-                    When a member shows you their RAVU ID, check it here before applying a member price.
-                </p>
-                <button type="button" onClick={onStart} className={`${primaryButton} mt-4`}>
-                    <QrCode size={15} />
-                    Check a Member ID
-                </button>
-            </div>
-        );
-    }
-
-    if (checks.length === 0) {
-        return (
-            <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-                <p className="text-xs font-semibold text-slate-600">No checks match this filter.</p>
-                <button type="button" onClick={onClearFilter} className="mt-2 cursor-pointer text-xs font-bold text-[#111D38] hover:underline">
-                    Show all checks
-                </button>
-            </div>
-        );
-    }
-
+/** Each check stays on the list, stamped with what it said. */
+function RecentChecks({ checks, checking, onRecheck }) {
     return (
-        <div className="mt-4 flex-1">
-            {/* Mobile stacked cards */}
-            <ul className="space-y-2.5 sm:hidden">
-                {checks.map((check) => {
-                    const meta = RESULTS[check.result] || RESULTS.not_found;
-                    const tone = TONES[meta.tone];
-                    return (
-                        <li key={check.id} className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5">
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono text-xs font-bold text-[#111D38]">{check.code}</span>
-                                <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${tone.pill}`}>
-                                    <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
+        <section aria-labelledby="recent-checks-heading" className={cardClass}>
+            <h2 id="recent-checks-heading" className="px-5 pt-5 text-[15px] font-semibold text-slate-950 sm:px-7 sm:pt-6">
+                Recent checks
+            </h2>
+            {checks.length === 0 ? (
+                <p className="px-5 pb-6 pt-2 text-sm text-slate-500 sm:px-7">No checks yet. Each Member ID you check shows up here.</p>
+            ) : (
+                <ul className="mt-3 divide-y divide-slate-100 border-t border-slate-100">
+                    {checks.slice(0, 8).map((check) => {
+                        const meta = RESULTS[check.result] || RESULTS.not_found;
+                        const tone = TONES[meta.tone];
+                        return (
+                            <li key={check.id} className="flex items-center gap-3 px-5 py-3 sm:px-7">
+                                <div className="min-w-0 flex-1">
+                                    <p className="flex min-w-0 items-baseline gap-2">
+                                        <span className="shrink-0 font-mono text-[13px] font-semibold text-slate-950">{check.code}</span>
+                                        {check.name && <span className="truncate text-sm text-slate-600">{check.name}</span>}
+                                    </p>
+                                    <p className="mt-0.5 text-xs text-slate-500">{formatTime(check.checked_at)}</p>
+                                </div>
+                                <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${tone.pill}`}>
+                                    <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} aria-hidden="true" />
                                     {meta.label}
                                 </span>
-                            </div>
-                            <div className="mt-2 flex items-center justify-between gap-2 text-xs">
-                                <span className="font-semibold text-slate-900">{check.name || "—"}</span>
-                                <span className="text-[11px] text-slate-500">{formatTime(check.checked_at)}</span>
-                            </div>
-                            {check.code && onRecheck && (
-                                <button
-                                    type="button"
-                                    onClick={() => onRecheck(check.code)}
-                                    className="mt-2.5 inline-flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#111D38] hover:underline"
-                                >
-                                    <RotateCcw size={11} />
-                                    Re-check ID
-                                </button>
+                                {check.code && (
+                                    <button
+                                        type="button"
+                                        disabled={checking}
+                                        onClick={() => onRecheck(check.code)}
+                                        aria-label={`Check ${check.code} again`}
+                                        title="Check again"
+                                        className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#111D38] disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        <RotateCcw size={15} />
+                                    </button>
+                                )}
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+        </section>
+    );
+}
+
+/** Setup checklist with one button: the next thing to do. */
+function SetupCard({ steps, completed, nextStep, business, go }) {
+    const rejected = business?.status === "rejected";
+    const action = rejected ? { tab: "business", cta: "Review your registration" } : nextStep;
+    return (
+        <section aria-labelledby="setup-heading" className={`${cardClass} p-5 sm:p-6`}>
+            <div className="flex items-baseline justify-between gap-3">
+                <h2 id="setup-heading" className="text-[15px] font-semibold text-slate-950">
+                    Finish setting up
+                </h2>
+                <span className="shrink-0 text-xs font-medium text-slate-500 tabular-nums">
+                    {completed} of {steps.length} done
+                </span>
+            </div>
+
+            {rejected && (
+                <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3.5">
+                    <p className="flex items-center gap-1.5 text-sm font-semibold text-rose-900">
+                        <CircleAlert size={15} className="shrink-0" />
+                        RAVU asked for changes
+                    </p>
+                    {business.review_reason && <p className="mt-1 text-sm text-rose-800">{business.review_reason}</p>}
+                </div>
+            )}
+
+            <ol className="mt-4 space-y-2.5">
+                {steps.map((step) => {
+                    const isNext = !rejected && step === nextStep;
+                    return (
+                        <li key={step.label} className="flex items-start gap-2.5 text-sm">
+                            {step.done ? (
+                                <CheckCircle2 size={17} className="mt-px shrink-0 text-emerald-600" aria-label="Done" />
+                            ) : (
+                                <span
+                                    className={`mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 ${isNext ? "border-[#111D38]" : "border-slate-300"}`}
+                                    aria-label="To do"
+                                />
                             )}
+                            <span className={step.done ? "text-slate-500" : isNext ? "font-semibold text-slate-950" : "text-slate-700"}>{step.label}</span>
                         </li>
                     );
                 })}
-            </ul>
+            </ol>
 
-            {/* Desktop semantic table */}
-            <div tabIndex={0} role="region" aria-label="Recent Member ID checks" className="hidden overflow-x-auto sm:block">
-                <table className="w-full text-left text-xs">
-                    <thead>
-                        <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                            <th className="pb-3 pr-4">Member ID</th>
-                            <th className="pb-3 pr-4">Member</th>
-                            <th className="pb-3 pr-4">Checked</th>
-                            <th className="pb-3 pr-4">Result</th>
-                            <th className="pb-3 text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                        {checks.map((check) => {
-                            const meta = RESULTS[check.result] || RESULTS.not_found;
-                            const tone = TONES[meta.tone];
-                            return (
-                                <tr key={check.id} className="group transition-colors hover:bg-slate-50/80">
-                                    <td className="py-3 pr-4 font-mono font-bold text-[#111D38]">{check.code}</td>
-                                    <td className="py-3 pr-4 font-semibold text-slate-900">{check.name || "—"}</td>
-                                    <td className="whitespace-nowrap py-3 pr-4 text-slate-500">{formatTime(check.checked_at)}</td>
-                                    <td className="py-3 pr-4">
-                                        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tone.pill}`}>
-                                            <span className={`h-1.5 w-1.5 rounded-full ${tone.dot}`} />
-                                            {meta.label}
-                                        </span>
-                                    </td>
-                                    <td className="py-3 text-right">
-                                        {check.code && onRecheck && (
-                                            <button
-                                                type="button"
-                                                onClick={() => onRecheck(check.code)}
-                                                className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-[#111D38]"
-                                            >
-                                                <RotateCcw size={12} />
-                                                Re-check
-                                            </button>
-                                        )}
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+            {action && (
+                <button type="button" onClick={() => go(action.tab)} className={`${primaryButton} mt-5 w-full`}>
+                    {action.cta}
+                    <ArrowRight size={15} />
+                </button>
+            )}
+        </section>
     );
 }
 
@@ -1559,7 +997,7 @@ function Field({ id, label, error, children }) {
     );
 }
 
-const ACTIVITY_DOT = { positive: "bg-[#4f7bff]", negative: "bg-rose-500", neutral: "bg-slate-300" };
+const ACTIVITY_DOT = { positive: "bg-emerald-500", negative: "bg-rose-500", neutral: "bg-slate-300" };
 
 /** The partner's own changes and RAVU's decisions on their offerings, newest first. */
 function RecentActivity({ items }) {
@@ -1568,23 +1006,21 @@ function RecentActivity({ items }) {
             ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" }).format(new Date(iso))
             : "";
     return (
-        <section className={`${cardClass} p-5 sm:p-6`}>
-            <h3 className="flex items-center gap-1.5 text-[15px] font-bold text-slate-950">
+        <section aria-labelledby="activity-heading" className={`${cardClass} p-5 sm:p-6`}>
+            <h2 id="activity-heading" className="flex items-center gap-1.5 text-[15px] font-semibold text-slate-950">
                 Recent activity
-                <InfoTip label="About recent activity">Changes to your business, offerings and discounts.</InfoTip>
-            </h3>
+                <InfoTip label="About recent activity">Changes to your business, offerings and discounts, and RAVU&apos;s decisions on them.</InfoTip>
+            </h2>
             {items.length === 0 ? (
-                <p className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-5 text-center text-xs text-slate-500">
-                    Nothing yet. Your updates and RAVU&apos;s decisions appear here.
-                </p>
+                <p className="mt-2 text-sm text-slate-500">Nothing yet.</p>
             ) : (
-                <ol className="mt-4 space-y-3">
-                    {items.map((item) => (
+                <ol className="mt-4 space-y-3.5">
+                    {items.slice(0, 6).map((item) => (
                         <li key={item.id} className="flex items-start gap-3">
-                            <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${ACTIVITY_DOT[item.tone] || ACTIVITY_DOT.neutral}`} aria-hidden="true" />
+                            <span className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${ACTIVITY_DOT[item.tone] || ACTIVITY_DOT.neutral}`} aria-hidden="true" />
                             <span className="min-w-0 flex-1">
-                                <span className="block text-[13px] font-medium text-slate-800">{item.text}</span>
-                                <time dateTime={item.at} className="block text-[11.5px] text-slate-500">
+                                <span className="block text-sm text-slate-800">{item.text}</span>
+                                <time dateTime={item.at} className="block text-xs text-slate-500">
                                     {when(item.at)}
                                 </time>
                             </span>
