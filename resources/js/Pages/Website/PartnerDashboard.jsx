@@ -65,7 +65,7 @@ const getInitials = (name = "") =>
 
 const inputClass =
     "min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 sm:text-sm";
-const cardClass = "rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]";
+const cardClass = "rounded-2xl border border-slate-200/70 bg-white shadow-[0_2px_8px_rgba(16,24,40,0.035)]";
 const primaryButton =
     "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111D38] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25),inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-[#1c2d57] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
 const secondaryButton =
@@ -364,7 +364,7 @@ export default function PartnerDashboard({
     const successRate = weekTotal ? Math.round((weekActive / weekTotal) * 100) : null;
 
     return (
-        <div className="flex min-h-screen w-full bg-[#f5f7fb] font-sans text-slate-800 antialiased">
+        <div className="flex min-h-screen w-full bg-[#f8f9fb] font-sans text-slate-800 antialiased">
             <Head title={`${current?.label || "Partner Portal"} — RAVU Partner`} />
             <SessionTimeout />
 
@@ -380,7 +380,7 @@ export default function PartnerDashboard({
             {/* -------------------------------- Sidebar ------------------------------- */}
             <aside
                 id="partner-sidebar"
-                className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[276px] shrink-0 flex-col overflow-hidden bg-[#111D38] text-slate-300 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+                className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[252px] shrink-0 flex-col overflow-hidden bg-[#111D38] text-slate-300 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
                     mobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
                 }`}
             >
@@ -523,7 +523,7 @@ export default function PartnerDashboard({
 
             {/* ---------------------------- Main Workspace ---------------------------- */}
             <div className="flex min-w-0 flex-1 flex-col">
-                <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200/70 bg-white/85 px-4 backdrop-blur-xl sm:px-8">
+                <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between gap-4 border-b border-slate-200/70 bg-white/90 px-4 backdrop-blur-xl sm:px-8">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                         <button
                             type="button"
@@ -535,7 +535,7 @@ export default function PartnerDashboard({
                         >
                             <Menu size={18} />
                         </button>
-                        <h1 className="sr-only">{current?.label}</h1>
+                        <h1 className="hidden shrink-0 text-sm font-semibold text-slate-900 sm:block">{current?.label}</h1>
                         <PortalSearch items={searchItems} placeholder="Search products, services, discounts" />
                     </div>
 
@@ -578,38 +578,37 @@ export default function PartnerDashboard({
                     </div>
                 </header>
 
-                <main key={activeTab} className="w-full flex-1 space-y-6 px-4 py-5 motion-safe:animate-rise sm:px-8 sm:py-7">
+                <main key={activeTab} className="mx-auto w-full max-w-[1480px] flex-1 space-y-6 px-4 py-6 motion-safe:animate-rise sm:px-8 sm:py-8">
                     {/* ============================== OVERVIEW ============================== */}
                     {activeTab === "overview" && (
                         <>
                             {/* Hero Banner */}
-                            <section className="relative overflow-hidden rounded-2xl bg-[#111D38] p-6 text-white shadow-[0_12px_32px_-12px_rgba(17,29,56,0.45)] sm:p-8">
-                                <div aria-hidden="true" className="ravu-pattern-dark pointer-events-none absolute inset-0 opacity-80" />
-                                <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sky-400/20 blur-3xl" />
+                            <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_8px_30px_-24px_rgba(17,29,56,0.35)] sm:p-8">
+                                <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-blue-100/70 blur-3xl" />
 
                                 <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                                     <div className="max-w-2xl">
-                                        <div className="flex flex-wrap items-center gap-2.5 text-[12px] font-medium text-blue-100/85">
+                                        <div className="flex flex-wrap items-center gap-2.5 text-[12px] font-medium text-slate-500">
                                             <span className="inline-flex items-center gap-1.5">
                                                 <CalendarDays size={13} />
                                                 {todayLabel}
                                             </span>
-                                            <span className="text-white/30">•</span>
-                                            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                                            <span className="text-slate-300">•</span>
+                                            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                                                 {business ? `${business.name} · ${businessStatus.short}` : "Partner Onboarding"}
                                             </span>
                                         </div>
 
-                                        <h2 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-[28px]">
+                                        <h2 className="mt-4 max-w-3xl text-2xl font-semibold tracking-tight text-slate-950 sm:text-[30px]">
                                             {greeting()}
                                             {firstName ? `, ${firstName}` : ""}
                                             {registration.detailsDone ? "!" : "."}{" "}
-                                            <span className="text-blue-200">
+                                            <span className="text-slate-500">
                                                 {registration.detailsDone
                                                     ? dailyInspiration(business?.business_type, business?.id ?? business?.name)
                                                     : "Register your business to join the network."}
                                             </span>{" "}
-                                            <InfoTip tone="dark" label="What to do next" className="align-middle">
+                                            <InfoTip label="What to do next" className="align-middle">
                                                 {registration.detailsDone
                                                     ? "Verify any member's RAVU ID in seconds before applying your member discount, or manage your branches and documents."
                                                     : "Add your business details, TIN and licence, then upload your documents. RAVU reviews them before agreeing your partner offers."}
@@ -619,8 +618,8 @@ export default function PartnerDashboard({
                                         {/* Inline readiness meter */}
                                         <div className="mt-5 max-w-md">
                                             <div className="flex items-center justify-between text-[11.5px] font-semibold text-blue-100">
-                                                <span>Partner readiness</span>
-                                                <span className="tabular-nums">
+                                                <span className="text-slate-600">Partner setup</span>
+                                                <span className="tabular-nums text-slate-500">
                                                     {completedSteps} of {setupSteps.length} milestones
                                                 </span>
                                             </div>
@@ -629,7 +628,7 @@ export default function PartnerDashboard({
                                                     <span
                                                         key={step.label}
                                                         className={`h-1.5 rounded-full transition-colors ${
-                                                            step.done ? "bg-[#4f7bff]" : "bg-white/20"
+                                                            step.done ? "bg-[#3158c9]" : "bg-slate-200"
                                                         }`}
                                                     />
                                                 ))}
@@ -642,7 +641,7 @@ export default function PartnerDashboard({
                                             <button
                                                 type="button"
                                                 onClick={() => go(nextStep.tab)}
-                                                className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-bold text-[#111D38] shadow-sm transition hover:bg-sky-50"
+                                                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111D38] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1c2d57]"
                                             >
                                                 {nextStep.cta}
                                                 <ArrowRight size={15} />
@@ -651,7 +650,7 @@ export default function PartnerDashboard({
                                             <button
                                                 type="button"
                                                 onClick={() => go("verify")}
-                                                className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[13px] font-bold text-[#111D38] shadow-sm transition hover:bg-sky-50"
+                                                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111D38] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1c2d57]"
                                             >
                                                 <QrCode size={15} />
                                                 Open Counter Terminal
