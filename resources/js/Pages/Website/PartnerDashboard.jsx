@@ -278,7 +278,7 @@ export default function PartnerDashboard({
 
     const navItems = [
         { id: "overview", label: "Home", icon: House },
-        { id: "business", label: "Business", icon: Building2, alert: registration.status === "rejected" ? "Fix" : undefined },
+        { id: "business", label: "Business Registration", icon: Building2, alert: registration.status === "rejected" ? "Fix" : undefined },
         { id: "branches", label: "Branches", icon: MapPin },
         { id: "offerings", label: "Products & services", icon: Package },
         { id: "offers", label: "Discounts", icon: Tag },
@@ -458,7 +458,7 @@ export default function PartnerDashboard({
                     </div>
                 </header>
 
-                <main key={activeTab} className="mx-auto w-full max-w-[1200px] flex-1 space-y-6 px-4 py-6 motion-safe:animate-rise sm:px-7 sm:py-8">
+                <main key={activeTab} className={`mx-auto w-full flex-1 space-y-6 px-4 py-6 motion-safe:animate-rise sm:px-7 sm:py-8 ${activeTab === "business" ? "max-w-none" : "max-w-[1200px]"}`}>
                     {/* ================================ HOME ================================ */}
                     {activeTab === "overview" && (
                         <>
