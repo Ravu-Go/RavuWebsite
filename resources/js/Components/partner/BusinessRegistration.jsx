@@ -210,7 +210,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
             {/* First-time onboarding hero: what to gather before filling in the form */}
             {progress.status === "none" && <OnboardingHero documents={documents} />}
 
-            <div className="grid gap-6 xl:grid-cols-12">
+            <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
                 <BusinessDetailsForm business={business} categories={categories} areas={areas} locked={locked} goToOfferings={goToOfferings} goToBranches={goToBranches} />
                 <DocumentsCard business={business} documents={documents} available={documentsAvailable} locked={locked} progress={progress} limitKb={documentLimitKb} goToBranches={goToBranches} />
             </div>
@@ -322,8 +322,8 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
     };
 
     return (
-        <form onSubmit={submit} noValidate className={`${card} min-w-0 space-y-6 sm:p-7 xl:col-span-7`}>
-            <div className="sticky top-16 z-10 -mx-5 flex flex-col justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-white/90 px-5 py-3.5 backdrop-blur-md sm:flex-row sm:items-center sm:px-7">
+        <form onSubmit={submit} noValidate className={`${card} min-w-0 space-y-7 sm:p-7 xl:col-span-8`}>
+            <div className="sticky top-16 z-10 -mx-5 flex flex-col justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur-md sm:-mx-7 sm:flex-row sm:items-center sm:px-7">
                 <div>
                     <div className="flex items-center gap-2">
                         <h2 className="text-lg font-bold tracking-tight text-slate-950">Business details</h2>
@@ -334,6 +334,7 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                             </span>
                         )}
                     </div>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-500">Use the details shown on your official registration and licensing documents.</p>
                 </div>
                 <button type="submit" disabled={locked || form.processing} className={`${primaryButton} self-start sm:self-auto`}>
                     {form.processing ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
@@ -673,7 +674,7 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
     const dueAt = business?.supporting_documents_due_at;
     const overdue = dueAt && Date.now() > new Date(dueAt).getTime();
     return (
-        <div id="business-documents" className={`${card} scroll-mt-24 min-w-0 space-y-4 sm:p-7 xl:col-span-5 xl:self-start`}>
+        <div id="business-documents" className={`${card} scroll-mt-24 min-w-0 space-y-4 sm:p-7 xl:col-span-4 xl:self-start`}>
             <div>
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
@@ -1659,9 +1660,9 @@ function AreaField({ id, areas, value, onChange, error }) {
 
 function FormSection({ title, children }) {
     return (
-        <div>
-            <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">{title}</h3>
-            <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+        <div className="border-b border-slate-100 pb-6 last:border-0 last:pb-0">
+            <h3 className="mb-4 text-sm font-bold tracking-tight text-slate-900">{title}</h3>
+            <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">{children}</div>
         </div>
     );
 }
