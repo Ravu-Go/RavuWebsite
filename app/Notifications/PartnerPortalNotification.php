@@ -2,9 +2,11 @@
 
 namespace App\Notifications;
 
+use App\Models\PartnerNotificationPreference;
+use App\Models\User;
+use App\Notifications\Channels\PortalChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
-use App\Notifications\Channels\PortalChannel;
 use Illuminate\Notifications\Notification;
 
 class PartnerPortalNotification extends Notification
@@ -19,6 +21,11 @@ class PartnerPortalNotification extends Notification
 
     public function via(object $notifiable): array
     {
+        // Always in the portal and the RAVU app; by email too unless the person turned email copies off.
+        if ($notifiable instanceof User && ! PartnerNotificationPreference::emailsUpdates($notifiable)) {
+            return [PortalChannel::class];
+        }
+
         return [PortalChannel::class, 'mail'];
     }
 

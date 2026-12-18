@@ -38,6 +38,7 @@ import MyOfferings from "../../Components/partner/MyOfferings";
 import Customers from "../../Components/partner/Customers";
 import Returns from "../../Components/partner/Returns";
 import Team from "../../Components/partner/Team";
+import UpdatesMenu from "../../Components/partner/UpdatesMenu";
 import Reports from "../../Components/partner/Reports";
 import PaymentMethods from "../../Components/partner/PaymentMethods";
 import Reviews from "../../Components/partner/Reviews";
@@ -544,20 +545,15 @@ export default function PartnerDashboard({
                         <PortalSearch items={searchItems} placeholder="Search products, services, benefits, pages" />
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={() => go("settings")}
-                            className="relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]"
-                            aria-label={unread > 0 ? `${unread} unread updates` : "Updates"}
-                            title="Updates"
-                        >
-                            <Bell size={18} />
-                            {unread > 0 && (
-                                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white tabular-nums">
-                                    {unread}
-                                </span>
-                            )}
-                        </button>
+                        <UpdatesMenu
+                            notifications={notifications}
+                            attention={[
+                                transactionsAvailable && { tab: "transactions", label: "Orders and bookings to act on", count: transactionsNeedingAction },
+                                returnsAvailable && { tab: "returns", label: "Returns and refunds to decide", count: returnsOpen },
+                                reviewsAvailable && { tab: "reviews", label: "Reviews to answer", count: reviewSummary?.unanswered || 0 },
+                            ].filter(Boolean)}
+                            onGo={(tab) => go(tab)}
+                        />
                         {activeTab !== "overview" && canCheck && (
                             <button type="button" onClick={goCheck} className={primaryButton}>
                                 <ShieldCheck size={16} />
@@ -867,6 +863,8 @@ export default function PartnerDashboard({
                                         </span>
                                     )}
                                 </div>
+
+                                <EmailUpdates on={account.email_updates !== false} email={account.email} />
 
                                 {notifications.length === 0 ? (
                                     <div className="py-8 text-center">
@@ -1187,5 +1185,36 @@ function RecentActivity({ items }) {
                 </ol>
             )}
         </section>
+    );
+}
+
+/** Email copies of portal updates: on by default; updates always show in the portal and the RAVU app. */
+function EmailUpdates({ on, email }) {
+    const [saving, setSaving] = useState(false);
+    const toggle = () =>
+        router.put("/partner/notification-preferences", { email_updates: !on }, { preserveScroll: true, onStart: () => setSaving(true), onFinish: () => setSaving(false) });
+    return (
+        <div className="flex items-center justify-between gap-4 border-b border-slate-100 py-4">
+            <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                    Email me a copy
+                    <InfoTip label="About email copies">
+                        Updates always show here and in the RAVU app. With this on, each one is also emailed to {email}.
+                    </InfoTip>
+                </p>
+                <p className="text-xs text-slate-500">{on ? "On" : "Off"}</p>
+            </div>
+            <button
+                type="button"
+                role="switch"
+                aria-checked={on}
+                aria-label="Email me a copy of updates"
+                disabled={saving}
+                onClick={toggle}
+                className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] disabled:opacity-60 ${on ? "bg-[#040D35]" : "bg-slate-300"}`}
+            >
+                <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? "translate-x-6" : "translate-x-1"}`} />
+            </button>
+        </div>
     );
 }
