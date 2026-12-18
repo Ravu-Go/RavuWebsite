@@ -1,5 +1,6 @@
 import { router, useForm, usePage } from "@inertiajs/react";
 import {
+    ArrowLeft,
     ArrowRight,
     Building2,
     CheckCircle2,
@@ -261,6 +262,45 @@ const OFFER_TYPES = [
     { value: "service", label: "Services", hint: "Work you do, e.g. repairs or insurance.", icon: Wrench },
 ];
 
+/** The business details form, one step at a time. `fields` lists the form keys each step owns, so errors land on the right step. */
+const DETAIL_STEPS = [
+    { key: "about", title: "About your business", short: "About", fields: ["name", "business_type", "business_category", "offer_types", "description"] },
+    { key: "registration", title: "Registration and contact", short: "Registration", fields: ["brela_number", "tin", "phone"] },
+    {
+        key: "location",
+        title: "Location and hours",
+        short: "Location",
+        fields: ["region", "district", "area_code", "address", "latitude", "longitude", "coverage", "coverage_regions", "operating_hours"],
+    },
+    { key: "confirm", title: "Check and confirm", short: "Confirm", fields: ["consent_confirmed"] },
+];
+const stepOfField = (field) => DETAIL_STEPS.findIndex((s) => s.fields.some((f) => field === f || field.startsWith(`${f}.`)));
+
+/** Quick checks before moving on, so a missing field shows on its own step instead of after the last one. The server still checks everything. */
+function stepProblems(index, data) {
+    const problems = {};
+    const blank = (v) => !String(v ?? "").trim();
+    if (index === 0) {
+        if (blank(data.name)) problems.name = "Enter your business name.";
+        if (blank(data.business_type)) problems.business_type = "Choose your business category.";
+        if (blank(data.business_category)) problems.business_category = "Choose or add your business type.";
+        if (!data.offer_types.length) problems.offer_types = "Choose products, services or both.";
+    }
+    if (index === 1) {
+        if (blank(data.brela_number)) problems.brela_number = "Enter your BRELA registration number.";
+        if (String(data.tin).replace(/\D/g, "").length !== 9) problems.tin = "Enter the 9 digits of your TIN.";
+        if (blank(data.phone)) problems.phone = "Enter your business phone number.";
+    }
+    if (index === 2) {
+        if (blank(data.region)) problems.region = "Choose your region.";
+        if (blank(data.district)) problems.district = "Choose your district.";
+        if (blank(data.area_code)) problems.area_code = "Choose your RAVU area.";
+        if (blank(data.address)) problems.address = "Enter your physical address.";
+        if (data.coverage === "regions" && !data.coverage_regions.length) problems.coverage_regions = "Choose the regions you serve.";
+    }
+    return problems;
+}
+
 function BusinessDetailsForm({ business, categories, areas, locked, goToOfferings, goToBranches }) {
     const form = useForm({
         name: business?.name || "",
@@ -296,10 +336,49 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
     const toggleType = (value) => (e) =>
         form.setData("offer_types", OFFER_TYPES.map((t) => t.value).filter((v) => (v === value ? e.target.checked : form.data.offer_types.includes(v))));
     const offerTypesError = form.errors.offer_types || form.errors["offer_types.0"] || form.errors["offer_types.1"];
+    // One step at a time. A new business moves forward with Next; a saved one can open any step and save from each.
+    const lastStep = DETAIL_STEPS.length - 1;
+    const [step, setStep] = useState(0);
+    const [reached, setReached] = useState(business ? lastStep : 0);
+    const formTop = useRef(null);
+    const stepErrors = (index) => Object.keys(form.errors).filter((field) => stepOfField(field) === index).length;
+    const goTo = (index) => {
+        setStep(index);
+        setReached((r) => Math.max(r, index));
+        requestAnimationFrame(() => {
+            const top = formTop.current;
+            if (top && top.getBoundingClientRect().top < 64) top.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    };
+    const next = () => {
+        const problems = stepProblems(step, form.data);
+        form.clearErrors(...DETAIL_STEPS[step].fields.filter((f) => !problems[f]));
+        if (Object.keys(problems).length) {
+            form.setError(problems);
+            return;
+        }
+        goTo(step + 1);
+    };
+    // Enter in a text field means Next on the steps before the last (those steps have no submit button for the browser to press).
+    const enterMovesOn = (e) => {
+        if (e.key !== "Enter" || e.defaultPrevented || !(e.target instanceof HTMLInputElement) || ["checkbox", "radio", "file"].includes(e.target.type)) return;
+        if (business || step === lastStep) return;
+        e.preventDefault();
+        next();
+    };
     const submit = (e) => {
         e.preventDefault();
+        // Enter in a field moves a new registration on rather than sending it half-filled.
+        if (!business && step < lastStep) {
+            next();
+            return;
+        }
         form.post("/partner/business", {
             preserveScroll: true,
+            onError: (errs) => {
+                const first = Math.min(...Object.keys(errs).map(stepOfField).filter((i) => i >= 0));
+                if (Number.isFinite(first) && first !== step) goTo(first);
+            },
             onSuccess: (page) => {
                 if (!business && page.props.business && page.props.business_available !== false) {
                     requestAnimationFrame(() => {
@@ -312,7 +391,7 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
     };
 
     return (
-        <form onSubmit={submit} noValidate className={`${card} min-w-0 space-y-7 sm:p-7 xl:col-span-8`}>
+        <form ref={formTop} onSubmit={submit} onKeyDown={enterMovesOn} noValidate className={`${card} min-w-0 scroll-mt-20 space-y-7 sm:p-7 xl:col-span-8`}>
             <div className="sticky top-16 z-10 -mx-5 flex flex-col justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur-md sm:-mx-7 sm:flex-row sm:items-center sm:px-7">
                 <div>
                     <div className="flex items-center gap-2">
@@ -327,11 +406,15 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                         )}
                     </div>
                 </div>
-                <button type="submit" disabled={locked || form.processing} className={`${primaryButton} self-start sm:self-auto`}>
-                    {form.processing ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-                    <span>{business ? "Save changes" : "Register business"}</span>
-                </button>
+                {business && (
+                    <button type="submit" disabled={locked || form.processing} className={`${primaryButton} self-start sm:self-auto`}>
+                        {form.processing ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                        <span>Save changes</span>
+                    </button>
+                )}
             </div>
+
+            <DetailSteps current={step} reached={reached} errorsIn={stepErrors} onSelect={goTo} />
             {errors?.business && (
                 <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-700">
                     <CircleAlert size={15} className="mt-0.5 shrink-0" />
@@ -342,6 +425,8 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
             <fieldset disabled={locked} className="space-y-6">
                 <legend className="sr-only">Business registration details</legend>
 
+                {step === 0 && (
+                <>
                 <FormSection title="Business identity">
                     <Field id="biz-name" label="Business name" error={form.errors.name} wide>
                         <input
@@ -429,7 +514,11 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                         />
                     </Field>
                 </FormSection>
+                </>
+                )}
 
+                {step === 1 && (
+                <>
                 <FormSection title="Registration & compliance">
                     <Field id="biz-brela" label="BRELA registration number" hint="The number on your BRELA certificate of incorporation or business name registration." error={form.errors.brela_number}>
                         <input
@@ -481,7 +570,10 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                         />
                     </Field>
                 </FormSection>
+                </>
+                )}
 
+                {step === 2 && (
                 <FormSection title="Business location">
                     <RegionDistrictFields
                         id="biz"
@@ -536,7 +628,11 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                         </div>
                     </div>
                 </FormSection>
+                )}
 
+                {step === 3 && (
+                <>
+                <DetailsSummary data={form.data} areas={areas} onEdit={goTo} />
                 <div>
                     <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 text-xs leading-relaxed text-slate-700 transition hover:bg-slate-50">
                         <input
@@ -554,10 +650,21 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                         </p>
                     )}
                 </div>
+                </>
+                )}
             </fieldset>
+            <StepNav
+                step={step}
+                last={lastStep}
+                isNew={!business}
+                locked={locked}
+                processing={form.processing}
+                onBack={() => goTo(step - 1)}
+                onNext={next}
+            />
 
             {/* Once the business is saved, the next step: adding what it sells (documents are in the panel beside). */}
-            {business && goToOfferings && (
+            {business && goToOfferings && step === lastStep && (
                 <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs text-slate-500">
                         {form.isDirty ? "Save your changes first." : "Business saved. Add the products and services members can get a discount on."}
@@ -1658,3 +1765,143 @@ function FormSection({ title, children }) {
     );
 }
 
+
+/** Which step of the details form is showing. Steps already reached can be opened again; a step with errors says so. */
+function DetailSteps({ current, reached, errorsIn, onSelect }) {
+    return (
+        <nav aria-label="Business details steps">
+            <ol className="grid grid-cols-4 gap-2">
+                {DETAIL_STEPS.map((s, i) => {
+                    const isCurrent = i === current;
+                    const done = i < reached && !isCurrent;
+                    const errors = errorsIn(i);
+                    const open = i <= reached;
+                    return (
+                        <li key={s.key} className="min-w-0">
+                            <button
+                                type="button"
+                                onClick={() => onSelect(i)}
+                                disabled={!open}
+                                aria-current={isCurrent ? "step" : undefined}
+                                aria-label={`Step ${i + 1}: ${s.title}${errors ? `, ${errors} to fix` : done ? ", done" : ""}`}
+                                className="group flex w-full min-w-0 flex-col gap-2 text-left disabled:cursor-not-allowed"
+                            >
+                                <span
+                                    className={`h-1 w-full rounded-full transition-colors ${
+                                        errors ? "bg-rose-500" : isCurrent ? "bg-[#040D35]" : done ? "bg-emerald-500" : "bg-slate-200"
+                                    }`}
+                                />
+                                <span className="flex min-w-0 items-center gap-1.5">
+                                    <span
+                                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10.5px] font-bold ${
+                                            errors
+                                                ? "bg-rose-100 text-rose-700"
+                                                : isCurrent
+                                                  ? "bg-[#040D35] text-white"
+                                                  : done
+                                                    ? "bg-emerald-100 text-emerald-700"
+                                                    : "bg-slate-100 text-slate-500"
+                                        }`}
+                                    >
+                                        {errors ? "!" : done ? <CheckCircle2 size={12} /> : i + 1}
+                                    </span>
+                                    <span
+                                        className={`hidden truncate text-xs font-semibold sm:inline ${isCurrent ? "text-slate-950" : open ? "text-slate-600 group-hover:text-slate-900" : "text-slate-400"}`}
+                                    >
+                                        {s.title}
+                                    </span>
+                                </span>
+                            </button>
+                        </li>
+                    );
+                })}
+            </ol>
+            <p className="mt-3 text-sm font-bold tracking-tight text-slate-900 sm:hidden">
+                <span className="font-semibold text-slate-500">
+                    Step {current + 1} of {DETAIL_STEPS.length}:{" "}
+                </span>
+                {DETAIL_STEPS[current].title}
+            </p>
+        </nav>
+    );
+}
+
+/** Back and Next under each step; the last step sends the form. */
+function StepNav({ step, last, isNew, locked, processing, onBack, onNext }) {
+    return (
+        <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-5">
+            {step > 0 ? (
+                <button type="button" onClick={onBack} className={secondaryButton}>
+                    <ArrowLeft size={14} />
+                    <span>Back</span>
+                </button>
+            ) : (
+                <span className="text-xs font-medium text-slate-500">
+                    Step {step + 1} of {last + 1}
+                </span>
+            )}
+            {step < last ? (
+                // Keyed apart from the submit button: React would otherwise reuse this element, and the click that
+                // reaches the last step would also send the form.
+                <button key="next" type="button" onClick={onNext} className={primaryButton}>
+                    <span>Next: {DETAIL_STEPS[step + 1].short}</span>
+                    <ArrowRight size={14} />
+                </button>
+            ) : (
+                <button key="submit" type="submit" disabled={locked || processing} className={primaryButton}>
+                    {processing ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                    <span>{isNew ? "Register business" : "Save changes"}</span>
+                </button>
+            )}
+        </div>
+    );
+}
+
+/** What will be sent, grouped by step, each with a way back to change it. */
+function DetailsSummary({ data, areas, onEdit }) {
+    const tin = String(data.tin || "").replace(/\D/g, "");
+    const area = areas.find((a) => a.code === data.area_code)?.name || data.area_code;
+    const coverage = COVERAGE.find(([value]) => value === data.coverage)?.[1];
+    const groups = [
+        [
+            ["Business name", data.name],
+            ["Category", [data.business_type, data.business_category].filter(Boolean).join(" · ")],
+            ["Offers", OFFER_TYPES.filter((t) => data.offer_types.includes(t.value)).map((t) => t.label).join(" and ")],
+        ],
+        [
+            ["BRELA number", data.brela_number],
+            ["TIN", tin.length === 9 ? `${tin.slice(0, 3)}-${tin.slice(3, 6)}-${tin.slice(6)}` : data.tin],
+            ["Phone", data.phone],
+        ],
+        [
+            ["Region", [data.region, data.district].filter(Boolean).join(" · ")],
+            ["RAVU area", area],
+            ["Address", data.address],
+            ["Map location", data.latitude !== "" && data.longitude !== "" ? `${data.latitude}, ${data.longitude}` : ""],
+            ["Serves", data.coverage === "regions" && data.coverage_regions.length ? data.coverage_regions.join(", ") : coverage],
+        ],
+    ];
+
+    return (
+        <div className="space-y-3">
+            {groups.map((rows, i) => (
+                <section key={DETAIL_STEPS[i].key} className="rounded-xl border border-slate-200 p-4">
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                        <h3 className="text-sm font-bold tracking-tight text-slate-900">{DETAIL_STEPS[i].title}</h3>
+                        <button type="button" onClick={() => onEdit(i)} className="rounded-md px-1.5 py-0.5 text-xs font-semibold text-[#040D35] underline-offset-2 hover:underline">
+                            Edit
+                        </button>
+                    </div>
+                    <dl className="grid gap-x-5 gap-y-2.5 sm:grid-cols-2">
+                        {rows.map(([label, value]) => (
+                            <div key={label} className="min-w-0">
+                                <dt className="text-[11px] font-semibold text-slate-500">{label}</dt>
+                                <dd className={`break-words text-sm ${value ? "font-medium text-slate-900" : "text-slate-400"}`}>{value || "Not given"}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
+            ))}
+        </div>
+    );
+}
