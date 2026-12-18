@@ -2,29 +2,31 @@
 version: 1
 slug: "resources-js-pages-website-partnerdashboard-jsx"
 primary_target: "resources/js/Pages/Website/PartnerDashboard.jsx"
-related_targets: []
+related_targets: ["resources/js/Components/partner/portalUi.jsx","resources/js/Components/partner/BusinessRegistration.jsx","resources/js/Components/partner/MyOfferings.jsx","resources/js/Components/partner/MemberOffers.jsx"]
 ---
 
-# Partner dashboard (partner portal shell + Home)
+# Partner dashboard
 
-Scope: the partner portal shell (rail, top bar) and its Home tab. Mode: Operate. Inherits the RAVU world (navy, Inter, slate on mist).
+Scope: partner portal shell and all six areas: Home, Business Registration, Branches, Products & services, Discounts, and Profile. Mode: Operate. Retain the recognizable RAVU navy, action blue, Inter, and mist palette while making information and actions easier to scan.
 
-Audience: staff at partner counters (fuel stations, garages, spare parts, insurers), often on a phone, checking a rider's RAVU ID before giving the member price; owners finishing setup.
+Audience: partner counter staff checking a rider's RAVU Member ID, and business owners completing setup and managing their offers, often on a phone.
 
-Job: check a Member ID in one step and get an unmistakable answer; know the one next setup step. No figures on Home (user choice, 2026-12-16).
+Job: check a Member ID in one step and act on an unmistakable result; make setup, catalogue, discounts, branches, and profile tasks clear without changing their behavior.
+
+Constraints: preserve all existing actions, data, and status information. Member ID verification remains the primary Home task. No KPI strip on Home. Use shared Select controls for dropdowns and InfoTip for helper text.
 
 ## Direction contract
 
-seed: 5b2922c2d2e7748060905c273543fe15 (surface, operate); user chose IMPECCABLE'S PICK "Counter-first" over the dealt to-do list, app tabs and single column.
+seed: 6bc8f6d65cc7a20a. Payment Confirmation, IMPECCABLE'S PICK; the top-ranked grounded direction.
 
-THESIS: Home is the counter. The Member ID check is the first and largest thing; it refuses the KPI-strip-plus-chart dashboard.
+THESIS: The partner portal should make every important action end in a concise, unmistakable confirmation, beginning with Member ID verification.
 
-OWN-WORLD: navy #111D38 rail with plain links, mist #F6F8FB ground, white panels with slate-200 hairlines, Inter only, navy primary buttons, emerald / amber / rose for verdicts only.
+OWN-WORLD: Mobile-money confirmation receipts lend the interface their clean receipt-like type rhythm, concise reference labels, and clear blue confirmation treatment. Keep RAVU navy #00289A, action blue #1864E8, white and mist #F6F8FB; emerald, amber, and rose remain reserved for meaningful statuses. Standard web navigation and controls stay familiar.
 
-STORY: type the ID, read the verdict, serve the customer; while setup is unfinished, one card says what to do next.
+STORY: enter the Member ID, read the instruction, serve the customer; elsewhere, find the next setup or management action and know whether it saved, needs attention, or is live.
 
-SIGNATURE: the verdict band. The result lands in place as a tinted band whose first line is the instruction in large type (Apply member price / Charge standard price / ID not recognised). Raise from the ticket-wallet challenger: a check never disappears, it is stamped; recent checks carry the same verdict stamp.
+FIRST VIEWPORT: The familiar partner navigation stays on the left with page title and search above. Home gives the member check the largest panel; after a result, a compact confirmation shows the verdict and relevant member details. Setup sits beside the check, with recent checks immediately below. At phone widths, the check comes first and the other panels follow in task order.
 
-STRUCTURE: rail (Home, Products & services, Discounts, Business, Branches, Profile); Home = greeting, check panel (left), setup card then recent activity (right), recent checks list (left, below).
+FORM: Payment Confirmation, the first grounded direction and IMPECCABLE'S PICK; a mobile-money receipt's concise confirmation language and reference labels, translated into the RAVU partner portal. Seed reference: 6bc8f6d65cc7a20a.
 
-RISK: familiar dashboard pattern; distinction rests on the verdict band and restraint.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

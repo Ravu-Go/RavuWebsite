@@ -161,7 +161,7 @@ export default function MyOfferings({ offerings = [], categories = [], available
 
             {offerings.length === 0 ? (
                 <section className={`${cardClass} flex flex-col items-center px-6 py-14 text-center`}>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#111D38]/10 text-[#111D38]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EBF3FE] text-[#1864E8]">
                         <Package size={20} />
                     </span>
                     <p className="mt-4 text-sm font-semibold text-slate-900">No products or services yet</p>
@@ -248,7 +248,7 @@ function OfferingCard({ offering, canManage, onView, onEdit, onArchive, onRestor
 
     return (
         <li className={`${cardClass} flex flex-col overflow-hidden ${archived ? "opacity-75" : ""}`}>
-            <button type="button" onClick={onView} className="group flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#111D38]">
+            <button type="button" onClick={onView} className="group flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#1864E8]">
                 <div className="relative aspect-[16/9] w-full bg-slate-100">
                     {offering.image_url ? (
                         <img src={offering.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -457,12 +457,12 @@ function OfferingForm({ offering, categories, offerTypes = [], profile, onClose 
                             .map(([key, { label, icon: Icon }]) => (
                             <label
                                 key={key}
-                                className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[#111D38]/10 ${
-                                    form.data.kind === key ? "border-[#111D38] bg-[#111D38]/[0.03]" : "border-slate-200 hover:border-slate-300"
+                                className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3.5 transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[#1864E8]/10 ${
+                                    form.data.kind === key ? "border-[#1864E8] bg-[#EBF3FE]" : "border-slate-200 hover:border-slate-300"
                                 }`}
                             >
                                 <input type="radio" name="kind" aria-label={label} value={key} checked={form.data.kind === key} onChange={chooseKind} className="sr-only" data-autofocus={!editing && key === (profile.primary || "product") ? true : undefined} />
-                                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${form.data.kind === key ? "bg-[#111D38] text-white" : "bg-slate-100 text-slate-500"}`}>
+                                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${form.data.kind === key ? "bg-[#1864E8] text-white" : "bg-slate-100 text-slate-500"}`}>
                                     <Icon size={17} />
                                 </span>
                                 <span className="flex items-center gap-1.5">
