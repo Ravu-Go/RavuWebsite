@@ -14,6 +14,7 @@ use App\Http\Controllers\PartnerOfferController;
 use App\Http\Controllers\PartnerOfferingController;
 use App\Http\Controllers\PartnerPortalController;
 use App\Http\Controllers\PartnerSessionController;
+use App\Http\Controllers\PartnerTransactionController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\EnsurePartnerPortalUser;
 use App\Http\Middleware\EnsurePasswordChanged;
@@ -132,6 +133,18 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     foreach (['pause', 'resume', 'disable', 'reactivate'] as $action) {
         Route::post("/partner/offers/{offer}/{$action}", [PartnerOfferController::class, $action])->whereNumber('offer')->middleware('throttle:20,1')->name("partner.offers.{$action}");
     }
+
+    // Orders & Transactions: product orders, service bookings and benefit redemptions (JSON for the portal).
+    Route::get('/partner/transactions', [PartnerTransactionController::class, 'index'])->middleware('throttle:120,1')->name('partner.transactions.index');
+    Route::post('/partner/transactions/orders', [PartnerTransactionController::class, 'storeOrder'])->middleware('throttle:30,1')->name('partner.transactions.orders.store');
+    Route::post('/partner/transactions/bookings', [PartnerTransactionController::class, 'storeBooking'])->middleware('throttle:30,1')->name('partner.transactions.bookings.store');
+    Route::get('/partner/transactions/{transaction}', [PartnerTransactionController::class, 'show'])->whereNumber('transaction')->middleware('throttle:120,1')->name('partner.transactions.show');
+    Route::post('/partner/transactions/{transaction}/status', [PartnerTransactionController::class, 'status'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.status');
+    Route::post('/partner/transactions/{transaction}/schedule', [PartnerTransactionController::class, 'schedule'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.schedule');
+    Route::post('/partner/transactions/{transaction}/quotation', [PartnerTransactionController::class, 'quotation'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.quotation');
+    Route::post('/partner/transactions/{transaction}/quotation/decision', [PartnerTransactionController::class, 'quotationDecision'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.quotation.decision');
+    Route::post('/partner/transactions/{transaction}/payments', [PartnerTransactionController::class, 'payment'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.payments.store');
+    Route::post('/partner/transactions/{transaction}/payments/{payment}/void', [PartnerTransactionController::class, 'voidPayment'])->whereNumber(['transaction', 'payment'])->middleware('throttle:30,1')->name('partner.transactions.payments.void');
 });
 
 Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function () {

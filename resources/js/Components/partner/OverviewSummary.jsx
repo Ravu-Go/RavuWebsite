@@ -1,4 +1,4 @@
-import { ArrowRight, CircleAlert, Package, ShieldCheck, Tag, Wrench } from "lucide-react";
+import { ArrowRight, CalendarClock, CircleAlert, Package, Receipt, ShieldCheck, Tag, Wrench } from "lucide-react";
 import InfoTip from "../InfoTip";
 import { cardClass } from "./portalUi";
 
@@ -9,7 +9,11 @@ const activeOf = (offerings, kind) => offerings.filter((o) => o.status === "acti
  * live member benefits and their redemptions, and Member ID checks. A figure for something the
  * business does not do (products for a services-only garage) is left out rather than shown as zero.
  */
-export function OverviewStats({ capabilities, offerings = [], offers = [], checksLast30Days = 0, go }) {
+const OPEN_ORDERS = ["pending", "accepted", "preparing", "ready_for_collection", "out_for_delivery"];
+const OPEN_BOOKINGS = ["requested", "confirmed", "rescheduled", "checked_in", "in_progress", "awaiting_member_approval"];
+const sum = (counts = {}, statuses) => statuses.reduce((total, status) => total + (counts[status] || 0), 0);
+
+export function OverviewStats({ capabilities, offerings = [], offers = [], checksLast30Days = 0, transactions = null, go }) {
     const listing = (kind) => {
         const list = activeOf(offerings, kind);
         const approved = list.filter((o) => o.review_status === "approved").length;
@@ -23,6 +27,22 @@ export function OverviewStats({ capabilities, offerings = [], offers = [], check
     const tiles = [
         capabilities.products && { key: "products", label: "Products", icon: Package, tab: "offerings", ...listing("product") },
         capabilities.services && { key: "services", label: "Services", icon: Wrench, tab: "offerings", ...listing("service") },
+        transactions && capabilities.products && {
+            key: "orders",
+            label: "Open orders",
+            icon: Receipt,
+            tab: "transactions",
+            value: sum(transactions.orders, OPEN_ORDERS),
+            detail: `${(transactions.orders?.pending || 0).toLocaleString("en-GB")} waiting for you, ${(transactions.orders?.completed || 0).toLocaleString("en-GB")} completed`,
+        },
+        transactions && capabilities.services && {
+            key: "bookings",
+            label: "Open bookings",
+            icon: CalendarClock,
+            tab: "transactions",
+            value: sum(transactions.bookings, OPEN_BOOKINGS),
+            detail: `${(transactions.bookings?.requested || 0).toLocaleString("en-GB")} requests to answer, ${(transactions.bookings?.completed || 0).toLocaleString("en-GB")} completed`,
+        },
         {
             key: "benefits",
             label: "Live member benefits",
@@ -44,7 +64,7 @@ export function OverviewStats({ capabilities, offerings = [], offers = [], check
     ].filter(Boolean);
 
     return (
-        <section aria-label="Business at a glance" className={`grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 ${tiles.length === 4 ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
+        <section aria-label="Business at a glance" className={`grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 ${tiles.length === 4 ? "xl:grid-cols-4" : tiles.length === 5 ? "xl:grid-cols-5" : "xl:grid-cols-3"}`}>
             {tiles.map((tile) => {
                 const Icon = tile.icon;
                 return (
