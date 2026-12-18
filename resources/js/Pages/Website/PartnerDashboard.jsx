@@ -5,7 +5,7 @@ import {
     Building2,
     CheckCircle2,
     CircleAlert,
-    House,
+    LayoutDashboard,
     Loader2,
     LogOut,
     Mail,
@@ -32,6 +32,8 @@ import MyOfferings from "../../Components/partner/MyOfferings";
 import { dailyInspiration } from "../../Components/partner/dailyInspiration";
 import PortalSearch from "../../Components/partner/PortalSearch";
 import { DeleteAccountCard } from "../../Components/partner/DangerZone";
+import { businessCapabilities } from "../../Components/partner/capabilities";
+import { OverviewStats, PendingActions, pendingActions } from "../../Components/partner/OverviewSummary";
 import SessionTimeout from "../../Components/SessionTimeout";
 import InfoTip from "../../Components/InfoTip";
 import { cardClass, inputClass, primaryButton, secondaryButton } from "../../Components/partner/portalUi";
@@ -112,6 +114,16 @@ const TONES = {
     },
 };
 
+// Each page's address fragment. Old bookmarks without one open the Overview.
+const TAB_HASH = { overview: "", offerings: "products", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
+const HASH_ALIASES = { discounts: "offers", profile: "settings", registration: "business", home: "overview" };
+const tabFromHash = () => {
+    if (typeof window === "undefined") return "overview";
+    const hash = window.location.hash.replace(/^#/, "").toLowerCase();
+    const tab = Object.keys(TAB_HASH).find((key) => TAB_HASH[key] === hash && hash !== "") || HASH_ALIASES[hash];
+    return tab || "overview";
+};
+
 // Colour of the business status dot in the rail.
 const STATUS_DOT = { approved: "bg-emerald-400", rejected: "bg-rose-400", none: "bg-slate-500", suspended: "bg-slate-400", archived: "bg-slate-400" };
 
@@ -144,6 +156,7 @@ export default function PartnerDashboard({
     offerings_available: offeringsAvailable = true,
     can_manage_offerings: canManageOfferings = false,
     recent_activity: recentActivity = [],
+    checks_last_30_days: checksLast30Days = 0,
     flash,
 }) {
     const global = useSiteContent("global");
@@ -152,7 +165,8 @@ export default function PartnerDashboard({
         ? `https://wa.me/${whatsapp}?text=${encodeURIComponent("Hello RAVU, I am a partner and have a question.")}`
         : null;
 
-    const [activeTab, setActiveTab] = useState("overview");
+    // The open page lives in the address (#products, #benefits…), so a page can be bookmarked, shared and reloaded.
+    const [activeTab, setActiveTab] = useState(() => tabFromHash());
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [memberCode, setMemberCode] = useState("");
     const [checking, setChecking] = useState(false);
@@ -169,6 +183,13 @@ export default function PartnerDashboard({
         if (flash?.success) toast.success(flash.success);
         if (flash?.error) toast.error(flash.error);
     }, [flash]);
+
+    // Back and forward move between portal pages.
+    useEffect(() => {
+        const onPop = () => setActiveTab(tabFromHash());
+        window.addEventListener("popstate", onPop);
+        return () => window.removeEventListener("popstate", onPop);
+    }, []);
 
     // Close mobile drawer on Escape
     useEffect(() => {
@@ -225,6 +246,8 @@ export default function PartnerDashboard({
         setOfferingQuery(tab === "offerings" ? query : "");
         setActiveTab(tab);
         setMobileMenuOpen(false);
+        const hash = TAB_HASH[tab] ? `#${TAB_HASH[tab]}` : "";
+        if (window.location.hash !== hash) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
     const goCheck = () => {
@@ -269,14 +292,38 @@ export default function PartnerDashboard({
         form.patch("/partner/account", { preserveScroll: true });
     };
 
-    const navItems = [
-        { id: "overview", label: "Home", icon: House },
-        { id: "business", label: "Business Registration", icon: Building2, alert: registration.status === "rejected" ? "Fix" : undefined },
-        { id: "branches", label: "Branches", icon: MapPin },
-        { id: "offerings", label: "Products & services", icon: Package },
-        { id: "offers", label: "Discounts", icon: Tag },
-        { id: "settings", label: "Profile", icon: Settings, alert: unread > 0 ? String(unread) : undefined },
+    const capabilities = businessCapabilities(business, offerings);
+    const actions = pendingActions({ business, offerings, offers, unread });
+    const rejectedOfferings = offerings.filter((o) => o.status === "active" && o.review_status === "rejected").length;
+    const declinedOffers = offers.filter((o) => o.state === "declined").length;
+
+    // Grouped like the work: daily operations, members, the business itself, then configuration.
+    // A count shows only when something is waiting on the partner.
+    const navGroups = [
+        {
+            label: "Workspace",
+            items: [
+                { id: "overview", label: "Overview", icon: LayoutDashboard },
+                { id: "offerings", label: "Products & Services", icon: Package, alert: rejectedOfferings ? String(rejectedOfferings) : undefined },
+            ],
+        },
+        {
+            label: "Customer relationships",
+            items: [{ id: "offers", label: "Member Benefits", icon: Tag, alert: declinedOffers ? String(declinedOffers) : undefined }],
+        },
+        {
+            label: "Business management",
+            items: [
+                { id: "business", label: "Business Profile", icon: Building2, alert: registration.status === "rejected" ? "Fix" : undefined },
+                { id: "branches", label: "Branches", icon: MapPin },
+            ],
+        },
+        {
+            label: "Insights and configuration",
+            items: [{ id: "settings", label: "Settings", icon: Settings, alert: unread > 0 ? String(unread) : undefined }],
+        },
     ];
+    const navItems = navGroups.flatMap((group) => group.items);
     const current = navItems.find((item) => item.id === activeTab);
 
     const searchItems = useMemo(
@@ -294,7 +341,7 @@ export default function PartnerDashboard({
                 key: `offer-${o.id}`,
                 label: o.title?.en || o.discount_code || "Discount",
                 detail: [o.discount_code, o.title?.sw].filter(Boolean).join(" · "),
-                group: "Discounts",
+                group: "Member benefits",
                 icon: Tag,
                 onSelect: () => go("offers"),
             })),
@@ -354,18 +401,22 @@ export default function PartnerDashboard({
                     </span>
                 </button>
 
-                <nav className="flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-3 py-2" aria-label="Partner portal">
-                    {navItems.map((item) => {
+                <nav className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-2" aria-label="Partner portal">
+                    {navGroups.map((group) => (
+                        <div key={group.label}>
+                            <p className="px-3 pb-1.5 text-[11.5px] font-medium text-slate-400">{group.label}</p>
+                            <ul className="space-y-0.5">
+                    {group.items.map((item) => {
                         const Icon = item.icon;
                         const active = activeTab === item.id;
                         return (
+                            <li key={item.id}>
                             <button
-                                key={item.id}
                                 type="button"
                                 aria-current={active ? "page" : undefined}
                                 onClick={() => go(item.id)}
                                 className={`flex min-h-[42px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-[13.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white/60 ${
-                                    active ? "bg-white text-[#040D35]" : "text-slate-200 hover:bg-white/10 hover:text-white"
+                                    active ? "bg-white text-[#040D35] shadow-[inset_3px_0_0_#1864E8]" : "text-slate-200 hover:bg-white/10 hover:text-white"
                                 }`}
                             >
                                 <Icon size={17} className={`shrink-0 ${active ? "text-[#040D35]" : "text-white/70"}`} aria-hidden="true" />
@@ -376,8 +427,12 @@ export default function PartnerDashboard({
                                     </span>
                                 )}
                             </button>
+                            </li>
                         );
                     })}
+                            </ul>
+                        </div>
+                    ))}
                 </nav>
 
                 <div className="shrink-0 border-t border-white/10 p-3">
@@ -424,7 +479,7 @@ export default function PartnerDashboard({
                     </button>
                     <h1 className="hidden shrink-0 text-[15px] font-semibold text-slate-950 md:block md:w-44">{current?.label}</h1>
                     <div className="min-w-0 flex-1">
-                        <PortalSearch items={searchItems} placeholder="Search products, discounts, pages" />
+                        <PortalSearch items={searchItems} placeholder="Search products, services, benefits, pages" />
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                         <button
@@ -467,6 +522,14 @@ export default function PartnerDashboard({
                                 </p>
                             </section>
 
+                            <OverviewStats
+                                capabilities={capabilities}
+                                offerings={offerings}
+                                offers={offers}
+                                checksLast30Days={checksLast30Days}
+                                go={(tab) => (tab === "overview" ? goCheck() : go(tab))}
+                            />
+
                             {/* Phones read: check, next step, recent checks, activity. Desktop puts the setup column beside the check. */}
                             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
                                     {/* The counter: check a Member ID */}
@@ -500,6 +563,12 @@ export default function PartnerDashboard({
                                                 business={business}
                                                 go={go}
                                             />
+                                        </div>
+                                    )}
+                                    {/* The setup card already carries a rejected registration. */}
+                                    {actions.some((a) => a.key !== "registration") && (
+                                        <div className="order-2 min-w-0 lg:order-none">
+                                            <PendingActions actions={actions.filter((a) => a.key !== "registration")} go={go} />
                                         </div>
                                     )}
                                     <div className="order-4 min-w-0 lg:order-none">

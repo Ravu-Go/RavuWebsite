@@ -74,7 +74,7 @@ try {
         assert.equal(await locator.inputValue(), text);
     };
     const openBusiness = async () => {
-        await page.getByRole('button', { name: 'Business Registration', exact: false }).first().click();
+        await page.getByRole('button', { name: 'Business Profile', exact: false }).first().click();
         await page.locator('#biz-name').waitFor({ state: 'visible' });
     };
     await page.goto(`${origin}/login`);
