@@ -609,6 +609,7 @@ export default function PartnerDashboard({
                     {activeTab === "offerings" && (
                         <MyOfferings
                             offerings={offerings}
+                            offers={offers}
                             categories={offeringCategories}
                             available={offeringsAvailable}
                             canManage={canManageOfferings}
