@@ -3,6 +3,7 @@ import {
     ArrowRight,
     Bell,
     Building2,
+    ChartColumn,
     CheckCircle2,
     CircleAlert,
     LayoutDashboard,
@@ -24,6 +25,7 @@ import {
     UserCog,
     Users,
     X,
+    Wallet,
     XCircle,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -36,6 +38,8 @@ import MyOfferings from "../../Components/partner/MyOfferings";
 import Customers from "../../Components/partner/Customers";
 import Returns from "../../Components/partner/Returns";
 import Team from "../../Components/partner/Team";
+import Reports from "../../Components/partner/Reports";
+import PaymentMethods from "../../Components/partner/PaymentMethods";
 import Reviews from "../../Components/partner/Reviews";
 import Transactions from "../../Components/partner/Transactions";
 import { dailyInspiration } from "../../Components/partner/dailyInspiration";
@@ -124,7 +128,7 @@ const TONES = {
 };
 
 // Each page's address fragment. Old bookmarks without one open the Overview.
-const TAB_HASH = { overview: "", offerings: "products", transactions: "orders", team: "team", returns: "returns", reviews: "reviews", customers: "customers", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
+const TAB_HASH = { overview: "", offerings: "products", transactions: "orders", team: "team", reports: "reports", payments: "payment-methods", returns: "returns", reviews: "reviews", customers: "customers", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
 const HASH_ALIASES = { discounts: "offers", profile: "settings", registration: "business", home: "overview" };
 const tabFromHash = () => {
     if (typeof window === "undefined") return "overview";
@@ -176,6 +180,8 @@ export default function PartnerDashboard({
     review_summary: reviewSummary = null,
     customers_available: customersAvailable = false,
     team_available: teamAvailable = false,
+    reports_available: reportsAvailable = false,
+    payment_methods_available: paymentMethodsAvailable = false,
     workplace = null,
     flash,
 }) {
@@ -365,7 +371,11 @@ export default function PartnerDashboard({
         },
         {
             label: "Insights and configuration",
-            items: [{ id: "settings", label: "Settings", icon: Settings, alert: unread > 0 ? String(unread) : undefined }],
+            items: [
+                reportsAvailable && { id: "reports", label: "Reports", icon: ChartColumn },
+                paymentMethodsAvailable && { id: "payments", label: "Payment Methods", icon: Wallet },
+                { id: "settings", label: "Settings", icon: Settings, alert: unread > 0 ? String(unread) : undefined },
+            ].filter(Boolean),
         },
     ].filter((group) => group.items.length > 0);
     const navItems = navGroups.flatMap((group) => group.items);
@@ -679,6 +689,8 @@ export default function PartnerDashboard({
 
                     {/* ============================== CUSTOMERS ============================= */}
                     {activeTab === "customers" && customersAvailable && <Customers />}
+                    {activeTab === "reports" && reportsAvailable && <Reports />}
+                    {activeTab === "payments" && paymentMethodsAvailable && <PaymentMethods branches={(business?.locations || []).map((l) => ({ id: l.id, label: l.label }))} />}
 
                     {/* ========================== RETURNS & REFUNDS ========================= */}
                     {activeTab === "returns" && returnsAvailable && <Returns onChanged={() => router.reload({ only: ["returns_open", "transactions_needing_action", "transaction_overview"] })} />}

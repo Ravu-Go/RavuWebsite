@@ -23,6 +23,8 @@ use App\Services\PartnerActivityService;
 use App\Services\PartnerWorkspace\CustomerService;
 use App\Services\PartnerWorkspace\PartnerAccess;
 use App\Services\PartnerWorkspace\PartnerTeam;
+use App\Services\PartnerWorkspace\PaymentMethodService;
+use App\Services\PartnerWorkspace\ReportService;
 use App\Services\PartnerWorkspace\ReturnService;
 use App\Services\PartnerWorkspace\ReviewService;
 use App\Services\PartnerWorkspace\TeamService;
@@ -89,6 +91,8 @@ class PartnerPortalController extends Controller
                 'review_summary' => null,
                 'customers_available' => false,
                 'team_available' => false,
+                'reports_available' => false,
+                'payment_methods_available' => false,
                 'workplace' => null,
             ]),
             ...$this->panel('offers', fn () => $this->offerProps($user), [
@@ -172,6 +176,8 @@ class PartnerPortalController extends Controller
             'reviews_available' => $reviews,
             'review_summary' => $reviews ? app(ReviewService::class)->summary($user) : null,
             'team_available' => TeamService::available() && $access->can($user, 'team.manage'),
+            'reports_available' => ReportService::available() && $access->business($user) !== null && $access->can($user, 'reports.view'),
+            'payment_methods_available' => PaymentMethodService::available() && $access->business($user) !== null && $access->can($user, 'payment_methods.manage'),
             'workplace' => $access->business($user) && ! $access->isOwner($user) ? [
                 'business' => $access->business($user)->name,
                 'role' => TeamService::ROLES[app(PartnerTeam::class)->membershipFor($user)?->role ?? 'custom'] ?? 'Team member',
