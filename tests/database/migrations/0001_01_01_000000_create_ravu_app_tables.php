@@ -388,6 +388,206 @@ return new class extends Migration
             $t->unsignedInteger('version')->default(1);
             $t->timestamps();
         });
+
+        // Partner workspace (RAVU API 2026_12_26_000001-4), the columns the website uses.
+        Schema::table('shop_offerings', function (Blueprint $t) {
+            $t->string('sku', 80)->nullable();
+            $t->unsignedInteger('stock_quantity')->nullable();
+            $t->unsignedSmallInteger('duration_minutes')->nullable();
+            $t->boolean('appointment_required')->default(false);
+        });
+        Schema::create('shop_offering_locations', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('shop_offering_id');
+            $t->foreignId('shop_location_id');
+            $t->boolean('available')->default(true);
+            $t->unsignedInteger('stock_quantity')->nullable();
+            $t->unsignedSmallInteger('capacity')->nullable();
+            $t->timestamps();
+            $t->unique(['shop_offering_id', 'shop_location_id']);
+        });
+        Schema::create('partner_transactions', function (Blueprint $t) {
+            $t->id();
+            $t->string('reference', 24)->unique();
+            $t->foreignId('shop_id');
+            $t->foreignId('shop_location_id')->nullable();
+            $t->foreignId('member_id')->nullable();
+            $t->string('type', 20);
+            $t->string('status', 30);
+            $t->string('source', 12)->default('partner');
+            $t->string('currency', 3)->default('TZS');
+            $t->bigInteger('gross_minor')->default(0);
+            $t->bigInteger('discount_minor')->default(0);
+            $t->bigInteger('total_minor')->default(0);
+            $t->string('payment_status', 16)->default('unpaid');
+            $t->string('idempotency_key', 64)->nullable();
+            $t->foreignId('created_by')->nullable();
+            $t->foreignId('updated_by')->nullable();
+            $t->unsignedInteger('version')->default(1);
+            $t->timestamps();
+            $t->unique(['shop_id', 'idempotency_key']);
+        });
+        Schema::create('product_orders', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('partner_transaction_id')->unique();
+            $t->string('fulfilment', 12)->default('collection');
+            $t->text('delivery_address')->nullable();
+            $t->text('notes')->nullable();
+            $t->timestamps();
+        });
+        Schema::create('order_items', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('partner_transaction_id');
+            $t->foreignId('shop_offering_id')->nullable();
+            $t->string('name', 160);
+            $t->string('sku', 80)->nullable();
+            $t->bigInteger('unit_price_minor');
+            $t->unsignedInteger('quantity');
+            $t->bigInteger('discount_minor')->default(0);
+            $t->bigInteger('line_total_minor');
+            $t->timestamps();
+        });
+        Schema::create('service_bookings', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('partner_transaction_id')->unique();
+            $t->foreignId('shop_offering_id')->nullable();
+            $t->string('offering_name', 160);
+            $t->string('pricing_model', 16);
+            $t->timestamp('preferred_at')->nullable();
+            $t->timestamp('scheduled_at')->nullable();
+            $t->unsignedSmallInteger('duration_minutes')->nullable();
+            $t->text('member_notes')->nullable();
+            $t->timestamps();
+        });
+        Schema::create('booking_quotations', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('partner_transaction_id');
+            $t->bigInteger('amount_minor');
+            $t->text('notes')->nullable();
+            $t->string('status', 12)->default('submitted');
+            $t->foreignId('submitted_by')->nullable();
+            $t->timestamp('decided_at')->nullable();
+            $t->timestamps();
+        });
+        Schema::create('payment_records', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('partner_transaction_id');
+            $t->string('method', 16);
+            $t->bigInteger('amount_minor');
+            $t->string('status', 10)->default('recorded');
+            $t->string('reference', 80)->nullable();
+            $t->string('collected_by', 10)->default('partner');
+            $t->timestamp('received_at');
+            $t->foreignId('recorded_by')->nullable();
+            $t->text('void_reason')->nullable();
+            $t->timestamp('voided_at')->nullable();
+            $t->timestamps();
+        });
+        Schema::create('partner_transaction_events', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('partner_transaction_id');
+            $t->string('event', 40);
+            $t->string('from_status', 30)->nullable();
+            $t->string('to_status', 30)->nullable();
+            $t->foreignId('actor_id')->nullable();
+            $t->text('note')->nullable();
+            $t->json('data')->nullable();
+            $t->timestamp('created_at')->useCurrent();
+        });
+        Schema::create('return_requests', function (Blueprint $t) {
+            $t->id();
+            $t->string('reference', 24)->unique();
+            $t->foreignId('shop_id');
+            $t->foreignId('partner_transaction_id');
+            $t->foreignId('member_id')->nullable();
+            $t->string('kind', 24);
+            $t->text('reason');
+            $t->json('evidence')->nullable();
+            $t->bigInteger('requested_minor');
+            $t->string('status', 16)->default('submitted');
+            $t->text('decision_note')->nullable();
+            $t->foreignId('decided_by')->nullable();
+            $t->timestamp('decided_at')->nullable();
+            $t->string('refund_status', 10)->default('not_due');
+            $t->bigInteger('refund_minor')->nullable();
+            $t->string('refund_method', 16)->nullable();
+            $t->string('refund_reference', 80)->nullable();
+            $t->timestamp('refunded_at')->nullable();
+            $t->foreignId('refund_recorded_by')->nullable();
+            $t->foreignId('open_transaction_id')->nullable()->unique();
+            $t->foreignId('created_by')->nullable();
+            $t->unsignedInteger('version')->default(1);
+            $t->timestamps();
+        });
+        Schema::create('return_request_items', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('return_request_id');
+            $t->foreignId('order_item_id');
+            $t->unsignedInteger('quantity');
+            $t->timestamps();
+        });
+        Schema::create('return_request_events', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('return_request_id');
+            $t->string('event', 40);
+            $t->string('from_status', 16)->nullable();
+            $t->string('to_status', 16)->nullable();
+            $t->foreignId('actor_id')->nullable();
+            $t->text('note')->nullable();
+            $t->json('data')->nullable();
+            $t->timestamp('created_at')->useCurrent();
+        });
+        Schema::create('partner_reviews', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('shop_id');
+            $t->foreignId('member_id');
+            $t->foreignId('partner_transaction_id')->nullable()->unique();
+            $t->foreignId('shop_offering_id')->nullable();
+            $t->foreignId('shop_location_id')->nullable();
+            $t->unsignedSmallInteger('rating');
+            $t->text('body')->nullable();
+            $t->string('moderation_status', 12)->default('published');
+            $t->text('partner_response')->nullable();
+            $t->foreignId('responded_by')->nullable();
+            $t->timestamp('responded_at')->nullable();
+            $t->text('report_reason')->nullable();
+            $t->foreignId('reported_by')->nullable();
+            $t->timestamp('reported_at')->nullable();
+            $t->timestamps();
+        });
+        Schema::create('partner_team_members', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('shop_id');
+            $t->foreignId('user_id');
+            $t->string('role', 24);
+            $t->json('permissions');
+            $t->string('status', 10)->default('active');
+            $t->foreignId('invited_by')->nullable();
+            $t->foreignId('updated_by')->nullable();
+            $t->unsignedInteger('version')->default(1);
+            $t->timestamps();
+            $t->unique(['shop_id', 'user_id']);
+        });
+        Schema::create('partner_team_member_locations', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('partner_team_member_id');
+            $t->foreignId('shop_location_id');
+            $t->timestamps();
+            $t->unique(['partner_team_member_id', 'shop_location_id']);
+        });
+        Schema::create('partner_payment_methods', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('shop_id');
+            $t->foreignId('shop_location_id')->nullable();
+            $t->string('method', 16);
+            $t->string('label', 80);
+            $t->text('instructions')->nullable();
+            $t->string('account_reference', 80)->nullable();
+            $t->boolean('active')->default(true);
+            $t->foreignId('updated_by')->nullable();
+            $t->unsignedInteger('version')->default(1);
+            $t->timestamps();
+        });
     }
 
     /** Discount targeting on offer requests and partner offers (RAVU API 2026_12_16_000002). */

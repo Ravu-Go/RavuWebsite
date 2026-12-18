@@ -13,6 +13,7 @@ import {
     Menu,
     MessageCircle,
     Package,
+    Receipt,
     Phone,
     RotateCcw,
     Save,
@@ -29,6 +30,7 @@ import { useSiteContent } from "../../content";
 import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, RegistrationUnavailable, registrationProgress } from "../../Components/partner/BusinessRegistration";
 import MemberOffers from "../../Components/partner/MemberOffers";
 import MyOfferings from "../../Components/partner/MyOfferings";
+import Transactions from "../../Components/partner/Transactions";
 import { dailyInspiration } from "../../Components/partner/dailyInspiration";
 import PortalSearch from "../../Components/partner/PortalSearch";
 import { DeleteAccountCard } from "../../Components/partner/DangerZone";
@@ -115,7 +117,7 @@ const TONES = {
 };
 
 // Each page's address fragment. Old bookmarks without one open the Overview.
-const TAB_HASH = { overview: "", offerings: "products", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
+const TAB_HASH = { overview: "", offerings: "products", transactions: "orders", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
 const HASH_ALIASES = { discounts: "offers", profile: "settings", registration: "business", home: "overview" };
 const tabFromHash = () => {
     if (typeof window === "undefined") return "overview";
@@ -157,6 +159,10 @@ export default function PartnerDashboard({
     can_manage_offerings: canManageOfferings = false,
     recent_activity: recentActivity = [],
     checks_last_30_days: checksLast30Days = 0,
+    permissions = [],
+    transactions_available: transactionsAvailable = false,
+    transactions_needing_action: transactionsNeedingAction = 0,
+    transaction_overview: transactionOverview = null,
     flash,
 }) {
     const global = useSiteContent("global");
@@ -305,7 +311,13 @@ export default function PartnerDashboard({
             items: [
                 { id: "overview", label: "Overview", icon: LayoutDashboard },
                 { id: "offerings", label: "Products & Services", icon: Package, alert: rejectedOfferings ? String(rejectedOfferings) : undefined },
-            ],
+                transactionsAvailable && {
+                    id: "transactions",
+                    label: "Orders & Transactions",
+                    icon: Receipt,
+                    alert: transactionsNeedingAction ? String(transactionsNeedingAction) : undefined,
+                },
+            ].filter(Boolean),
         },
         {
             label: "Customer relationships",
@@ -527,6 +539,7 @@ export default function PartnerDashboard({
                                 offerings={offerings}
                                 offers={offers}
                                 checksLast30Days={checksLast30Days}
+                                transactions={transactionOverview}
                                 go={(tab) => (tab === "overview" ? goCheck() : go(tab))}
                             />
 
@@ -602,6 +615,17 @@ export default function PartnerDashboard({
                             branches={(business?.locations || []).map((l) => ({ id: l.id, label: l.label }))}
                             targeting={offerTargeting}
                             goToOfferings={() => go("offerings")}
+                        />
+                    )}
+
+                    {/* ======================== ORDERS & TRANSACTIONS ======================= */}
+                    {activeTab === "transactions" && transactionsAvailable && (
+                        <Transactions
+                            capabilities={capabilities}
+                            branches={(business?.locations || []).map((l) => ({ id: l.id, label: l.label }))}
+                            offerings={offerings}
+                            permissions={permissions}
+                            onChanged={() => router.reload({ only: ["transactions_needing_action", "transaction_overview"] })}
                         />
                     )}
 

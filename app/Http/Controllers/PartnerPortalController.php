@@ -20,6 +20,8 @@ use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\OfferTrackingService;
 use App\Services\PartnerActivityService;
+use App\Services\PartnerWorkspace\PartnerAccess;
+use App\Services\PartnerWorkspace\TransactionService;
 use App\Services\RavuApp\AppDatabase;
 use App\Support\AppSchema;
 use Carbon\CarbonImmutable;
@@ -71,6 +73,12 @@ class PartnerPortalController extends Controller
             'recent_activity' => $this->panel('recent_activity', fn () => app(PartnerActivityService::class)->recent($user, PartnerBusiness::ownedBy($user)), []),
             'checks_last_30_days' => $this->panel('checks_last_30_days', fn () => $this->memberChecks($user)->where('created_at', '>=', now()->subDays(30))->count(), 0),
             'checks_last_7_days' => $this->panel('checks_last_7_days', fn () => $this->checksByDay($user), []),
+            ...$this->panel('workspace', fn () => $this->workspaceProps($user), [
+                'permissions' => [],
+                'transactions_available' => false,
+                'transactions_needing_action' => 0,
+                'transaction_overview' => null,
+            ]),
             ...$this->panel('offers', fn () => $this->offerProps($user), [
                 'offers_available' => false,
                 'offers' => [],
@@ -131,6 +139,21 @@ class PartnerPortalController extends Controller
 
             return $fallback;
         }
+    }
+
+    /** What this account may do in the workspace, and the transaction figures the sidebar and Overview show. */
+    private function workspaceProps(User $user): array
+    {
+        $access = app(PartnerAccess::class);
+        $available = TransactionService::available() && $access->business($user) !== null && $access->can($user, 'orders.view');
+        $transactions = app(TransactionService::class);
+
+        return [
+            'permissions' => $access->permissions($user),
+            'transactions_available' => $available,
+            'transactions_needing_action' => $available ? $transactions->needsAction($user) : 0,
+            'transaction_overview' => $available ? $transactions->overview($user) : null,
+        ];
     }
 
     /** The business's products and services, and suggestions for the offering form's category field. */
