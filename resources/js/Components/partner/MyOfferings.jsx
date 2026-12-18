@@ -1,5 +1,5 @@
 import { router, useForm } from "@inertiajs/react";
-import { Archive, ArchiveRestore, Building2, CircleAlert, ImagePlus, Package, Pencil, Plus, Search, Wrench } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowUpRight, Building2, CircleAlert, ImagePlus, Package, Pencil, Plus, Search, Wrench } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
     cardClass,
@@ -32,6 +32,47 @@ const AVAILABILITY = {
     unavailable: { label: "Currently unavailable", dot: "bg-slate-400" },
 };
 
+// The four views of the one catalogue, as tabs at the top of the page (never separate pages or records).
+const CATALOGUE_TABS = [
+    { id: "all", label: "All Products & Services" },
+    { id: "most_purchased", label: "Most Purchased" },
+    { id: "new_arrivals", label: "New Arrivals" },
+    { id: "best_deals", label: "Best Deals" },
+];
+
+// New Arrivals: listings created in the last 30 days, newest first.
+const NEW_ARRIVAL_DAYS = 30;
+
+/**
+ * The best live member deal on each offering, by offering id: the largest saving among live benefits
+ * that cover it, worked out on the server with the benefit's own rules (minimum spend, cap). Only
+ * benefits that are live today count; expired, paused, disabled or declined ones never show as deals.
+ */
+export function bestDeals(offers = []) {
+    const now = Date.now();
+    const deals = {};
+    for (const offer of offers) {
+        if (offer.state !== "live") continue;
+        if (offer.starts_at && new Date(offer.starts_at).getTime() > now) continue;
+        if (offer.ends_at && new Date(offer.ends_at).getTime() <= now) continue;
+        for (const target of offer.targets || []) {
+            const saved = target.preview?.saved ?? 0;
+            const current = deals[target.id];
+            if (current && (current.saved ?? 0) >= saved) continue;
+            deals[target.id] = {
+                code: offer.code,
+                label: offer.discount?.label || (offer.percent ? `${offer.percent}% off` : "Member benefit"),
+                saved,
+                original: target.preview?.original ?? null,
+                member_price: target.preview?.member_price ?? null,
+                ends_at: offer.ends_at,
+                branches: offer.discount?.location_ids || [],
+            };
+        }
+    }
+    return deals;
+}
+
 // Approval for an active offering; archived ones show as archived whatever their review said.
 const displayStatus = (o) => (o.status === "archived" ? "archived" : o.review_status);
 
@@ -40,11 +81,14 @@ const displayStatus = (o) => (o.status === "archived" ? "archived" : o.review_st
  * business can register first and add its catalogue gradually. The wording, suggestions and the add/edit
  * form follow the business type chosen in Business Registration (see offeringProfiles.js).
  */
-export default function MyOfferings({ offerings = [], categories = [], available = true, canManage = false, hasBusiness = false, businessStatus, offerTypes = [], businessType, initialQuery = "", goToBusiness }) {
+export default function MyOfferings({ offerings = [], offers = [], categories = [], available = true, canManage = false, hasBusiness = false, businessStatus, offerTypes = [], businessType, initialQuery = "", goToBusiness }) {
     const profile = offeringProfile(businessType);
     const [query, setQuery] = useState(initialQuery);
     const [kind, setKind] = useState("all");
     const [status, setStatus] = useState("all");
+    const [availability, setAvailability] = useState("all");
+    const [tab, setTab] = useState("all");
+    const deals = useMemo(() => bestDeals(offers), [offers]);
     const [editing, setEditing] = useState(null); // null, "new" or an offering
     const [viewing, setViewing] = useState(null);
     const [archiving, setArchiving] = useState(null);
@@ -63,12 +107,28 @@ export default function MyOfferings({ offerings = [], categories = [], available
 
     const shown = useMemo(() => {
         const q = query.trim().toLowerCase();
+        const matches = (o) => (kind === "all" || o.kind === kind) && (!q || [o.name, o.category, o.description].some((v) => (v || "").toLowerCase().includes(q)));
+        if (tab === "most_purchased") {
+            // Ranked from completed orders and bookings only; none are recorded through RAVU yet.
+            return [];
+        }
+        if (tab === "new_arrivals") {
+            const since = Date.now() - NEW_ARRIVAL_DAYS * 86400000;
+            return offerings
+                .filter((o) => o.status === "active" && o.created_at && new Date(o.created_at).getTime() >= since && matches(o))
+                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        }
+        if (tab === "best_deals") {
+            return offerings
+                .filter((o) => o.status === "active" && o.review_status === "approved" && deals[o.id] && matches(o))
+                .sort((a, b) => (deals[b.id].saved ?? 0) - (deals[a.id].saved ?? 0));
+        }
         return offerings.filter((o) => {
-            if (kind !== "all" && o.kind !== kind) return false;
             if (status === "all" ? o.status === "archived" : displayStatus(o) !== status) return false;
-            return !q || [o.name, o.category, o.description].some((v) => (v || "").toLowerCase().includes(q));
+            if (availability !== "all" && (o.status === "archived" || o.availability !== availability)) return false;
+            return matches(o);
         });
-    }, [offerings, query, kind, status]);
+    }, [offerings, query, kind, status, availability, tab, deals]);
 
     const setArchived = (offering, archive) => {
         setBusy(true);
@@ -90,121 +150,169 @@ export default function MyOfferings({ offerings = [], categories = [], available
             : null;
 
     return (
-        <div className="space-y-6">
-            <section className={`${cardClass} p-5 sm:p-8`}>
-                <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
-                    <div className="max-w-xl">
+        <div className="space-y-5">
+            <section className={`${cardClass} p-4 sm:p-6`}>
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                            <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">Products &amp; Services</h2>
+                            <h2 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-[28px]">Products &amp; Services</h2>
                             <InfoTip label="About Products & Services">
-                                {profile.intro} RAVU reviews each one before members see it. You can then give RAVU members a discount on the ones you
-                                choose under Discounts &amp; Offers.
+                                {profile.intro} RAVU reviews each one before members see it. You can then give RAVU members a benefit on the ones you choose
+                                under Member Benefits.
                             </InfoTip>
                         </div>
-                        {businessType && <p className="mt-1 text-sm text-slate-500">{businessType}</p>}
+                        {offerings.length > 0 && (
+                            <p className="mt-1 text-sm text-slate-500">
+                                {counts.all} listed, {counts.approved} approved, {counts.pending} in review
+                            </p>
+                        )}
                     </div>
                     {canManage && (
-                        <button type="button" onClick={() => setEditing("new")} className={`${primaryButton} shrink-0`}>
-                            <Plus size={15} /> {addLabel(profile, offerTypes)}
-                        </button>
+                        <div className="flex shrink-0 flex-wrap gap-2">
+                            {addKinds(offerTypes, profile).map((addKind) => (
+                                <button key={addKind} type="button" onClick={() => setEditing({ new: addKind })} className={primaryButton}>
+                                    <Plus size={16} /> {addKindLabel(addKind, profile)}
+                                </button>
+                            ))}
+                        </div>
                     )}
                 </div>
 
-                {offerings.length > 0 && (
-                    <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-slate-100 pt-5 text-sm">
-                        <Stat label="Listed" value={counts.all} />
-                        <Stat label="Approved" value={counts.approved} />
-                        <Stat label="Pending review" value={counts.pending} />
-                    </dl>
-                )}
-
                 {blocked && (
-                    <div className="mt-6 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="mt-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
                         <p className="flex items-start gap-2.5 text-sm text-slate-700">
                             <CircleAlert size={16} className="mt-0.5 shrink-0 text-slate-500" />
                             {blocked}
                         </p>
                         {available && !hasBusiness && (
                             <button type="button" onClick={goToBusiness} className={`${secondaryButton} shrink-0`}>
-                                <Building2 size={15} /> Business registration
+                                <Building2 size={15} /> Business Profile
                             </button>
                         )}
                     </div>
                 )}
+
+                {/* One catalogue, four views of it. */}
+                <div role="tablist" aria-label="Catalogue views" className="-mx-4 mt-5 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
+                    {CATALOGUE_TABS.map((t) => {
+                        const selected = tab === t.id;
+                        return (
+                            <button
+                                key={t.id}
+                                type="button"
+                                role="tab"
+                                id={`catalogue-tab-${t.id}`}
+                                aria-selected={selected}
+                                aria-controls="catalogue-panel"
+                                onClick={(e) => {
+                                    setTab(t.id);
+                                    e.currentTarget.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+                                }}
+                                className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full px-4 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] ${
+                                    selected ? "bg-[#EBF3FE] font-semibold text-[#040D35]" : "font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                                }`}
+                            >
+                                {t.label}
+                            </button>
+                        );
+                    })}
+                </div>
             </section>
 
-            {offerings.length > 0 && (
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                    <label className="relative block w-full lg:max-w-xs">
-                        <span className="sr-only">Search offerings</span>
-                        <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name or category" className={`${inputClass} bg-white pl-10`} />
-                    </label>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Segmented
-                            label="Offering type"
-                            value={kind}
-                            onChange={setKind}
-                            options={[["all", "All"], ["product", "Products", counts.product], ["service", "Services", counts.service]]}
-                        />
-                        <Select
-                            id="offering-status"
-                            aria-label="Status"
-                            value={status}
-                            onChange={setStatus}
-                            className="w-48"
-                            options={[["all", "All statuses"], ["approved", "Approved"], ["pending", "Pending review"], ["rejected", "Not approved"], ["archived", "Archived"]]}
-                        />
+            <div id="catalogue-panel" role="tabpanel" aria-labelledby={`catalogue-tab-${tab}`} className="space-y-4">
+                {offerings.length > 0 && (
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                        <label className="relative block w-full lg:max-w-sm">
+                            <span className="sr-only">Search products and services</span>
+                            <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <input
+                                type="search"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder="Search by name or category"
+                                className={`${inputClass} border-transparent bg-slate-100 pl-11 focus:bg-white`}
+                            />
+                        </label>
+                        <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
+                            <Segmented
+                                label="Offering type"
+                                value={kind}
+                                onChange={setKind}
+                                options={[["all", "All"], ["product", "Products", counts.product], ["service", "Services", counts.service]]}
+                            />
+                            {tab === "all" && (
+                                <>
+                                    <Select
+                                        id="offering-status"
+                                        aria-label="Approval status"
+                                        size="sm"
+                                        value={status}
+                                        onChange={setStatus}
+                                        className="w-44"
+                                        options={[["all", "All statuses"], ["approved", "Approved"], ["pending", "Pending review"], ["rejected", "Not approved"], ["archived", "Archived"]]}
+                                    />
+                                    <Select
+                                        id="offering-availability"
+                                        aria-label="Availability"
+                                        size="sm"
+                                        value={availability}
+                                        onChange={setAvailability}
+                                        className="w-48"
+                                        options={[["all", "Any availability"], ...Object.entries(AVAILABILITY).map(([key, a]) => [key, a.label])]}
+                                    />
+                                </>
+                            )}
+                        </div>
                     </div>
-                </div>
-            )}
+                )}
 
-            {offerings.length === 0 ? (
-                <section className={`${cardClass} flex flex-col items-center px-6 py-14 text-center`}>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EBF3FE] text-[#040D35]">
-                        <Package size={20} />
-                    </span>
-                    <p className="mt-4 text-sm font-semibold text-slate-900">No products or services yet</p>
-                    <p className="mt-1 max-w-sm text-sm text-slate-500">
-                        {canManage
-                            ? profile.empty
-                            : "Once your business is registered, the products and services you add appear here."}
-                    </p>
-                    {canManage && (
-                        <button type="button" onClick={() => setEditing("new")} className={`${primaryButton} mt-5`}>
-                            <Plus size={15} /> {addLabel(profile, offerTypes)}
-                        </button>
-                    )}
-                </section>
-            ) : shown.length === 0 ? (
-                <section className={`${cardClass} px-6 py-10 text-center`}>
-                    <p className="text-sm font-semibold text-slate-900">No offerings match</p>
-                    <p className="mt-1 text-sm text-slate-500">Try another search, type or status.</p>
-                </section>
-            ) : (
-                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                    {shown.map((offering) => (
-                        <OfferingCard
-                            key={offering.id}
-                            offering={offering}
-                            canManage={canManage}
-                            onView={() => setViewing(offering)}
-                            onEdit={() => setEditing(offering)}
-                            onArchive={() => setArchiving(offering)}
-                            onRestore={() => setArchived(offering, false)}
-                        />
-                    ))}
-                </ul>
-            )}
+                {offerings.length === 0 ? (
+                    <section className={`${cardClass} flex flex-col items-center px-6 py-14 text-center`}>
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EBF3FE] text-[#040D35]">
+                            <Package size={20} />
+                        </span>
+                        <p className="mt-4 text-sm font-semibold text-slate-900">No products or services yet</p>
+                        <p className="mt-1 max-w-sm text-sm text-slate-500">
+                            {canManage ? profile.empty : "Once your business is registered, the products and services you add appear here."}
+                        </p>
+                    </section>
+                ) : shown.length === 0 ? (
+                    <TabEmpty tab={tab} filtered={Boolean(query.trim()) || kind !== "all" || status !== "all" || availability !== "all"} />
+                ) : (
+                    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        {shown.map((offering) => (
+                            <OfferingCard key={offering.id} offering={offering} tab={tab} deal={deals[offering.id]} onView={() => setViewing(offering)} />
+                        ))}
+                    </ul>
+                )}
+            </div>
 
-            {editing && <OfferingForm offering={editing === "new" ? null : editing} categories={categories} offerTypes={offerTypes} profile={profile} onClose={() => setEditing(null)} />}
+            {editing && (
+                <OfferingForm
+                    offering={editing.new ? null : editing}
+                    newKind={editing.new}
+                    categories={categories}
+                    offerTypes={offerTypes}
+                    profile={profile}
+                    onClose={() => setEditing(null)}
+                />
+            )}
             {viewing && (
                 <OfferingDetails
                     offering={viewing}
+                    deal={deals[viewing.id]}
                     canManage={canManage}
                     onClose={() => setViewing(null)}
                     onEdit={() => {
                         setEditing(viewing);
+                        setViewing(null);
+                    }}
+                    onArchive={() => {
+                        setArchiving(viewing);
+                        setViewing(null);
+                    }}
+                    onRestore={() => {
+                        setArchived(viewing, false);
                         setViewing(null);
                     }}
                 />
@@ -217,95 +325,119 @@ export default function MyOfferings({ offerings = [], categories = [], available
                     onClose={() => setArchiving(null)}
                     onConfirm={() => setArchived(archiving, true)}
                 >
-                    Members will no longer see it, and it stops counting towards your discounts. You can restore it later from the Archived filter.
+                    Members will no longer see it, and it stops counting towards your member benefits. You can restore it later from the Archived filter.
                 </ConfirmDialog>
             )}
         </div>
     );
 }
 
-/** "Add service", "Add product" or "Add product or service", from what the business usually adds. */
-function addLabel(profile, offerTypes) {
-    const only = offerTypes.length === 1 ? offerTypes[0] : profile.primary && offerTypes.length === 0 ? profile.primary : null;
-    if (only === "service") return `Add ${profile.service.name.replace(/ name$/, "").toLowerCase()}`;
-    if (only === "product") return `Add ${profile.product.name.replace(/ name$/, "").toLowerCase()}`;
-    return "Add product or service";
+/** The kinds the Add buttons offer: the business's own, else its type's usual one, else both. */
+function addKinds(offerTypes, profile) {
+    if (offerTypes.length) return offerTypes;
+    return profile.primary ? [profile.primary] : ["product", "service"];
 }
 
-function Stat({ label, value }) {
+function addKindLabel(kind, profile) {
+    const words = kind === "service" ? profile.service : profile.product;
+    return `Add ${words.name.replace(/ name$/, "").toLowerCase()}`;
+}
+
+const TAB_EMPTY = {
+    all: ["No offerings match", "Try another search, type, status or availability."],
+    most_purchased: [
+        "No completed purchases yet",
+        "Products rank here by units sold in completed orders, and services by completed bookings, over the last 90 days. Rankings start once members order or book through RAVU.",
+    ],
+    new_arrivals: ["Nothing new in the last 30 days", "Products and services you add appear here for 30 days."],
+    best_deals: ["No live member deals", "Approved products and services covered by a live member benefit appear here, with the member price."],
+};
+
+function TabEmpty({ tab, filtered }) {
+    const [title, text] = filtered && tab !== "all" ? ["Nothing here matches", "Try another search or type."] : TAB_EMPTY[tab];
     return (
-        <div>
-            <dt className="text-xs font-medium text-slate-500">{label}</dt>
-            <dd className="mt-1 text-xl font-bold tabular-nums text-slate-950">{value}</dd>
-        </div>
+        <section className={`${cardClass} px-6 py-12 text-center`}>
+            <p className="text-sm font-semibold text-slate-900">{title}</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">{text}</p>
+        </section>
     );
 }
 
-function OfferingCard({ offering, canManage, onView, onEdit, onArchive, onRestore }) {
+const relative = new Intl.RelativeTimeFormat("en-GB", { numeric: "auto" });
+const daysAgo = (iso) => relative.format(-Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 86400000)), "day");
+
+/** A catalogue card: the picture first, then the name and price, then what the open view is about. */
+function OfferingCard({ offering, tab, deal, onView }) {
     const Icon = KINDS[offering.kind]?.icon || Package;
-    const availability = AVAILABILITY[offering.availability] || AVAILABILITY.available;
     const archived = offering.status === "archived";
+    const status = displayStatus(offering);
+
+    let footer;
+    if (tab === "best_deals" && deal) {
+        footer = (
+            <span className="text-sm text-slate-600">
+                <span className="font-semibold text-[#040D35]">{deal.label}</span> with code <span className="font-semibold text-slate-950">{deal.code}</span>
+            </span>
+        );
+    } else if (tab === "new_arrivals") {
+        footer = (
+            <span className="text-sm text-slate-600">
+                Added <span className="font-semibold text-slate-950">{daysAgo(offering.created_at)}</span>
+                {offering.reviewed_at && offering.review_status === "approved" && <>, approved {daysAgo(offering.reviewed_at)}</>}
+            </span>
+        );
+    } else {
+        footer = <StatusPill status={status} />;
+    }
 
     return (
-        <li className={`${cardClass} flex flex-col overflow-hidden ${archived ? "opacity-75" : ""}`}>
-            <button type="button" onClick={onView} className="group flex flex-1 cursor-pointer flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#040D35]">
-                <div className="relative aspect-[16/9] w-full bg-slate-100">
-                    {offering.image_url ? (
-                        <img src={offering.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />
-                    ) : (
-                        <span className="flex h-full w-full items-center justify-center text-slate-300">
-                            <Icon size={30} />
-                        </span>
-                    )}
-                    <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-slate-700 shadow-xs">
-                        <Icon size={12} /> {KINDS[offering.kind]?.label}
+        <li className={`${cardClass} group relative flex flex-col p-3 transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${archived ? "opacity-75" : ""}`}>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#F3F4F6]">
+                {offering.image_url ? (
+                    <img src={offering.image_url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />
+                ) : (
+                    <span className="flex h-full w-full items-center justify-center text-slate-300">
+                        <Icon size={40} strokeWidth={1.5} />
                     </span>
+                )}
+                <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-700">
+                    <Icon size={12} aria-hidden="true" /> {KINDS[offering.kind]?.label}
+                </span>
+            </div>
+            <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3.5">
+                <h3 className="truncate text-[17px] font-medium text-slate-950">{offering.name}</h3>
+                {tab === "best_deals" && deal?.member_price ? (
+                    <p className="mt-1 text-[15px] text-slate-500">
+                        <span className="font-semibold text-slate-950">TZS {deal.member_price.toLocaleString("en-GB")}</span>{" "}
+                        <span className="line-through">TZS {deal.original.toLocaleString("en-GB")}</span>
+                    </p>
+                ) : (
+                    <p className="mt-1 text-[15px] text-slate-500">{offering.price_label || "No price listed"}</p>
+                )}
+                <div className="mt-3 flex min-h-[44px] items-center justify-between gap-3">
+                    <div className="min-w-0">{footer}</div>
+                    {/* The whole card opens the details; the arrow is its visible affordance. */}
+                    <button
+                        type="button"
+                        onClick={onView}
+                        aria-label={`Open ${offering.name}`}
+                        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F3F4F6] text-slate-700 transition-colors after:absolute after:inset-0 after:rounded-xl after:content-[''] hover:bg-[#040D35] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] group-hover:bg-[#040D35] group-hover:text-white"
+                    >
+                        <ArrowUpRight size={18} />
+                    </button>
                 </div>
-                <div className="flex flex-1 flex-col p-4">
-                    <div className="flex items-start justify-between gap-3">
-                        <p className="min-w-0 truncate text-sm font-bold text-slate-950 group-hover:underline">{offering.name}</p>
-                        <StatusPill status={displayStatus(offering)} />
-                    </div>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">{offering.category}</p>
-                    <div className="mt-3 flex items-center justify-between gap-3 text-xs">
-                        <span className="font-semibold text-slate-900">{offering.price_label || "No price listed"}</span>
-                        <span className="inline-flex items-center gap-1.5 text-slate-500">
-                            <span className={`h-1.5 w-1.5 rounded-full ${availability.dot}`} aria-hidden="true" />
-                            {availability.label}
-                        </span>
-                    </div>
-                    {offering.review_status === "rejected" && offering.review_reason && !archived && (
-                        <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-800">
-                            <span className="font-bold">RAVU&apos;s note: </span>
-                            {offering.review_reason}
-                        </p>
-                    )}
-                </div>
-            </button>
-            {canManage && (
-                <div className="flex border-t border-slate-100 text-[13px] font-semibold">
-                    {archived ? (
-                        <button type="button" onClick={onRestore} className="flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 text-slate-700 transition hover:bg-slate-50">
-                            <ArchiveRestore size={14} /> Restore
-                        </button>
-                    ) : (
-                        <>
-                            <button type="button" onClick={onEdit} className="flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 text-slate-700 transition hover:bg-slate-50">
-                                <Pencil size={14} /> Edit
-                            </button>
-                            <span className="w-px bg-slate-100" aria-hidden="true" />
-                            <button type="button" onClick={onArchive} className="flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 text-slate-500 transition hover:bg-slate-50 hover:text-slate-800">
-                                <Archive size={14} /> Archive
-                            </button>
-                        </>
-                    )}
-                </div>
-            )}
+                {offering.review_status === "rejected" && offering.review_reason && !archived && tab === "all" && (
+                    <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-800">
+                        <span className="font-semibold">RAVU&apos;s note: </span>
+                        {offering.review_reason}
+                    </p>
+                )}
+            </div>
         </li>
     );
 }
 
-function OfferingDetails({ offering, canManage, onClose, onEdit }) {
+function OfferingDetails({ offering, deal, canManage, onClose, onEdit, onArchive, onRestore }) {
     const availability = AVAILABILITY[offering.availability] || AVAILABILITY.available;
     const pricing = PRICING_MODELS.find(([key]) => key === offering.pricing_model)?.[1];
     const status = displayStatus(offering);
@@ -326,6 +458,16 @@ function OfferingDetails({ offering, canManage, onClose, onEdit }) {
                     <button type="button" onClick={onClose} className={secondaryButton}>
                         Close
                     </button>
+                    {canManage && offering.status === "active" && (
+                        <button type="button" onClick={onArchive} className={secondaryButton}>
+                            <Archive size={15} /> Archive
+                        </button>
+                    )}
+                    {canManage && offering.status === "archived" && (
+                        <button type="button" onClick={onRestore} className={primaryButton}>
+                            <ArchiveRestore size={15} /> Restore
+                        </button>
+                    )}
                     {canManage && offering.status === "active" && (
                         <button type="button" onClick={onEdit} className={primaryButton}>
                             <Pencil size={15} /> Edit offering
@@ -349,6 +491,13 @@ function OfferingDetails({ offering, canManage, onClose, onEdit }) {
                 <Detail label="Price" value={offering.price_label || "No price listed"} />
                 {offering.kind === "service" && <Detail label="Pricing model" value={pricing} />}
                 <Detail label="Availability" value={availability.label} />
+                {deal && offering.review_status === "approved" && (
+                    <Detail
+                        label="Best member deal"
+                        value={`${deal.label} with code ${deal.code}${deal.member_price ? `: TZS ${deal.member_price.toLocaleString("en-GB")}` : ""}`}
+                    />
+                )}
+                <Detail label="Added" value={offering.created_at ? new Date(offering.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"} />
                 <Detail label="Last updated" value={offering.updated_at ? new Date(offering.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"} />
                 <div className="sm:col-span-2">
                     <Detail label="Description" value={offering.description || "No description"} />
@@ -367,11 +516,11 @@ function Detail({ label, value }) {
     );
 }
 
-function OfferingForm({ offering, categories, offerTypes = [], profile, onClose }) {
+function OfferingForm({ offering, newKind, categories, offerTypes = [], profile, onClose }) {
     const editing = Boolean(offering);
     // A business that offers only products (or only services) starts there, then its type's usual kind;
     // it can still pick the other.
-    const startKind = offerTypes.length === 1 ? offerTypes[0] : profile.primary || "";
+    const startKind = newKind || (offerTypes.length === 1 ? offerTypes[0] : profile.primary || "");
     const form = useForm({
         kind: offering?.kind || startKind,
         name: offering?.name || "",
@@ -428,7 +577,7 @@ function OfferingForm({ offering, categories, offerTypes = [], profile, onClose 
 
     return (
         <Dialog
-            title={editing ? `Edit ${offering.name}` : addLabel(profile, offerTypes)}
+            title={editing ? `Edit ${offering.name}` : (newKind ? addKindLabel(newKind, profile) : "Add product or service")}
             info={editing ? "Changes to what members see go back to RAVU for review." : "Choose whether this is a product or a service. RAVU reviews it before members see it."}
             onClose={onClose}
             footer={
