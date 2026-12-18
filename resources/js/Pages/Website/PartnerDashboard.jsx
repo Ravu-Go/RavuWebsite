@@ -21,6 +21,7 @@ import {
     ShieldCheck,
     Star,
     Tag,
+    UserCog,
     Users,
     X,
     XCircle,
@@ -34,6 +35,7 @@ import MemberOffers from "../../Components/partner/MemberOffers";
 import MyOfferings from "../../Components/partner/MyOfferings";
 import Customers from "../../Components/partner/Customers";
 import Returns from "../../Components/partner/Returns";
+import Team from "../../Components/partner/Team";
 import Reviews from "../../Components/partner/Reviews";
 import Transactions from "../../Components/partner/Transactions";
 import { dailyInspiration } from "../../Components/partner/dailyInspiration";
@@ -122,7 +124,7 @@ const TONES = {
 };
 
 // Each page's address fragment. Old bookmarks without one open the Overview.
-const TAB_HASH = { overview: "", offerings: "products", transactions: "orders", returns: "returns", reviews: "reviews", customers: "customers", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
+const TAB_HASH = { overview: "", offerings: "products", transactions: "orders", team: "team", returns: "returns", reviews: "reviews", customers: "customers", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
 const HASH_ALIASES = { discounts: "offers", profile: "settings", registration: "business", home: "overview" };
 const tabFromHash = () => {
     if (typeof window === "undefined") return "overview";
@@ -173,6 +175,8 @@ export default function PartnerDashboard({
     reviews_available: reviewsAvailable = false,
     review_summary: reviewSummary = null,
     customers_available: customersAvailable = false,
+    team_available: teamAvailable = false,
+    workplace = null,
     flash,
 }) {
     const global = useSiteContent("global");
@@ -309,7 +313,10 @@ export default function PartnerDashboard({
     };
 
     const capabilities = businessCapabilities(business, offerings);
-    const actions = pendingActions({ business, offerings, offers, unread });
+    // A team member works in someone else's business: registration and owner tasks are not theirs.
+    const isTeamMember = Boolean(workplace);
+    const canCheck = !isTeamMember || permissions.includes("benefits.redeem");
+    const actions = isTeamMember ? [] : pendingActions({ business, offerings, offers, unread });
     const rejectedOfferings = offerings.filter((o) => o.status === "active" && o.review_status === "rejected").length;
     const declinedOffers = offers.filter((o) => o.state === "declined").length;
 
@@ -320,7 +327,12 @@ export default function PartnerDashboard({
             label: "Workspace",
             items: [
                 { id: "overview", label: "Overview", icon: LayoutDashboard },
-                { id: "offerings", label: "Products & Services", icon: Package, alert: rejectedOfferings ? String(rejectedOfferings) : undefined },
+                (!isTeamMember || permissions.includes("products.view")) && {
+                    id: "offerings",
+                    label: "Products & Services",
+                    icon: Package,
+                    alert: rejectedOfferings && !isTeamMember ? String(rejectedOfferings) : undefined,
+                },
                 transactionsAvailable && {
                     id: "transactions",
                     label: "Orders & Transactions",
@@ -340,21 +352,22 @@ export default function PartnerDashboard({
             label: "Customer relationships",
             items: [
                 customersAvailable && { id: "customers", label: "Customers", icon: Users },
-                { id: "offers", label: "Member Benefits", icon: Tag, alert: declinedOffers ? String(declinedOffers) : undefined },
+                !isTeamMember && { id: "offers", label: "Member Benefits", icon: Tag, alert: declinedOffers ? String(declinedOffers) : undefined },
             ].filter(Boolean),
         },
         {
             label: "Business management",
             items: [
-                { id: "business", label: "Business Profile", icon: Building2, alert: registration.status === "rejected" ? "Fix" : undefined },
-                { id: "branches", label: "Branches", icon: MapPin },
-            ],
+                !isTeamMember && { id: "business", label: "Business Profile", icon: Building2, alert: registration.status === "rejected" ? "Fix" : undefined },
+                !isTeamMember && { id: "branches", label: "Branches", icon: MapPin },
+                teamAvailable && { id: "team", label: "Team Members", icon: UserCog },
+            ].filter(Boolean),
         },
         {
             label: "Insights and configuration",
             items: [{ id: "settings", label: "Settings", icon: Settings, alert: unread > 0 ? String(unread) : undefined }],
         },
-    ];
+    ].filter((group) => group.items.length > 0);
     const navItems = navGroups.flatMap((group) => group.items);
     const current = navItems.find((item) => item.id === activeTab);
 
@@ -421,6 +434,12 @@ export default function PartnerDashboard({
                 </div>
 
                 {/* Whose portal this is, and where the business stands */}
+                {isTeamMember ? (
+                    <div className="mx-3 mb-2 px-2 py-2">
+                        <span className="block truncate text-[13px] font-semibold text-white">{workplace.business}</span>
+                        <span className="mt-0.5 block truncate text-xs text-slate-400">{workplace.role}</span>
+                    </div>
+                ) : (
                 <button
                     type="button"
                     onClick={() => go("business")}
@@ -432,6 +451,7 @@ export default function PartnerDashboard({
                         {businessStatus.label}
                     </span>
                 </button>
+                )}
 
                 <nav className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-2" aria-label="Partner portal">
                     {navGroups.map((group) => (
@@ -528,7 +548,7 @@ export default function PartnerDashboard({
                                 </span>
                             )}
                         </button>
-                        {activeTab !== "overview" && (
+                        {activeTab !== "overview" && canCheck && (
                             <button type="button" onClick={goCheck} className={primaryButton}>
                                 <ShieldCheck size={16} />
                                 <span className="hidden sm:inline">Check a member</span>
@@ -548,7 +568,9 @@ export default function PartnerDashboard({
                                     {firstName ? `, ${firstName}` : ""}
                                 </h2>
                                 <p className="mt-1 text-[15px] text-slate-600">
-                                    {registration.detailsDone
+                                    {isTeamMember
+                                        ? `${workplace.role} at ${workplace.business}.`
+                                        : registration.detailsDone
                                         ? dailyInspiration(business?.business_type, business?.id ?? business?.name)
                                         : "Register your business to join the RAVU partner network."}
                                 </p>
@@ -566,6 +588,7 @@ export default function PartnerDashboard({
                             {/* Phones read: check, next step, recent checks, activity. Desktop puts the setup column beside the check. */}
                             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
                                     {/* The counter: check a Member ID */}
+                                    {canCheck && (
                                     <section ref={checkPanelRef} aria-labelledby="check-heading" className={`${cardClass} min-w-0 scroll-mt-24 p-5 sm:p-7 lg:col-start-1 lg:row-start-1`}>
                                         <div className="flex items-center gap-1.5">
                                             <h2 id="check-heading" className="text-lg font-semibold tracking-tight text-slate-950">
@@ -585,9 +608,10 @@ export default function PartnerDashboard({
                                         />
                                         {checkResult && <MemberResult result={checkResult} onReset={resetCheck} />}
                                     </section>
+                                    )}
 
                                 <div className="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block lg:min-w-0 lg:space-y-6">
-                                    {(!setupDone || business?.status === "rejected") && (
+                                    {!isTeamMember && (!setupDone || business?.status === "rejected") && (
                                         <div className="order-2 min-w-0 lg:order-none">
                                             <SetupCard
                                                 steps={setupSteps}
@@ -649,6 +673,9 @@ export default function PartnerDashboard({
                             onChanged={() => router.reload({ only: ["transactions_needing_action", "transaction_overview", "returns_open"] })}
                         />
                     )}
+
+                    {/* ============================ TEAM MEMBERS ============================ */}
+                    {activeTab === "team" && teamAvailable && <Team branches={(business?.locations || []).map((l) => ({ id: l.id, label: l.label }))} />}
 
                     {/* ============================== CUSTOMERS ============================= */}
                     {activeTab === "customers" && customersAvailable && <Customers />}
