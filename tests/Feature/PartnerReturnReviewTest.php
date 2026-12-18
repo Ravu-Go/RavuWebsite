@@ -163,4 +163,18 @@ class PartnerReturnReviewTest extends TestCase
         $this->assertSame([2, 'Waited an hour', 'reported'], [(int) $row->rating, $row->body, $row->moderation_status]);
         $this->actingAs($this->partner())->postJson("/partner/reviews/{$review}/response", ['response' => 'Hi'])->assertNotFound();
     }
+
+    public function test_items_already_returned_cannot_be_returned_again(): void
+    {
+        $partner = $this->partner();
+        $order = $this->paidOrder($partner);
+        $first = $this->openReturn($partner, $order, ['amount' => 0]);
+        $this->actingAs($partner)->postJson("/partner/returns/{$first['id']}/status", ['status' => 'approved', 'version' => 1])->assertOk();
+        $this->actingAs($partner)->postJson("/partner/returns/{$first['id']}/status", ['status' => 'closed', 'version' => 2])->assertOk();
+
+        $options = $this->actingAs($partner)->getJson("/partner/returns/options/{$order['id']}")->assertOk()->json();
+        $this->assertSame(1, $options['items'][0]['returnable']);
+        $this->actingAs($partner)->postJson('/partner/returns', ['transaction_id' => $order['id'], 'kind' => 'product_return', 'reason' => 'The other one too', 'amount' => 0,
+            'items' => [['order_item_id' => $order['items'][0]['id'], 'quantity' => 2]]])->assertUnprocessable()->assertJsonValidationErrors('items');
+    }
 }

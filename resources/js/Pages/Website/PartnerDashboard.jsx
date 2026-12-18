@@ -21,6 +21,7 @@ import {
     ShieldCheck,
     Star,
     Tag,
+    Users,
     X,
     XCircle,
 } from "lucide-react";
@@ -31,6 +32,7 @@ import { useSiteContent } from "../../content";
 import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, RegistrationUnavailable, registrationProgress } from "../../Components/partner/BusinessRegistration";
 import MemberOffers from "../../Components/partner/MemberOffers";
 import MyOfferings from "../../Components/partner/MyOfferings";
+import Customers from "../../Components/partner/Customers";
 import Returns from "../../Components/partner/Returns";
 import Reviews from "../../Components/partner/Reviews";
 import Transactions from "../../Components/partner/Transactions";
@@ -120,7 +122,7 @@ const TONES = {
 };
 
 // Each page's address fragment. Old bookmarks without one open the Overview.
-const TAB_HASH = { overview: "", offerings: "products", transactions: "orders", returns: "returns", reviews: "reviews", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
+const TAB_HASH = { overview: "", offerings: "products", transactions: "orders", returns: "returns", reviews: "reviews", customers: "customers", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
 const HASH_ALIASES = { discounts: "offers", profile: "settings", registration: "business", home: "overview" };
 const tabFromHash = () => {
     if (typeof window === "undefined") return "overview";
@@ -170,6 +172,7 @@ export default function PartnerDashboard({
     returns_open: returnsOpen = 0,
     reviews_available: reviewsAvailable = false,
     review_summary: reviewSummary = null,
+    customers_available: customersAvailable = false,
     flash,
 }) {
     const global = useSiteContent("global");
@@ -335,7 +338,10 @@ export default function PartnerDashboard({
         },
         {
             label: "Customer relationships",
-            items: [{ id: "offers", label: "Member Benefits", icon: Tag, alert: declinedOffers ? String(declinedOffers) : undefined }],
+            items: [
+                customersAvailable && { id: "customers", label: "Customers", icon: Users },
+                { id: "offers", label: "Member Benefits", icon: Tag, alert: declinedOffers ? String(declinedOffers) : undefined },
+            ].filter(Boolean),
         },
         {
             label: "Business management",
@@ -643,6 +649,9 @@ export default function PartnerDashboard({
                             onChanged={() => router.reload({ only: ["transactions_needing_action", "transaction_overview", "returns_open"] })}
                         />
                     )}
+
+                    {/* ============================== CUSTOMERS ============================= */}
+                    {activeTab === "customers" && customersAvailable && <Customers />}
 
                     {/* ========================== RETURNS & REFUNDS ========================= */}
                     {activeTab === "returns" && returnsAvailable && <Returns onChanged={() => router.reload({ only: ["returns_open", "transactions_needing_action", "transaction_overview"] })} />}

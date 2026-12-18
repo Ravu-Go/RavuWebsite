@@ -61,7 +61,7 @@ class ReviewService
     /** Count, average and the spread of ratings across every review the user may see. */
     public function summary(User $user): array
     {
-        $counts = $this->scoped($user)->groupBy('v.rating')->pluck(DB::raw('COUNT(*)'), 'v.rating');
+        $counts = $this->scoped($user)->groupBy('v.rating')->selectRaw('v.rating as rating, COUNT(*) as total')->pluck('total', 'rating');
         $total = (int) $counts->sum();
         $sum = $counts->reduce(fn ($carry, $count, $rating) => $carry + $rating * $count, 0);
 
