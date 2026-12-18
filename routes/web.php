@@ -16,6 +16,7 @@ use App\Http\Controllers\PartnerOfferingController;
 use App\Http\Controllers\PartnerPortalController;
 use App\Http\Controllers\PartnerReturnReviewController;
 use App\Http\Controllers\PartnerSessionController;
+use App\Http\Controllers\PartnerReportController;
 use App\Http\Controllers\PartnerTeamController;
 use App\Http\Controllers\PartnerTransactionController;
 use App\Http\Controllers\SuperAdminController;
@@ -163,6 +164,11 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::post('/partner/team', [PartnerTeamController::class, 'store'])->middleware('throttle:20,1')->name('partner.team.store');
     Route::put('/partner/team/{member}', [PartnerTeamController::class, 'update'])->whereNumber('member')->middleware('throttle:30,1')->name('partner.team.update');
     Route::post('/partner/team/{member}/status', [PartnerTeamController::class, 'status'])->whereNumber('member')->middleware('throttle:30,1')->name('partner.team.status');
+    Route::get('/partner/reports', [PartnerReportController::class, 'report'])->middleware('throttle:60,1')->name('partner.reports');
+    Route::get('/partner/payment-methods', [PartnerReportController::class, 'methods'])->middleware('throttle:120,1')->name('partner.payment-methods.index');
+    Route::post('/partner/payment-methods', [PartnerReportController::class, 'storeMethod'])->middleware('throttle:30,1')->name('partner.payment-methods.store');
+    Route::put('/partner/payment-methods/{method}', [PartnerReportController::class, 'updateMethod'])->whereNumber('method')->middleware('throttle:30,1')->name('partner.payment-methods.update');
+    Route::post('/partner/payment-methods/{method}/status', [PartnerReportController::class, 'methodStatus'])->whereNumber('method')->middleware('throttle:30,1')->name('partner.payment-methods.status');
 });
 
 Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function () {
