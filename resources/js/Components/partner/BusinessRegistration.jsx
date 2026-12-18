@@ -19,27 +19,20 @@ import {
     Save,
     ShieldAlert,
     ShieldCheck,
-    Sparkles,
     Star,
     Trash2,
     Upload,
     Wrench,
 } from "lucide-react";
 import InfoTip from "../InfoTip";
-import { Field } from "./portalUi";
+import { cardClass, Field, inputClass, primaryButton, secondaryButton } from "./portalUi";
 import { DeleteBusinessCard } from "./DangerZone";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import TinInput from "./TinInput";
 import Select from "../Select";
 
-export const card = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-6";
-export const inputClass =
-    "min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
-export const primaryButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111D38] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25),inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-[#1c2d57] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
+export const card = `${cardClass} p-5 sm:p-6`;
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const formatDate = (iso) => (iso ? dateFormat.format(new Date(iso)) : "");
@@ -157,7 +150,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
     return (
         <div className="space-y-6">
             {/* Step progress strip */}
-            <nav aria-label="Registration progress" className="overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+            <nav aria-label="Registration progress" className="overflow-hidden rounded-xl border border-slate-200 bg-slate-200/70">
                 <ol className="grid grid-cols-2 gap-px lg:grid-cols-4">
                     {steps.map((step, i) => {
                         const isCurrent = i === activeStepIndex;
@@ -166,7 +159,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
                                 key={step.label}
                                 aria-current={isCurrent ? "step" : undefined}
                                 className={`flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5 sm:py-4 ${
-                                    isCurrent ? "bg-[#111D38]/[0.03]" : "bg-white"
+                                    isCurrent ? "bg-[#EBF3FE]" : "bg-white"
                                 }`}
                             >
                                 <span
@@ -174,7 +167,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
                                         step.done
                                             ? "bg-emerald-600 text-white"
                                             : isCurrent
-                                              ? "bg-[#111D38] text-white shadow-xs"
+                                              ? "bg-[#1864E8] text-white"
                                               : "bg-slate-100 text-slate-500"
                                     }`}
                                 >
@@ -191,7 +184,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
             </nav>
 
             {/* Status banner */}
-            <div className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-start sm:gap-4 sm:p-5 ${status.box}`}>
+            <div className={`flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-start sm:gap-4 sm:p-5 ${status.box}`}>
                 <span className={`inline-flex shrink-0 items-center gap-1.5 self-start rounded-full px-3 py-1 text-[11px] font-bold ring-1 ring-inset ${status.pill}`}>
                     {locked ? <Lock size={12} /> : <Building2 size={12} />}
                     {status.label}
@@ -233,28 +226,25 @@ export function RegistrationUnavailable() {
 function OnboardingHero({ documents }) {
     const requiredDocs = documents.filter((d) => d.required);
     return (
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#061130] via-[#00289a] to-[#1241cc] p-6 text-white shadow-[0_12px_32px_-12px_rgba(0,40,154,0.45)] sm:p-8">
-            <div aria-hidden="true" className="ravu-pattern-dark pointer-events-none absolute inset-0 opacity-80" />
-            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sky-400/20 blur-3xl" />
-            <div className="relative grid gap-6 lg:grid-cols-12 lg:items-center">
+        <section className={`${cardClass} p-6 sm:p-8`}>
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
                 <div className="lg:col-span-7">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white">
-                        <Sparkles size={12} />
-                        Step 1 of 4 · takes about 5 minutes
+                    <span className="inline-flex items-center rounded-full bg-[#EBF3FE] px-3 py-1.5 text-xs font-semibold text-[#00289A]">
+                        Step 1 of 4 · about 5 minutes
                     </span>
-                    <h2 className="mt-3 flex items-center gap-2 text-xl font-bold tracking-tight text-white sm:text-2xl">
+                    <h2 className="mt-4 flex items-center gap-2 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
                         Add your business details
-                        <InfoTip tone="dark" label="About adding your business details">
+                        <InfoTip label="About adding your business details">
                             Fill in the form below with the details exactly as registered with TRA and your licensing authority. Once saved, you upload your documents and RAVU starts the review.
                         </InfoTip>
                     </h2>
                 </div>
-                <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-4 backdrop-blur-sm lg:col-span-5 sm:p-5">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200">Have these ready</p>
-                    <ul className="mt-3 space-y-2 text-xs font-medium text-blue-50/90">
+                <div className="lg:col-span-5 lg:border-l lg:border-slate-200 lg:pl-6">
+                    <h3 className="text-sm font-semibold text-slate-900">Have these ready</h3>
+                    <ul className="mt-3 space-y-2 text-sm text-slate-700">
                         {["TIN from your TRA certificate", "Business licence number and its expiry date", requiredDocs.length ? requiredDocs.map((d) => d.label).join(", ") : "Your supporting documents"].map((item) => (
                             <li key={item} className="flex items-start gap-2">
-                                <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-emerald-300" />
+                                <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-600" />
                                 <span>{item}</span>
                             </li>
                         ))}
@@ -327,14 +317,15 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                 <div>
                     <div className="flex items-center gap-2">
                         <h2 className="text-lg font-bold tracking-tight text-slate-950">Business details</h2>
-                        <InfoTip label="About business details">Enter them as registered with TRA and your licensing authority.</InfoTip>
+                        <InfoTip label="About business details">
+                            Enter them as registered with TRA and your licensing authority. Use the details shown on your official registration and licensing documents.
+                        </InfoTip>
                         {business && form.isDirty && (
                             <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-800 ring-1 ring-inset ring-amber-600/20">
                                 Unsaved
                             </span>
                         )}
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-500">Use the details shown on your official registration and licensing documents.</p>
                 </div>
                 <button type="submit" disabled={locked || form.processing} className={`${primaryButton} self-start sm:self-auto`}>
                     {form.processing ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
@@ -403,11 +394,11 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                                     <label
                                         key={value}
                                         className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition ${
-                                            checked ? "border-[#111D38] bg-[#111D38]/[0.03]" : offerTypesError ? "border-rose-300" : "border-slate-200 hover:border-slate-300"
+                                            checked ? "border-[#1864E8] bg-[#EBF3FE]" : offerTypesError ? "border-rose-300" : "border-slate-200 hover:border-slate-300"
                                         }`}
                                     >
-                                        <input type="checkbox" aria-label={label} checked={checked} onChange={toggleType(value)} className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#111D38]" />
-                                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${checked ? "bg-[#111D38] text-white" : "bg-slate-100 text-slate-500"}`}>
+                                        <input type="checkbox" aria-label={label} checked={checked} onChange={toggleType(value)} className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#1864E8]" />
+                                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${checked ? "bg-[#1864E8] text-white" : "bg-slate-100 text-slate-500"}`}>
                                             <Icon size={17} />
                                         </span>
                                         <span className="flex min-w-0 items-center gap-1.5">
@@ -552,7 +543,7 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                             type="checkbox"
                             checked={form.data.consent_confirmed}
                             onChange={set("consent_confirmed")}
-                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[#111D38]"
+                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[#1864E8]"
                         />
                         <span>These details are correct, and RAVU may check them and my documents with the issuing authorities.</span>
                     </label>
@@ -643,12 +634,12 @@ function LogoField({ business, locked }) {
                     {business && (
                         <div className="flex flex-wrap gap-2">
                             <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={upload} aria-label="Upload business logo" tabIndex={-1} />
-                            <button type="button" disabled={locked || busy} onClick={() => input.current?.click()} className={`${secondaryButton} min-h-[36px] py-1.5 text-xs`}>
+                            <button type="button" disabled={locked || busy} onClick={() => input.current?.click()} className={`${secondaryButton} min-h-[44px] py-1.5 text-xs`}>
                                 {busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
                                 {url ? "Replace logo" : "Upload logo"}
                             </button>
                             {url && (
-                                <button type="button" disabled={locked || busy} onClick={remove} className={`${secondaryButton} min-h-[36px] py-1.5 text-xs`}>
+                                <button type="button" disabled={locked || busy} onClick={remove} className={`${secondaryButton} min-h-[44px] py-1.5 text-xs`}>
                                     <Trash2 size={14} />
                                     Remove
                                 </button>
@@ -683,7 +674,7 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
                             PDF or a clear photo (JPG, PNG, WebP), up to {formatSize(limitKb * 1024)} each. Large photos are resized automatically. Only you and RAVU can view them.
                         </InfoTip>
                     </div>
-                    <span className="rounded-full bg-[#111D38]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#111D38] tabular-nums">
+                    <span className="rounded-full bg-[#EBF3FE] px-2.5 py-1 text-xs font-semibold text-[#00289A] tabular-nums">
                         {available ? `${progress.uploaded}/${progress.requiredCount} required uploaded` : 'Temporarily unavailable'}
                     </span>
                 </div>
@@ -745,7 +736,7 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
                     className="w-full cursor-pointer rounded-xl border border-sky-200/80 bg-sky-50/70 p-3.5 text-left text-xs text-slate-700 transition hover:bg-sky-50"
                 >
                     <span className="font-bold text-slate-900">More than one branch or station?</span>{" "}
-                    <span className="text-[#111D38] font-semibold">Add them under Branches &amp; Stations →</span>
+                    <span className="font-semibold text-[#1864E8]">Add them under Branches &amp; Stations →</span>
                 </button>
             )}
         </div>
@@ -793,7 +784,7 @@ function useDocumentUpload(url, limitKb, doneMessage) {
 function UploadProgress({ progress, label }) {
     return (
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={`Uploading ${label}`}>
-            <div className="h-full rounded-full bg-[#111D38] transition-all" style={{ width: `${progress || 5}%` }} />
+            <div className="h-full rounded-full bg-[#1864E8] transition-all" style={{ width: `${progress || 5}%` }} />
         </div>
     );
 }
@@ -839,7 +830,7 @@ function DocumentRow({ doc, locked, limitKb }) {
 
             <div className="mt-3 flex flex-wrap gap-2">
                 <input ref={input} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={upload} aria-label={`Upload ${doc.label}`} tabIndex={-1} />
-                <button type="button" disabled={locked || uploading} onClick={() => input.current?.click()} className={doc.file ? secondaryButton : `${primaryButton} min-h-[36px] px-3.5 py-1.5 text-xs`}>
+                <button type="button" disabled={locked || uploading} onClick={() => input.current?.click()} className={doc.file ? secondaryButton : `${primaryButton} min-h-[44px] px-3.5 py-1.5 text-xs`}>
                     {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
                     {uploading ? "Uploading…" : doc.file ? "Replace" : "Upload"}
                 </button>
@@ -875,7 +866,7 @@ export function BranchesPanel({ business, areas, documentLimitKb = 5120, goToBus
     if (!business) {
         return (
             <div className={`${card} flex flex-col items-center px-6 py-14 text-center sm:py-20`}>
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#111D38]/10 text-[#111D38]">
+                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#EBF3FE] text-[#1864E8]">
                     <MapPin size={26} />
                 </span>
                 <h2 className="mt-4 text-lg font-bold tracking-tight text-slate-950">Register your business first</h2>
@@ -991,7 +982,7 @@ function BranchesForm({ business, areas, limitKb }) {
             <fieldset disabled={locked} className={`grid gap-5 ${form.data.locations.length > 1 ? "lg:grid-cols-2 lg:items-start" : ""}`}>
                 <legend className="sr-only">Partner branches and stations</legend>
                 {form.data.locations.map((branch, i) => (
-                    <div key={i} className={`${card} min-w-0 space-y-4 ${branch.is_primary ? "ring-1 ring-[#111D38]/20" : ""}`}>
+                    <div key={i} className={`${card} min-w-0 space-y-4 ${branch.is_primary ? "ring-1 ring-[#1864E8]/20" : ""}`}>
                         <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
                             <div className="flex items-center gap-2.5">
                                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700 tabular-nums">
@@ -1003,10 +994,10 @@ function BranchesForm({ business, areas, limitKb }) {
                                         name="primary-branch"
                                         checked={branch.is_primary}
                                         onChange={() => update(i, "is_primary", true)}
-                                        className="h-4 w-4 accent-[#111D38]"
+                                        className="h-4 w-4 accent-[#1864E8]"
                                     />
                                     {branch.is_primary ? (
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-[#111D38]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#111D38]">
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-[#EBF3FE] px-2.5 py-1 text-xs font-semibold text-[#00289A]">
                                             <Star size={12} className="fill-current" /> Main location
                                         </span>
                                     ) : (
@@ -1057,7 +1048,7 @@ function BranchesForm({ business, areas, limitKb }) {
 
                         <div className="space-y-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5">
                             <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-slate-700">
-                                <input type="checkbox" checked={branch.uses_business_tin} onChange={(e) => update(i, "uses_business_tin", e.target.checked)} className="h-4 w-4 rounded accent-[#111D38]" />
+                                <input type="checkbox" checked={branch.uses_business_tin} onChange={(e) => update(i, "uses_business_tin", e.target.checked)} className="h-4 w-4 rounded accent-[#1864E8]" />
                                 Same TIN as the business
                             </label>
                             {!branch.uses_business_tin && (
@@ -1121,10 +1112,10 @@ function LicenceQuestion({ business, mode, onChange, locked, dropping = 0 }) {
                         <label
                             key={option.value}
                             className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
-                                active ? "border-[#111D38]/40 bg-[#111D38]/[0.04] ring-1 ring-[#111D38]/20" : "border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/70"
+                                active ? "border-[#1864E8]/40 bg-[#EBF3FE] ring-1 ring-[#1864E8]/20" : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
                             }`}
                         >
-                            <input type="radio" name="licence-mode" aria-label={option.title} value={option.value} checked={active} onChange={() => onChange(option.value)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#111D38]" />
+                            <input type="radio" name="licence-mode" aria-label={option.title} value={option.value} checked={active} onChange={() => onChange(option.value)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#1864E8]" />
                             <span className="flex min-w-0 items-start gap-1.5">
                                 <span className="text-xs font-bold text-slate-900 sm:text-[13px]">{option.title}</span>
                                 <InfoTip label="More about this option" className="mt-px">{option.text}</InfoTip>
@@ -1166,7 +1157,7 @@ function BranchLicence({ index: i, branch, saved, business, locked, limitKb, onC
                             aria-checked={own === choice.own}
                             onClick={() => onChoose(choice.own)}
                             className={`min-h-[34px] cursor-pointer rounded-[10px] px-3 text-xs font-semibold transition ${
-                                own === choice.own ? "bg-[#111D38] text-white shadow-sm" : "text-slate-600 hover:text-slate-950"
+                                own === choice.own ? "bg-[#1864E8] text-white" : "text-slate-600 hover:text-slate-950"
                             }`}
                         >
                             {choice.label}
@@ -1224,7 +1215,7 @@ function LicenceCheck({ check }) {
             tone: "border-slate-200 bg-white text-slate-700",
             icon: check.reason_code === "DOCUMENT_FILE_UNAVAILABLE"
                 ? <CircleAlert size={14} className="mt-0.5 shrink-0 text-amber-600" />
-                : <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin text-[#111D38]" />,
+                : <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin text-[#1864E8]" />,
             title: check.reason_code === "DOCUMENT_FILE_UNAVAILABLE" ? "Upload the licence again" : check.retrying ? "Verification delayed" : "Checking the licence…",
             text: check.reason_code === "DOCUMENT_FILE_UNAVAILABLE" ? check.reason : check.retrying
                 ? "Your document is saved. The automatic check will retry. You do not need to upload it again."
@@ -1338,7 +1329,7 @@ function BranchLicenceFile({ branch, saved, locked, limitKb }) {
             {error && <UploadError error={error} />}
             <div className="mt-3 flex flex-wrap gap-2">
                 <input ref={input} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={upload} aria-label={`Upload the licence for ${name}`} tabIndex={-1} />
-                <button type="button" disabled={locked || uploading} onClick={() => input.current?.click()} className={file ? secondaryButton : `${primaryButton} min-h-[36px] px-3.5 py-1.5 text-xs`}>
+                <button type="button" disabled={locked || uploading} onClick={() => input.current?.click()} className={file ? secondaryButton : `${primaryButton} min-h-[44px] px-3.5 py-1.5 text-xs`}>
                     {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
                     {uploading ? "Uploading…" : file ? "Replace" : "Attach licence"}
                 </button>
@@ -1555,7 +1546,7 @@ function CoverageField({ form, regionNames }) {
                     <div className={`grid max-h-56 grid-cols-2 gap-x-3 gap-y-1 overflow-y-auto rounded-xl border p-3 sm:grid-cols-3 ${regionsError ? "border-rose-300" : "border-slate-200"}`}>
                         {regionNames.map((region) => (
                             <label key={region} className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
-                                <input type="checkbox" checked={chosen.includes(region)} onChange={toggle(region)} className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#111D38]" />
+                                <input type="checkbox" checked={chosen.includes(region)} onChange={toggle(region)} className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#1864E8]" />
                                 <span className="min-w-0 truncate">{region}</span>
                             </label>
                         ))}
@@ -1578,7 +1569,7 @@ function OperatingHoursField({ form }) {
     const setDay = (day, field, value) => form.setData("operating_hours", { ...hours, [day]: { ...hours[day], [field]: value } });
     const copyMonday = () => form.setData("operating_hours", Object.fromEntries(DAYS.map(([day]) => [day, { ...hours.mon }])));
     const dayError = (day) => form.errors[`operating_hours.${day}.opens`] || form.errors[`operating_hours.${day}.closes`] || form.errors[`operating_hours.${day}.mode`];
-    const timeClass = "min-h-[36px] w-full rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-[13px] font-medium text-slate-900 focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10";
+    const timeClass = "min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-[#1864E8] focus:outline-none focus:ring-4 focus:ring-[#1864E8]/10";
 
     return (
         <div className="sm:col-span-2">
