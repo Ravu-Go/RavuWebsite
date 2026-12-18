@@ -14,6 +14,7 @@ use App\Http\Controllers\PartnerOfferController;
 use App\Http\Controllers\PartnerOfferingController;
 use App\Http\Controllers\PartnerPortalController;
 use App\Http\Controllers\PartnerSessionController;
+use App\Http\Controllers\PartnerCustomerController;
 use App\Http\Controllers\PartnerReturnReviewController;
 use App\Http\Controllers\PartnerTransactionController;
 use App\Http\Controllers\SuperAdminController;
@@ -155,6 +156,8 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::get('/partner/reviews', [PartnerReturnReviewController::class, 'reviews'])->middleware('throttle:120,1')->name('partner.reviews.index');
     Route::post('/partner/reviews/{review}/response', [PartnerReturnReviewController::class, 'respond'])->whereNumber('review')->middleware('throttle:30,1')->name('partner.reviews.respond');
     Route::post('/partner/reviews/{review}/report', [PartnerReturnReviewController::class, 'report'])->whereNumber('review')->middleware('throttle:10,1')->name('partner.reviews.report');
+    Route::get('/partner/customers', [PartnerCustomerController::class, 'index'])->middleware('throttle:120,1')->name('partner.customers.index');
+    Route::get('/partner/customers/{customer}', [PartnerCustomerController::class, 'show'])->where('customer', '[A-Za-z0-9-]{1,20}')->middleware('throttle:120,1')->name('partner.customers.show');
 });
 
 Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function () {

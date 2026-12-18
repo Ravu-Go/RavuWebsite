@@ -332,7 +332,7 @@ class ReturnService
     {
         $taken = DB::table('return_request_items as ri')->join('return_requests as r', 'r.id', '=', 'ri.return_request_id')
             ->where('r.partner_transaction_id', $transactionId)->where('r.status', '<>', 'rejected')
-            ->groupBy('ri.order_item_id')->pluck(DB::raw('SUM(ri.quantity)'), 'ri.order_item_id');
+            ->groupBy('ri.order_item_id')->selectRaw('ri.order_item_id as order_item_id, SUM(ri.quantity) as total')->pluck('total', 'order_item_id');
 
         return DB::table('order_items')->where('partner_transaction_id', $transactionId)->orderBy('id')->get()
             ->map(fn ($i) => [

@@ -77,6 +77,8 @@ export default function MemberOffers({
     const shown = tab === "disabled" ? disabled : active;
     const live = offers.filter((o) => o.state === "live").length;
     const waiting = offers.filter((o) => o.state === "submitted" || o.state === "in_review").length;
+    const confirmedUses = offers.reduce((sum, o) => sum + (o.redemptions?.counts?.confirmed || 0), 0);
+    const savedMinor = offers.reduce((sum, o) => sum + (o.redemptions?.confirmed?.saving_minor || 0), 0);
 
     return (
         <div className="space-y-6">
@@ -84,8 +86,8 @@ export default function MemberOffers({
                 <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                     <div className="max-w-xl">
                         <div className="flex items-center gap-2">
-                            <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">Discounts &amp; Offers</h2>
-                            <InfoTip label="About Discounts and Offers">
+                            <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">Member Benefits</h2>
+                            <InfoTip label="About Member Benefits">
                                 Choose exactly what RAVU members get a discount on: one product or service, a whole category, or everything you offer. Each
                                 discount gets its own code, like <span className="font-semibold">JUMAD10</span> for 10% off at Juma Garage, and members
                                 show it at your counter.
@@ -100,10 +102,17 @@ export default function MemberOffers({
                 </div>
 
                 {offers.length > 0 && (
-                    <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-slate-100 pt-5 text-sm">
+                    <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 text-sm sm:grid-cols-4">
                         <Stat label="Live now" value={live} />
                         <Stat label="With RAVU" value={waiting} />
-                        <Stat label="All offers" value={offers.length} />
+                        <Stat label="Confirmed uses" value={confirmedUses} />
+                        <div>
+                            <dt className="flex items-center gap-1 text-xs text-slate-500">
+                                Members saved
+                                <InfoTip label="About members saved">The discount members received on confirmed uses of all your benefits, since each one started.</InfoTip>
+                            </dt>
+                            <dd className="mt-0.5 text-xl font-bold tabular-nums text-slate-950">{tzs(savedMinor)}</dd>
+                        </div>
                     </dl>
                 )}
 

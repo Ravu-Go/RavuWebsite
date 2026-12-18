@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\OfferTrackingService;
 use App\Services\PartnerActivityService;
+use App\Services\PartnerWorkspace\CustomerService;
 use App\Services\PartnerWorkspace\PartnerAccess;
 use App\Services\PartnerWorkspace\ReturnService;
 use App\Services\PartnerWorkspace\ReviewService;
@@ -84,6 +85,7 @@ class PartnerPortalController extends Controller
                 'returns_open' => 0,
                 'reviews_available' => false,
                 'review_summary' => null,
+                'customers_available' => false,
             ]),
             ...$this->panel('offers', fn () => $this->offerProps($user), [
                 'offers_available' => false,
@@ -165,6 +167,7 @@ class PartnerPortalController extends Controller
             'returns_open' => $returns ? app(ReturnService::class)->openCount($user) : 0,
             'reviews_available' => $reviews,
             'review_summary' => $reviews ? app(ReviewService::class)->summary($user) : null,
+            'customers_available' => CustomerService::available() && $access->business($user) !== null && $access->can($user, 'customers.view'),
         ];
     }
 
