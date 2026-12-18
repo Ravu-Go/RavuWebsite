@@ -29,7 +29,7 @@ function OfferingCard({ item, noPriceNote }) {
             {item.image_url ? (
                 <img src={item.image_url} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-lg border border-slate-100 bg-slate-50 object-cover" />
             ) : (
-                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-[#EBF3FE] text-[#111D38]" aria-hidden="true">
+                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-[#EBF3FE] text-[#040D35]" aria-hidden="true">
                     <Package size={20} />
                 </span>
             )}
@@ -41,13 +41,13 @@ function OfferingCard({ item, noPriceNote }) {
                 </p>
                 {price ? (
                     <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm">
-                        <span className="font-bold text-[#111D38]">{tzs(price.member_price)}</span>
+                        <span className="font-bold text-[#040D35]">{tzs(price.member_price)}</span>
                         <span className="text-xs text-slate-400 line-through">{tzs(price.original)}</span>
                         <span className="text-xs font-semibold text-slate-600">Save {tzs(price.saved)}</span>
                     </p>
                 ) : item.discount ? (
                     <p className="mt-2 text-xs text-slate-600">
-                        <span className="font-bold text-[#111D38]">{item.discount}</span>
+                        <span className="font-bold text-[#040D35]">{item.discount}</span>
                         {item.price_label ? ` · ${item.price_label}` : ""}
                         <span className="mt-0.5 block text-slate-500">{noPriceNote}</span>
                     </p>
@@ -81,7 +81,7 @@ function BusinessCard({ business, noPriceNote }) {
                 {business.discounts.map((d) => (
                     <li key={d.id} className="flex flex-col gap-1.5 rounded-xl bg-white p-3.5 ring-1 ring-slate-200/80 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex min-w-0 items-start gap-2.5">
-                            <Tag size={16} className="mt-0.5 shrink-0 text-[#111D38]" aria-hidden="true" />
+                            <Tag size={16} className="mt-0.5 shrink-0 text-[#040D35]" aria-hidden="true" />
                             <div className="min-w-0">
                                 <p className="text-sm font-bold text-slate-950">
                                     {d.label} <span className="font-medium text-slate-600">· {appliesTo(d)}</span>
@@ -136,7 +136,7 @@ export default function MemberDirectory({ content, directory }) {
         <section id="partner-discounts" className="scroll-mt-24 bg-white pb-16 sm:pb-24">
             <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                 <div className="max-w-2xl">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#111D38]">{content.eyebrow}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">{content.eyebrow}</p>
                     <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.06]">
                         <Headline title={content.title} highlight={content.highlight} />
                     </h2>
@@ -156,7 +156,7 @@ export default function MemberDirectory({ content, directory }) {
                                     onChange={(e) => setQuery(e.target.value)}
                                     placeholder={content.searchPlaceholder}
                                     aria-label={content.searchPlaceholder}
-                                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 sm:text-sm"
+                                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#040D35] focus:outline-none focus:ring-4 focus:ring-[#040D35]/10 sm:text-sm"
                                 />
                             </div>
                             {categories.length > 1 && (
@@ -168,7 +168,7 @@ export default function MemberDirectory({ content, directory }) {
                                             onClick={() => setCategory(c)}
                                             aria-pressed={category === c}
                                             className={`min-h-[36px] shrink-0 cursor-pointer rounded-full px-3.5 text-xs font-semibold transition ${
-                                                category === c ? "bg-[#111D38] text-white" : "bg-[#EBF3FE] text-[#111D38] hover:bg-[#dbe9fd]"
+                                                category === c ? "bg-[#040D35] text-white" : "bg-[#EBF3FE] text-[#040D35] hover:bg-[#dbe9fd]"
                                             }`}
                                         >
                                             {c === "all" ? "All" : c}

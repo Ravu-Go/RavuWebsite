@@ -11,14 +11,14 @@ import toast from "react-hot-toast";
 
 const btn = {
     primary:
-        "inline-flex items-center justify-center gap-2 rounded-lg bg-[#111D38] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25)] transition hover:bg-[#1c2d57] disabled:cursor-not-allowed disabled:opacity-45",
+        "inline-flex items-center justify-center gap-2 rounded-lg bg-[#040D35] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(4,13,53,0.25)] transition hover:bg-[#1A2563] disabled:cursor-not-allowed disabled:opacity-45",
     secondary:
         "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition hover:bg-slate-50 disabled:opacity-45",
     icon: "inline-flex size-8 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:pointer-events-none disabled:opacity-30",
 };
 
 const input =
-    "block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.04)] placeholder:text-slate-400 focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10";
+    "block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.04)] placeholder:text-slate-400 focus:border-[#040D35] focus:outline-none focus:ring-4 focus:ring-[#040D35]/10";
 
 const plural = (n) => (n === 1 ? "1 business" : `${n} businesses`);
 
@@ -111,7 +111,7 @@ export default function BusinessTypes({ data }) {
     return (
         <div className="space-y-4">
             <div>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">Partners</p>
+                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#040D35]">Partners</p>
                 <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">Business types</h2>
                 <p className="mt-0.5 max-w-2xl text-[13px] text-slate-500">
                     The list partners choose from when they register a business. If theirs isn't listed they can type it, and it shows below so you can add it.
@@ -132,7 +132,7 @@ export default function BusinessTypes({ data }) {
                 </div>
                 {!data.saved && (
                     <p className="flex items-start gap-2 border-b border-slate-100 px-4 py-2.5 text-[12px] text-slate-600">
-                        <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-[#111D38]" />
+                        <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-[#040D35]" />
                         This is the starting list. It's saved the first time you change it.
                     </p>
                 )}

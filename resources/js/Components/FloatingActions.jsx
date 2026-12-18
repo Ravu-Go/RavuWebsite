@@ -50,7 +50,7 @@ export default function FloatingActions() {
                 aria-label="Back to top"
                 tabIndex={showTop ? 0 : -1}
                 aria-hidden={showTop ? undefined : "true"}
-                className={`pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 shadow-[0_6px_20px_rgba(15,23,42,0.12)] transition-[opacity,transform] duration-200 hover:text-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] motion-reduce:transition-none ${
+                className={`pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 shadow-[0_6px_20px_rgba(15,23,42,0.12)] transition-[opacity,transform] duration-200 hover:text-[#040D35] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] motion-reduce:transition-none ${
                     showTop ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"
                 }`}
             >
@@ -60,7 +60,7 @@ export default function FloatingActions() {
             <a
                 href={chatHref}
                 {...(number ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full bg-[#111D38] py-3 pl-4 pr-5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(17,29,56,0.3)] transition-colors hover:bg-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38]"
+                className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full bg-[#040D35] py-3 pl-4 pr-5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(4,13,53,0.3)] transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]"
             >
                 <WhatsAppMark />
                 <span>{label}</span>

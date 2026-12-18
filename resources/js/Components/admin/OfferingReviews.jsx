@@ -91,7 +91,7 @@ export default function OfferingReviews({ data, loading, onChange }) {
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Offering, category or business"
                         aria-label="Search offerings"
-                        className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-[13px] focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 sm:w-64"
+                        className="h-9 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-[13px] focus:border-[#040D35] focus:outline-none focus:ring-4 focus:ring-[#040D35]/10 sm:w-64"
                     />
                 </form>
             </div>

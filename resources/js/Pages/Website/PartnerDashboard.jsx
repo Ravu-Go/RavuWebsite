@@ -304,7 +304,7 @@ export default function PartnerDashboard({
     );
 
     return (
-        <div className="flex min-h-screen w-full bg-[#F6F8FB] font-sans text-slate-800 antialiased selection:bg-[#1864E8]/15">
+        <div className="flex min-h-screen w-full bg-[#F6F8FB] font-sans text-slate-800 antialiased selection:bg-[#040D35]/15">
             <Head title={`${current?.label || "Partner Portal"} — RAVU Partner`} />
             <SessionTimeout />
 
@@ -320,7 +320,7 @@ export default function PartnerDashboard({
             {/* --------------------------------- Rail -------------------------------- */}
             <aside
                 id="partner-sidebar"
-                className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[240px] shrink-0 flex-col bg-[#00289A] text-slate-200 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+                className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[240px] shrink-0 flex-col bg-[#040D35] text-slate-200 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
                     mobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
                 }`}
             >
@@ -365,10 +365,10 @@ export default function PartnerDashboard({
                                 aria-current={active ? "page" : undefined}
                                 onClick={() => go(item.id)}
                                 className={`flex min-h-[42px] w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-[13.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white/60 ${
-                                    active ? "bg-white text-[#00289A]" : "text-slate-200 hover:bg-white/10 hover:text-white"
+                                    active ? "bg-white text-[#040D35]" : "text-slate-200 hover:bg-white/10 hover:text-white"
                                 }`}
                             >
-                                <Icon size={17} className={`shrink-0 ${active ? "text-[#1864E8]" : "text-white/70"}`} aria-hidden="true" />
+                                <Icon size={17} className={`shrink-0 ${active ? "text-[#040D35]" : "text-white/70"}`} aria-hidden="true" />
                                 <span className="flex-1 truncate text-left">{item.label}</span>
                                 {item.alert && (
                                     <span className="shrink-0 rounded-full bg-rose-500 px-1.5 py-px text-[10.5px] font-bold text-white tabular-nums">
@@ -418,7 +418,7 @@ export default function PartnerDashboard({
                         aria-expanded={mobileMenuOpen}
                         aria-controls="partner-sidebar"
                         onClick={() => setMobileMenuOpen(true)}
-                        className="-ml-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] lg:hidden"
+                        className="-ml-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] lg:hidden"
                     >
                         <Menu size={20} />
                     </button>
@@ -430,7 +430,7 @@ export default function PartnerDashboard({
                         <button
                             type="button"
                             onClick={() => go("settings")}
-                            className="relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]"
+                            className="relative inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]"
                             aria-label={unread > 0 ? `${unread} unread updates` : "Updates"}
                             title="Updates"
                         >
@@ -576,7 +576,7 @@ export default function PartnerDashboard({
                             <form onSubmit={saveAccount} noValidate className={`${cardClass} min-w-0 space-y-6 p-5 sm:p-8 xl:col-span-7`}>
                                 <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
                                     <div className="flex items-center gap-3.5">
-                                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#00289A] text-sm font-bold text-white">
+                                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#040D35] text-sm font-bold text-white">
                                             {getInitials(account.name)}
                                         </span>
                                         <div>
@@ -614,7 +614,7 @@ export default function PartnerDashboard({
                                             as="button"
                                             method="post"
                                             href="/email/verification-notification"
-                                            className="cursor-pointer font-bold text-[#1864E8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]"
+                                            className="cursor-pointer font-bold text-[#040D35] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]"
                                         >
                                             Send verification link →
                                         </Link>
@@ -663,7 +663,7 @@ export default function PartnerDashboard({
                                                     key={value}
                                                     className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
                                                         selected
-                                                            ? "border-[#1864E8] bg-[#EBF3FE] ring-1 ring-[#1864E8]/20"
+                                                            ? "border-[#040D35] bg-[#EBF3FE] ring-1 ring-[#040D35]/20"
                                                             : "border-slate-200 bg-white hover:border-slate-300"
                                                     }`}
                                                 >
@@ -674,11 +674,11 @@ export default function PartnerDashboard({
                                                         value={value}
                                                         checked={selected}
                                                         onChange={() => form.setData("preferred_communication", value)}
-                                                        className="mt-1 h-4 w-4 accent-[#1864E8]"
+                                                        className="mt-1 h-4 w-4 accent-[#040D35]"
                                                     />
                                                     <div className="min-w-0">
                                                         <p className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
-                                                            <ChannelIcon size={13} className={selected ? "text-[#1864E8]" : "text-slate-400"} />
+                                                            <ChannelIcon size={13} className={selected ? "text-[#040D35]" : "text-slate-400"} />
                                                             {label}
                                                             <InfoTip label={`About ${label}`}>{desc}.</InfoTip>
                                                         </p>
@@ -693,11 +693,11 @@ export default function PartnerDashboard({
                             <aside className={`${cardClass} h-fit min-w-0 p-5 sm:p-7 xl:col-span-5`}>
                                 <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
                                     <h3 className="flex items-center gap-2 text-[15px] font-bold text-slate-950">
-                                        <Bell size={17} className="text-[#1864E8]" />
+                                        <Bell size={17} className="text-[#040D35]" />
                                         Updates
                                     </h3>
                                     {unread > 0 && (
-                                        <span className="rounded-full bg-[#1864E8] px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
+                                        <span className="rounded-full bg-[#040D35] px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
                                             {unread} new
                                         </span>
                                     )}
@@ -715,7 +715,7 @@ export default function PartnerDashboard({
                                             <li key={n.id} className="py-3.5">
                                                 <div className="flex items-start justify-between gap-3">
                                                     <p className={`flex items-center gap-2 text-sm ${n.read_at ? "font-medium text-slate-700" : "font-bold text-slate-950"}`}>
-                                                        {!n.read_at && <span className="h-2 w-2 shrink-0 rounded-full bg-[#1864E8]" />}
+                                                        {!n.read_at && <span className="h-2 w-2 shrink-0 rounded-full bg-[#040D35]" />}
                                                         <span>{n.data.subject}</span>
                                                     </p>
                                                     <span className="shrink-0 text-[11px] text-slate-400">{formatDate(n.created_at)}</span>
@@ -725,7 +725,7 @@ export default function PartnerDashboard({
                                                     <button
                                                         type="button"
                                                         onClick={() => router.post(`/partner/notifications/${n.id}/read`, {}, { preserveScroll: true })}
-                                                        className="mt-2 cursor-pointer text-xs font-semibold text-[#1864E8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]"
+                                                        className="mt-2 cursor-pointer text-xs font-semibold text-[#040D35] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]"
                                                     >
                                                         Mark as read
                                                     </button>
@@ -777,7 +777,7 @@ function MemberCodeForm({ code, setCode, onSubmit, checking, inputRef }) {
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
                     placeholder="Member ID, e.g. RAVU-00042"
-                    className={`${inputClass} h-14 pl-4 pr-11 text-lg font-semibold tracking-wide caret-[#1864E8] placeholder:text-base placeholder:font-normal placeholder:tracking-normal`}
+                    className={`${inputClass} h-14 pl-4 pr-11 text-lg font-semibold tracking-wide caret-[#040D35] placeholder:text-base placeholder:font-normal placeholder:tracking-normal`}
                 />
                 {code && (
                     <button
@@ -787,7 +787,7 @@ function MemberCodeForm({ code, setCode, onSubmit, checking, inputRef }) {
                             inputRef?.current?.focus();
                         }}
                         aria-label="Clear Member ID"
-                        className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]"
+                        className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]"
                     >
                         <X size={16} />
                     </button>
@@ -892,7 +892,7 @@ function RecentChecks({ checks, checking, onRecheck }) {
                                         onClick={() => onRecheck(check.code)}
                                         aria-label={`Check ${check.code} again`}
                                         title="Check again"
-                                        className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#1864E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] disabled:cursor-not-allowed disabled:opacity-50"
+                                        className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#040D35] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                         <RotateCcw size={15} />
                                     </button>
@@ -940,7 +940,7 @@ function SetupCard({ steps, completed, nextStep, business, go }) {
                                 <CheckCircle2 size={17} className="mt-px shrink-0 text-emerald-600" aria-label="Done" />
                             ) : (
                                 <span
-                                    className={`mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 ${isNext ? "border-[#1864E8]" : "border-slate-300"}`}
+                                    className={`mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 ${isNext ? "border-[#040D35]" : "border-slate-300"}`}
                                     aria-label="To do"
                                 />
                             )}

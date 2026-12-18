@@ -63,7 +63,7 @@ const BUTTON_SIZES = {
 const BUTTON_VARIANTS = {
     // Primary RAVU action — reserved for Partner / Get the App / Register.
     primary:
-        "bg-ravu-600 text-white hover:bg-ravu-700 active:bg-ravu-800 shadow-sm",
+        "bg-ravu-600 text-white hover:bg-[#1A2563] active:bg-[#1A2563] shadow-sm",
     // Secondary corporate action.
     dark: "bg-ink-950 text-white hover:bg-ink-800 active:bg-ink-900 shadow-sm",
     // Quiet counterpart to primary.

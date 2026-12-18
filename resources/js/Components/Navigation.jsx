@@ -120,7 +120,7 @@ export default function Navigation({
                                 prefetch="click"
                                 className={`relative py-1 text-sm font-semibold transition-colors ${
                                     active
-                                        ? "text-[#111D38] font-bold"
+                                        ? "text-[#040D35] font-bold"
                                         : overMedia
                                           ? "text-white/80 hover:text-white"
                                           : "text-slate-600 hover:text-slate-950"
@@ -129,7 +129,7 @@ export default function Navigation({
                                 {link.label}
                                 {active && (
                                     <span
-                                        className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#111D38]"
+                                        className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#040D35]"
                                         aria-hidden="true"
                                     />
                                 )}
@@ -155,7 +155,7 @@ export default function Navigation({
                     <Link
                         href={navigation.primaryCta.href}
                         prefetch="click"
-                        className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#111D38] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1c2d57] active:scale-[0.98] transition-all"
+                        className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#040D35] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1A2563] active:scale-[0.98] transition-all"
                     >
                         <span>{navigation.primaryCta.label}</span>
                         <ArrowRight size={13} />
@@ -240,14 +240,14 @@ export default function Navigation({
                                                                 }
                                                                 className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
                                                                     active
-                                                                        ? "bg-slate-100 text-[#111D38] font-bold"
+                                                                        ? "bg-slate-100 text-[#040D35] font-bold"
                                                                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
                                                                 }`}
                                                             >
                                                                 {item.label}
                                                                 {active ? (
                                                                     <span
-                                                                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#111D38]"
+                                                                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#040D35]"
                                                                         aria-hidden="true"
                                                                     />
                                                                 ) : (
@@ -270,7 +270,7 @@ export default function Navigation({
                                     <Link
                                         href={navigation.primaryCta.href}
                                         onClick={() => setIsOpen(false)}
-                                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#111D38] px-4 text-sm font-bold text-white shadow-xs hover:bg-[#1c2d57]"
+                                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#040D35] px-4 text-sm font-bold text-white shadow-xs hover:bg-[#1A2563]"
                                     >
                                         <span>{navigation.primaryCta.label}</span>
                                         <ArrowRight size={15} />

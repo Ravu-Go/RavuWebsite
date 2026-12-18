@@ -71,7 +71,7 @@ import { BUNDLED_MEDIA, CONTENT_DEFAULTS, thumbFor } from "../../content";
 
 const btn = {
     primary:
-        "inline-flex items-center justify-center gap-2 rounded-lg bg-[#111D38] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25),inset_0_1px_0_rgba(255,255,255,0.12)] transition hover:bg-[#1c2d57] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#111D38]/20 disabled:cursor-not-allowed disabled:opacity-45",
+        "inline-flex items-center justify-center gap-2 rounded-lg bg-[#040D35] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(4,13,53,0.25),inset_0_1px_0_rgba(255,255,255,0.12)] transition hover:bg-[#1A2563] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#040D35]/20 disabled:cursor-not-allowed disabled:opacity-45",
     secondary:
         "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-45",
     ghost:
@@ -134,7 +134,7 @@ function Avatar({ name = "", size = "md", tone = "brand" }) {
             .join("") || "R";
     const sizes = { sm: "h-7 w-7 text-[10px]", md: "h-9 w-9 text-xs", lg: "h-16 w-16 text-lg" };
     const tones = {
-        brand: "bg-[#111D38] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]",
+        brand: "bg-[#040D35] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]",
         glass: "bg-white/10 text-white ring-1 ring-white/15",
         soft: "bg-slate-100 text-slate-600",
     };
@@ -192,7 +192,7 @@ function SectionHeading({ eyebrow, title, description, info, actions }) {
     return (
         <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-                {eyebrow && <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">{eyebrow}</p>}
+                {eyebrow && <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#040D35]">{eyebrow}</p>}
                 <div className="mt-0.5 flex items-center gap-2">
                     <h2 className="text-xl font-semibold tracking-tight text-slate-950">{title}</h2>
                     {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
@@ -569,7 +569,7 @@ export default function SuperAdminDashboard({
                                                     {item.label}
                                                 </span>
                                                 {item.badge && (
-                                                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#2F6BFF] px-1.5 text-[12px] font-bold text-white" title="Pages with unpublished changes">
+                                                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#040D35] px-1.5 text-[12px] font-bold text-white" title="Pages with unpublished changes">
                                                         {item.badge}
                                                     </span>
                                                 )}
@@ -668,7 +668,7 @@ export default function SuperAdminDashboard({
                             <ExternalLink size={14} /> View site
                         </a>
                     </span>
-                    <button type="button" onClick={() => go("account")} className="rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-[#111D38]/20" aria-label="My account" title={auth?.user?.email}>
+                    <button type="button" onClick={() => go("account")} className="rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-[#040D35]/20" aria-label="My account" title={auth?.user?.email}>
                         <Avatar name={auth?.user?.name} />
                     </button>
                 </header>
@@ -788,9 +788,9 @@ function CommandPalette({ groups, pages, go, onClose }) {
                                         item.run();
                                         onClose();
                                     }}
-                                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${index === active ? "bg-[#111D38]/[0.06] text-slate-950" : "text-slate-700"}`}
+                                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${index === active ? "bg-[#040D35]/[0.06] text-slate-950" : "text-slate-700"}`}
                                 >
-                                    <span className={`flex h-8 w-8 items-center justify-center rounded-lg border ${index === active ? "border-[#111D38]/20 bg-white text-[#111D38]" : "border-slate-200 bg-slate-50 text-slate-500"}`}>
+                                    <span className={`flex h-8 w-8 items-center justify-center rounded-lg border ${index === active ? "border-[#040D35]/20 bg-white text-[#040D35]" : "border-slate-200 bg-slate-50 text-slate-500"}`}>
                                         <Icon size={15} />
                                     </span>
                                     <span className="flex-1 font-medium">{item.label}</span>
@@ -836,7 +836,7 @@ function Overview({ user, pages, partnerSummary, activity, go }) {
 
     return (
         <div className="space-y-4">
-            <section className="rounded-2xl bg-[#111D38] px-5 py-5 text-white sm:px-7">
+            <section className="rounded-2xl bg-[#040D35] px-5 py-5 text-white sm:px-7">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="max-w-xl">
                         <p className="flex items-center gap-2 text-[12.5px] font-medium text-blue-100/80">
@@ -849,7 +849,7 @@ function Overview({ user, pages, partnerSummary, activity, go }) {
                         <p className="mt-1 text-[13.5px] leading-relaxed text-blue-50/85">{summary}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        <button type="button" onClick={() => go("partners")} className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-[#111D38] transition hover:bg-blue-50">
+                        <button type="button" onClick={() => go("partners")} className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-[#040D35] transition hover:bg-blue-50">
                             <Building2 size={15} /> Partner accounts
                         </button>
                         <button type="button" onClick={() => go("content")} className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/30 transition hover:bg-white/10">
@@ -868,7 +868,7 @@ function Overview({ user, pages, partnerSummary, activity, go }) {
                             type="button"
                             onClick={stat.action}
                             title={stat.hint}
-                            className="group flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 text-left transition hover:border-slate-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#111D38]/15"
+                            className="group flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 text-left transition hover:border-slate-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#040D35]/15"
                         >
                             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${stat.tone}`}>
                                 <Icon size={17} />
@@ -910,7 +910,7 @@ function Overview({ user, pages, partnerSummary, activity, go }) {
                     >
                         <div className="px-4 sm:px-5">
                             <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-                                <div className="h-full rounded-full bg-[#111D38]" style={{ width: `${pages.length ? (customised / pages.length) * 100 : 0}%` }} />
+                                <div className="h-full rounded-full bg-[#040D35]" style={{ width: `${pages.length ? (customised / pages.length) * 100 : 0}%` }} />
                             </div>
                         </div>
                         <ul className="mt-2.5 border-t border-slate-100 p-1.5">
@@ -1192,7 +1192,7 @@ function LicenceReviewForm({ business, check }) {
         expiry_date: check.expiry_date || "",
     });
     const base = `/super-admin/partner-businesses/${business.id}/licences/${check.id}`;
-    const input = "mt-0.5 w-full rounded-md border border-slate-200 px-2 py-1 text-[12px] text-slate-900 focus:border-[#111D38] focus:outline-none";
+    const input = "mt-0.5 w-full rounded-md border border-slate-200 px-2 py-1 text-[12px] text-slate-900 focus:border-[#040D35] focus:outline-none";
     const reject = () => {
         const note = window.prompt("Why can't this licence be accepted? The partner sees this note.", "");
         if (note === null) return;
@@ -1224,7 +1224,7 @@ function LicenceReviewForm({ business, check }) {
                 </label>
             ))}
             <div className="col-span-full flex flex-wrap gap-1.5">
-                <button type="submit" disabled={form.processing} className="inline-flex items-center gap-1 rounded-md bg-[#111D38] px-2.5 py-1 text-[11.5px] font-medium text-white hover:bg-[#0b1322] disabled:opacity-60">
+                <button type="submit" disabled={form.processing} className="inline-flex items-center gap-1 rounded-md bg-[#040D35] px-2.5 py-1 text-[11.5px] font-medium text-white hover:bg-[#0b1322] disabled:opacity-60">
                     {form.processing ? <Loader2 className="h-3 w-3 animate-spin" /> : <ShieldCheck className="h-3 w-3" />}
                     Verify licence
                 </button>
@@ -1306,7 +1306,7 @@ function EditorSkeleton({ label }) {
     return (
         <div className="space-y-3" aria-busy="true">
             <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4">
-                <Loader2 size={18} className="animate-spin text-[#111D38]" />
+                <Loader2 size={18} className="animate-spin text-[#040D35]" />
                 <p className="text-sm font-medium text-slate-600">Loading {label || "page"}…</p>
             </div>
             {[0, 1, 2].map((i) => (
@@ -1478,7 +1478,7 @@ function ContentWorkspace({ page, pages, draft, media, mediaMaxKb, onDirtyChange
 /* ---------------------------- Media & history ----------------------------- */
 
 const inputClass =
-    "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.05)] placeholder:text-slate-400 focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10";
+    "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.05)] placeholder:text-slate-400 focus:border-[#040D35] focus:outline-none focus:ring-4 focus:ring-[#040D35]/10";
 
 function Field({ label, error, hint, ...props }) {
     return (
@@ -1537,7 +1537,7 @@ function AccountPanel({ user, mustChangePassword }) {
                         <Avatar name={user?.name} size="lg" />
                         <p className="mt-4 text-base font-semibold text-slate-900">{user?.name}</p>
                         <p className="text-[13px] text-slate-500">{user?.email}</p>
-                        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#111D38]/[0.06] px-2.5 py-1 text-[11.5px] font-semibold text-[#111D38] ring-1 ring-inset ring-[#111D38]/15">
+                        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#040D35]/[0.06] px-2.5 py-1 text-[11.5px] font-semibold text-[#040D35] ring-1 ring-inset ring-[#040D35]/15">
                             <ShieldCheck size={13} /> Super admin
                         </span>
                     </div>
