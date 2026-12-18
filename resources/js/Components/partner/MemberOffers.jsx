@@ -140,8 +140,8 @@ export default function MemberOffers({
                             role="tab"
                             aria-selected={tab === key}
                             onClick={() => setTab(key)}
-                            className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] ${
-                                tab === key ? "bg-[#1864E8] text-white" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                            className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] ${
+                                tab === key ? "bg-[#040D35] text-white" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
                             }`}
                         >
                             {label}
@@ -160,7 +160,7 @@ export default function MemberOffers({
                 </section>
             ) : offers.length === 0 && !composing ? (
                 <section className={`${cardClass} flex flex-col items-center px-6 py-14 text-center`}>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EBF3FE] text-[#1864E8]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EBF3FE] text-[#040D35]">
                         <Tag size={20} />
                     </span>
                     <p className="mt-4 text-sm font-semibold text-slate-900">No discounts yet</p>
@@ -218,7 +218,7 @@ function OfferRow({ offer, canEdit, onEdit, offerings = [], branches = [] }) {
         <li className={`${cardClass} p-5 sm:p-6`}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                 <div className="flex shrink-0 flex-col items-start gap-1.5 sm:w-40">
-                    <span className="rounded-lg bg-[#00289A] px-3 py-1.5 text-base font-bold tracking-wide text-white">{offer.code}</span>
+                    <span className="rounded-lg bg-[#040D35] px-3 py-1.5 text-base font-bold tracking-wide text-white">{offer.code}</span>
                     <span className="text-xs font-semibold text-slate-500">{offer.discount?.label || `${offer.percent}% off`}</span>
                 </div>
                 <div className="min-w-0 flex-1">
@@ -518,7 +518,7 @@ function OfferForm({ offer = null, plans, audiences, vehicleTypes = [], offering
                                         role="radio"
                                         aria-checked={data.discount_type === key}
                                         onClick={() => setData("discount_type", key)}
-                                        className={`min-h-[44px] cursor-pointer rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] ${data.discount_type === key ? "bg-[#1864E8] text-white" : "text-slate-600 hover:bg-slate-50"}`}
+                                        className={`min-h-[44px] cursor-pointer rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] ${data.discount_type === key ? "bg-[#040D35] text-white" : "text-slate-600 hover:bg-slate-50"}`}
                                     >
                                         {label}
                                     </button>
@@ -574,7 +574,7 @@ function OfferForm({ offer = null, plans, audiences, vehicleTypes = [], offering
                         </div>
                         {validPercent && (
                             <p className="mt-2 text-sm text-slate-600 lg:hidden">
-                                Code: <span className="rounded-md bg-[#00289A] px-2 py-0.5 font-bold tracking-wide text-white">{code || "…"}</span>
+                                Code: <span className="rounded-md bg-[#040D35] px-2 py-0.5 font-bold tracking-wide text-white">{code || "…"}</span>
                             </p>
                         )}
                     </fieldset>
@@ -591,8 +591,8 @@ function OfferForm({ offer = null, plans, audiences, vehicleTypes = [], offering
                                 {branches.map((b) => {
                                     const on = data.location_ids.includes(b.id);
                                     return (
-                                        <label key={b.id} className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${on ? "border-[#1864E8] bg-[#EBF3FE] font-semibold text-[#00289A]" : "border-slate-200 text-slate-700"}`}>
-                                            <input type="checkbox" className="accent-[#1864E8]" checked={on} onChange={() => setData("location_ids", on ? data.location_ids.filter((id) => id !== b.id) : [...data.location_ids, b.id])} />
+                                        <label key={b.id} className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${on ? "border-[#040D35] bg-[#EBF3FE] font-semibold text-[#040D35]" : "border-slate-200 text-slate-700"}`}>
+                                            <input type="checkbox" className="accent-[#040D35]" checked={on} onChange={() => setData("location_ids", on ? data.location_ids.filter((id) => id !== b.id) : [...data.location_ids, b.id])} />
                                             {b.label}
                                         </label>
                                     );
@@ -645,8 +645,8 @@ function OfferForm({ offer = null, plans, audiences, vehicleTypes = [], offering
                                 {vehicleTypes.map((vehicle) => {
                                     const on = data.vehicle_types.includes(vehicle.value);
                                     return (
-                                        <label key={vehicle.value} className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${on ? "border-[#1864E8] bg-[#EBF3FE] font-semibold text-[#00289A]" : "border-slate-200 text-slate-700"}`}>
-                                            <input type="checkbox" className="accent-[#1864E8]" checked={on} onChange={() => toggleVehicle(vehicle.value)} />
+                                        <label key={vehicle.value} className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${on ? "border-[#040D35] bg-[#EBF3FE] font-semibold text-[#040D35]" : "border-slate-200 text-slate-700"}`}>
+                                            <input type="checkbox" className="accent-[#040D35]" checked={on} onChange={() => toggleVehicle(vehicle.value)} />
                                             {vehicle.label}
                                         </label>
                                     );
@@ -666,8 +666,8 @@ function OfferForm({ offer = null, plans, audiences, vehicleTypes = [], offering
                                 {plans.map((plan) => {
                                     const on = data.eligible_plans.includes(plan.code);
                                     return (
-                                        <label key={plan.code} className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${on ? "border-[#1864E8] bg-[#EBF3FE] font-semibold text-[#00289A]" : "border-slate-200 text-slate-700"}`}>
-                                            <input type="checkbox" className="accent-[#1864E8]" checked={on} onChange={() => togglePlan(plan.code)} />
+                                        <label key={plan.code} className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm ${on ? "border-[#040D35] bg-[#EBF3FE] font-semibold text-[#040D35]" : "border-slate-200 text-slate-700"}`}>
+                                            <input type="checkbox" className="accent-[#040D35]" checked={on} onChange={() => togglePlan(plan.code)} />
                                             {plan.name}
                                         </label>
                                     );
@@ -678,7 +678,7 @@ function OfferForm({ offer = null, plans, audiences, vehicleTypes = [], offering
                     )}
                 </div>
 
-                <aside className="hidden h-fit rounded-xl bg-[#00289A] p-5 text-white lg:sticky lg:top-24 lg:block">
+                <aside className="hidden h-fit rounded-xl bg-[#040D35] p-5 text-white lg:sticky lg:top-24 lg:block">
                     <p className="flex items-center gap-1.5 text-xs font-semibold text-[#a9beff]">
                         Discount code
                         <InfoTip tone="dark" label="About the discount code">
@@ -735,8 +735,8 @@ function TargetPicker({ data, setData, errors, offerings, goToOfferings }) {
                     return (
                         <label
                             key={key}
-                            className={`flex cursor-pointer flex-col rounded-lg border p-3 transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[#1864E8]/10 ${
-                                data.target_type === key ? "border-[#1864E8] bg-[#EBF3FE]" : "border-slate-200 hover:border-slate-300"
+                            className={`flex cursor-pointer flex-col rounded-lg border p-3 transition-colors has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-[#040D35]/10 ${
+                                data.target_type === key ? "border-[#040D35] bg-[#EBF3FE]" : "border-slate-200 hover:border-slate-300"
                             } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
                         >
                             <input
@@ -760,7 +760,7 @@ function TargetPicker({ data, setData, errors, offerings, goToOfferings }) {
             {offerings.length === 0 && (
                 <p className="mt-2 text-xs text-slate-600">
                     To discount particular products or services, add them first under{" "}
-                    <button type="button" onClick={goToOfferings} className="font-semibold text-[#1864E8] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]">
+                    <button type="button" onClick={goToOfferings} className="font-semibold text-[#040D35] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]">
                         Products &amp; Services
                     </button>
                     .
@@ -795,7 +795,7 @@ function TargetPicker({ data, setData, errors, offerings, goToOfferings }) {
                         {listed.map((o) => (
                             <li key={o.id}>
                                 <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm hover:bg-slate-50">
-                                    <input type="checkbox" className="accent-[#1864E8]" checked={data[field].includes(o.id)} onChange={() => toggle(field, o.id)} />
+                                    <input type="checkbox" className="accent-[#040D35]" checked={data[field].includes(o.id)} onChange={() => toggle(field, o.id)} />
                                     <span className="min-w-0 flex-1">
                                         <span className="block truncate font-medium text-slate-900">{o.name}</span>
                                         <span className="block truncate text-xs text-slate-500">

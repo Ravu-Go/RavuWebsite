@@ -4,12 +4,12 @@ import InfoTip from "../InfoTip";
 
 // Shared partner-portal building blocks, matching the styles of Business Registration and Partner Offers.
 export const inputClass =
-    "min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-colors focus:border-[#1864E8] focus:outline-none focus:ring-4 focus:ring-[#1864E8]/10 aria-invalid:border-rose-300 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+    "min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-colors focus:border-[#040D35] focus:outline-none focus:ring-4 focus:ring-[#040D35]/10 aria-invalid:border-rose-300 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
 export const cardClass = "rounded-xl border border-slate-200 bg-white";
 export const primaryButton =
-    "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1864E8] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#2F76F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#040D35] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] disabled:cursor-not-allowed disabled:opacity-50";
 export const secondaryButton =
-    "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] disabled:cursor-not-allowed disabled:opacity-50";
 export const dangerButton =
     "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -119,7 +119,7 @@ export function Dialog({ title, description, info, onClose, children, footer, si
                         </div>
                         {description && <p className="mt-0.5 text-[13px] leading-relaxed text-slate-500">{description}</p>}
                     </div>
-                    <button type="button" onClick={onClose} aria-label="Close" className="-mr-1.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8]">
+                    <button type="button" onClick={onClose} aria-label="Close" className="-mr-1.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]">
                         <X size={18} />
                     </button>
                 </div>
@@ -164,8 +164,8 @@ export function Segmented({ label, options, value, onChange }) {
                     role="radio"
                     aria-checked={value === key}
                     onClick={() => onChange(key)}
-                    className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] ${
-                        value === key ? "bg-[#1864E8] text-white" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                    className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] ${
+                        value === key ? "bg-[#040D35] text-white" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
                     }`}
                 >
                     {text}

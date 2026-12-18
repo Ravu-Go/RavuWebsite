@@ -78,7 +78,7 @@ function dayLabel(value) {
 }
 
 const selectClass =
-    "rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] font-medium text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10";
+    "rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] font-medium text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] focus:border-[#040D35] focus:outline-none focus:ring-4 focus:ring-[#040D35]/10";
 
 /* --------------------------------- Rows ---------------------------------- */
 
@@ -160,7 +160,7 @@ function SummaryTile({ label, value, alert, active, onClick }) {
     return (
         <Tag
             {...(onClick ? { type: "button", onClick, "aria-pressed": active } : {})}
-            className={`rounded-xl border px-3.5 py-2.5 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition ${onClick ? "hover:border-slate-300" : ""} ${active ? "border-[#111D38] ring-2 ring-[#111D38]/15" : "border-slate-200/80"} ${alert && value > 0 ? "bg-rose-50/60" : "bg-white"}`}
+            className={`rounded-xl border px-3.5 py-2.5 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition ${onClick ? "hover:border-slate-300" : ""} ${active ? "border-[#040D35] ring-2 ring-[#040D35]/15" : "border-slate-200/80"} ${alert && value > 0 ? "bg-rose-50/60" : "bg-white"}`}
         >
             <span className="block text-[12px] font-medium text-slate-500">{label}</span>
             <span className={`mt-0.5 block text-xl font-semibold tracking-tight ${alert && value > 0 ? "text-rose-700" : "text-slate-950"}`}>{value.toLocaleString()}</span>
@@ -264,7 +264,7 @@ export default function ActivityLog({ log, loading, onChange }) {
         <div className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">Workspace</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#040D35]">Workspace</p>
                     <h2 className="flex items-center gap-2 mt-0.5 text-xl font-semibold tracking-tight text-slate-950">
                         Activity log
                         <InfoTip label="About Activity log">Everything recorded across the portal: sign-ins and failed attempts, partner activity, publishing, media, settings, account changes and access to private data.</InfoTip>
@@ -332,7 +332,7 @@ export default function ActivityLog({ log, loading, onChange }) {
                         type="button"
                         onClick={() => set({ category: id, action: "", p: 1 })}
                         aria-pressed={filters.category === id && !filters.action}
-                        className={`rounded-full px-3 py-1 text-[12.5px] font-semibold transition ${filters.category === id && !filters.action ? "bg-[#111D38] text-white" : "bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:text-slate-900 hover:ring-slate-300"}`}
+                        className={`rounded-full px-3 py-1 text-[12.5px] font-semibold transition ${filters.category === id && !filters.action ? "bg-[#040D35] text-white" : "bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:text-slate-900 hover:ring-slate-300"}`}
                     >
                         {label}
                     </button>
@@ -341,7 +341,7 @@ export default function ActivityLog({ log, loading, onChange }) {
                     <button
                         type="button"
                         onClick={() => set({ action: "", p: 1 })}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#111D38] px-3 py-1 text-[12.5px] font-semibold text-white"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#040D35] px-3 py-1 text-[12.5px] font-semibold text-white"
                         aria-label={`Remove filter: ${ACTION_LABELS[filters.action] || filters.action}`}
                     >
                         Only: {ACTION_LABELS[filters.action] || filters.action.replaceAll("_", " ")} <X size={13} />

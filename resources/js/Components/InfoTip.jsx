@@ -88,7 +88,7 @@ export default function InfoTip({ children, label = "More information", tone = "
     const iconTone =
         tone === "dark"
             ? "text-slate-400 hover:text-white focus-visible:outline-white/70"
-            : "text-slate-400 hover:text-slate-700 focus-visible:outline-[#111D38]";
+            : "text-slate-400 hover:text-slate-700 focus-visible:outline-[#040D35]";
 
     return (
         <>

@@ -95,7 +95,7 @@ export default function PortalSearch({ items, placeholder = "Search the portal" 
                     onFocus={() => setOpen(true)}
                     onKeyDown={onKeyDown}
                     placeholder={placeholder}
-                    className="h-10 w-full rounded-xl border border-slate-200/80 bg-slate-50/80 pl-10 pr-12 text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10"
+                    className="h-10 w-full rounded-xl border border-slate-200/80 bg-slate-50/80 pl-10 pr-12 text-sm font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#040D35] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#040D35]/10"
                 />
                 <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 font-sans text-[10.5px] font-semibold text-slate-400 sm:block">
                     /

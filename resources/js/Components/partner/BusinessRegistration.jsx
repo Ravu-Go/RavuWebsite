@@ -167,7 +167,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
                                         step.done
                                             ? "bg-emerald-600 text-white"
                                             : isCurrent
-                                              ? "bg-[#1864E8] text-white"
+                                              ? "bg-[#040D35] text-white"
                                               : "bg-slate-100 text-slate-500"
                                     }`}
                                 >
@@ -229,7 +229,7 @@ function OnboardingHero({ documents }) {
         <section className={`${cardClass} p-6 sm:p-8`}>
             <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
                 <div className="lg:col-span-7">
-                    <span className="inline-flex items-center rounded-full bg-[#EBF3FE] px-3 py-1.5 text-xs font-semibold text-[#00289A]">
+                    <span className="inline-flex items-center rounded-full bg-[#EBF3FE] px-3 py-1.5 text-xs font-semibold text-[#040D35]">
                         Step 1 of 4 · about 5 minutes
                     </span>
                     <h2 className="mt-4 flex items-center gap-2 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
@@ -394,11 +394,11 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                                     <label
                                         key={value}
                                         className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition ${
-                                            checked ? "border-[#1864E8] bg-[#EBF3FE]" : offerTypesError ? "border-rose-300" : "border-slate-200 hover:border-slate-300"
+                                            checked ? "border-[#040D35] bg-[#EBF3FE]" : offerTypesError ? "border-rose-300" : "border-slate-200 hover:border-slate-300"
                                         }`}
                                     >
-                                        <input type="checkbox" aria-label={label} checked={checked} onChange={toggleType(value)} className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#1864E8]" />
-                                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${checked ? "bg-[#1864E8] text-white" : "bg-slate-100 text-slate-500"}`}>
+                                        <input type="checkbox" aria-label={label} checked={checked} onChange={toggleType(value)} className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#040D35]" />
+                                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${checked ? "bg-[#040D35] text-white" : "bg-slate-100 text-slate-500"}`}>
                                             <Icon size={17} />
                                         </span>
                                         <span className="flex min-w-0 items-center gap-1.5">
@@ -543,7 +543,7 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                             type="checkbox"
                             checked={form.data.consent_confirmed}
                             onChange={set("consent_confirmed")}
-                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[#1864E8]"
+                            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-[#040D35]"
                         />
                         <span>These details are correct, and RAVU may check them and my documents with the issuing authorities.</span>
                     </label>
@@ -674,7 +674,7 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
                             PDF or a clear photo (JPG, PNG, WebP), up to {formatSize(limitKb * 1024)} each. Large photos are resized automatically. Only you and RAVU can view them.
                         </InfoTip>
                     </div>
-                    <span className="rounded-full bg-[#EBF3FE] px-2.5 py-1 text-xs font-semibold text-[#00289A] tabular-nums">
+                    <span className="rounded-full bg-[#EBF3FE] px-2.5 py-1 text-xs font-semibold text-[#040D35] tabular-nums">
                         {available ? `${progress.uploaded}/${progress.requiredCount} required uploaded` : 'Temporarily unavailable'}
                     </span>
                 </div>
@@ -736,7 +736,7 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
                     className="w-full cursor-pointer rounded-xl border border-sky-200/80 bg-sky-50/70 p-3.5 text-left text-xs text-slate-700 transition hover:bg-sky-50"
                 >
                     <span className="font-bold text-slate-900">More than one branch or station?</span>{" "}
-                    <span className="font-semibold text-[#1864E8]">Add them under Branches &amp; Stations →</span>
+                    <span className="font-semibold text-[#040D35]">Add them under Branches &amp; Stations →</span>
                 </button>
             )}
         </div>
@@ -784,7 +784,7 @@ function useDocumentUpload(url, limitKb, doneMessage) {
 function UploadProgress({ progress, label }) {
     return (
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label={`Uploading ${label}`}>
-            <div className="h-full rounded-full bg-[#1864E8] transition-all" style={{ width: `${progress || 5}%` }} />
+            <div className="h-full rounded-full bg-[#040D35] transition-all" style={{ width: `${progress || 5}%` }} />
         </div>
     );
 }
@@ -866,7 +866,7 @@ export function BranchesPanel({ business, areas, documentLimitKb = 5120, goToBus
     if (!business) {
         return (
             <div className={`${card} flex flex-col items-center px-6 py-14 text-center sm:py-20`}>
-                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#EBF3FE] text-[#1864E8]">
+                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#EBF3FE] text-[#040D35]">
                     <MapPin size={26} />
                 </span>
                 <h2 className="mt-4 text-lg font-bold tracking-tight text-slate-950">Register your business first</h2>
@@ -982,7 +982,7 @@ function BranchesForm({ business, areas, limitKb }) {
             <fieldset disabled={locked} className={`grid gap-5 ${form.data.locations.length > 1 ? "lg:grid-cols-2 lg:items-start" : ""}`}>
                 <legend className="sr-only">Partner branches and stations</legend>
                 {form.data.locations.map((branch, i) => (
-                    <div key={i} className={`${card} min-w-0 space-y-4 ${branch.is_primary ? "ring-1 ring-[#1864E8]/20" : ""}`}>
+                    <div key={i} className={`${card} min-w-0 space-y-4 ${branch.is_primary ? "ring-1 ring-[#040D35]/20" : ""}`}>
                         <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
                             <div className="flex items-center gap-2.5">
                                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700 tabular-nums">
@@ -994,10 +994,10 @@ function BranchesForm({ business, areas, limitKb }) {
                                         name="primary-branch"
                                         checked={branch.is_primary}
                                         onChange={() => update(i, "is_primary", true)}
-                                        className="h-4 w-4 accent-[#1864E8]"
+                                        className="h-4 w-4 accent-[#040D35]"
                                     />
                                     {branch.is_primary ? (
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-[#EBF3FE] px-2.5 py-1 text-xs font-semibold text-[#00289A]">
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-[#EBF3FE] px-2.5 py-1 text-xs font-semibold text-[#040D35]">
                                             <Star size={12} className="fill-current" /> Main location
                                         </span>
                                     ) : (
@@ -1048,7 +1048,7 @@ function BranchesForm({ business, areas, limitKb }) {
 
                         <div className="space-y-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5">
                             <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-slate-700">
-                                <input type="checkbox" checked={branch.uses_business_tin} onChange={(e) => update(i, "uses_business_tin", e.target.checked)} className="h-4 w-4 rounded accent-[#1864E8]" />
+                                <input type="checkbox" checked={branch.uses_business_tin} onChange={(e) => update(i, "uses_business_tin", e.target.checked)} className="h-4 w-4 rounded accent-[#040D35]" />
                                 Same TIN as the business
                             </label>
                             {!branch.uses_business_tin && (
@@ -1112,10 +1112,10 @@ function LicenceQuestion({ business, mode, onChange, locked, dropping = 0 }) {
                         <label
                             key={option.value}
                             className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition ${
-                                active ? "border-[#1864E8]/40 bg-[#EBF3FE] ring-1 ring-[#1864E8]/20" : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                                active ? "border-[#040D35]/40 bg-[#EBF3FE] ring-1 ring-[#040D35]/20" : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
                             }`}
                         >
-                            <input type="radio" name="licence-mode" aria-label={option.title} value={option.value} checked={active} onChange={() => onChange(option.value)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#1864E8]" />
+                            <input type="radio" name="licence-mode" aria-label={option.title} value={option.value} checked={active} onChange={() => onChange(option.value)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#040D35]" />
                             <span className="flex min-w-0 items-start gap-1.5">
                                 <span className="text-xs font-bold text-slate-900 sm:text-[13px]">{option.title}</span>
                                 <InfoTip label="More about this option" className="mt-px">{option.text}</InfoTip>
@@ -1157,7 +1157,7 @@ function BranchLicence({ index: i, branch, saved, business, locked, limitKb, onC
                             aria-checked={own === choice.own}
                             onClick={() => onChoose(choice.own)}
                             className={`min-h-[34px] cursor-pointer rounded-[10px] px-3 text-xs font-semibold transition ${
-                                own === choice.own ? "bg-[#1864E8] text-white" : "text-slate-600 hover:text-slate-950"
+                                own === choice.own ? "bg-[#040D35] text-white" : "text-slate-600 hover:text-slate-950"
                             }`}
                         >
                             {choice.label}
@@ -1215,7 +1215,7 @@ function LicenceCheck({ check }) {
             tone: "border-slate-200 bg-white text-slate-700",
             icon: check.reason_code === "DOCUMENT_FILE_UNAVAILABLE"
                 ? <CircleAlert size={14} className="mt-0.5 shrink-0 text-amber-600" />
-                : <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin text-[#1864E8]" />,
+                : <Loader2 size={14} className="mt-0.5 shrink-0 animate-spin text-[#040D35]" />,
             title: check.reason_code === "DOCUMENT_FILE_UNAVAILABLE" ? "Upload the licence again" : check.retrying ? "Verification delayed" : "Checking the licence…",
             text: check.reason_code === "DOCUMENT_FILE_UNAVAILABLE" ? check.reason : check.retrying
                 ? "Your document is saved. The automatic check will retry. You do not need to upload it again."
@@ -1402,7 +1402,7 @@ function LocationMap({ point, title }) {
                     href={`https://www.google.com/maps?q=${encodeURIComponent(`${lat},${lng}`)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#00289a] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#040D35] hover:underline"
                 >
                     Open in Google Maps
                     <ExternalLink size={12} />
@@ -1546,7 +1546,7 @@ function CoverageField({ form, regionNames }) {
                     <div className={`grid max-h-56 grid-cols-2 gap-x-3 gap-y-1 overflow-y-auto rounded-xl border p-3 sm:grid-cols-3 ${regionsError ? "border-rose-300" : "border-slate-200"}`}>
                         {regionNames.map((region) => (
                             <label key={region} className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
-                                <input type="checkbox" checked={chosen.includes(region)} onChange={toggle(region)} className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#1864E8]" />
+                                <input type="checkbox" checked={chosen.includes(region)} onChange={toggle(region)} className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[#040D35]" />
                                 <span className="min-w-0 truncate">{region}</span>
                             </label>
                         ))}
@@ -1569,7 +1569,7 @@ function OperatingHoursField({ form }) {
     const setDay = (day, field, value) => form.setData("operating_hours", { ...hours, [day]: { ...hours[day], [field]: value } });
     const copyMonday = () => form.setData("operating_hours", Object.fromEntries(DAYS.map(([day]) => [day, { ...hours.mon }])));
     const dayError = (day) => form.errors[`operating_hours.${day}.opens`] || form.errors[`operating_hours.${day}.closes`] || form.errors[`operating_hours.${day}.mode`];
-    const timeClass = "min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-[#1864E8] focus:outline-none focus:ring-4 focus:ring-[#1864E8]/10";
+    const timeClass = "min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-[#040D35] focus:outline-none focus:ring-4 focus:ring-[#040D35]/10";
 
     return (
         <div className="sm:col-span-2">
@@ -1584,7 +1584,7 @@ function OperatingHoursField({ form }) {
                     type="button"
                     onClick={copyMonday}
                     disabled={!hours.mon.mode}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold text-[#00289a] hover:bg-[#00289a]/[0.06] disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent"
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold text-[#040D35] hover:bg-[#1A2563]/[0.06] disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent"
                 >
                     <Copy size={12} />
                     Copy Monday to all

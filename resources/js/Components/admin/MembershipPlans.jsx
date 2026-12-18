@@ -25,7 +25,7 @@ export default function MembershipPlans({ data, onViewRevenue }) {
         <div className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">Membership</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#040D35]">Membership</p>
                     <h2 className="flex items-center gap-2 mt-0.5 text-xl font-semibold tracking-tight text-slate-950">
                         Plans
                         <InfoTip label="About Plans">

@@ -161,7 +161,7 @@ export default function Select({
                 aria-invalid={invalid || undefined}
                 aria-describedby={describedBy}
                 aria-label={ariaLabel}
-                className={`flex w-full cursor-pointer items-center justify-between gap-2 border border-slate-200 bg-slate-50/70 text-left font-medium text-slate-900 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-rose-300 ${SIZES[size] || SIZES.md}`}
+                className={`flex w-full cursor-pointer items-center justify-between gap-2 border border-slate-200 bg-slate-50/70 text-left font-medium text-slate-900 transition focus:border-[#040D35] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#040D35]/10 disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-rose-300 ${SIZES[size] || SIZES.md}`}
             >
                 <span className={shownLabel ? "truncate" : "truncate font-normal text-slate-400"}>{shownLabel ?? placeholder}</span>
                 <ChevronDown size={16} className={`shrink-0 text-slate-400 transition ${open ? "rotate-180" : ""}`} aria-hidden="true" />
@@ -221,7 +221,7 @@ export default function Select({
                                         onMouseDown={(e) => e.preventDefault()}
                                         onClick={() => choose(row)}
                                         className={`flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${
-                                            row.disabled ? "cursor-not-allowed text-slate-300" : index === active ? "cursor-pointer bg-[#00289a]/[0.07] text-[#00289a]" : "cursor-pointer text-slate-700"
+                                            row.disabled ? "cursor-not-allowed text-slate-300" : index === active ? "cursor-pointer bg-[#040D35]/[0.07] text-[#040D35]" : "cursor-pointer text-slate-700"
                                         }`}
                                     >
                                         <span className="truncate">
@@ -236,7 +236,7 @@ export default function Select({
                                         {row.isAdd ? (
                                             <Plus size={15} className="shrink-0 text-slate-400" aria-hidden="true" />
                                         ) : (
-                                            isSelected && <Check size={15} className="shrink-0 text-[#00289a]" aria-hidden="true" />
+                                            isSelected && <Check size={15} className="shrink-0 text-[#040D35]" aria-hidden="true" />
                                         )}
                                     </li>
                                 );
