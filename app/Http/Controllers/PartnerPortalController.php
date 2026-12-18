@@ -15,6 +15,7 @@ use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
 use App\Models\PartnerLicenceAccount;
 use App\Models\PartnerLogo;
+use App\Models\PartnerNotificationPreference;
 use App\Models\PartnerOfferTypes;
 use App\Models\User;
 use App\Models\UserNotification;
@@ -62,6 +63,7 @@ class PartnerPortalController extends Controller
                 'preferred_communication' => $user->preferred_communication,
                 'status' => $user->getAttributes()['status'] ?? 'active',
                 'member_since' => $user->created_at?->toIso8601String(),
+                'email_updates' => PartnerNotificationPreference::emailsUpdates($user),
             ],
             'notifications' => $this->panel('notifications', fn () => $user->notifications()->limit(20)->get()->map(fn (UserNotification $notification) => [
                 'id' => $notification->id,
@@ -529,6 +531,21 @@ class PartnerPortalController extends Controller
         $plate = preg_replace('/\s+/', '', (string) $plate);
 
         return strlen($plate) >= 3 ? '•••• '.mb_strtoupper(substr($plate, -3)) : null;
+    }
+
+    public function markAllNotificationsRead(Request $request): RedirectResponse
+    {
+        UserNotification::query()->where('user_id', $request->user()->id)->whereNull('read_at')->update(['read_at' => now()]);
+
+        return back();
+    }
+
+    public function updateNotificationPreferences(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['email_updates' => ['required', 'boolean']]);
+        PartnerNotificationPreference::setEmailUpdates($request->user(), (bool) $data['email_updates']);
+
+        return back()->with('success', $data['email_updates'] ? 'Updates will be emailed to you too.' : 'Updates will show here and in the RAVU app only.');
     }
 
     public function markNotificationRead(Request $request, string $notification): RedirectResponse
