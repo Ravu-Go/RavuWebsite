@@ -4,6 +4,8 @@ import toast from "react-hot-toast";
 import InfoTip from "../InfoTip";
 import Select from "../Select";
 import { cardClass, Dialog, Field, inputClass, primaryButton, secondaryButton, tzs } from "./portalUi";
+import { RecordReturnDialog } from "./Returns";
+import { firstError, PAYMENT_METHODS, Pill, when } from "./workspaceUi";
 
 const VIEWS = [
     { id: "all", label: "All Transactions", type: null },
@@ -22,37 +24,18 @@ const BOOKING_STATUSES = {
 };
 const REDEMPTION_STATUSES = { pending: "Waiting for confirmation", confirmed: "Confirmed", rejected: "Rejected", disputed: "Disputed" };
 const PAYMENT_STATUSES = { unpaid: "Unpaid", partially_paid: "Partly paid", paid: "Paid", refunded: "Refunded", partially_refunded: "Partly refunded" };
-const PAYMENT_METHODS = [["cash", "Cash"], ["mobile_money", "Mobile money"], ["bank_transfer", "Bank transfer"], ["card", "Card"], ["other", "Other"]];
 const TYPE_LABEL = { product_order: "Order", service_booking: "Booking", benefit_redemption: "Redemption" };
 
-// Status colour by what it means for the partner, not by type.
-const tone = (status) => {
-    if (["pending", "requested", "awaiting_member_approval", "disputed"].includes(status)) return "bg-amber-50 text-amber-900 ring-amber-200";
-    if (["completed", "confirmed_redemption", "paid"].includes(status)) return "bg-emerald-50 text-emerald-800 ring-emerald-200";
-    if (["rejected", "cancelled", "failed", "declined", "no_show"].includes(status)) return "bg-slate-100 text-slate-600 ring-slate-200";
-    return "bg-[#EBF3FE] text-[#040D35] ring-blue-200";
-};
 
-const dateTime = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" });
-const when = (iso) => (iso ? dateTime.format(new Date(iso)) : "");
 const newKey = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
-const firstError = (error) => {
-    const errors = error?.response?.data?.errors;
-    if (errors) return Object.values(errors).flat()[0];
-    if (error?.response?.status === 403) return error.response.data?.message || "You do not have permission to do this.";
-    return "That did not go through. Check your connection and try again.";
-};
 
-function Pill({ status, label }) {
-    return <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${tone(status)}`}>{label}</span>;
-}
 
 /**
  * Orders & Transactions: one list for product orders, service bookings and benefit redemptions, each
  * opening its own workflow. Everything shown comes from the server, already limited to what this
  * account may see.
  */
-export default function Transactions({ capabilities, branches = [], offerings = [], permissions = [], onChanged }) {
+export default function Transactions({ capabilities, branches = [], offerings = [], permissions = [], returnsAvailable = false, onChanged }) {
     const views = VIEWS.filter((v) => !v.needs || capabilities[v.needs]);
     const [view, setView] = useState("all");
     const [filters, setFilters] = useState({ status: "", location_id: "", payment_status: "", from: "", to: "", q: "" });
@@ -62,6 +45,7 @@ export default function Transactions({ capabilities, branches = [], offerings = 
     const [error, setError] = useState(null);
     const [open, setOpen] = useState(null);
     const [recording, setRecording] = useState(null); // "order" | "booking"
+    const [returning, setReturning] = useState(null); // transaction id
     const type = VIEWS.find((v) => v.id === view)?.type;
     const statusOptions = type === "service_booking" ? BOOKING_STATUSES : type === "benefit_redemption" ? REDEMPTION_STATUSES : type === "product_order" ? ORDER_STATUSES : { ...ORDER_STATUSES, ...BOOKING_STATUSES };
     const can = (permission) => permissions.includes(permission);
@@ -226,7 +210,26 @@ export default function Transactions({ capabilities, branches = [], offerings = 
                 </section>
             )}
 
-            {open && <TransactionDetail detail={open} onClose={() => setOpen(null)} onChanged={refreshed} />}
+            {open && (
+                <TransactionDetail
+                    detail={open}
+                    onClose={() => setOpen(null)}
+                    onChanged={refreshed}
+                    onReturn={returnsAvailable && can("returns.manage") && open.paid > 0 ? () => setReturning(open.id) : null}
+                />
+            )}
+            {returning && (
+                <RecordReturnDialog
+                    transactionId={returning}
+                    onClose={() => setReturning(null)}
+                    onCreated={(detail) => {
+                        setReturning(null);
+                        setOpen(null);
+                        toast.success(`Request ${detail.reference} recorded. Find it under Returns & Refunds.`);
+                        onChanged?.();
+                    }}
+                />
+            )}
             {recording && (
                 <RecordDialog
                     kind={recording}
@@ -319,7 +322,7 @@ function RedemptionRow({ row }) {
 
 /* ------------------------------------------------------------------ Detail ------------------------------------------------------------------ */
 
-function TransactionDetail({ detail, onClose, onChanged }) {
+function TransactionDetail({ detail, onClose, onChanged, onReturn }) {
     const [busy, setBusy] = useState(null);
     const [reasonFor, setReasonFor] = useState(null);
     const [reason, setReason] = useState("");
@@ -488,6 +491,11 @@ function TransactionDetail({ detail, onClose, onChanged }) {
                         {detail.can.record_payment && detail.outstanding > 0 && !["rejected", "cancelled", "declined", "no_show"].includes(detail.status) && (
                             <button type="button" onClick={() => setPanel("payment")} className={secondaryButton}>
                                 Record payment
+                            </button>
+                        )}
+                        {onReturn && (
+                            <button type="button" onClick={onReturn} className={secondaryButton}>
+                                Return or refund
                             </button>
                         )}
                         {reasonFor && (

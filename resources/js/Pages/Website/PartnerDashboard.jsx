@@ -19,6 +19,7 @@ import {
     Save,
     Settings,
     ShieldCheck,
+    Star,
     Tag,
     X,
     XCircle,
@@ -30,6 +31,8 @@ import { useSiteContent } from "../../content";
 import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, RegistrationUnavailable, registrationProgress } from "../../Components/partner/BusinessRegistration";
 import MemberOffers from "../../Components/partner/MemberOffers";
 import MyOfferings from "../../Components/partner/MyOfferings";
+import Returns from "../../Components/partner/Returns";
+import Reviews from "../../Components/partner/Reviews";
 import Transactions from "../../Components/partner/Transactions";
 import { dailyInspiration } from "../../Components/partner/dailyInspiration";
 import PortalSearch from "../../Components/partner/PortalSearch";
@@ -117,7 +120,7 @@ const TONES = {
 };
 
 // Each page's address fragment. Old bookmarks without one open the Overview.
-const TAB_HASH = { overview: "", offerings: "products", transactions: "orders", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
+const TAB_HASH = { overview: "", offerings: "products", transactions: "orders", returns: "returns", reviews: "reviews", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
 const HASH_ALIASES = { discounts: "offers", profile: "settings", registration: "business", home: "overview" };
 const tabFromHash = () => {
     if (typeof window === "undefined") return "overview";
@@ -163,6 +166,10 @@ export default function PartnerDashboard({
     transactions_available: transactionsAvailable = false,
     transactions_needing_action: transactionsNeedingAction = 0,
     transaction_overview: transactionOverview = null,
+    returns_available: returnsAvailable = false,
+    returns_open: returnsOpen = 0,
+    reviews_available: reviewsAvailable = false,
+    review_summary: reviewSummary = null,
     flash,
 }) {
     const global = useSiteContent("global");
@@ -316,6 +323,13 @@ export default function PartnerDashboard({
                     label: "Orders & Transactions",
                     icon: Receipt,
                     alert: transactionsNeedingAction ? String(transactionsNeedingAction) : undefined,
+                },
+                returnsAvailable && { id: "returns", label: "Returns & Refunds", icon: RotateCcw, alert: returnsOpen ? String(returnsOpen) : undefined },
+                reviewsAvailable && {
+                    id: "reviews",
+                    label: "Reviews",
+                    icon: Star,
+                    alert: reviewSummary?.unanswered ? String(reviewSummary.unanswered) : undefined,
                 },
             ].filter(Boolean),
         },
@@ -625,8 +639,17 @@ export default function PartnerDashboard({
                             branches={(business?.locations || []).map((l) => ({ id: l.id, label: l.label }))}
                             offerings={offerings}
                             permissions={permissions}
-                            onChanged={() => router.reload({ only: ["transactions_needing_action", "transaction_overview"] })}
+                            returnsAvailable={returnsAvailable}
+                            onChanged={() => router.reload({ only: ["transactions_needing_action", "transaction_overview", "returns_open"] })}
                         />
+                    )}
+
+                    {/* ========================== RETURNS & REFUNDS ========================= */}
+                    {activeTab === "returns" && returnsAvailable && <Returns onChanged={() => router.reload({ only: ["returns_open", "transactions_needing_action", "transaction_overview"] })} />}
+
+                    {/* =============================== REVIEWS ============================== */}
+                    {activeTab === "reviews" && reviewsAvailable && (
+                        <Reviews branches={(business?.locations || []).map((l) => ({ id: l.id, label: l.label }))} onChanged={() => router.reload({ only: ["review_summary"] })} />
                     )}
 
                     {/* ============================ MY OFFERINGS ============================ */}
