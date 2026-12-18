@@ -21,6 +21,8 @@ use App\Models\UserNotification;
 use App\Services\OfferTrackingService;
 use App\Services\PartnerActivityService;
 use App\Services\PartnerWorkspace\PartnerAccess;
+use App\Services\PartnerWorkspace\ReturnService;
+use App\Services\PartnerWorkspace\ReviewService;
 use App\Services\PartnerWorkspace\TransactionService;
 use App\Services\RavuApp\AppDatabase;
 use App\Support\AppSchema;
@@ -78,6 +80,10 @@ class PartnerPortalController extends Controller
                 'transactions_available' => false,
                 'transactions_needing_action' => 0,
                 'transaction_overview' => null,
+                'returns_available' => false,
+                'returns_open' => 0,
+                'reviews_available' => false,
+                'review_summary' => null,
             ]),
             ...$this->panel('offers', fn () => $this->offerProps($user), [
                 'offers_available' => false,
@@ -147,12 +153,18 @@ class PartnerPortalController extends Controller
         $access = app(PartnerAccess::class);
         $available = TransactionService::available() && $access->business($user) !== null && $access->can($user, 'orders.view');
         $transactions = app(TransactionService::class);
+        $returns = ReturnService::available() && $access->business($user) !== null && $access->can($user, 'returns.manage');
+        $reviews = ReviewService::available() && $access->business($user) !== null;
 
         return [
             'permissions' => $access->permissions($user),
             'transactions_available' => $available,
             'transactions_needing_action' => $available ? $transactions->needsAction($user) : 0,
             'transaction_overview' => $available ? $transactions->overview($user) : null,
+            'returns_available' => $returns,
+            'returns_open' => $returns ? app(ReturnService::class)->openCount($user) : 0,
+            'reviews_available' => $reviews,
+            'review_summary' => $reviews ? app(ReviewService::class)->summary($user) : null,
         ];
     }
 

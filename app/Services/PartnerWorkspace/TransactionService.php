@@ -90,12 +90,12 @@ class TransactionService
             'payments' => DB::table('payment_records')->where('partner_transaction_id', $t->id)->orderBy('id')->get()->map(fn ($p) => [
                 'id' => (int) $p->id, 'method' => $p->method, 'method_label' => self::PAYMENT_METHODS[$p->method] ?? $p->method,
                 'amount' => intdiv((int) $p->amount_minor, 100), 'status' => $p->status, 'reference' => $p->reference,
-                'received_at' => $this->iso($p->received_at), 'void_reason' => $p->void_reason,
+                'received_at' => self::iso($p->received_at), 'void_reason' => $p->void_reason,
             ])->all(),
             'history' => DB::table('partner_transaction_events as e')->leftJoin('users as a', 'a.id', '=', 'e.actor_id')
                 ->where('e.partner_transaction_id', $t->id)->orderBy('e.id')->get(['e.*', 'a.name as actor_name'])->map(fn ($e) => [
                     'id' => (int) $e->id, 'event' => $e->event, 'from' => $e->from_status, 'to' => $e->to_status, 'note' => $e->note,
-                    'actor' => $e->actor_name ? $this->shortName($e->actor_name) : null, 'at' => $this->iso($e->created_at),
+                    'actor' => $e->actor_name ? self::shortName($e->actor_name) : null, 'at' => self::iso($e->created_at),
                 ])->all(),
             'can' => [
                 'record_payment' => $this->access->can($user, 'payments.record', $t->shop_location_id ? (int) $t->shop_location_id : null),
@@ -115,12 +115,12 @@ class TransactionService
             $booking = DB::table('service_bookings')->where('partner_transaction_id', $t->id)->first();
             $detail['booking'] = [
                 'offering_id' => $booking?->shop_offering_id ? (int) $booking->shop_offering_id : null, 'service' => $booking?->offering_name,
-                'pricing_model' => $booking?->pricing_model, 'preferred_at' => $this->iso($booking?->preferred_at), 'scheduled_at' => $this->iso($booking?->scheduled_at),
+                'pricing_model' => $booking?->pricing_model, 'preferred_at' => self::iso($booking?->preferred_at), 'scheduled_at' => self::iso($booking?->scheduled_at),
                 'duration_minutes' => $booking?->duration_minutes ? (int) $booking->duration_minutes : null, 'member_notes' => $booking?->member_notes,
             ];
             $detail['quotations'] = DB::table('booking_quotations')->where('partner_transaction_id', $t->id)->orderBy('id')->get()->map(fn ($q) => [
                 'id' => (int) $q->id, 'amount' => intdiv((int) $q->amount_minor, 100), 'notes' => $q->notes, 'status' => $q->status,
-                'submitted_at' => $this->iso($q->created_at), 'decided_at' => $this->iso($q->decided_at),
+                'submitted_at' => self::iso($q->created_at), 'decided_at' => self::iso($q->decided_at),
             ])->all();
         }
 
@@ -181,12 +181,12 @@ class TransactionService
                 'reference' => 'RDM-'.str_pad((string) $r->id, 6, '0', STR_PAD_LEFT),
                 'type' => 'benefit_redemption',
                 'status' => $r->status,
-                'member' => $r->user_id ? ['ref' => AppDatabase::ref($r->user_id), 'name' => $this->shortName($r->member_name)] : null,
+                'member' => $r->user_id ? ['ref' => AppDatabase::ref($r->user_id), 'name' => self::shortName($r->member_name)] : null,
                 'benefit' => ['code' => $r->discount_code, 'title' => json_decode((string) $r->title, true)['en'] ?? null],
                 'amount' => intdiv((int) $r->quoted_minor, 100),
                 'paid' => intdiv((int) $r->paid_minor, 100),
                 'saving' => intdiv((int) $r->saving_minor, 100),
-                'created_at' => $this->iso($r->created_at),
+                'created_at' => self::iso($r->created_at),
             ])->all(),
             'total' => $total,
             'page' => $page,
@@ -394,6 +394,18 @@ class TransactionService
         return $this->access->business($user) ?? throw new NotFoundHttpException;
     }
 
+    /** One transaction this user may see, for the other workspace services (returns). */
+    public function transaction(User $user, int $id, bool $lock = false): object
+    {
+        return $this->find($user, $id, $lock);
+    }
+
+    /** The amount recorded as received on a transaction, in minor units. */
+    public function received(int $id): int
+    {
+        return $this->paid($id);
+    }
+
     /** The business's transactions this user may see. */
     private function scoped(User $user): Builder
     {
@@ -580,7 +592,7 @@ class TransactionService
             'status' => $t->status,
             'status_label' => $this->label($t->type, $t->status),
             'location' => $t->shop_location_id ? ['id' => (int) $t->shop_location_id, 'label' => $t->location_label ?? null] : null,
-            'member' => $t->member_id ? ['ref' => AppDatabase::ref($t->member_id), 'name' => $this->shortName($t->member_name ?? null)] : null,
+            'member' => $t->member_id ? ['ref' => AppDatabase::ref($t->member_id), 'name' => self::shortName($t->member_name ?? null)] : null,
             'source' => $t->source,
             'gross' => intdiv((int) $t->gross_minor, 100),
             'discount' => intdiv((int) $t->discount_minor, 100),
@@ -589,8 +601,8 @@ class TransactionService
             'outstanding' => intdiv(max(0, (int) $t->total_minor - $paid), 100),
             'payment_status' => $t->payment_status,
             'version' => (int) $t->version,
-            'created_at' => $this->iso($t->created_at),
-            'updated_at' => $this->iso($t->updated_at),
+            'created_at' => self::iso($t->created_at),
+            'updated_at' => self::iso($t->updated_at),
         ];
     }
 
@@ -604,13 +616,13 @@ class TransactionService
         return $t->type === 'service_booking' ? 'booking' : 'order';
     }
 
-    private function iso(mixed $value): ?string
+    public static function iso(mixed $value): ?string
     {
         return $value ? CarbonImmutable::parse($value, 'UTC')->toIso8601String() : null;
     }
 
     /** "Juma Ally Mwakasege" → "Juma M.": enough to greet the member, no more. */
-    private function shortName(?string $name): string
+    public static function shortName(?string $name): string
     {
         $parts = preg_split('/\s+/', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY);
         if (! $parts) {

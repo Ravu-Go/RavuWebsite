@@ -14,6 +14,7 @@ use App\Http\Controllers\PartnerOfferController;
 use App\Http\Controllers\PartnerOfferingController;
 use App\Http\Controllers\PartnerPortalController;
 use App\Http\Controllers\PartnerSessionController;
+use App\Http\Controllers\PartnerReturnReviewController;
 use App\Http\Controllers\PartnerTransactionController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\EnsurePartnerPortalUser;
@@ -145,6 +146,15 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::post('/partner/transactions/{transaction}/quotation/decision', [PartnerTransactionController::class, 'quotationDecision'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.quotation.decision');
     Route::post('/partner/transactions/{transaction}/payments', [PartnerTransactionController::class, 'payment'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.payments.store');
     Route::post('/partner/transactions/{transaction}/payments/{payment}/void', [PartnerTransactionController::class, 'voidPayment'])->whereNumber(['transaction', 'payment'])->middleware('throttle:30,1')->name('partner.transactions.payments.void');
+    Route::get('/partner/returns', [PartnerReturnReviewController::class, 'returns'])->middleware('throttle:120,1')->name('partner.returns.index');
+    Route::post('/partner/returns', [PartnerReturnReviewController::class, 'storeReturn'])->middleware('throttle:30,1')->name('partner.returns.store');
+    Route::get('/partner/returns/options/{transaction}', [PartnerReturnReviewController::class, 'returnOptions'])->whereNumber('transaction')->middleware('throttle:120,1')->name('partner.returns.options');
+    Route::get('/partner/returns/{return}', [PartnerReturnReviewController::class, 'showReturn'])->whereNumber('return')->middleware('throttle:120,1')->name('partner.returns.show');
+    Route::post('/partner/returns/{return}/status', [PartnerReturnReviewController::class, 'returnStatus'])->whereNumber('return')->middleware('throttle:60,1')->name('partner.returns.status');
+    Route::post('/partner/returns/{return}/refund', [PartnerReturnReviewController::class, 'refund'])->whereNumber('return')->middleware('throttle:30,1')->name('partner.returns.refund');
+    Route::get('/partner/reviews', [PartnerReturnReviewController::class, 'reviews'])->middleware('throttle:120,1')->name('partner.reviews.index');
+    Route::post('/partner/reviews/{review}/response', [PartnerReturnReviewController::class, 'respond'])->whereNumber('review')->middleware('throttle:30,1')->name('partner.reviews.respond');
+    Route::post('/partner/reviews/{review}/report', [PartnerReturnReviewController::class, 'report'])->whereNumber('review')->middleware('throttle:10,1')->name('partner.reviews.report');
 });
 
 Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function () {
