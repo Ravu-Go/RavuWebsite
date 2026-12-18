@@ -345,7 +345,7 @@ class AuthController extends Controller
         ActivityLog::record('auth', 'password_reset_requested', [
             'email' => $email,
             'outcome' => $status === Password::RESET_LINK_SENT ? 'Link sent' : __($status),
-        ], user: User::firstWhere('email', $email));
+        ], user: User::whereRaw('LOWER(email) = ?', [$email])->first());
 
         if ($status !== Password::RESET_LINK_SENT) {
             throw ValidationException::withMessages(['email' => __($status)]);
