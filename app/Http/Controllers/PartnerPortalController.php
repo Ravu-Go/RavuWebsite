@@ -22,8 +22,10 @@ use App\Services\OfferTrackingService;
 use App\Services\PartnerActivityService;
 use App\Services\PartnerWorkspace\CustomerService;
 use App\Services\PartnerWorkspace\PartnerAccess;
+use App\Services\PartnerWorkspace\PartnerTeam;
 use App\Services\PartnerWorkspace\ReturnService;
 use App\Services\PartnerWorkspace\ReviewService;
+use App\Services\PartnerWorkspace\TeamService;
 use App\Services\PartnerWorkspace\TransactionService;
 use App\Services\RavuApp\AppDatabase;
 use App\Support\AppSchema;
@@ -86,6 +88,8 @@ class PartnerPortalController extends Controller
                 'reviews_available' => false,
                 'review_summary' => null,
                 'customers_available' => false,
+                'team_available' => false,
+                'workplace' => null,
             ]),
             ...$this->panel('offers', fn () => $this->offerProps($user), [
                 'offers_available' => false,
@@ -167,7 +171,45 @@ class PartnerPortalController extends Controller
             'returns_open' => $returns ? app(ReturnService::class)->openCount($user) : 0,
             'reviews_available' => $reviews,
             'review_summary' => $reviews ? app(ReviewService::class)->summary($user) : null,
+            'team_available' => TeamService::available() && $access->can($user, 'team.manage'),
+            'workplace' => $access->business($user) && ! $access->isOwner($user) ? [
+                'business' => $access->business($user)->name,
+                'role' => TeamService::ROLES[app(PartnerTeam::class)->membershipFor($user)?->role ?? 'custom'] ?? 'Team member',
+            ] : null,
             'customers_available' => CustomerService::available() && $access->business($user) !== null && $access->can($user, 'customers.view'),
+        ];
+    }
+
+    /**
+     * What a team member sees of the business they work in: its name, status, what it offers and its
+     * branches. Registration details and documents stay with the owner.
+     */
+    private function teamBusinessProps(PartnerBusiness $business): array
+    {
+        return [
+            'business_available' => true,
+            'documents_available' => false,
+            'branches_available' => true,
+            'business' => [
+                'name' => $business->name,
+                'business_category' => $business->business_category,
+                'offer_types' => $this->panel('business.offer_types', fn () => PartnerOfferTypes::forBusiness($business->id), []),
+                'status' => $business->status,
+                'locked' => $business->isLocked(),
+                'locations' => $business->locations->map(fn (PartnerBusinessLocation $location) => [
+                    'id' => $location->id,
+                    'label' => $location->label,
+                    'address' => $location->address,
+                    'is_primary' => $location->is_primary,
+                ])->values(),
+            ],
+            'licence_account' => null,
+            'documents' => $this->documentProps(collect(), collect()),
+            'document_limit_kb' => 2048,
+            'categories' => [],
+            'business_types' => [],
+            'category_types' => [],
+            'areas' => [],
         ];
     }
 
@@ -176,6 +218,13 @@ class PartnerPortalController extends Controller
     {
         $business = PartnerBusiness::ownedBy($user);
         $available = Offering::available();
+        // A team member sees the business's catalogue when allowed to; changing it stays with the owner.
+        if (! $business && app(PartnerAccess::class)->can($user, 'products.view')) {
+            $workplace = app(PartnerAccess::class)->business($user);
+            $offerings = $available ? Offering::where('shop_id', $workplace->id)->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")->latest('id')->get() : collect();
+
+            return ['offerings_available' => $available, 'offerings' => $offerings->map->summary()->values(), 'offering_categories' => [], 'can_manage_offerings' => false];
+        }
         $offerings = $business && $available
             ? Offering::where('shop_id', $business->id)->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")->latest('id')->get()
             : collect();
@@ -247,6 +296,9 @@ class PartnerPortalController extends Controller
         // let the partner see the rest of the portal.
         $registrationReady = AppSchema::hasTable('shops');
         $business = $registrationReady ? PartnerBusiness::ownedBy($user) : null;
+        if ($registrationReady && ! $business && ($workplace = app(PartnerAccess::class)->business($user))) {
+            return $this->teamBusinessProps($workplace);
+        }
         $files = $this->panel('business.documents', fn () => $business ? PartnerDocument::forBusinesses([$business->id])->get() : collect(), null);
         $documentsAvailable = $files !== null;
         $files ??= collect();
@@ -407,6 +459,9 @@ class PartnerPortalController extends Controller
      */
     public function verifyMember(Request $request, AppDatabase $app): JsonResponse
     {
+        // Team members check members only when their role allows it; owners always can.
+        $access = app(PartnerAccess::class);
+        abort_if($access->business($request->user()) && ! $access->can($request->user(), 'benefits.redeem'), 403, 'You do not have permission to check members.');
         $code = trim((string) $request->validate(['code' => ['required', 'string', 'max:60']])['code']);
         $id = AppDatabase::idFromRef($code);
         $db = $app->connection();

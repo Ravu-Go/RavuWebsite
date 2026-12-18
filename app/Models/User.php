@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BumpsAppVersion;
+use App\Services\PartnerWorkspace\PartnerTeam;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -27,6 +28,8 @@ class User extends Authenticatable implements MustVerifyEmail
     use BumpsAppVersion;
     use Notifiable;
     use MustVerifyEmailTrait;
+
+    private ?bool $partnerTeamMember = null;
 
     protected $attributes = ['status' => 'active', 'locale' => 'en', 'version' => 1];
 
@@ -97,7 +100,26 @@ class User extends Authenticatable implements MustVerifyEmail
             return 'partner';
         }
 
+        // A member a business added to its team works in the partner portal too.
+        if ($this->isPartnerTeamMember()) {
+            return 'partner';
+        }
+
         return $role ?: 'member';
+    }
+
+    /** Whether this account is an active member of a partner business's team (asked once per request). */
+    public function isPartnerTeamMember(): bool
+    {
+        if (! $this->exists) {
+            return false;
+        }
+
+        return $this->partnerTeamMember ??= rescue(
+            fn () => app(PartnerTeam::class)->membershipFor($this) !== null,
+            false,
+            report: false,
+        );
     }
 
     /** Whether the RAVU app still allows this account to sign in. */

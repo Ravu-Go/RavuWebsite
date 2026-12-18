@@ -8,14 +8,15 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MobileAppController;
 use App\Http\Controllers\OfferingReviewController;
 use App\Http\Controllers\PartnerBusinessController;
+use App\Http\Controllers\PartnerCustomerController;
 use App\Http\Controllers\PartnerDeletionController;
 use App\Http\Controllers\PartnerLicenceReviewController;
 use App\Http\Controllers\PartnerOfferController;
 use App\Http\Controllers\PartnerOfferingController;
 use App\Http\Controllers\PartnerPortalController;
-use App\Http\Controllers\PartnerSessionController;
-use App\Http\Controllers\PartnerCustomerController;
 use App\Http\Controllers\PartnerReturnReviewController;
+use App\Http\Controllers\PartnerSessionController;
+use App\Http\Controllers\PartnerTeamController;
 use App\Http\Controllers\PartnerTransactionController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\EnsurePartnerPortalUser;
@@ -158,6 +159,10 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::post('/partner/reviews/{review}/report', [PartnerReturnReviewController::class, 'report'])->whereNumber('review')->middleware('throttle:10,1')->name('partner.reviews.report');
     Route::get('/partner/customers', [PartnerCustomerController::class, 'index'])->middleware('throttle:120,1')->name('partner.customers.index');
     Route::get('/partner/customers/{customer}', [PartnerCustomerController::class, 'show'])->where('customer', '[A-Za-z0-9-]{1,20}')->middleware('throttle:120,1')->name('partner.customers.show');
+    Route::get('/partner/team', [PartnerTeamController::class, 'index'])->middleware('throttle:120,1')->name('partner.team.index');
+    Route::post('/partner/team', [PartnerTeamController::class, 'store'])->middleware('throttle:20,1')->name('partner.team.store');
+    Route::put('/partner/team/{member}', [PartnerTeamController::class, 'update'])->whereNumber('member')->middleware('throttle:30,1')->name('partner.team.update');
+    Route::post('/partner/team/{member}/status', [PartnerTeamController::class, 'status'])->whereNumber('member')->middleware('throttle:30,1')->name('partner.team.status');
 });
 
 Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function () {
