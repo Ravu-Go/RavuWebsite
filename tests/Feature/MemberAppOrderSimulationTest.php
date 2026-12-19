@@ -110,4 +110,40 @@ class MemberAppOrderSimulationTest extends TestCase
         $this->actingAs($staff)->postJson("/partner/transactions/$id/status", ['status' => 'accepted', 'version' => 1])->assertNotFound();
         $this->assertSame('pending', DB::table('partner_transactions')->where('id', $id)->value('status'));
     }
+
+    public function test_the_partner_can_filter_by_channel_and_find_a_sale_in_revenue(): void
+    {
+        $id = $this->appOrder();
+        DB::table('partner_transactions')->insert(['reference' => 'ORD-DESK0001', 'shop_id' => $this->shop, 'shop_location_id' => $this->mwenge, 'type' => 'product_order',
+            'status' => 'pending', 'source' => 'partner', 'currency' => 'TZS', 'gross_minor' => 500000, 'discount_minor' => 0, 'total_minor' => 500000, 'payment_status' => 'unpaid',
+            'version' => 1, 'created_at' => now(), 'updated_at' => now()]);
+
+        $this->assertSame(['ORD-APP2M9XA'], array_column($this->actingAs($this->owner)->getJson('/partner/transactions?source=member_app')->assertOk()->json('rows'), 'reference'));
+        $this->assertSame(['ORD-DESK0001'], array_column($this->actingAs($this->owner)->getJson('/partner/transactions?source=partner')->assertOk()->json('rows'), 'reference'));
+        $this->actingAs($this->owner)->getJson('/partner/transactions?source=website')->assertUnprocessable();
+
+        DB::table('partner_transactions')->where('id', $id)->update(['status' => 'completed']);
+        DB::table('partner_transaction_events')->insert(['partner_transaction_id' => $id, 'event' => 'status_changed', 'from_status' => 'ready_for_collection', 'to_status' => 'completed', 'created_at' => now()]);
+        $today = now('Africa/Dar_es_Salaam')->toDateString();
+        $this->assertSame(['ORD-APP2M9XA'], array_column($this->actingAs($this->owner)->getJson("/partner/revenue/transactions?from=$today&to=$today&q=app2m")->assertOk()->json('rows'), 'reference'));
+        $this->assertSame([], $this->actingAs($this->owner)->getJson("/partner/revenue/transactions?from=$today&to=$today&q=ORD-NOPE")->assertOk()->json('rows'));
+    }
+
+    public function test_super_admin_sees_every_partner_order_with_its_channel(): void
+    {
+        $this->appOrder();
+        $admin = $this->makeUser(['role' => 'super_admin']);
+
+        $data = $this->actingAs($admin)->getJson('/super-admin/orders?source=member_app')->assertOk()->json();
+        $this->assertSame(['ORD-APP2M9XA'], array_column($data['rows'], 'reference'));
+        $row = $data['rows'][0];
+        $this->assertSame(['Juma Garage', 'Mwenge', 'member_app', 'Pending', 102000, 9000, 93000], [$row['business'], $row['branch'], $row['source'], $row['status_label'], $row['gross'], $row['discount'], $row['total']]);
+        $this->assertSame(['member_app' => 1, 'partner' => 0], $data['counts']);
+        $this->assertSame(['ORD-APP2M9XA'], array_column($this->actingAs($admin)->getJson('/super-admin/orders?q=juma')->json('rows'), 'reference'));
+        $this->assertSame([], $this->actingAs($admin)->getJson('/super-admin/orders?source=partner')->json('rows'));
+
+        // Partners and members cannot read it.
+        $this->actingAs($this->owner)->getJson('/super-admin/orders')->assertForbidden();
+        $this->assertContains($this->actingAs($this->member)->getJson('/super-admin/orders')->status(), [401, 403]);
+    }
 }

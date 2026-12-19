@@ -28,6 +28,7 @@ class PartnerTransactionController extends Controller
             'payment_status' => ['nullable', Rule::in(['unpaid', 'partially_paid', 'paid', 'refunded', 'partially_refunded'])],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
+            'source' => ['nullable', Rule::in(['partner', 'member_app'])],
             'q' => ['nullable', 'string', 'max:60'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);

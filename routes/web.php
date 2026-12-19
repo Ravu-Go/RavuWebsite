@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BenefitsController;
 use App\Http\Controllers\BusinessTypeController;
@@ -195,6 +196,7 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
         Route::get('/preview/{key}', [SuperAdminController::class, 'startPreview'])->whereIn('key', $contentKeys)->name('preview.start');
         Route::get('/preview-exit', [SuperAdminController::class, 'stopPreview'])->name('preview.stop');
         Route::get('/activity/export', [SuperAdminController::class, 'exportActivity'])->name('activity.export');
+        Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::get('/offers/export', [SuperAdminController::class, 'exportOffers'])->name('offers.export');
         Route::delete('/partner-businesses/{business}/uploads/{document}', [PartnerBusinessController::class, 'destroyForAdmin'])->whereNumber('document')->middleware('throttle:6,1')->name('partner-businesses.documents.destroy');
         Route::get('/partner-businesses/{business}/documents/{type}', [PartnerBusinessController::class, 'showForAdmin'])->name('partner-businesses.documents.show');

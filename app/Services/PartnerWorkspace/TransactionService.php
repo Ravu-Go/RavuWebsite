@@ -52,6 +52,7 @@ class TransactionService
             ->when($filters['status'] ?? null, fn (Builder $q, $status) => $q->where('t.status', $status))
             ->when($filters['location_id'] ?? null, fn (Builder $q, $id) => $q->where('t.shop_location_id', (int) $id))
             ->when($filters['payment_status'] ?? null, fn (Builder $q, $status) => $q->where('t.payment_status', $status))
+            ->when($filters['source'] ?? null, fn (Builder $q, $source) => $q->where('t.source', $source))
             ->when($filters['from'] ?? null, fn (Builder $q, $from) => $q->where('t.created_at', '>=', CarbonImmutable::parse($from, config('app.timezone'))->startOfDay()->utc()))
             ->when($filters['to'] ?? null, fn (Builder $q, $to) => $q->where('t.created_at', '<', CarbonImmutable::parse($to, config('app.timezone'))->addDay()->startOfDay()->utc()))
             ->when(trim((string) ($filters['q'] ?? '')), function (Builder $q, string $search) {

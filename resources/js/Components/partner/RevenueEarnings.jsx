@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, CircleAlert, Download, Landmark } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleAlert, Download, Landmark, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import InfoTip from "../InfoTip";
 import Select from "../Select";
@@ -169,7 +169,7 @@ function Kpis({ items }) {
 function Panel({ title, info, action, children }) {
     return (
         <section className={`${cardClass} min-w-0 p-4 sm:p-6`}>
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                     <h3 className="text-[15px] font-semibold text-slate-950">{title}</h3>
                     {info && <InfoTip label={`About ${title.toLowerCase()}`}>{info}</InfoTip>}
@@ -253,6 +253,7 @@ function OverviewTab({ data }) {
 
 function TransactionsTab({ params, redemptions, go }) {
     const [channel, setChannel] = useState("");
+    const [q, setQ] = useState("");
     const [page, setPage] = useState(1);
     const [state, setState] = useState({ rows: null, total: 0, per_page: 25, error: null });
     const key = JSON.stringify(params);
@@ -260,16 +261,17 @@ function TransactionsTab({ params, redemptions, go }) {
     const load = useCallback(async () => {
         setState((s) => ({ ...s, error: null }));
         try {
-            const { data } = await window.axios.get("/partner/revenue/transactions", { params: { ...JSON.parse(key), page, ...(channel ? { channel } : {}) } });
+            const { data } = await window.axios.get("/partner/revenue/transactions", { params: { ...JSON.parse(key), page, ...(channel ? { channel } : {}), ...(q.trim() ? { q: q.trim() } : {}) } });
             setState({ rows: data.rows, total: data.total, per_page: data.per_page, error: null });
         } catch (e) {
             setState((s) => ({ ...s, error: firstError(e) }));
         }
-    }, [key, page, channel]);
+    }, [key, page, channel, q]);
     useEffect(() => {
-        load();
-    }, [load]);
-    useEffect(() => setPage(1), [key, channel]);
+        const timer = setTimeout(load, q ? 300 : 0);
+        return () => clearTimeout(timer);
+    }, [load, q]);
+    useEffect(() => setPage(1), [key, channel, q]);
 
     const pages = Math.max(1, Math.ceil(state.total / state.per_page));
     const options = [["", "All channels"], ["product_order", "Product orders"], ["service_booking", "Service bookings"], ...(redemptions ? [["benefit_redemption", "Benefit redemptions"]] : [])];
@@ -279,8 +281,22 @@ function TransactionsTab({ params, redemptions, go }) {
             title="Counted sales"
             info="Only completed orders and bookings and confirmed redemptions, dated when they were completed or confirmed. To work on an order, open Orders & Transactions."
             action={
-                <div className="w-48">
-                    <Select id="revenue-channel" value={channel} onChange={setChannel} options={options} aria-label="Channel" size="sm" />
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                    <label className="relative block sm:w-56">
+                        <span className="sr-only">Search by reference or Member ID</span>
+                        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                        <input
+                            type="search"
+                            value={q}
+                            maxLength={60}
+                            onChange={(e) => setQ(e.target.value)}
+                            placeholder="Reference or Member ID"
+                            className={`${inputClass} min-h-[40px] py-1.5 pl-9`}
+                        />
+                    </label>
+                    <div className="sm:w-48">
+                        <Select id="revenue-channel" value={channel} onChange={setChannel} options={options} aria-label="Channel" size="sm" />
+                    </div>
                 </div>
             }
         >
@@ -298,7 +314,7 @@ function TransactionsTab({ params, redemptions, go }) {
                     ))}
                 </div>
             ) : state.rows.length === 0 ? (
-                <Empty>No counted sales in this period.</Empty>
+                <Empty>{q.trim() ? "No counted sales match this search." : "No counted sales in this period."}</Empty>
             ) : (
                 <>
                     <div className="-mx-4 overflow-x-auto sm:mx-0">
