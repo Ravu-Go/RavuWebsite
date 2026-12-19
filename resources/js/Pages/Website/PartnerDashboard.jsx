@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import useLiveAlerts from "@/Components/partner/useLiveAlerts";
 import logoImg from "../../../imgs/Logo.png";
 import { useSiteContent } from "../../content";
 import { BranchesPanel, BUSINESS_STATUS, BusinessPanel, RegistrationUnavailable, registrationProgress } from "../../Components/partner/BusinessRegistration";
@@ -178,6 +179,7 @@ export default function PartnerDashboard({
     offers_available: offersAvailable = true,
     offerings = [],
     offering_categories: offeringCategories = [],
+    offering_branches: offeringBranches = [],
     offerings_available: offeringsAvailable = true,
     can_manage_offerings: canManageOfferings = false,
     recent_activity: recentActivity = [],
@@ -205,6 +207,7 @@ export default function PartnerDashboard({
         : null;
 
     // The open page lives in the address (#products, #benefits…), so a page can be bookmarked, shared and reloaded.
+    useLiveAlerts(notifications);
     const [activeTab, setActiveTab] = useState(() => tabFromHash());
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [memberCode, setMemberCode] = useState("");
@@ -692,6 +695,7 @@ export default function PartnerDashboard({
                             offerings={offerings}
                             offers={offers}
                             categories={offeringCategories}
+                            branches={offeringBranches}
                             available={offeringsAvailable}
                             canManage={canManageOfferings}
                             hasBusiness={Boolean(business)}

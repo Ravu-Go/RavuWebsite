@@ -33,7 +33,7 @@ class TransactionService
     // A booking without a duration holds its slot for an hour.
     private const DEFAULT_SLOT_MINUTES = 60;
 
-    public function __construct(private PartnerAccess $access) {}
+    public function __construct(private PartnerAccess $access, private StockReservations $stock) {}
 
     public static function available(): bool
     {
@@ -156,12 +156,16 @@ class TransactionService
             return ['rows' => [], 'total' => 0, 'page' => 1, 'per_page' => self::PER_PAGE];
         }
         $minor = fn (string $column) => "COALESCE(r.{$column}_minor, r.{$column} * 100, 0)";
+        // Redemptions record their branch from API 2026_12_27_000001; older ones have none.
+        $branches = AppSchema::hasColumn('redemptions', 'shop_location_id');
         $query = DB::table('redemptions as r')
             ->join('member_passes as mp', 'mp.id', '=', 'r.member_pass_id')
             ->join('partner_offers as o', 'o.id', '=', 'mp.partner_offer_id')
             ->join(AppSchema::publicTable('partners').' as p', 'p.id', '=', 'o.partner_id')
             ->leftJoin('users as m', 'm.id', '=', 'r.user_id')
             ->where('p.shop_id', $business->id)
+            ->when($branches, fn (Builder $q) => $q->leftJoin('shop_locations as l', 'l.id', '=', 'r.shop_location_id'))
+            ->when($branches && ($filters['location_id'] ?? null), fn (Builder $q) => $q->where('r.shop_location_id', (int) $filters['location_id']))
             ->when($filters['status'] ?? null, fn (Builder $q, $status) => $q->where('r.status', $status))
             ->when($filters['from'] ?? null, fn (Builder $q, $from) => $q->where('r.created_at', '>=', CarbonImmutable::parse($from, config('app.timezone'))->startOfDay()->utc()))
             ->when($filters['to'] ?? null, fn (Builder $q, $to) => $q->where('r.created_at', '<', CarbonImmutable::parse($to, config('app.timezone'))->addDay()->startOfDay()->utc()))
@@ -174,7 +178,8 @@ class TransactionService
         $page = max(1, (int) ($filters['page'] ?? 1));
         $rows = $query->orderByDesc('r.created_at')->orderByDesc('r.id')->forPage($page, self::PER_PAGE)
             ->get(['r.id', 'r.status', 'r.created_at', 'r.user_id', 'm.name as member_name', 'o.discount_code', 'o.title',
-                DB::raw($minor('quoted_amount').' as quoted_minor'), DB::raw($minor('paid_amount').' as paid_minor'), DB::raw($minor('saving_amount').' as saving_minor')]);
+                DB::raw($minor('quoted_amount').' as quoted_minor'), DB::raw($minor('paid_amount').' as paid_minor'), DB::raw($minor('saving_amount').' as saving_minor'),
+                DB::raw($branches ? 'r.shop_location_id as location_id' : 'NULL as location_id'), DB::raw($branches ? 'l.label as location_label' : 'NULL as location_label')]);
 
         return [
             'rows' => $rows->map(fn ($r) => [
@@ -184,6 +189,7 @@ class TransactionService
                 'status' => $r->status,
                 'member' => $r->user_id ? ['ref' => AppDatabase::ref($r->user_id), 'name' => self::shortName($r->member_name)] : null,
                 'benefit' => ['code' => $r->discount_code, 'title' => json_decode((string) $r->title, true)['en'] ?? null],
+                'location' => $r->location_id ? ['id' => (int) $r->location_id, 'label' => $r->location_label] : null,
                 'amount' => intdiv((int) $r->quoted_minor, 100),
                 'paid' => intdiv((int) $r->paid_minor, 100),
                 'saving' => intdiv((int) $r->saving_minor, 100),
@@ -217,18 +223,23 @@ class TransactionService
             }
             $unit = $offering->knownPrice() * 100;
             $quantity = (int) $item['quantity'];
+            if ($location !== null && DB::table('shop_offering_locations')->where('shop_offering_id', $offering->id)->exists()
+                && ! DB::table('shop_offering_locations')->where('shop_offering_id', $offering->id)->where('shop_location_id', $location)->where('available', true)->exists()) {
+                throw ValidationException::withMessages(["items.$index.offering_id" => "{$offering->name} is not offered at this branch."]);
+            }
             $items[] = ['shop_offering_id' => $offering->id, 'name' => $offering->name, 'sku' => $offering->getAttribute('sku'),
                 'unit_price_minor' => $unit, 'quantity' => $quantity, 'discount_minor' => 0, 'line_total_minor' => $unit * $quantity];
         }
         $gross = array_sum(array_column($items, 'line_total_minor'));
 
-        return $this->insert($user, $business, $location, $data, 'product_order', 'pending', $gross, function (int $id) use ($items, $data) {
+        return $this->insert($user, $business, $location, $data, 'product_order', 'pending', $gross, function (int $id) use ($items, $data, $location) {
             DB::table('product_orders')->insert(['partner_transaction_id' => $id, 'fulfilment' => $data['fulfilment'],
                 'delivery_address' => $data['fulfilment'] === 'delivery' ? $data['delivery_address'] : null, 'notes' => $data['notes'] ?? null,
                 'created_at' => now(), 'updated_at' => now()]);
             foreach ($items as $item) {
                 DB::table('order_items')->insert($item + ['partner_transaction_id' => $id, 'created_at' => now(), 'updated_at' => now()]);
             }
+            $this->stock->reserve($id, $location, $items);
         });
     }
 
@@ -271,6 +282,9 @@ class TransactionService
                 throw ValidationException::withMessages(['status' => 'The member has not approved a quotation for this service yet.']);
             }
             $this->update($t, $version, ['status' => $to], $user);
+            if ($t->type === 'product_order' && in_array($to, StockReservations::RELEASING, true)) {
+                $this->stock->release($t->id);
+            }
             $this->event($t->id, 'status_changed', $t->status, $to, $user, $reason);
             ActivityLog::record('partner', 'transaction_status_changed', ['reference' => $t->reference, 'from' => $t->status, 'to' => $to]);
         });

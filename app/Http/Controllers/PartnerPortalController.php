@@ -22,6 +22,7 @@ use App\Models\UserNotification;
 use App\Services\OfferTrackingService;
 use App\Services\PartnerActivityService;
 use App\Services\PartnerWorkspace\CustomerService;
+use App\Services\PartnerWorkspace\OfferingBranches;
 use App\Services\PartnerWorkspace\PartnerAccess;
 use App\Services\PartnerWorkspace\PartnerTeam;
 use App\Services\PartnerWorkspace\PaymentMethodService;
@@ -112,6 +113,7 @@ class PartnerPortalController extends Controller
                 'offerings_available' => false,
                 'offerings' => [],
                 'offering_categories' => [],
+                'offering_branches' => [],
                 'can_manage_offerings' => false,
             ]),
             ...$this->panel('business', fn () => $this->businessProps($user), [
@@ -267,9 +269,14 @@ class PartnerPortalController extends Controller
             ? Offering::where('shop_id', $business->id)->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")->latest('id')->get()
             : collect();
 
+        $places = app(OfferingBranches::class);
+        $rows = $places->forOfferings($offerings->pluck('id')->all());
+
         return [
             'offerings_available' => $available,
-            'offerings' => $offerings->map->summary()->values(),
+            'offerings' => $offerings->map(fn (Offering $o) => [...$o->summary(), 'branches' => $rows[$o->id] ?? null])->values(),
+            // Where each offering is sold, once the app's database has the table.
+            'offering_branches' => $business && $available && OfferingBranches::available() ? $places->branches($business) : [],
             // RAVU's product categories from the app database, then any the partner already uses.
             'offering_categories' => collect(self::productCategories())
                 ->merge($offerings->pluck('category'))
@@ -569,6 +576,26 @@ class PartnerPortalController extends Controller
         $plate = preg_replace('/\s+/', '', (string) $plate);
 
         return strlen($plate) >= 3 ? '•••• '.mb_strtoupper(substr($plate, -3)) : null;
+    }
+
+    /**
+     * The newest updates, for an open portal to check every half minute: it alerts the partner to a new
+     * order from the RAVU app at once instead of on their next page load.
+     */
+    public function latestNotifications(Request $request): JsonResponse
+    {
+        $after = (int) ($request->validate(['after' => ['nullable', 'integer', 'min:0']])['after'] ?? 0);
+        $user = $request->user();
+
+        return response()->json([
+            'notifications' => $user->notifications()->where('id', '>', $after)->limit(20)->get()->map(fn (UserNotification $notification) => [
+                'id' => $notification->id,
+                'type' => $notification->type,
+                'data' => $notification->portalData(),
+                'read_at' => $notification->read_at?->toIso8601String(),
+                'created_at' => $notification->created_at?->toIso8601String(),
+            ])->values(),
+        ]);
     }
 
     public function markAllNotificationsRead(Request $request): RedirectResponse

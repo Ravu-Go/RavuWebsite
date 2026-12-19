@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Offering;
 use App\Models\PartnerBusiness;
 use App\Models\User;
+use App\Services\PartnerWorkspace\OfferingBranches;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,12 +36,16 @@ class PartnerOfferingController extends Controller
         $user = $request->user();
         $business = $this->business($user);
         $data = $this->validated($request);
+        $branches = app(OfferingBranches::class)->validated($request->all(), $business, $data['kind']);
         $image = $this->storeImage($request, $business);
 
-        $offering = DB::transaction(function () use ($business, $data, $image, $user) {
+        $offering = DB::transaction(function () use ($business, $data, $image, $user, $branches) {
             $offering = new Offering([...$data, ...($image ?? []), 'created_by' => $user->id, 'updated_by' => $user->id]);
             $offering->shop_id = $business->id;
             $offering->save();
+            if ($branches !== null) {
+                app(OfferingBranches::class)->save($offering, $business, $branches);
+            }
 
             return $offering;
         });
@@ -56,11 +61,12 @@ class PartnerOfferingController extends Controller
         $business = $this->business($user);
         $data = $this->validated($request);
         $request->validate(['version' => ['required', 'integer', 'min:1']]);
+        $branches = app(OfferingBranches::class)->validated($request->all(), $business, $data['kind']);
         $image = $this->storeImage($request, $business);
         $previousImage = null;
 
         try {
-            $record = $this->saveChanges($business, $offering, $data, $image, $user, $request, $previousImage);
+            $record = $this->saveChanges($business, $offering, $data, $image, $user, $request, $previousImage, $branches);
         } catch (\Throwable $e) {
             $this->deleteImage($image['image_path'] ?? null);
 
@@ -74,10 +80,13 @@ class PartnerOfferingController extends Controller
         return back()->with('success', $message);
     }
 
-    /** @param  array<string, mixed>|null  $image */
-    private function saveChanges(PartnerBusiness $business, int $offering, array $data, ?array $image, User $user, Request $request, ?string &$previousImage): Offering
+    /**
+     * @param  array<string, mixed>|null  $image
+     * @param  list<array<string, mixed>>|null  $branches
+     */
+    private function saveChanges(PartnerBusiness $business, int $offering, array $data, ?array $image, User $user, Request $request, ?string &$previousImage, ?array $branches = null): Offering
     {
-        return DB::transaction(function () use ($business, $offering, $data, $image, $user, $request, &$previousImage) {
+        return DB::transaction(function () use ($business, $offering, $data, $image, $user, $request, &$previousImage, $branches) {
             $record = $this->owned($business, $offering, lock: true);
             if ($record->status === 'archived') {
                 throw ValidationException::withMessages(['offering' => 'Restore this offering before editing it.']);
@@ -96,7 +105,9 @@ class PartnerOfferingController extends Controller
                 // Members must only see what RAVU approved: changed details go back for review.
                 $record->forceFill(['review_status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'review_reason' => null]);
             }
-            if ($record->isDirty()) {
+            // Where it is sold is availability, not what members see: it never sends the offering back for review.
+            $branchesChanged = $branches !== null && app(OfferingBranches::class)->save($record, $business, $branches);
+            if ($record->isDirty() || $branchesChanged) {
                 $record->version++;
                 $record->save();
             }

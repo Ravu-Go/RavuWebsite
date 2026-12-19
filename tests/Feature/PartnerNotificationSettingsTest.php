@@ -45,4 +45,23 @@ class PartnerNotificationSettingsTest extends TestCase
         $this->assertSame(0, UserNotification::where('user_id', $partner->id)->whereNull('read_at')->count());
         $this->assertSame(1, UserNotification::where('user_id', $other->id)->whereNull('read_at')->count());
     }
+
+    public function test_new_updates_since_the_last_one_seen_are_listed_for_this_person_only(): void
+    {
+        $partner = $this->makeUser(['role' => 'merchant']);
+        $other = $this->makeUser(['role' => 'merchant']);
+        $make = fn ($user, string $title) => UserNotification::create(['user_id' => $user->id, 'type' => 'partner.order', 'title' => ['en' => $title], 'body' => ['en' => 'Placed in the RAVU app'], 'data' => ['url' => '/partner-dashboard#orders']]);
+        $seen = $make($partner, 'Old order');
+        $make($other, 'Someone else');
+        $make($partner, 'New app order');
+
+        $this->actingAs($partner)->getJson('/partner/notifications/latest?after='.$seen->id)
+            ->assertOk()
+            ->assertJsonCount(1, 'notifications')
+            ->assertJsonPath('notifications.0.data.subject', 'New app order')
+            ->assertJsonPath('notifications.0.data.url', '/partner-dashboard#orders');
+
+        $this->actingAs($partner)->getJson('/partner/notifications/latest')->assertJsonCount(2, 'notifications');
+        $this->actingAs($partner)->getJson('/partner/notifications/latest?after=x')->assertStatus(422);
+    }
 }

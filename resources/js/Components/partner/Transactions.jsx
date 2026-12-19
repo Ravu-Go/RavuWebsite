@@ -145,7 +145,7 @@ export default function Transactions({ capabilities, branches = [], offerings = 
                     />
                 </label>
                 <Select id="tx-status" aria-label="Status" size="sm" className="lg:w-48" value={filters.status} onChange={set("status")} options={[["", "Any status"], ...Object.entries(statusOptions)]} />
-                {branches.length > 1 && view !== "redemptions" && (
+                {branches.length > 1 && (
                     <Select id="tx-branch" aria-label="Branch" size="sm" className="lg:w-44" value={filters.location_id} onChange={set("location_id")} options={[["", "All branches"], ...branches.map((b) => [String(b.id), b.label])]} />
                 )}
                 {view !== "redemptions" && (
@@ -324,7 +324,9 @@ function RedemptionRow({ row }) {
                 <span className="block truncate text-sm text-slate-800">
                     {row.benefit?.title || "Member benefit"} <span className="font-mono text-xs text-slate-500">{row.benefit?.code}</span>
                 </span>
-                <span className="block truncate text-xs text-slate-500">{row.member ? `${row.member.name} (${row.member.ref})` : "RAVU member"}</span>
+                <span className="block truncate text-xs text-slate-500">
+                    {[row.member ? `${row.member.name} (${row.member.ref})` : "RAVU member", row.location?.label].filter(Boolean).join(", ")}
+                </span>
             </span>
             <span className="col-start-2 row-start-1 justify-self-end lg:col-start-auto lg:row-start-auto lg:justify-self-start">
                 <Pill status={row.status === "confirmed" ? "completed" : row.status} label={REDEMPTION_STATUSES[row.status] || row.status} />

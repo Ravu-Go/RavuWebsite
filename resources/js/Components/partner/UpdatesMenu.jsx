@@ -1,5 +1,6 @@
 import { router } from "@inertiajs/react";
-import { Bell, ChevronRight } from "lucide-react";
+import { Bell, BellRing, ChevronRight } from "lucide-react";
+import InfoTip from "@/Components/InfoTip";
 import { useEffect, useId, useRef, useState } from "react";
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Dar_es_Salaam" });
@@ -33,6 +34,12 @@ export default function UpdatesMenu({ notifications = [], attention = [], onGo }
             document.removeEventListener("keydown", onKey);
         };
     }, [open]);
+
+    const [alerts, setAlerts] = useState(() => (typeof Notification === "undefined" ? "unsupported" : Notification.permission));
+    const askAlerts = async () => {
+        if (typeof Notification === "undefined") return;
+        setAlerts(await Notification.requestPermission());
+    };
 
     const go = (tab) => {
         setOpen(false);
@@ -87,6 +94,31 @@ export default function UpdatesMenu({ notifications = [], attention = [], onGo }
                             </ul>
                         )}
                     </section>
+
+                    {alerts !== "unsupported" && (
+                        <section className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
+                            <p className="flex items-center gap-1.5 text-sm text-slate-700">
+                                <BellRing size={16} className="text-slate-500" />
+                                Desktop alerts
+                                <InfoTip label="About desktop alerts">
+                                    New app orders and bookings show here within about 30 seconds while the portal is open. Turn on desktop alerts to also get a pop-up from your browser when this tab is in the background.
+                                </InfoTip>
+                            </p>
+                            {alerts === "granted" ? (
+                                <span className="text-xs font-semibold text-[#040D35]">On</span>
+                            ) : alerts === "denied" ? (
+                                <span className="text-xs text-slate-500">Blocked in browser settings</span>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={askAlerts}
+                                    className="cursor-pointer rounded text-xs font-semibold text-[#1864E8] hover:underline focus-visible:outline-2 focus-visible:outline-[#1864E8]"
+                                >
+                                    Turn on
+                                </button>
+                            )}
+                        </section>
+                    )}
 
                     <section className="border-t border-slate-100 p-2">
                         <div className="flex items-center justify-between px-2.5 pb-1 pt-2">

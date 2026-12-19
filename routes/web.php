@@ -116,6 +116,7 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::get('/partner/business/documents/{type}', [PartnerBusinessController::class, 'show'])->name('partner.business.documents.show');
     Route::post('/partner/business/branches/{location}/licence', [PartnerBusinessController::class, 'uploadBranchLicence'])->whereNumber('location')->middleware('throttle:20,1')->name('partner.business.branches.licence.upload');
     Route::get('/partner/business/branches/{location}/licence', [PartnerBusinessController::class, 'showBranchLicence'])->whereNumber('location')->name('partner.business.branches.licence.show');
+    Route::get('/partner/notifications/latest', [PartnerPortalController::class, 'latestNotifications'])->middleware('throttle:30,1')->name('partner.notifications.latest');
     Route::post('/partner/notifications/read-all', [PartnerPortalController::class, 'markAllNotificationsRead'])->name('partner.notifications.read-all');
     Route::put('/partner/notification-preferences', [PartnerPortalController::class, 'updateNotificationPreferences'])->middleware('throttle:20,1')->name('partner.notification-preferences');
     Route::post('/partner/notifications/{notification}/read', [PartnerPortalController::class, 'markNotificationRead'])->name('partner.notifications.read');

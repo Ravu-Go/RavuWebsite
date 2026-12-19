@@ -221,7 +221,7 @@ function OverviewTab({ data }) {
                 {data.summary.transactions === 0 ? <Empty>No member sales in this period.</Empty> : <SalesPerformanceChart series={data.series} />}
             </Panel>
             <div className="grid items-start gap-5 lg:grid-cols-2">
-                <Panel title="Sales by channel" info="Benefit redemptions are shown only for the whole business, because the app does not record which branch they happened at.">
+                <Panel title="Sales by channel" info="Benefit redemptions count under the branch the member named. Older redemptions with no branch are shown only for the whole business.">
                     <ShareRows rows={data.channels} detail={(r) => `${sales(r.transactions)}, ${tzs(r.savings)} saved by members`} />
                 </Panel>
                 <Panel title="Sales by branch" info="Every branch plus sales with no branch recorded. The rows add up to Sales through RAVU.">
@@ -431,7 +431,7 @@ function SavingsTab({ data }) {
                 <Panel title="Savings by channel">
                     {s.total === 0 ? <Empty>No discounts given in this period.</Empty> : <ShareRows rows={data.channels} value="savings" detail={(r) => `${sales(r.transactions)}, ${tzs(r.sales)} paid`} />}
                 </Panel>
-                <Panel title="Savings by benefit" info="Confirmed redemptions of your member benefits in the RAVU app. Shown for the whole business only.">
+                <Panel title="Savings by benefit" info="Confirmed redemptions of your member benefits in the RAVU app. Under a branch filter, only redemptions recorded at that branch.">
                     {!data.redemptions_included ? (
                         <Empty>Benefit redemptions are shown for all branches together.</Empty>
                     ) : s.benefits.length === 0 ? (
