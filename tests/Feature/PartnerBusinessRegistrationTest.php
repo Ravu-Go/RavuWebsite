@@ -5,14 +5,19 @@ namespace Tests\Feature;
 use App\Http\Controllers\PartnerBusinessController;
 use App\Http\Middleware\EndRevokedSessions;
 use App\Models\ActivityLog;
+use App\Models\PartnerBranchProfile;
 use App\Models\PartnerBusiness;
+use App\Models\PartnerBusinessProfile;
+use App\Models\PartnerBusinessType;
 use App\Models\PartnerDocument;
+use App\Models\PartnerOfferTypes;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /**
@@ -85,6 +90,162 @@ class PartnerBusinessRegistrationTest extends TestCase
         $this->assertSame([['code' => 'DSM', 'name' => 'Dar es Salaam']], PartnerBusinessController::areaOptions()->all());
     }
 
+    public function test_the_business_says_whether_it_offers_products_services_or_both(): void
+    {
+        $partner = $this->partner();
+
+        // At least one is required, and only products or services.
+        $this->actingAs($partner)->post('/partner/business', $this->details(['offer_types' => []]))->assertSessionHasErrors(['offer_types' => 'Choose products, services or both.']);
+        $this->actingAs($partner)->post('/partner/business', $this->details(['offer_types' => ['rentals']]))->assertSessionHasErrors('offer_types.0');
+        $this->assertNull(PartnerBusiness::ownedBy($partner));
+
+        $this->actingAs($partner)->post('/partner/business', $this->details(['offer_types' => ['service', 'product']]))
+            ->assertSessionHasNoErrors()->assertSessionHas('success', 'Business registered. Next, upload your documents, then add your offerings.');
+        $business = PartnerBusiness::ownedBy($partner);
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page->where('business.offer_types', ['product', 'service']));
+
+        // Changing only this is not a change RAVU reviews: an approved business stays approved.
+        $business->forceFill(['status' => 'approved'])->save();
+        $this->actingAs($partner)->post('/partner/business', $this->details(['offer_types' => ['service']]))
+            ->assertSessionHasNoErrors()->assertSessionHas('success', 'Business details saved.');
+        $this->assertSame('approved', $business->fresh()->status);
+        $this->assertSame(['service'], PartnerOfferTypes::forBusiness($business->id));
+        $this->actingAs($partner)->post('/partner/business', $this->details(['offer_types' => ['service']]))->assertSessionHas('success', 'No changes to save.');
+    }
+
+    public function test_the_business_chooses_a_type_from_the_list_beside_its_category(): void
+    {
+        $partner = $this->partner();
+
+        $this->actingAs($partner)->post('/partner/business', $this->details(['business_type' => '']))->assertSessionHasErrors(['business_type' => 'Choose your business category.']);
+        $this->actingAs($partner)->post('/partner/business', $this->details(['business_type' => 'Space travel']))->assertSessionHasErrors(['business_type' => 'Choose a business category from the list.']);
+        $this->assertNull(PartnerBusiness::ownedBy($partner));
+
+        $this->actingAs($partner)->post('/partner/business', $this->details())->assertSessionHasNoErrors();
+        $business = PartnerBusiness::ownedBy($partner);
+        $this->assertSame('Garage and repairs', $business->business_category);
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('business.business_type', 'Maintenance & repairs')
+            ->where('business_types', config('partner.business_types')));
+
+        // The type is the partner's own grouping: changing only it keeps an approved business approved.
+        $business->forceFill(['status' => 'approved'])->save();
+        $this->actingAs($partner)->post('/partner/business', $this->details(['business_type' => 'Spare parts']))
+            ->assertSessionHasNoErrors()->assertSessionHas('success', 'Business details saved.');
+        $this->assertSame('approved', $business->fresh()->status);
+        $this->assertSame('Spare parts', PartnerBusinessType::forBusiness($business->id));
+    }
+
+    public function test_a_partner_records_the_brela_number_location_coverage_and_hours(): void
+    {
+        $partner = $this->partner();
+
+        $this->actingAs($partner)->post('/partner/business', $this->details([
+            'brela_number' => '', 'region' => 'Atlantis', 'district' => 'Kinondoni',
+        ]))->assertSessionHasErrors(['brela_number' => 'Enter your BRELA registration number.', 'region']);
+        // A district must be in the region chosen.
+        $this->actingAs($partner)->post('/partner/business', $this->details(['region' => 'Arusha', 'district' => 'Kinondoni']))
+            ->assertSessionHasErrors(['district' => 'Choose a district in the region you chose.']);
+        // A point outside Tanzania (latitude typed without its minus) and an open day without times.
+        $this->actingAs($partner)->post('/partner/business', $this->details([
+            'latitude' => '6.79', 'longitude' => '39.2',
+            'coverage' => 'regions', 'coverage_regions' => [],
+            'operating_hours' => ['mon' => ['mode' => 'open', 'opens' => '08:00', 'closes' => '']],
+        ]))->assertSessionHasErrors(['latitude', 'coverage_regions', 'operating_hours.mon.closes']);
+        $this->assertNull(PartnerBusiness::ownedBy($partner));
+
+        $this->actingAs($partner)->post('/partner/business', $this->details([
+            'brela_number' => ' 154 321 ', 'latitude' => '-6.7924', 'longitude' => '39.2083',
+            'coverage' => 'regions', 'coverage_regions' => ['Pwani', 'Dar es Salaam'],
+            'operating_hours' => [
+                'sun' => ['mode' => 'closed', 'opens' => '09:00'],
+                'mon' => ['mode' => 'open', 'opens' => '08:00', 'closes' => '18:00'],
+                'tue' => ['mode' => '24h'],
+                'wed' => ['mode' => ''],
+            ],
+        ]))->assertSessionHasNoErrors();
+        $business = PartnerBusiness::ownedBy($partner);
+        $profile = PartnerBusinessProfile::forBusiness($business->id);
+        $this->assertSame('154 321', $profile['brela_number']);
+        $this->assertSame(['Dar es Salaam', 'Pwani'], $profile['coverage_regions']);
+        $this->assertSame([
+            'mon' => ['mode' => 'open', 'opens' => '08:00', 'closes' => '18:00'],
+            'tue' => ['mode' => '24h'],
+            'sun' => ['mode' => 'closed'],
+        ], $profile['operating_hours']);
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('business.brela_number', '154 321')
+            ->where('business.region', 'Dar es Salaam')
+            ->where('business.district', 'Kinondoni')
+            ->where('business.latitude', -6.7924)
+            ->where('business.longitude', 39.2083)
+            ->where('regions.Arusha', config('tanzania.regions.Arusha')));
+
+        // Hours and coverage are the partner's own description: an approved business stays approved.
+        $business->forceFill(['status' => 'approved'])->save();
+        $this->actingAs($partner)->post('/partner/business', $this->details([
+            'brela_number' => '154 321', 'latitude' => '-6.7924', 'longitude' => '39.2083', 'coverage' => 'nationwide',
+        ]))->assertSessionHasNoErrors()->assertSessionHas('success', 'Business details saved.');
+        $this->assertSame('approved', $business->fresh()->status);
+        $this->assertNull(PartnerBusinessProfile::forBusiness($business->id)['operating_hours']);
+
+        // The registration number and location are registered details: a change goes back for review.
+        $this->actingAs($partner)->post('/partner/business', $this->details([
+            'brela_number' => '154 321', 'latitude' => '-6.7924', 'longitude' => '39.2083', 'coverage' => 'nationwide',
+            'region' => 'Dar es Salaam', 'district' => 'Ubungo',
+        ]))->assertSessionHasNoErrors()->assertSessionHas('success', 'Business details saved. RAVU will review the changes.');
+        $this->assertSame('pending', $business->fresh()->status);
+        $this->assertSame('Ubungo', PartnerBusinessProfile::forBusiness($business->id)['district']);
+    }
+
+    public function test_a_brela_number_belongs_to_one_business(): void
+    {
+        $this->actingAs($this->partner())->post('/partner/business', $this->details())->assertSessionHasNoErrors();
+        $this->actingAs($this->partner())->post('/partner/business', $this->details(['tin' => '987-654-321', 'business_licence_number' => 'BL-2026-0099', 'brela_number' => '154321']))
+            ->assertSessionHasErrors(['brela_number' => 'Another business is already registered with this BRELA number.']);
+        $this->assertSame(1, PartnerBusiness::count());
+    }
+
+    public function test_each_branch_has_its_region_district_and_gps_point(): void
+    {
+        $partner = $this->partner();
+        $this->actingAs($partner)->post('/partner/business', $this->details(['latitude' => '-6.7924', 'longitude' => '39.2083']))->assertSessionHasNoErrors();
+        $business = PartnerBusiness::ownedBy($partner);
+        $main = $business->locations()->sole();
+
+        // Until its own details are saved, the main location starts from the business's location.
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('business.locations.0.region', 'Dar es Salaam')
+            ->where('business.locations.0.district', 'Kinondoni')
+            ->where('business.locations.0.latitude', -6.7924));
+
+        $mainRow = ['id' => $main->id, 'label' => 'Main', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'is_primary' => true, 'region' => 'Dar es Salaam', 'district' => 'Kinondoni'];
+        $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
+            $mainRow,
+            ['label' => 'Arusha', 'address' => 'Sokoine Road', 'area_code' => 'Kinondoni', 'region' => 'Arusha', 'district' => 'Kinondoni', 'latitude' => '3.37'],
+        ]])->assertSessionHasErrors([
+            'locations.1.district' => 'Choose a district in the region you chose.',
+            'locations.1.latitude',
+        ]);
+
+        $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
+            $mainRow,
+            ['label' => 'Arusha', 'address' => 'Sokoine Road', 'area_code' => 'Kinondoni', 'region' => 'Arusha', 'district' => 'Arusha City', 'latitude' => '-3.3869', 'longitude' => '36.6830'],
+        ]])->assertSessionHasNoErrors();
+        $arusha = $business->locations()->where('label', 'Arusha')->sole();
+        $this->assertSame(
+            ['region' => 'Arusha', 'district' => 'Arusha City', 'latitude' => -3.3869, 'longitude' => 36.683],
+            PartnerBranchProfile::forLocations([$arusha->id])->get($arusha->id),
+        );
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('business.locations.0.latitude', null)
+            ->where('business.locations.1.district', 'Arusha City'));
+
+        // A removed branch's details go with it.
+        $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [$mainRow]])->assertSessionHasNoErrors();
+        $this->assertTrue(PartnerBranchProfile::forLocations([$arusha->id])->isEmpty());
+    }
+
     private function details(array $overrides = []): array
     {
         return [
@@ -92,6 +253,9 @@ class PartnerBusinessRegistrationTest extends TestCase
             'phone' => '0712 345 678', 'address' => 'Kawawa Road, Kinondoni', 'area_code' => 'Kinondoni',
             'tin' => '123-456-789', 'business_licence_number' => 'BL-2026-0042',
             'business_licence_expires_on' => now()->addYear()->format('Y-m-d'), 'consent_confirmed' => true,
+            'brela_number' => '154321', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni',
+            'offer_types' => ['product', 'service'],
+            'business_type' => 'Maintenance & repairs',
             ...$overrides,
         ];
     }
@@ -189,17 +353,17 @@ class PartnerBusinessRegistrationTest extends TestCase
         $this->actingAs($partner)->post('/partner/business', $this->details());
 
         $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
-            ['label' => 'Kinondoni', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'uses_business_tin' => false, 'uses_business_licence' => true],
+            ['label' => 'Kinondoni', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'uses_business_tin' => false, 'uses_business_licence' => true],
         ]])->assertSessionHasErrors('locations.0.tin');
         $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
-            ['label' => 'A', 'address' => 'A', 'area_code' => 'Ilala', 'is_primary' => true],
-            ['label' => 'B', 'address' => 'B', 'area_code' => 'Ilala', 'is_primary' => true],
+            ['label' => 'A', 'address' => 'A', 'area_code' => 'Ilala', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'is_primary' => true],
+            ['label' => 'B', 'address' => 'B', 'area_code' => 'Ilala', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'is_primary' => true],
         ]])->assertSessionHasErrors('locations');
 
         $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
-            ['label' => 'Kariakoo', 'address' => 'Msimbazi Street', 'area_code' => 'Ilala', 'phone' => '0754 111 222', 'is_primary' => false,
+            ['label' => 'Kariakoo', 'address' => 'Msimbazi Street', 'area_code' => 'Ilala', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'phone' => '0754 111 222', 'is_primary' => false,
                 'uses_business_tin' => false, 'tin' => '987 654 321', 'uses_business_licence' => true, 'business_licence_number' => 'ignored'],
-            ['label' => 'Kinondoni', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'is_primary' => true, 'uses_business_tin' => true, 'uses_business_licence' => true],
+            ['label' => 'Kinondoni', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'is_primary' => true, 'uses_business_tin' => true, 'uses_business_licence' => true],
         ]])->assertSessionHasNoErrors();
 
         $locations = PartnerBusiness::sole()->locations;
@@ -218,8 +382,8 @@ class PartnerBusinessRegistrationTest extends TestCase
         $main = PartnerBusiness::sole()->locations->sole();
 
         $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
-            ['id' => $main->id, 'label' => 'Kinondoni', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'is_primary' => false],
-            ['label' => 'Kariakoo', 'address' => 'Msimbazi Street', 'area_code' => 'Ilala', 'is_primary' => true],
+            ['id' => $main->id, 'label' => 'Kinondoni', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'is_primary' => false],
+            ['label' => 'Kariakoo', 'address' => 'Msimbazi Street', 'area_code' => 'Ilala', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'is_primary' => true],
         ]])->assertSessionHasNoErrors();
 
         $locations = PartnerBusiness::sole()->locations;
@@ -230,7 +394,7 @@ class PartnerBusinessRegistrationTest extends TestCase
         // A branch left out is removed; an id from another business is refused.
         $kariakoo = $locations->firstWhere('label', 'Kariakoo');
         $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
-            ['id' => $kariakoo->id, 'label' => 'Kariakoo', 'address' => 'Msimbazi Street', 'area_code' => 'Ilala', 'is_primary' => true],
+            ['id' => $kariakoo->id, 'label' => 'Kariakoo', 'address' => 'Msimbazi Street', 'area_code' => 'Ilala', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'is_primary' => true],
         ]])->assertSessionHasNoErrors();
         $this->assertSame([$kariakoo->id], PartnerBusiness::sole()->locations->pluck('id')->all());
         $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
@@ -244,11 +408,11 @@ class PartnerBusinessRegistrationTest extends TestCase
         $partner = $this->partner(['name' => 'Juma']);
         $this->actingAs($partner)->post('/partner/business', $this->details());
         $main = PartnerBusiness::sole()->locations->sole();
-        $branch = fn (array $overrides = []) => ['label' => 'Mlimani', 'address' => 'Sam Nujoma Road', 'area_code' => 'Kinondoni', 'uses_business_licence' => false,
+        $branch = fn (array $overrides = []) => ['label' => 'Mlimani', 'address' => 'Sam Nujoma Road', 'area_code' => 'Kinondoni', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'uses_business_licence' => false,
             'business_licence_number' => 'BL-2026-0099', 'business_licence_expires_on' => now()->addYear()->format('Y-m-d'), ...$overrides];
 
         $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
-            ['id' => $main->id, 'label' => 'Main', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'is_primary' => true],
+            ['id' => $main->id, 'label' => 'Main', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'is_primary' => true],
             $branch(),
         ]])->assertSessionHasNoErrors();
         $mlimani = PartnerBusiness::sole()->locations->firstWhere('label', 'Mlimani');
@@ -285,7 +449,7 @@ class PartnerBusinessRegistrationTest extends TestCase
 
         // Saving the branch with the business licence again drops its own licence and file.
         $this->actingAs($partner)->put('/partner/business/branches', ['locations' => [
-            ['id' => $main->id, 'label' => 'Main', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'is_primary' => true],
+            ['id' => $main->id, 'label' => 'Main', 'address' => 'Kawawa Road', 'area_code' => 'Kinondoni', 'region' => 'Dar es Salaam', 'district' => 'Kinondoni', 'is_primary' => true],
             $branch(['id' => $mlimani->id, 'uses_business_licence' => true]),
         ]])->assertSessionHasNoErrors();
         $this->assertSame(0, PartnerDocument::count());

@@ -145,7 +145,7 @@ export default function SessionTimeout() {
                 <button type="button" disabled={busy} onClick={() => router.post('/logout')}
                     className="min-h-11 rounded-xl border border-slate-300 px-4 text-sm font-semibold disabled:opacity-50">Sign out</button>
                 <button type="button" autoFocus disabled={busy} onClick={stay}
-                    className="min-h-11 rounded-xl bg-[#111D38] px-4 text-sm font-semibold text-white disabled:opacity-50">
+                    className="min-h-11 rounded-xl bg-[#040D35] px-4 text-sm font-semibold text-white disabled:opacity-50">
                     {busy ? 'Keeping you signed in…' : 'Stay signed in'}
                 </button>
             </div>

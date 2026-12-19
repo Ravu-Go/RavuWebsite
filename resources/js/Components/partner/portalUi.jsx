@@ -1,16 +1,17 @@
 import { CircleAlert, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
+import InfoTip from "../InfoTip";
 
 // Shared partner-portal building blocks, matching the styles of Business Registration and Partner Offers.
 export const inputClass =
-    "min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition focus:border-[#111D38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#111D38]/10 aria-invalid:border-rose-300 sm:text-sm";
-export const cardClass = "rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]";
+    "min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 transition-colors focus:border-[#040D35] focus:outline-none focus:ring-4 focus:ring-[#040D35]/10 aria-invalid:border-rose-300 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm";
+export const cardClass = "rounded-xl border border-slate-200 bg-white";
 export const primaryButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#111D38] px-4 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25),inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-[#1c2d57] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#040D35] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] disabled:cursor-not-allowed disabled:opacity-50";
 export const secondaryButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] disabled:cursor-not-allowed disabled:opacity-50";
 export const dangerButton =
-    "inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-50";
+    "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:cursor-not-allowed disabled:opacity-50";
 
 // Review status of anything RAVU approves on its own (an offering, a discount).
 export const REVIEW_STATUS = {
@@ -23,7 +24,7 @@ export const REVIEW_STATUS = {
 export function StatusPill({ status, children }) {
     const style = REVIEW_STATUS[status] || REVIEW_STATUS.pending;
     return (
-        <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset ${style.tone}`}>
+        <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${style.tone}`}>
             {children || style.label}
         </span>
     );
@@ -31,14 +32,20 @@ export function StatusPill({ status, children }) {
 
 export const tzs = (amount) => `TZS ${Math.round(Number(amount) || 0).toLocaleString("en-GB")}`;
 
-/** A labelled form field with its error, like Business Registration's. */
-export function Field({ id, label, hint, error, wide = false, children }) {
+/**
+ * A labelled form field with its error, like Business Registration's. `optional` stays next to the
+ * label; `hint` (an explanation, a format, a limit) sits behind an (i) icon.
+ */
+export function Field({ id, label, hint, optional = false, error, wide = false, children }) {
     return (
         <div className={wide ? "sm:col-span-2" : undefined}>
-            <label htmlFor={id} className="mb-1.5 block text-xs font-bold text-slate-700">
-                {label}
-                {hint && <span className="ml-1.5 font-normal text-slate-400">{hint}</span>}
-            </label>
+            <div className="mb-1.5 flex items-center gap-1.5">
+                <label htmlFor={id} className="text-[13px] font-semibold text-slate-700">
+                    {label}
+                    {optional && <span className="ml-1.5 font-normal text-slate-400">optional</span>}
+                </label>
+                {hint && <InfoTip label={`About ${typeof label === "string" ? label : "this field"}`}>{hint}</InfoTip>}
+            </div>
             {children}
             {error && (
                 <p id={`${id}-error`} role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-rose-700">
@@ -54,14 +61,14 @@ export function Field({ id, label, hint, error, wide = false, children }) {
  * A modal dialog: Escape and the backdrop close it, focus moves into it and back to where it came
  * from, and Tab stays inside. Full-height sheet on phones, centred card from `sm` up.
  */
-export function Dialog({ title, description, onClose, children, footer, size = "lg" }) {
+export function Dialog({ title, description, info, onClose, children, footer, size = "lg" }) {
     const titleId = useId();
     const panel = useRef(null);
 
     useEffect(() => {
         const opener = document.activeElement;
         const focusable = () => panel.current?.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])') || [];
-        (panel.current?.querySelector("[data-autofocus]") || focusable()[0])?.focus();
+        (panel.current?.querySelector("[data-autofocus]") || [...focusable()].find((el) => !el.hasAttribute("data-infotip")))?.focus();
         const onKey = (e) => {
             if (e.key === "Escape") {
                 e.stopPropagation();
@@ -102,14 +109,17 @@ export function Dialog({ title, description, onClose, children, footer, size = "
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={titleId}
-                className={`relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl ${widths[size] || widths.lg}`}
+                className={`relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-xl bg-white shadow-xl sm:rounded-xl ${widths[size] || widths.lg}`}
             >
                 <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
                     <div className="min-w-0">
-                        <h2 id={titleId} className="text-base font-bold tracking-tight text-slate-950">{title}</h2>
+                        <div className="flex items-center gap-1.5">
+                            <h2 id={titleId} className="text-base font-bold tracking-tight text-slate-950">{title}</h2>
+                            {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
+                        </div>
                         {description && <p className="mt-0.5 text-[13px] leading-relaxed text-slate-500">{description}</p>}
                     </div>
-                    <button type="button" onClick={onClose} aria-label="Close" className="-mr-1.5 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+                    <button type="button" onClick={onClose} aria-label="Close" className="-mr-1.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]">
                         <X size={18} />
                     </button>
                 </div>
@@ -146,7 +156,7 @@ export function ConfirmDialog({ title, children, confirmLabel, onConfirm, onClos
 /** A segmented control (All / Products / Services). */
 export function Segmented({ label, options, value, onChange }) {
     return (
-        <div role="radiogroup" aria-label={label} className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+        <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border border-slate-200 bg-white p-1">
             {options.map(([key, text, count]) => (
                 <button
                     key={key}
@@ -154,13 +164,13 @@ export function Segmented({ label, options, value, onChange }) {
                     role="radio"
                     aria-checked={value === key}
                     onClick={() => onChange(key)}
-                    className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111D38] ${
-                        value === key ? "bg-[#111D38] text-white" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                    className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] ${
+                        value === key ? "bg-[#040D35] text-white" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
                     }`}
                 >
                     {text}
                     {count !== undefined && (
-                        <span className={`rounded-full px-1.5 text-[11px] tabular-nums ${value === key ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"}`}>{count}</span>
+                        <span className={`rounded-full px-1.5 text-xs tabular-nums ${value === key ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"}`}>{count}</span>
                     )}
                 </button>
             ))}

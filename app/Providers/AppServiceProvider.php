@@ -12,9 +12,11 @@ use App\Services\LicenceVerification\LicenceTextReader;
 use App\Services\LicenceVerification\TesseractLicenceReader;
 use App\Services\MembershipPlanService;
 use App\Services\RavuApp\AppDatabase;
+use App\Auth\CaseInsensitiveUserProvider;
 use App\Support\AuthActivitySubscriber;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -60,6 +62,9 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->runningUnitTests()) {
             $this->loadMigrationsFrom(base_path('tests/database/migrations'));
         }
+
+        // Sign-in accounts are matched by email whatever its letter case (see the provider).
+        Auth::provider('ravu-users', fn ($app, array $config) => new CaseInsensitiveUserProvider($app['hash'], $config['model']));
 
         Event::subscribe(AuthActivitySubscriber::class);
 

@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Offering;
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -59,6 +61,34 @@ class PartnerOfferingTest extends TestCase
             ->where('can_manage_offerings', true)
             ->has('offerings', 2)
             ->where('offerings.0.review_status', 'pending'));
+    }
+
+    public function test_the_category_list_comes_from_the_app_product_categories(): void
+    {
+        $partner = $this->partner('pending');
+        $this->actingAs($partner)->post('/partner/offerings', $this->service(['category' => 'Engine care']))->assertSessionHasNoErrors();
+
+        // Before the app has a product catalogue, the list holds only the partner's own categories.
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('offering_categories', ['Engine care']));
+
+        Schema::create('product_categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('slug', 80)->unique();
+            $table->json('name');
+            $table->boolean('active')->default(true);
+            $table->timestamps();
+        });
+        DB::table('product_categories')->insert([
+            ['slug' => 'tyres', 'name' => json_encode(['en' => 'Tyres', 'sw' => 'Matairi']), 'active' => true],
+            ['slug' => 'batteries', 'name' => json_encode(['en' => 'Batteries']), 'active' => true],
+            ['slug' => 'old-stock', 'name' => json_encode(['en' => 'Old stock']), 'active' => false],
+            ['slug' => 'engine', 'name' => json_encode(['en' => 'engine care']), 'active' => true],
+        ]);
+
+        // Active catalogue categories in slug order, then the partner's own that aren't already listed.
+        $this->actingAs($partner)->get('/partner-dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('offering_categories', ['Batteries', 'engine care', 'Tyres']));
     }
 
     public function test_a_partner_without_a_registered_business_cannot_add_offerings(): void

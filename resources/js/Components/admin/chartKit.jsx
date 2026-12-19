@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, BarChart3, Minus, Table2 } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
+import InfoTip from "../InfoTip";
 
 /* ==========================================================================
    Shared chart pieces for the admin console (Insights, Revenue).
@@ -96,12 +97,15 @@ export function StatTile({ label, value, children }) {
     );
 }
 
-export function ChartCard({ title, description, actions, children }) {
+export function ChartCard({ title, description, info, actions, children }) {
     return (
         <section className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             <header className="flex flex-wrap items-start justify-between gap-3 px-4 pb-2 pt-3.5 sm:px-5">
                 <div className="min-w-0">
-                    <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">{title}</h3>
+                    <div className="flex items-center gap-1.5">
+                        <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">{title}</h3>
+                        {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
+                    </div>
                     {description && <p className="mt-0.5 text-[12.5px] text-slate-500">{description}</p>}
                 </div>
                 {actions}

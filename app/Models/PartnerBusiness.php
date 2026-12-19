@@ -50,10 +50,13 @@ class PartnerBusiness extends Model
         return $this->hasMany(PartnerBusinessLocation::class, 'shop_id')->orderByDesc('is_primary')->orderBy('id');
     }
 
-    /** The business the partner manages on the website: their newest one. */
+    /**
+     * The business the partner manages on the website: their newest one that isn't archived.
+     * Archived is the API's "deleted", so a partner who deleted theirs can register a new one.
+     */
     public static function ownedBy(User $user): ?self
     {
-        return static::where('owner_id', $user->id)->latest('id')->first();
+        return static::where('owner_id', $user->id)->where('status', '!=', 'archived')->latest('id')->first();
     }
 
     public function isLocked(): bool

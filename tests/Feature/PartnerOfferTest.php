@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\DiscountCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -89,6 +90,24 @@ class PartnerOfferTest extends TestCase
         DB::table('partner_offers')->insert(['partner_id' => 1, 'title' => '{}', 'terms' => '{}', 'starts_at' => now(), 'ends_at' => now()->addDay(),
             'status' => 'published', 'discount_percent' => 20, 'discount_code' => 'JUMAD20', 'created_at' => now(), 'updated_at' => now()]);
         $this->actingAs($partner)->getJson('/partner/offers/code?percent=20')->assertJson(['code' => 'JUMA2D20']);
+    }
+
+    public function test_an_offer_goes_live_before_the_app_database_has_discount_targeting(): void
+    {
+        // Staging can run this release before RAVU API migration 2026_12_16 adds targeting and offerings.
+        foreach (['offer_requests', 'partner_offers'] as $table) {
+            Schema::table($table, fn ($t) => $t->dropColumn(OfferRequest::TARGETING));
+        }
+        Schema::drop('shop_offerings');
+        $this->assertFalse(OfferRequest::targetingAvailable());
+        $partner = $this->partnerWithBusiness();
+
+        $this->actingAs($partner)->post('/partner/offers', $this->offer())->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $request = OfferRequest::sole();
+        $this->assertSame(10, (int) $request->discount_percent);
+        $this->assertSame(1, DB::table('partner_offers')->where('discount_code', $request->discount_code)->where('status', 'published')->count());
+        $this->actingAs($partner)->get('/partner-dashboard')->assertOk();
     }
 
     public function test_offers_need_both_languages_sensible_dates_and_a_real_percentage(): void
@@ -231,7 +250,7 @@ class PartnerOfferTest extends TestCase
     public function test_before_the_app_has_the_offer_tables_offers_show_as_not_available(): void
     {
         $partner = $this->partnerWithBusiness();
-        \Illuminate\Support\Facades\Schema::drop('offer_requests');
+        Schema::drop('offer_requests');
 
         $this->actingAs($partner)->get('/partner-dashboard')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->where('offers_available', false)->where('can_propose_offers', false)->where('offers', []));

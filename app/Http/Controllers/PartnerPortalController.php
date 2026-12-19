@@ -6,21 +6,40 @@ use App\Models\ActivityLog;
 use App\Models\MembershipPlan;
 use App\Models\Offering;
 use App\Models\OfferRequest;
+use App\Models\PartnerBranchProfile;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
+use App\Models\PartnerBusinessProfile;
+use App\Models\PartnerBusinessType;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
 use App\Models\PartnerLicenceAccount;
+use App\Models\PartnerLogo;
+use App\Models\PartnerNotificationPreference;
+use App\Models\PartnerOfferTypes;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\OfferTrackingService;
 use App\Services\PartnerActivityService;
+use App\Services\PartnerWorkspace\CustomerService;
+use App\Services\PartnerWorkspace\OfferingBranches;
+use App\Services\PartnerWorkspace\PartnerAccess;
+use App\Services\PartnerWorkspace\PartnerTeam;
+use App\Services\PartnerWorkspace\PaymentMethodService;
+use App\Services\PartnerWorkspace\ReportService;
+use App\Services\PartnerWorkspace\ReturnService;
+use App\Services\PartnerWorkspace\RevenueService;
+use App\Services\PartnerWorkspace\ReviewService;
+use App\Services\PartnerWorkspace\TeamService;
+use App\Services\PartnerWorkspace\TransactionService;
 use App\Services\RavuApp\AppDatabase;
 use App\Support\AppSchema;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -46,6 +65,7 @@ class PartnerPortalController extends Controller
                 'preferred_communication' => $user->preferred_communication,
                 'status' => $user->getAttributes()['status'] ?? 'active',
                 'member_since' => $user->created_at?->toIso8601String(),
+                'email_updates' => PartnerNotificationPreference::emailsUpdates($user),
             ],
             'notifications' => $this->panel('notifications', fn () => $user->notifications()->limit(20)->get()->map(fn (UserNotification $notification) => [
                 'id' => $notification->id,
@@ -64,6 +84,22 @@ class PartnerPortalController extends Controller
             'recent_activity' => $this->panel('recent_activity', fn () => app(PartnerActivityService::class)->recent($user, PartnerBusiness::ownedBy($user)), []),
             'checks_last_30_days' => $this->panel('checks_last_30_days', fn () => $this->memberChecks($user)->where('created_at', '>=', now()->subDays(30))->count(), 0),
             'checks_last_7_days' => $this->panel('checks_last_7_days', fn () => $this->checksByDay($user), []),
+            ...$this->panel('workspace', fn () => $this->workspaceProps($user), [
+                'permissions' => [],
+                'transactions_available' => false,
+                'transactions_needing_action' => 0,
+                'transaction_overview' => null,
+                'returns_available' => false,
+                'returns_open' => 0,
+                'reviews_available' => false,
+                'review_summary' => null,
+                'customers_available' => false,
+                'team_available' => false,
+                'reports_available' => false,
+                'payment_methods_available' => false,
+                'workspace_setup_pending' => [],
+                'workplace' => null,
+            ]),
             ...$this->panel('offers', fn () => $this->offerProps($user), [
                 'offers_available' => false,
                 'offers' => [],
@@ -77,6 +113,7 @@ class PartnerPortalController extends Controller
                 'offerings_available' => false,
                 'offerings' => [],
                 'offering_categories' => [],
+                'offering_branches' => [],
                 'can_manage_offerings' => false,
             ]),
             ...$this->panel('business', fn () => $this->businessProps($user), [
@@ -88,6 +125,8 @@ class PartnerPortalController extends Controller
                 'documents' => $this->documentProps(collect(), collect()),
                 'document_limit_kb' => 2048,
                 'categories' => config('partner.default_categories', []),
+                'business_types' => config('partner.business_types', []),
+                'category_types' => [],
                 'areas' => [],
             ]),
         ]);
@@ -100,6 +139,7 @@ class PartnerPortalController extends Controller
      * falls back to a safe, empty value.
      *
      * @template TValue
+     *
      * @param  \Closure():TValue  $build
      * @param  TValue  $fallback
      * @return TValue
@@ -123,24 +163,178 @@ class PartnerPortalController extends Controller
         }
     }
 
+    /**
+     * What this account may do in the workspace, and the transaction figures the sidebar and Overview show.
+     * Each part is read on its own: a page whose query fails (say, a database update that ran only in
+     * part) is listed as waiting for setup instead of taking every workspace page out of the sidebar.
+     */
+    private function workspaceProps(User $user): array
+    {
+        $access = app(PartnerAccess::class);
+        $business = $this->panel('workspace.business', fn () => $access->business($user), null);
+        $can = fn (string $permission) => $business !== null && $this->panel('workspace.can', fn () => $access->can($user, $permission), false);
+        $failed = [];
+        $part = function (string $page, \Closure $build, mixed $fallback) use (&$failed) {
+            try {
+                return $build();
+            } catch (\Throwable $e) {
+                $failed[] = $page;
+
+                return $this->panel('workspace.'.$page, fn () => throw $e, $fallback);
+            }
+        };
+
+        $available = $part('transactions', fn () => TransactionService::available(), false) && $can('orders.view');
+        $transactions = app(TransactionService::class);
+        $returns = $part('returns', fn () => ReturnService::available(), false) && $can('returns.manage');
+        $reviews = $part('reviews', fn () => ReviewService::available(), false) && $business !== null;
+        $reports = $part('reports', fn () => ReportService::available(), false) && $can('reports.view');
+
+        $props = [
+            'permissions' => $this->panel('workspace.permissions', fn () => $access->permissions($user), []),
+            'transactions_available' => $available,
+            'transactions_needing_action' => $available ? $part('transactions', fn () => $transactions->needsAction($user), 0) : 0,
+            'transaction_overview' => $available ? $part('transactions', fn () => $transactions->overview($user), null) : null,
+            'returns_available' => $returns,
+            'returns_open' => $returns ? $part('returns', fn () => app(ReturnService::class)->openCount($user), 0) : 0,
+            'reviews_available' => $reviews,
+            'review_summary' => $reviews ? $part('reviews', fn () => app(ReviewService::class)->summary($user), null) : null,
+            'team_available' => $part('team', fn () => TeamService::available(), false) && $can('team.manage'),
+            'reports_available' => $reports,
+            'payment_methods_available' => $part('payments', fn () => PaymentMethodService::available(), false) && $can('payment_methods.manage'),
+            'workplace' => $this->panel('workspace.workplace', fn () => $business && ! $access->isOwner($user) ? [
+                'business' => $business->name,
+                'role' => TeamService::ROLES[app(PartnerTeam::class)->membershipFor($user)?->role ?? 'custom'] ?? 'Team member',
+            ] : null, null),
+            'customers_available' => $part('customers', fn () => CustomerService::available(), false) && $can('customers.view'),
+        ];
+        $pending = $this->panel('workspace.pending', fn () => $this->setupPending($user, $access), []);
+        if (in_array('reports', $failed, true) || in_array('transactions', $failed, true)) {
+            $failed[] = 'revenue';
+        }
+        $props['workspace_setup_pending'] = array_values(array_unique([...$pending, ...array_filter($failed, fn ($page) => $business !== null)]));
+
+        return $props;
+    }
+
+    /**
+     * The workspace pages this account may open whose RAVU API tables are not in the database yet.
+     * They stay in the sidebar with a notice, so a database update that has not run shows up as
+     * such instead of the pages quietly disappearing.
+     *
+     * @return list<string>
+     */
+    private function setupPending(User $user, PartnerAccess $access): array
+    {
+        if ($access->business($user) === null) {
+            return [];
+        }
+
+        $pages = [
+            'transactions' => [TransactionService::available(), 'orders.view'],
+            'returns' => [ReturnService::available(), 'returns.manage'],
+            'reviews' => [ReviewService::available(), null],
+            'customers' => [CustomerService::available(), 'customers.view'],
+            'team' => [TeamService::available(), 'team.manage'],
+            'revenue' => [RevenueService::available(), 'reports.view'],
+            'reports' => [ReportService::available(), 'reports.view'],
+            'payments' => [PaymentMethodService::available(), 'payment_methods.manage'],
+        ];
+
+        return array_keys(array_filter($pages, fn (array $page) => ! $page[0] && ($page[1] === null || $access->can($user, $page[1]))));
+    }
+
+    /**
+     * What a team member sees of the business they work in: its name, status, what it offers and its
+     * branches. Registration details and documents stay with the owner.
+     */
+    private function teamBusinessProps(PartnerBusiness $business): array
+    {
+        return [
+            'business_available' => true,
+            'documents_available' => false,
+            'branches_available' => true,
+            'business' => [
+                'name' => $business->name,
+                'business_category' => $business->business_category,
+                'offer_types' => $this->panel('business.offer_types', fn () => PartnerOfferTypes::forBusiness($business->id), []),
+                'status' => $business->status,
+                'locked' => $business->isLocked(),
+                'locations' => $business->locations->map(fn (PartnerBusinessLocation $location) => [
+                    'id' => $location->id,
+                    'label' => $location->label,
+                    'address' => $location->address,
+                    'is_primary' => $location->is_primary,
+                ])->values(),
+            ],
+            'licence_account' => null,
+            'documents' => $this->documentProps(collect(), collect()),
+            'document_limit_kb' => 2048,
+            'categories' => [],
+            'business_types' => [],
+            'category_types' => [],
+            'areas' => [],
+        ];
+    }
+
     /** The business's products and services, and suggestions for the offering form's category field. */
     private function offeringProps(User $user): array
     {
         $business = PartnerBusiness::ownedBy($user);
         $available = Offering::available();
+        // A team member sees the business's catalogue when allowed to; changing it stays with the owner.
+        if (! $business && app(PartnerAccess::class)->can($user, 'products.view')) {
+            $workplace = app(PartnerAccess::class)->business($user);
+            $offerings = $available ? Offering::where('shop_id', $workplace->id)->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")->latest('id')->get() : collect();
+
+            return ['offerings_available' => $available, 'offerings' => $offerings->map->summary()->values(), 'offering_categories' => [], 'can_manage_offerings' => false];
+        }
         $offerings = $business && $available
             ? Offering::where('shop_id', $business->id)->orderByRaw("CASE WHEN status = 'active' THEN 0 ELSE 1 END")->latest('id')->get()
             : collect();
 
+        $places = app(OfferingBranches::class);
+        $rows = $places->forOfferings($offerings->pluck('id')->all());
+
         return [
             'offerings_available' => $available,
-            'offerings' => $offerings->map->summary()->values(),
-            // The partner's own categories first, then RAVU's business types, so related offerings share a category.
-            'offering_categories' => $offerings->pluck('category')
-                ->merge(PartnerBusinessController::categoryOptions())
+            'offerings' => $offerings->map(fn (Offering $o) => [...$o->summary(), 'branches' => $rows[$o->id] ?? null])->values(),
+            // Where each offering is sold, once the app's database has the table.
+            'offering_branches' => $business && $available && OfferingBranches::available() ? $places->branches($business) : [],
+            // RAVU's product categories from the app database, then any the partner already uses.
+            'offering_categories' => collect(self::productCategories())
+                ->merge($offerings->pluck('category'))
                 ->filter()->unique(fn ($name) => mb_strtolower($name))->values(),
             'can_manage_offerings' => $available && $business !== null && ! $business->isLocked(),
         ];
+    }
+
+    /**
+     * The active product categories in the RAVU app's catalogue (product_categories), by English name.
+     * Empty when the table isn't there or can't be read, so the form falls back to its own suggestions.
+     *
+     * @return list<string>
+     */
+    public static function productCategories(): array
+    {
+        try {
+            if (! AppSchema::hasTable('product_categories')) {
+                return [];
+            }
+
+            return DB::table(AppSchema::publicTable('product_categories'))->where('active', true)->orderBy('slug')->pluck('name')
+                ->map(function ($name) {
+                    $decoded = json_decode((string) $name, true);
+                    $name = is_array($decoded) ? ($decoded['en'] ?? reset($decoded) ?: '') : (string) $name;
+
+                    return trim(mb_substr(trim((string) $name), 0, 60));
+                })->filter()->unique(fn ($name) => mb_strtolower($name))->values()->all();
+        } catch (\Throwable $exception) {
+            // An unreadable table must not stop partners adding products.
+            report($exception);
+
+            return [];
+        }
     }
 
     /** The business's offers with their codes and redemptions, and the choices for the offer form. */
@@ -171,6 +365,9 @@ class PartnerPortalController extends Controller
         // let the partner see the rest of the portal.
         $registrationReady = AppSchema::hasTable('shops');
         $business = $registrationReady ? PartnerBusiness::ownedBy($user) : null;
+        if ($registrationReady && ! $business && ($workplace = app(PartnerAccess::class)->business($user))) {
+            return $this->teamBusinessProps($workplace);
+        }
         $files = $this->panel('business.documents', fn () => $business ? PartnerDocument::forBusinesses([$business->id])->get() : collect(), null);
         $documentsAvailable = $files !== null;
         $files ??= collect();
@@ -180,6 +377,13 @@ class PartnerPortalController extends Controller
         $locations = $this->panel('business.locations', fn () => $business ? $business->locations : collect(), null);
         $branchesAvailable = $locations !== null;
         $locations ??= collect();
+        $logo = $this->panel('business.logo', fn () => $business ? PartnerLogo::forBusiness($business->id) : null, null);
+        $profile = $this->panel('business.profile', fn () => $business ? PartnerBusinessProfile::forBusiness($business->id) : null, null)
+            ?? array_fill_keys(PartnerBusinessProfile::FIELDS, null);
+        $branchProfiles = $this->panel('business.branch_profiles', fn () => PartnerBranchProfile::forLocations($locations->pluck('id')->all()), collect());
+        // The main location starts from the business's own location until its branch details are saved.
+        $branchProfile = fn (PartnerBusinessLocation $location) => $branchProfiles->get($location->id)
+            ?? ($location->is_primary ? array_intersect_key($profile, array_flip(PartnerBranchProfile::FIELDS)) : array_fill_keys(PartnerBranchProfile::FIELDS, null));
         $documentProps = $this->panel('business.document_summaries', fn () => $this->documentProps($documents, $checks), null);
 
         return [
@@ -188,12 +392,17 @@ class PartnerPortalController extends Controller
             'branches_available' => $branchesAvailable,
             'business' => $business ? [
                 'name' => $business->name,
+                'business_type' => $this->panel('business.business_type', fn () => PartnerBusinessType::forBusiness($business->id), null),
                 'business_category' => $business->business_category,
                 'description' => $business->description,
+                'offer_types' => $this->panel('business.offer_types', fn () => PartnerOfferTypes::forBusiness($business->id), []),
+                'logo_url' => $logo ? route('partner.business.logo.show', ['v' => $logo->cacheKey()]) : null,
                 'phone' => $business->phone,
                 'address' => $business->address,
                 'area_code' => $business->area_code,
                 'tin' => PartnerBusiness::formatTin($business->tin),
+                // BRELA number, region and district, GPS point, coverage and hours.
+                ...$profile,
                 'business_licence_number' => $business->business_licence_number,
                 'business_licence_expires_on' => $business->business_licence_expires_on?->format('Y-m-d'),
                 'status' => $business->status,
@@ -207,6 +416,7 @@ class PartnerPortalController extends Controller
                     'label' => $location->label,
                     'address' => $location->address,
                     'area_code' => $location->area_code,
+                    ...$branchProfile($location),
                     'phone' => $location->phone,
                     'is_primary' => $location->is_primary,
                     'uses_business_tin' => $location->uses_business_tin,
@@ -222,12 +432,15 @@ class PartnerPortalController extends Controller
             'licence_account' => $this->panel('business.licence_account', fn () => $business ? PartnerLicenceAccount::forBusiness($business->id)->summary() : null, null),
             'documents' => $documentProps ?? $this->documentProps(collect(), collect()),
             'document_limit_kb' => PartnerBusinessController::uploadLimitKb(),
+            'business_types' => $this->panel('business.business_types', fn () => PartnerBusinessController::businessTypeOptions(), config('partner.business_types', [])),
+            'category_types' => $this->panel('business.category_types', fn () => PartnerBusinessController::categoryTypes(), []),
             'categories' => $this->panel('business.categories', fn () => PartnerBusinessController::categoryOptions(), config('partner.default_categories', [])),
             'areas' => $this->panel('business.areas', fn () => PartnerBusinessController::areaOptions()->values(), collect()),
+            'regions' => PartnerBusinessController::regions(),
         ];
     }
 
-    private function documentProps(\Illuminate\Support\Collection $documents, \Illuminate\Support\Collection $checks): \Illuminate\Support\Collection
+    private function documentProps(Collection $documents, Collection $checks): Collection
     {
         return collect(config('partner.documents'))->map(fn (array $type, string $key) => [
             'type' => $key,
@@ -315,14 +528,25 @@ class PartnerPortalController extends Controller
      */
     public function verifyMember(Request $request, AppDatabase $app): JsonResponse
     {
+        // Team members check members only when their role allows it; owners always can.
+        $access = app(PartnerAccess::class);
+        abort_if($access->business($request->user()) && ! $access->can($request->user(), 'benefits.redeem'), 403, 'You do not have permission to check members.');
         $code = trim((string) $request->validate(['code' => ['required', 'string', 'max:60']])['code']);
         $id = AppDatabase::idFromRef($code);
         $db = $app->connection();
 
         $member = $id ? $db->table('users')->where('id', $id)->first(['id', 'name', 'role', 'status', 'closed_at']) : null;
         $portalRoles = array_merge([config('ravu_app.partner_role', 'merchant'), 'partner', 'super_admin'], (array) config('ravu_app.super_admin_roles', []));
-        if ($member && (in_array($member->role, $portalRoles, true) || $member->status !== 'active' || $member->closed_at)) {
+        // Staff and partner accounts are not members: they read as not found, as before.
+        if ($member && in_array($member->role, $portalRoles, true)) {
             $member = null;
+        }
+        // A suspended or closed account exists but gets no member benefits; say so plainly, nothing more.
+        if ($member && ($member->status !== 'active' || $member->closed_at)) {
+            $ref = AppDatabase::ref($member->id);
+            ActivityLog::record('partner', 'member_checked', ['code' => $ref, 'result' => 'inactive']);
+
+            return response()->json(['result' => 'inactive', 'code' => $ref, 'name' => null]);
         }
 
         if (! $member) {
@@ -376,6 +600,41 @@ class PartnerPortalController extends Controller
         $plate = preg_replace('/\s+/', '', (string) $plate);
 
         return strlen($plate) >= 3 ? '•••• '.mb_strtoupper(substr($plate, -3)) : null;
+    }
+
+    /**
+     * The newest updates, for an open portal to check every half minute: it alerts the partner to a new
+     * order from the RAVU app at once instead of on their next page load.
+     */
+    public function latestNotifications(Request $request): JsonResponse
+    {
+        $after = (int) ($request->validate(['after' => ['nullable', 'integer', 'min:0']])['after'] ?? 0);
+        $user = $request->user();
+
+        return response()->json([
+            'notifications' => $user->notifications()->where('id', '>', $after)->limit(20)->get()->map(fn (UserNotification $notification) => [
+                'id' => $notification->id,
+                'type' => $notification->type,
+                'data' => $notification->portalData(),
+                'read_at' => $notification->read_at?->toIso8601String(),
+                'created_at' => $notification->created_at?->toIso8601String(),
+            ])->values(),
+        ]);
+    }
+
+    public function markAllNotificationsRead(Request $request): RedirectResponse
+    {
+        UserNotification::query()->where('user_id', $request->user()->id)->whereNull('read_at')->update(['read_at' => now()]);
+
+        return back();
+    }
+
+    public function updateNotificationPreferences(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['email_updates' => ['required', 'boolean']]);
+        PartnerNotificationPreference::setEmailUpdates($request->user(), (bool) $data['email_updates']);
+
+        return back()->with('success', $data['email_updates'] ? 'Updates will be emailed to you too.' : 'Updates will show here and in the RAVU app only.');
     }
 
     public function markNotificationRead(Request $request, string $notification): RedirectResponse

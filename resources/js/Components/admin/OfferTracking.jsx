@@ -95,7 +95,7 @@ export default function OfferTracking({ data, loading, onChange }) {
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder="Code or business"
                             aria-label="Search offers by code or business"
-                            className="h-9 w-56 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-[13px] focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10"
+                            className="h-9 w-56 rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-[13px] focus:border-[#040D35] focus:outline-none focus:ring-4 focus:ring-[#040D35]/10"
                         />
                     </form>
                     <a href={exportHref} className="inline-flex h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-[13px] font-semibold text-slate-700 hover:bg-slate-50">
@@ -115,6 +115,7 @@ export default function OfferTracking({ data, loading, onChange }) {
 
             <ChartCard
                 title="Offers by code"
+                info="Money columns are confirmed redemptions only. The export has every redemption, one row each, with its status."
                 description={`${data.summary.live} live, ${data.summary.with_code} with a discount code. Redemptions counted ${PERIODS.find((p) => p.id === period)?.label.toLowerCase()}.`}
             >
                 {data.offers.length === 0 ? (
@@ -160,12 +161,10 @@ export default function OfferTracking({ data, loading, onChange }) {
                         </table>
                     </div>
                 )}
-                <p className="mt-3 flex items-start gap-1.5 text-[12px] text-slate-500">
-                    <Info size={13} className="mt-px shrink-0" /> Money columns are confirmed redemptions only. The export has every redemption, one row each, with its status.
-                </p>
             </ChartCard>
 
-            <ChartCard title="Partner offer requests" description={`${data.summary.awaiting_review} waiting for the admin console. Partners propose these from the partner portal.`}>
+            <ChartCard title="Partner offer requests" description={`${data.summary.awaiting_review} waiting for the admin console.`}
+                info="Partners propose these from the partner portal.">
                 {data.requests.length === 0 ? (
                     <p className="py-8 text-center text-sm text-slate-500">No partner has proposed an offer yet.</p>
                 ) : (

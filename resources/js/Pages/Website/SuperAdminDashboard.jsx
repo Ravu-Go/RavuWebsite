@@ -1,5 +1,7 @@
 import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
 import SessionTimeout from "../../Components/SessionTimeout";
+import InfoTip from "../../Components/InfoTip";
+import Select from "../../Components/Select";
 import {
     ArrowRight,
     ArrowUpRight,
@@ -23,10 +25,12 @@ import {
     KeyRound,
     Layers,
     TicketPercent,
+    Tags,
     Loader2,
     LogOut,
     Menu,
     Package,
+    Receipt,
     MessageSquareWarning,
     RotateCcw,
     Save,
@@ -50,11 +54,13 @@ import ContentEditor, {
     MediaUploadButton,
 } from "../../Components/admin/ContentEditor";
 import ActivityLog, { categoryStyle } from "../../Components/admin/ActivityLog";
+import BusinessTypes from "../../Components/admin/BusinessTypes";
 import MembershipPlans from "../../Components/admin/MembershipPlans";
 import MembershipRevenue from "../../Components/admin/MembershipRevenue";
 import MobileApp from "../../Components/admin/MobileApp";
 import OfferTracking from "../../Components/admin/OfferTracking";
 import OfferingReviews from "../../Components/admin/OfferingReviews";
+import MemberOrders from "../../Components/admin/MemberOrders";
 import { BUNDLED_MEDIA, CONTENT_DEFAULTS, thumbFor } from "../../content";
 
 /* ==========================================================================
@@ -67,7 +73,7 @@ import { BUNDLED_MEDIA, CONTENT_DEFAULTS, thumbFor } from "../../content";
 
 const btn = {
     primary:
-        "inline-flex items-center justify-center gap-2 rounded-lg bg-[#111D38] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25),inset_0_1px_0_rgba(255,255,255,0.12)] transition hover:bg-[#1c2d57] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#111D38]/20 disabled:cursor-not-allowed disabled:opacity-45",
+        "inline-flex items-center justify-center gap-2 rounded-lg bg-[#040D35] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(4,13,53,0.25),inset_0_1px_0_rgba(255,255,255,0.12)] transition hover:bg-[#1A2563] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#040D35]/20 disabled:cursor-not-allowed disabled:opacity-45",
     secondary:
         "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-45",
     ghost:
@@ -130,7 +136,7 @@ function Avatar({ name = "", size = "md", tone = "brand" }) {
             .join("") || "R";
     const sizes = { sm: "h-7 w-7 text-[10px]", md: "h-9 w-9 text-xs", lg: "h-16 w-16 text-lg" };
     const tones = {
-        brand: "bg-[#111D38] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]",
+        brand: "bg-[#040D35] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]",
         glass: "bg-white/10 text-white ring-1 ring-white/15",
         soft: "bg-slate-100 text-slate-600",
     };
@@ -141,13 +147,18 @@ function Avatar({ name = "", size = "md", tone = "brand" }) {
     );
 }
 
-function Card({ title, description, action, children, className = "", bodyClassName = "" }) {
+function Card({ title, description, info, action, children, className = "", bodyClassName = "" }) {
     return (
         <section className={`rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${className}`}>
             {(title || action) && (
                 <header className="flex items-start justify-between gap-4 px-4 pb-2 pt-3.5 sm:px-5">
                     <div className="min-w-0">
-                        {title && <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">{title}</h3>}
+                        {title && (
+                            <div className="flex items-center gap-1.5">
+                                <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">{title}</h3>
+                                {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
+                            </div>
+                        )}
                         {description && <p className="mt-0.5 text-[12.5px] text-slate-500">{description}</p>}
                     </div>
                     {action}
@@ -179,12 +190,15 @@ function Kbd({ children, dark = false }) {
     );
 }
 
-function SectionHeading({ eyebrow, title, description, actions }) {
+function SectionHeading({ eyebrow, title, description, info, actions }) {
     return (
         <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-                {eyebrow && <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">{eyebrow}</p>}
-                <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">{title}</h2>
+                {eyebrow && <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#040D35]">{eyebrow}</p>}
+                <div className="mt-0.5 flex items-center gap-2">
+                    <h2 className="text-xl font-semibold tracking-tight text-slate-950">{title}</h2>
+                    {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
+                </div>
                 {description && <p className="mt-0.5 max-w-2xl text-[13px] text-slate-500">{description}</p>}
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -211,6 +225,7 @@ export default function SuperAdminDashboard({
     activityLog = null,
     offers = null,
     offeringReviews = null,
+    businessTypes = null,
     activity = [],
     mediaMaxKb,
 }) {
@@ -295,6 +310,12 @@ export default function SuperAdminDashboard({
                 } else {
                     router.get("/super-admin", { section: "offers" }, { only: ["offers"], preserveState: true, preserveScroll: true, replace: true });
                 }
+                return;
+            }
+
+            if (nextSection === "business-types") {
+                // Always fetch: partners may have typed new types since.
+                router.get("/super-admin", { section: "business-types" }, { only: ["businessTypes"], preserveState: true, preserveScroll: true, replace: true });
                 return;
             }
 
@@ -468,6 +489,8 @@ export default function SuperAdminDashboard({
                 { id: "overview", label: "Overview", icon: BarChart3 },
                 { id: "partners", label: "Partners", icon: Building2 },
                 { id: "offerings", label: "Offering reviews", icon: Package, badge: partnerSummary?.offerings_to_review || null },
+                { id: "orders", label: "Partner orders", icon: Receipt },
+                { id: "business-types", label: "Business types", icon: Tags },
                 { id: "activity", label: "Activity log", icon: ScrollText },
             ],
         },
@@ -549,7 +572,7 @@ export default function SuperAdminDashboard({
                                                     {item.label}
                                                 </span>
                                                 {item.badge && (
-                                                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#2F6BFF] px-1.5 text-[12px] font-bold text-white" title="Pages with unpublished changes">
+                                                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#040D35] px-1.5 text-[12px] font-bold text-white" title="Pages with unpublished changes">
                                                         {item.badge}
                                                     </span>
                                                 )}
@@ -648,7 +671,7 @@ export default function SuperAdminDashboard({
                             <ExternalLink size={14} /> View site
                         </a>
                     </span>
-                    <button type="button" onClick={() => go("account")} className="rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-[#111D38]/20" aria-label="My account" title={auth?.user?.email}>
+                    <button type="button" onClick={() => go("account")} className="rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-[#040D35]/20" aria-label="My account" title={auth?.user?.email}>
                         <Avatar name={auth?.user?.name} />
                     </button>
                 </header>
@@ -672,6 +695,8 @@ export default function SuperAdminDashboard({
                         ) : (
                             <EditorSkeleton label={pages.find((p) => p.key === selectedKey)?.label} />
                         ))}
+                    {section === "orders" && <MemberOrders />}
+                    {section === "business-types" && <BusinessTypes data={businessTypes} />}
                     {section === "offerings" && <OfferingReviews data={offeringReviews} loading={offeringsLoading} onChange={changeOfferings} />}
                     {section === "offers" && <OfferTracking data={offers} loading={offersLoading} onChange={changeOffers} />}
                     {section === "revenue" && <MembershipRevenue revenue={revenue} loading={revenueLoading} onRangeChange={changeRevenueRange} />}
@@ -767,9 +792,9 @@ function CommandPalette({ groups, pages, go, onClose }) {
                                         item.run();
                                         onClose();
                                     }}
-                                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${index === active ? "bg-[#111D38]/[0.06] text-slate-950" : "text-slate-700"}`}
+                                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${index === active ? "bg-[#040D35]/[0.06] text-slate-950" : "text-slate-700"}`}
                                 >
-                                    <span className={`flex h-8 w-8 items-center justify-center rounded-lg border ${index === active ? "border-[#111D38]/20 bg-white text-[#111D38]" : "border-slate-200 bg-slate-50 text-slate-500"}`}>
+                                    <span className={`flex h-8 w-8 items-center justify-center rounded-lg border ${index === active ? "border-[#040D35]/20 bg-white text-[#040D35]" : "border-slate-200 bg-slate-50 text-slate-500"}`}>
                                         <Icon size={15} />
                                     </span>
                                     <span className="flex-1 font-medium">{item.label}</span>
@@ -815,7 +840,7 @@ function Overview({ user, pages, partnerSummary, activity, go }) {
 
     return (
         <div className="space-y-4">
-            <section className="rounded-2xl bg-[#111D38] px-5 py-5 text-white sm:px-7">
+            <section className="rounded-2xl bg-[#040D35] px-5 py-5 text-white sm:px-7">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="max-w-xl">
                         <p className="flex items-center gap-2 text-[12.5px] font-medium text-blue-100/80">
@@ -828,7 +853,7 @@ function Overview({ user, pages, partnerSummary, activity, go }) {
                         <p className="mt-1 text-[13.5px] leading-relaxed text-blue-50/85">{summary}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        <button type="button" onClick={() => go("partners")} className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-[#111D38] transition hover:bg-blue-50">
+                        <button type="button" onClick={() => go("partners")} className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-[#040D35] transition hover:bg-blue-50">
                             <Building2 size={15} /> Partner accounts
                         </button>
                         <button type="button" onClick={() => go("content")} className="inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-semibold text-white ring-1 ring-inset ring-white/30 transition hover:bg-white/10">
@@ -847,7 +872,7 @@ function Overview({ user, pages, partnerSummary, activity, go }) {
                             type="button"
                             onClick={stat.action}
                             title={stat.hint}
-                            className="group flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 text-left transition hover:border-slate-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#111D38]/15"
+                            className="group flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white px-3.5 py-3 text-left transition hover:border-slate-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#040D35]/15"
                         >
                             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ${stat.tone}`}>
                                 <Icon size={17} />
@@ -866,7 +891,7 @@ function Overview({ user, pages, partnerSummary, activity, go }) {
                 <div className="space-y-4 xl:col-span-2">
                     <Card
                         title="Newest partner accounts"
-                        description="Merchant accounts in the RAVU app, newest first"
+                        info="Merchant accounts in the RAVU app, newest first."
                         action={
                             <button type="button" onClick={() => go("partners")} className={btn.ghost}>
                                 View all <ArrowRight size={14} />
@@ -889,7 +914,7 @@ function Overview({ user, pages, partnerSummary, activity, go }) {
                     >
                         <div className="px-4 sm:px-5">
                             <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
-                                <div className="h-full rounded-full bg-[#111D38]" style={{ width: `${pages.length ? (customised / pages.length) * 100 : 0}%` }} />
+                                <div className="h-full rounded-full bg-[#040D35]" style={{ width: `${pages.length ? (customised / pages.length) * 100 : 0}%` }} />
                             </div>
                         </div>
                         <ul className="mt-2.5 border-t border-slate-100 p-1.5">
@@ -976,7 +1001,7 @@ function PartnerBusiness({ business }) {
                 </span>
             </div>
             <p className="mt-1 text-[12px] text-slate-500">
-                {[business.category, business.tin && `TIN ${business.tin}`, business.licence && `Licence ${business.licence}`].filter(Boolean).join(" · ")}
+                {[business.category, business.location, business.brela && `BRELA ${business.brela}`, business.tin && `TIN ${business.tin}`, business.licence && `Licence ${business.licence}`].filter(Boolean).join(" · ")}
                 {business.licence_expires_on ? ` (expires ${business.licence_expires_on})` : ""}
             </p>
             {[true, false].map((isRequired) => (
@@ -1171,7 +1196,7 @@ function LicenceReviewForm({ business, check }) {
         expiry_date: check.expiry_date || "",
     });
     const base = `/super-admin/partner-businesses/${business.id}/licences/${check.id}`;
-    const input = "mt-0.5 w-full rounded-md border border-slate-200 px-2 py-1 text-[12px] text-slate-900 focus:border-[#111D38] focus:outline-none";
+    const input = "mt-0.5 w-full rounded-md border border-slate-200 px-2 py-1 text-[12px] text-slate-900 focus:border-[#040D35] focus:outline-none";
     const reject = () => {
         const note = window.prompt("Why can't this licence be accepted? The partner sees this note.", "");
         if (note === null) return;
@@ -1186,7 +1211,10 @@ function LicenceReviewForm({ business, check }) {
                 form.post(`${base}/verify`, { preserveScroll: true });
             }}
         >
-            <p className="col-span-full text-[11.5px] text-slate-500">Open the licence, type what it shows, and verify. The same TIN and date checks apply.</p>
+            <p className="col-span-full flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-600">
+                Verify by hand
+                <InfoTip label="About verifying by hand">Open the licence, type what it shows, and verify. The same TIN and date checks apply.</InfoTip>
+            </p>
             {[
                 ["license_number", "Licence number", "text"],
                 ["license_tin", "TIN on licence", "text"],
@@ -1200,7 +1228,7 @@ function LicenceReviewForm({ business, check }) {
                 </label>
             ))}
             <div className="col-span-full flex flex-wrap gap-1.5">
-                <button type="submit" disabled={form.processing} className="inline-flex items-center gap-1 rounded-md bg-[#111D38] px-2.5 py-1 text-[11.5px] font-medium text-white hover:bg-[#0b1322] disabled:opacity-60">
+                <button type="submit" disabled={form.processing} className="inline-flex items-center gap-1 rounded-md bg-[#040D35] px-2.5 py-1 text-[11.5px] font-medium text-white hover:bg-[#0b1322] disabled:opacity-60">
                     {form.processing ? <Loader2 className="h-3 w-3 animate-spin" /> : <ShieldCheck className="h-3 w-3" />}
                     Verify licence
                 </button>
@@ -1253,7 +1281,7 @@ function PartnersPanel({ summary }) {
             <SectionHeading
                 eyebrow="Partners"
                 title="Partner accounts"
-                description="A partner is a RAVU app account with the merchant role. Partners register their business and upload documents from their dashboard; review the business in the RAVU Admin console. Documents open here and each opening is logged."
+                info="A partner is a RAVU app account with the merchant role. Partners register their business and upload documents from their dashboard; review the business in the RAVU Admin console. Documents open here and each opening is logged."
             />
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {[
@@ -1269,7 +1297,7 @@ function PartnersPanel({ summary }) {
                     </div>
                 ))}
             </div>
-            <Card title="Newest accounts" description="Partners whose licence needs a person first, then the 12 most recent sign-ups, with their business and documents.">
+            <Card title="Newest accounts" info="Partners whose licence needs a person first, then the 12 most recent sign-ups, with their business and documents.">
                 <PartnerList items={summary?.recent || []} detailed />
             </Card>
         </div>
@@ -1282,7 +1310,7 @@ function EditorSkeleton({ label }) {
     return (
         <div className="space-y-3" aria-busy="true">
             <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-4">
-                <Loader2 size={18} className="animate-spin text-[#111D38]" />
+                <Loader2 size={18} className="animate-spin text-[#040D35]" />
                 <p className="text-sm font-medium text-slate-600">Loading {label || "page"}…</p>
             </div>
             {[0, 1, 2].map((i) => (
@@ -1367,21 +1395,15 @@ function ContentWorkspace({ page, pages, draft, media, mediaMaxKb, onDirtyChange
     return (
         <div className="space-y-4">
             <div className="sticky top-16 z-20 -mx-4 border-b border-slate-200/70 bg-[#f5f7fb]/90 px-4 py-3 backdrop-blur-xl sm:-mx-8 sm:px-8">
-                <label className="mb-3 block lg:hidden">
-                    <span className="sr-only">Page to edit</span>
-                    <select
+                <div className="mb-3 lg:hidden">
+                    <Select
+                        aria-label="Page to edit"
+                        size="sm"
                         value={page.key}
-                        onChange={(e) => onSwitchPage(e.target.value)}
-                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800 shadow-[0_1px_2px_rgba(16,24,40,0.05)]"
-                    >
-                        {pages.map((p) => (
-                            <option key={p.key} value={p.key}>
-                                {p.label}
-                                {p.has_draft ? " • draft" : ""}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                        onChange={onSwitchPage}
+                        options={pages.map((p) => [p.key, `${p.label}${p.has_draft ? " • draft" : ""}`])}
+                    />
+                </div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2.5">
@@ -1460,14 +1482,16 @@ function ContentWorkspace({ page, pages, draft, media, mediaMaxKb, onDirtyChange
 /* ---------------------------- Media & history ----------------------------- */
 
 const inputClass =
-    "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.05)] placeholder:text-slate-400 focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10";
+    "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.05)] placeholder:text-slate-400 focus:border-[#040D35] focus:outline-none focus:ring-4 focus:ring-[#040D35]/10";
 
 function Field({ label, error, hint, ...props }) {
     return (
         <label className="block">
-            <span className="text-[13px] font-medium text-slate-700">{label}</span>
+            <span className="flex items-center gap-1.5 text-[13px] font-medium text-slate-700">
+                {label}
+                {hint && <InfoTip label={`About ${label}`}>{hint}</InfoTip>}
+            </span>
             <input className={`${inputClass} ${error ? "!border-rose-400 focus:!ring-rose-500/10" : ""}`} {...props} />
-            {hint && !error && <span className="mt-1.5 block text-[12px] text-slate-500">{hint}</span>}
             {error && <span className="mt-1.5 block text-[12px] font-medium text-rose-600">{error}</span>}
         </label>
     );
@@ -1497,7 +1521,7 @@ function AccountPanel({ user, mustChangePassword }) {
 
     return (
         <div className="space-y-4">
-            <SectionHeading eyebrow="Account" title="My account" description="Manage how you sign in to the RAVU admin console." />
+            <SectionHeading eyebrow="Account" title="My account" info="Manage how you sign in to the RAVU admin console." />
 
             {mustChangePassword && (
                 <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
@@ -1517,7 +1541,7 @@ function AccountPanel({ user, mustChangePassword }) {
                         <Avatar name={user?.name} size="lg" />
                         <p className="mt-4 text-base font-semibold text-slate-900">{user?.name}</p>
                         <p className="text-[13px] text-slate-500">{user?.email}</p>
-                        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#111D38]/[0.06] px-2.5 py-1 text-[11.5px] font-semibold text-[#111D38] ring-1 ring-inset ring-[#111D38]/15">
+                        <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#040D35]/[0.06] px-2.5 py-1 text-[11.5px] font-semibold text-[#040D35] ring-1 ring-inset ring-[#040D35]/15">
                             <ShieldCheck size={13} /> Super admin
                         </span>
                     </div>
@@ -1532,7 +1556,7 @@ function AccountPanel({ user, mustChangePassword }) {
                 </Card>
 
                 <div className="space-y-4 lg:col-span-2">
-                    <Card title="Password" description={mustChangePassword ? "Replace your one-time password." : "Change the password you sign in with."}>
+                    <Card title="Password" info={mustChangePassword ? "Replace your one-time password." : "Change the password you sign in with."}>
                         <form onSubmit={savePassword} className="border-t border-slate-100 px-4 py-4 sm:px-5">
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="sm:col-span-2">
@@ -1574,7 +1598,7 @@ function AccountPanel({ user, mustChangePassword }) {
                     </Card>
 
                     {!mustChangePassword && (
-                        <Card title="Sign-in details" description="Your email is what you sign in with.">
+                        <Card title="Sign-in details" info="Your email is what you sign in with.">
                             <form onSubmit={saveProfile} className="border-t border-slate-100 px-4 py-4 sm:px-5">
                                 <div className="grid gap-4 sm:grid-cols-2">
                                     <Field label="Name" autoComplete="name" value={profile.data.name} onChange={(e) => profile.setData("name", e.target.value)} error={profile.errors.name} required />

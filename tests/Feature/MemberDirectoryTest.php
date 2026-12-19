@@ -70,6 +70,7 @@ class MemberDirectoryTest extends TestCase
             ->where('directory.available', true)
             ->has('directory.businesses', 1)
             ->where('directory.businesses.0.name', 'Juma Garage')
+            ->where('directory.businesses.0.logo_url', null)
             ->where('directory.businesses.0.discounts.0.label', '15% off')
             ->where('directory.businesses.0.discounts.0.applies_to', 'Maintenance')
             ->missing('directory.businesses.0.discounts.0.terms')

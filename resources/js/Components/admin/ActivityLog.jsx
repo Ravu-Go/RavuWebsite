@@ -18,6 +18,8 @@ import {
     X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import InfoTip from "../InfoTip";
+import Select from "../Select";
 
 /* ==========================================================================
    Activity log — every recorded event in the portal, newest first.
@@ -76,7 +78,7 @@ function dayLabel(value) {
 }
 
 const selectClass =
-    "rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] font-medium text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10";
+    "rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] font-medium text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] focus:border-[#040D35] focus:outline-none focus:ring-4 focus:ring-[#040D35]/10";
 
 /* --------------------------------- Rows ---------------------------------- */
 
@@ -158,7 +160,7 @@ function SummaryTile({ label, value, alert, active, onClick }) {
     return (
         <Tag
             {...(onClick ? { type: "button", onClick, "aria-pressed": active } : {})}
-            className={`rounded-xl border px-3.5 py-2.5 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition ${onClick ? "hover:border-slate-300" : ""} ${active ? "border-[#111D38] ring-2 ring-[#111D38]/15" : "border-slate-200/80"} ${alert && value > 0 ? "bg-rose-50/60" : "bg-white"}`}
+            className={`rounded-xl border px-3.5 py-2.5 text-left shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition ${onClick ? "hover:border-slate-300" : ""} ${active ? "border-[#040D35] ring-2 ring-[#040D35]/15" : "border-slate-200/80"} ${alert && value > 0 ? "bg-rose-50/60" : "bg-white"}`}
         >
             <span className="block text-[12px] font-medium text-slate-500">{label}</span>
             <span className={`mt-0.5 block text-xl font-semibold tracking-tight ${alert && value > 0 ? "text-rose-700" : "text-slate-950"}`}>{value.toLocaleString()}</span>
@@ -262,9 +264,11 @@ export default function ActivityLog({ log, loading, onChange }) {
         <div className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">Workspace</p>
-                    <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">Activity log</h2>
-                    <p className="mt-0.5 text-[13px] text-slate-500">Everything recorded across the portal: sign-ins and failed attempts, partner activity, publishing, media, settings, account changes and access to private data.</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#040D35]">Workspace</p>
+                    <h2 className="flex items-center gap-2 mt-0.5 text-xl font-semibold tracking-tight text-slate-950">
+                        Activity log
+                        <InfoTip label="About Activity log">Everything recorded across the portal: sign-ins and failed attempts, partner activity, publishing, media, settings, account changes and access to private data.</InfoTip>
+                    </h2>
                 </div>
                 <a
                     href={`/super-admin/activity/export?${params}`}
@@ -303,21 +307,22 @@ export default function ActivityLog({ log, loading, onChange }) {
                         </button>
                     )}
                 </label>
-                <select value={filters.user ?? ""} onChange={(e) => set({ user: e.target.value || null, p: 1 })} className={selectClass} aria-label="Person">
-                    <option value="">Everyone</option>
-                    {log.people.map((person) => (
-                        <option key={person.id} value={person.id}>
-                            {person.name}
-                        </option>
-                    ))}
-                </select>
-                <select value={filters.period} onChange={(e) => set({ period: e.target.value, p: 1 })} className={selectClass} aria-label="Period">
-                    {PERIODS.map((period) => (
-                        <option key={period.id} value={period.id}>
-                            {period.label}
-                        </option>
-                    ))}
-                </select>
+                <Select
+                    aria-label="Person"
+                    size="sm"
+                    className="w-44"
+                    value={filters.user ?? ""}
+                    onChange={(user) => set({ user: user || null, p: 1 })}
+                    options={[["", "Everyone"], ...log.people.map((person) => [String(person.id), person.name])]}
+                />
+                <Select
+                    aria-label="Period"
+                    size="sm"
+                    className="w-40"
+                    value={filters.period}
+                    onChange={(period) => set({ period, p: 1 })}
+                    options={PERIODS.map((period) => [period.id, period.label])}
+                />
             </div>
 
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Type">
@@ -327,7 +332,7 @@ export default function ActivityLog({ log, loading, onChange }) {
                         type="button"
                         onClick={() => set({ category: id, action: "", p: 1 })}
                         aria-pressed={filters.category === id && !filters.action}
-                        className={`rounded-full px-3 py-1 text-[12.5px] font-semibold transition ${filters.category === id && !filters.action ? "bg-[#111D38] text-white" : "bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:text-slate-900 hover:ring-slate-300"}`}
+                        className={`rounded-full px-3 py-1 text-[12.5px] font-semibold transition ${filters.category === id && !filters.action ? "bg-[#040D35] text-white" : "bg-white text-slate-600 ring-1 ring-inset ring-slate-200 hover:text-slate-900 hover:ring-slate-300"}`}
                     >
                         {label}
                     </button>
@@ -336,7 +341,7 @@ export default function ActivityLog({ log, loading, onChange }) {
                     <button
                         type="button"
                         onClick={() => set({ action: "", p: 1 })}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#111D38] px-3 py-1 text-[12.5px] font-semibold text-white"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#040D35] px-3 py-1 text-[12.5px] font-semibold text-white"
                         aria-label={`Remove filter: ${ACTION_LABELS[filters.action] || filters.action}`}
                     >
                         Only: {ACTION_LABELS[filters.action] || filters.action.replaceAll("_", " ")} <X size={13} />

@@ -63,7 +63,7 @@ export default function Partners() {
             <section className="bg-white py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="max-w-3xl">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#111D38]">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
                             {segments.eyebrow}
                         </p>
                         <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.06]">
@@ -87,7 +87,7 @@ export default function Partners() {
                                 >
                                     <div>
                                         <div className="flex items-center justify-between">
-                                            <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#111D38]">
+                                            <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#040D35]">
                                                 <Icon size={20} />
                                             </div>
                                             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
@@ -97,7 +97,7 @@ export default function Partners() {
                                         <h3 className="mt-5 text-base font-bold text-slate-950">
                                             {seg.title}
                                         </h3>
-                                        <p className="mt-0.5 text-xs font-semibold text-[#111D38]">
+                                        <p className="mt-0.5 text-xs font-semibold text-[#040D35]">
                                             {seg.subtitle}
                                         </p>
                                         <ul className="mt-4 space-y-2 border-t border-slate-100 pt-4">
@@ -108,7 +108,7 @@ export default function Partners() {
                                                 >
                                                     <Check
                                                         size={13}
-                                                        className="mt-0.5 shrink-0 text-[#111D38]"
+                                                        className="mt-0.5 shrink-0 text-[#040D35]"
                                                         strokeWidth={2.5}
                                                     />
                                                     <span>{item}</span>
@@ -131,7 +131,7 @@ export default function Partners() {
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                         <div className="max-w-2xl">
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#111D38]">
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
                                 {programs.eyebrow}
                             </p>
                             <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
@@ -152,7 +152,7 @@ export default function Partners() {
                                 onClick={() => setActiveProgram("insurance")}
                                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer sm:text-sm ${
                                     activeProgram === "insurance"
-                                        ? "bg-[#0B3B8C] text-white shadow-xs"
+                                        ? "bg-[#040D35] text-white shadow-xs"
                                         : "text-slate-600 hover:text-slate-950"
                                 }`}
                             >
@@ -164,7 +164,7 @@ export default function Partners() {
                                 onClick={() => setActiveProgram("maintenance")}
                                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer sm:text-sm ${
                                     activeProgram === "maintenance"
-                                        ? "bg-[#0B3B8C] text-white shadow-xs"
+                                        ? "bg-[#040D35] text-white shadow-xs"
                                         : "text-slate-600 hover:text-slate-950"
                                 }`}
                             >
@@ -229,7 +229,7 @@ export default function Partners() {
                                         </p>
                                     </div>
                                     <p className="flex shrink-0 items-center gap-2.5 text-base font-semibold text-slate-950">
-                                        <BadgePercent size={22} aria-hidden="true" className="text-[#111D38]" />
+                                        <BadgePercent size={22} aria-hidden="true" className="text-[#040D35]" />
                                         {insurance.productBadge}
                                     </p>
                                 </div>
@@ -242,7 +242,7 @@ export default function Partners() {
                                         >
                                             <span
                                                 aria-hidden="true"
-                                                className="pt-[3px] text-sm font-semibold tabular-nums text-[#111D38]"
+                                                className="pt-[3px] text-sm font-semibold tabular-nums text-[#040D35]"
                                             >
                                                 {prod.code}
                                             </span>
@@ -262,7 +262,7 @@ export default function Partners() {
                                                             <Check
                                                                 size={16}
                                                                 aria-hidden="true"
-                                                                className="mt-[2px] shrink-0 text-[#111D38]"
+                                                                className="mt-[2px] shrink-0 text-[#040D35]"
                                                             />
                                                             <span>{c}</span>
                                                         </li>
@@ -328,7 +328,7 @@ export default function Partners() {
                                 {/* Col 1: Spare Parts */}
                                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
                                     <div className="flex items-center justify-between">
-                                        <span className="rounded-full bg-[#EBF3FE] px-3 py-1 text-xs font-bold text-[#111D38]">
+                                        <span className="rounded-full bg-[#EBF3FE] px-3 py-1 text-xs font-bold text-[#040D35]">
                                             {maintenance.partsList.badge}
                                         </span>
                                         <Store
@@ -350,7 +350,7 @@ export default function Partners() {
                                             >
                                                 <Check
                                                     size={14}
-                                                    className="shrink-0 text-[#111D38]"
+                                                    className="shrink-0 text-[#040D35]"
                                                     strokeWidth={2.5}
                                                 />
                                                 <span>{item}</span>
@@ -420,7 +420,7 @@ export default function Partners() {
                                                     >
                                                         <Check
                                                             size={14}
-                                                            className="shrink-0 text-[#111D38]"
+                                                            className="shrink-0 text-[#040D35]"
                                                             strokeWidth={2.5}
                                                         />
                                                         <span>{item}</span>
@@ -462,7 +462,7 @@ export default function Partners() {
                                     key={keyFor(point, index)}
                                     className="flex items-start gap-3 text-[15px] leading-relaxed text-slate-700"
                                 >
-                                    <Check size={18} aria-hidden="true" className="mt-[3px] shrink-0 text-[#111D38]" />
+                                    <Check size={18} aria-hidden="true" className="mt-[3px] shrink-0 text-[#040D35]" />
                                     <span>{point}</span>
                                 </li>
                             ))}
@@ -472,7 +472,7 @@ export default function Partners() {
                             <Link
                                 href={operations.primaryCta.href}
                                 prefetch
-                                className="inline-flex items-center gap-2 rounded-full bg-[#111D38] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111D38]"
+                                className="inline-flex items-center gap-2 rounded-full bg-[#040D35] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
                             >
                                 {operations.primaryCta.label}
                                 <ArrowRight size={18} aria-hidden="true" />
@@ -480,7 +480,7 @@ export default function Partners() {
                             <Link
                                 href={operations.secondaryCta.href}
                                 prefetch
-                                className="rounded-sm text-base font-semibold text-slate-800 underline decoration-slate-300 underline-offset-[6px] transition-colors hover:text-[#111D38] hover:decoration-[#111D38] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111D38]"
+                                className="rounded-sm text-base font-semibold text-slate-800 underline decoration-slate-300 underline-offset-[6px] transition-colors hover:text-[#040D35] hover:decoration-[#040D35] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
                             >
                                 {operations.secondaryCta.label}
                             </Link>
@@ -505,7 +505,7 @@ export default function Partners() {
                     {/* Mutual Commitments Matrix */}
                     <div>
                         <div className="max-w-2xl">
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#111D38]">
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
                                 {responsibility.eyebrow}
                             </p>
                             <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl">
@@ -519,7 +519,7 @@ export default function Partners() {
                         <div className="mt-10 grid gap-6 lg:grid-cols-2">
                             <div className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-7">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0B3B8C] text-white">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#040D35] text-white">
                                         <Handshake size={18} />
                                     </div>
                                     <div>
@@ -539,7 +539,7 @@ export default function Partners() {
                                         >
                                             <Check
                                                 size={15}
-                                                className="mt-0.5 shrink-0 text-[#111D38]"
+                                                className="mt-0.5 shrink-0 text-[#040D35]"
                                                 strokeWidth={2.5}
                                             />
                                             <span>{item}</span>
@@ -550,7 +550,7 @@ export default function Partners() {
 
                             <div className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-7">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#111D38] text-white">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#040D35] text-white">
                                         <BadgeCheck size={18} />
                                     </div>
                                     <div>
@@ -570,7 +570,7 @@ export default function Partners() {
                                         >
                                             <Check
                                                 size={15}
-                                                className="mt-0.5 shrink-0 text-[#111D38]"
+                                                className="mt-0.5 shrink-0 text-[#040D35]"
                                                 strokeWidth={2.5}
                                             />
                                             <span>{item}</span>
@@ -636,7 +636,7 @@ export default function Partners() {
                     {/* Long-Term Strategic Vision & Executive Contact */}
                     <div className="grid gap-8 lg:grid-cols-12 lg:items-stretch">
                         <div className="lg:col-span-7 rounded-2xl border border-slate-200/90 bg-white p-7 shadow-2xs">
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#111D38]">
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
                                 {roadmap.eyebrow}
                             </p>
                             <h3 className="mt-2 text-2xl font-bold text-slate-950">
@@ -661,7 +661,7 @@ export default function Partners() {
 
                         <div className="lg:col-span-5 rounded-2xl border border-slate-200/90 bg-slate-50/80 p-7 flex flex-col justify-between">
                             <div>
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF3FE] px-3 py-1 text-xs font-bold text-[#111D38]">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF3FE] px-3 py-1 text-xs font-bold text-[#040D35]">
                                     <Award size={13} />
                                     <span>{contact.badge}</span>
                                 </span>
@@ -679,18 +679,18 @@ export default function Partners() {
                                     <p className="flex items-center gap-2 text-slate-600">
                                         <MapPin
                                             size={14}
-                                            className="text-[#111D38]"
+                                            className="text-[#040D35]"
                                         />
                                         <span>{contact.location}</span>
                                     </p>
                                     <p className="flex items-center gap-2 text-slate-600">
                                         <Mail
                                             size={14}
-                                            className="text-[#111D38]"
+                                            className="text-[#040D35]"
                                         />
                                         <a
                                             href={`mailto:${contact.email}`}
-                                            className="font-semibold text-[#111D38] hover:underline"
+                                            className="font-semibold text-[#040D35] hover:underline"
                                         >
                                             {contact.email}
                                         </a>
@@ -702,7 +702,7 @@ export default function Partners() {
                                 <Link
                                     href={contact.primaryCta.href}
                                     prefetch
-                                    className="inline-flex items-center gap-2 rounded-xl bg-[#0B3B8C] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#111D38]"
+                                    className="inline-flex items-center gap-2 rounded-xl bg-[#040D35] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1A2563]"
                                 >
                                     <span>{contact.primaryCta.label}</span>
                                     <ArrowRight size={14} />

@@ -1,21 +1,30 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AdminOrderController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BenefitsController;
+use App\Http\Controllers\BusinessTypeController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MobileAppController;
-use App\Http\Controllers\PartnerBusinessController;
 use App\Http\Controllers\OfferingReviewController;
+use App\Http\Controllers\PartnerBusinessController;
+use App\Http\Controllers\PartnerCustomerController;
+use App\Http\Controllers\PartnerDeletionController;
 use App\Http\Controllers\PartnerLicenceReviewController;
 use App\Http\Controllers\PartnerOfferController;
 use App\Http\Controllers\PartnerOfferingController;
 use App\Http\Controllers\PartnerPortalController;
+use App\Http\Controllers\PartnerReportController;
+use App\Http\Controllers\PartnerReturnReviewController;
 use App\Http\Controllers\PartnerSessionController;
+use App\Http\Controllers\PartnerTeamController;
+use App\Http\Controllers\PartnerTransactionController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Middleware\EnsurePartnerPortalUser;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureSuperAdmin;
+use App\Models\ActivityLog;
 use App\Notifications\PartnerPortalNotification;
 use App\Services\SiteContentService;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -33,6 +42,7 @@ Route::get('/about-ravu', $contentPage('Website/AboutRavu', 'about'))->name('abo
 Route::get('/for-riders', $contentPage('Website/ForRiders', 'forRiders'))->name('for-riders');
 Route::get('/membership', $contentPage('Website/Membership', 'membership'))->name('membership');
 Route::get('/benefits', [BenefitsController::class, 'index'])->name('benefits');
+Route::get('/benefits/businesses/{business}/logo', [BenefitsController::class, 'logo'])->whereNumber('business')->middleware('throttle:240,1')->name('benefits.businesses.logo');
 Route::get('/benefits/offerings/{offering}/image', [BenefitsController::class, 'image'])->whereNumber('offering')->middleware('throttle:240,1')->name('benefits.offerings.image');
 Route::get('/partners', $contentPage('Website/Partners', 'partners'))->name('partners');
 Route::get('/how-it-works', $contentPage('Website/How_It_Works', 'howItWorks'))->name('how-it-works');
@@ -74,7 +84,7 @@ Route::middleware('auth')->group(function () {
         }
 
         $request->user()->sendEmailVerificationNotification();
-        \App\Models\ActivityLog::record('auth', 'verification_email_sent');
+        ActivityLog::record('auth', 'verification_email_sent');
 
         return back()->with('status', 'A new verification link has been sent to your email address.');
     })->middleware('throttle:6,1')->name('verification.send');
@@ -93,14 +103,22 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::get('/partner-dashboard', [PartnerPortalController::class, 'index'])->name('partner-dashboard');
     Route::get('/partner-portal', [PartnerPortalController::class, 'index'])->name('partner-portal');
     Route::patch('/partner/account', [PartnerPortalController::class, 'saveAccount'])->name('partner.account.update');
+    Route::delete('/partner/account', [PartnerDeletionController::class, 'destroyAccount'])->middleware('throttle:6,1')->name('partner.account.destroy');
     Route::post('/partner/members/verify', [PartnerPortalController::class, 'verifyMember'])->middleware('throttle:30,1')->name('partner.members.verify');
     // Business registration: details and branches in the RAVU app's shops tables, documents on the website.
+    Route::delete('/partner/business', [PartnerDeletionController::class, 'destroyBusiness'])->middleware('throttle:6,1')->name('partner.business.destroy');
     Route::post('/partner/business', [PartnerBusinessController::class, 'save'])->middleware('throttle:20,1')->name('partner.business.save');
     Route::put('/partner/business/branches', [PartnerBusinessController::class, 'saveLocations'])->middleware('throttle:20,1')->name('partner.business.branches');
+    Route::post('/partner/business/logo', [PartnerBusinessController::class, 'uploadLogo'])->middleware('throttle:20,1')->name('partner.business.logo.upload');
+    Route::delete('/partner/business/logo', [PartnerBusinessController::class, 'destroyLogo'])->middleware('throttle:20,1')->name('partner.business.logo.destroy');
+    Route::get('/partner/business/logo', [PartnerBusinessController::class, 'showLogo'])->name('partner.business.logo.show');
     Route::post('/partner/business/documents/{type}', [PartnerBusinessController::class, 'upload'])->middleware('throttle:20,1')->name('partner.business.documents.upload');
     Route::get('/partner/business/documents/{type}', [PartnerBusinessController::class, 'show'])->name('partner.business.documents.show');
     Route::post('/partner/business/branches/{location}/licence', [PartnerBusinessController::class, 'uploadBranchLicence'])->whereNumber('location')->middleware('throttle:20,1')->name('partner.business.branches.licence.upload');
     Route::get('/partner/business/branches/{location}/licence', [PartnerBusinessController::class, 'showBranchLicence'])->whereNumber('location')->name('partner.business.branches.licence.show');
+    Route::get('/partner/notifications/latest', [PartnerPortalController::class, 'latestNotifications'])->middleware('throttle:30,1')->name('partner.notifications.latest');
+    Route::post('/partner/notifications/read-all', [PartnerPortalController::class, 'markAllNotificationsRead'])->name('partner.notifications.read-all');
+    Route::put('/partner/notification-preferences', [PartnerPortalController::class, 'updateNotificationPreferences'])->middleware('throttle:20,1')->name('partner.notification-preferences');
     Route::post('/partner/notifications/{notification}/read', [PartnerPortalController::class, 'markNotificationRead'])->name('partner.notifications.read');
 
     // Partner ending their own device sessions.
@@ -123,6 +141,41 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     foreach (['pause', 'resume', 'disable', 'reactivate'] as $action) {
         Route::post("/partner/offers/{offer}/{$action}", [PartnerOfferController::class, $action])->whereNumber('offer')->middleware('throttle:20,1')->name("partner.offers.{$action}");
     }
+
+    // Orders & Transactions: product orders, service bookings and benefit redemptions (JSON for the portal).
+    Route::get('/partner/transactions', [PartnerTransactionController::class, 'index'])->middleware('throttle:120,1')->name('partner.transactions.index');
+    Route::post('/partner/transactions/orders', [PartnerTransactionController::class, 'storeOrder'])->middleware('throttle:30,1')->name('partner.transactions.orders.store');
+    Route::post('/partner/transactions/bookings', [PartnerTransactionController::class, 'storeBooking'])->middleware('throttle:30,1')->name('partner.transactions.bookings.store');
+    Route::get('/partner/transactions/{transaction}', [PartnerTransactionController::class, 'show'])->whereNumber('transaction')->middleware('throttle:120,1')->name('partner.transactions.show');
+    Route::post('/partner/transactions/{transaction}/status', [PartnerTransactionController::class, 'status'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.status');
+    Route::post('/partner/transactions/{transaction}/schedule', [PartnerTransactionController::class, 'schedule'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.schedule');
+    Route::post('/partner/transactions/{transaction}/quotation', [PartnerTransactionController::class, 'quotation'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.quotation');
+    Route::post('/partner/transactions/{transaction}/quotation/decision', [PartnerTransactionController::class, 'quotationDecision'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.quotation.decision');
+    Route::post('/partner/transactions/{transaction}/payments', [PartnerTransactionController::class, 'payment'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.payments.store');
+    Route::post('/partner/transactions/{transaction}/payments/{payment}/void', [PartnerTransactionController::class, 'voidPayment'])->whereNumber(['transaction', 'payment'])->middleware('throttle:30,1')->name('partner.transactions.payments.void');
+    Route::get('/partner/returns', [PartnerReturnReviewController::class, 'returns'])->middleware('throttle:120,1')->name('partner.returns.index');
+    Route::post('/partner/returns', [PartnerReturnReviewController::class, 'storeReturn'])->middleware('throttle:30,1')->name('partner.returns.store');
+    Route::get('/partner/returns/options/{transaction}', [PartnerReturnReviewController::class, 'returnOptions'])->whereNumber('transaction')->middleware('throttle:120,1')->name('partner.returns.options');
+    Route::get('/partner/returns/{return}', [PartnerReturnReviewController::class, 'showReturn'])->whereNumber('return')->middleware('throttle:120,1')->name('partner.returns.show');
+    Route::post('/partner/returns/{return}/status', [PartnerReturnReviewController::class, 'returnStatus'])->whereNumber('return')->middleware('throttle:60,1')->name('partner.returns.status');
+    Route::post('/partner/returns/{return}/refund', [PartnerReturnReviewController::class, 'refund'])->whereNumber('return')->middleware('throttle:30,1')->name('partner.returns.refund');
+    Route::get('/partner/reviews', [PartnerReturnReviewController::class, 'reviews'])->middleware('throttle:120,1')->name('partner.reviews.index');
+    Route::post('/partner/reviews/{review}/response', [PartnerReturnReviewController::class, 'respond'])->whereNumber('review')->middleware('throttle:30,1')->name('partner.reviews.respond');
+    Route::post('/partner/reviews/{review}/report', [PartnerReturnReviewController::class, 'report'])->whereNumber('review')->middleware('throttle:10,1')->name('partner.reviews.report');
+    Route::get('/partner/customers', [PartnerCustomerController::class, 'index'])->middleware('throttle:120,1')->name('partner.customers.index');
+    Route::get('/partner/customers/{customer}', [PartnerCustomerController::class, 'show'])->where('customer', '[A-Za-z0-9-]{1,20}')->middleware('throttle:120,1')->name('partner.customers.show');
+    Route::get('/partner/team', [PartnerTeamController::class, 'index'])->middleware('throttle:120,1')->name('partner.team.index');
+    Route::post('/partner/team', [PartnerTeamController::class, 'store'])->middleware('throttle:20,1')->name('partner.team.store');
+    Route::put('/partner/team/{member}', [PartnerTeamController::class, 'update'])->whereNumber('member')->middleware('throttle:30,1')->name('partner.team.update');
+    Route::post('/partner/team/{member}/status', [PartnerTeamController::class, 'status'])->whereNumber('member')->middleware('throttle:30,1')->name('partner.team.status');
+    Route::get('/partner/reports', [PartnerReportController::class, 'report'])->middleware('throttle:60,1')->name('partner.reports');
+    Route::get('/partner/revenue', [PartnerReportController::class, 'revenue'])->middleware('throttle:60,1')->name('partner.revenue');
+    Route::get('/partner/revenue/transactions', [PartnerReportController::class, 'revenueTransactions'])->middleware('throttle:60,1')->name('partner.revenue.transactions');
+    Route::get('/partner/revenue/statement', [PartnerReportController::class, 'revenueStatement'])->middleware('throttle:20,1')->name('partner.revenue.statement');
+    Route::get('/partner/payment-methods', [PartnerReportController::class, 'methods'])->middleware('throttle:120,1')->name('partner.payment-methods.index');
+    Route::post('/partner/payment-methods', [PartnerReportController::class, 'storeMethod'])->middleware('throttle:30,1')->name('partner.payment-methods.store');
+    Route::put('/partner/payment-methods/{method}', [PartnerReportController::class, 'updateMethod'])->whereNumber('method')->middleware('throttle:30,1')->name('partner.payment-methods.update');
+    Route::post('/partner/payment-methods/{method}/status', [PartnerReportController::class, 'methodStatus'])->whereNumber('method')->middleware('throttle:30,1')->name('partner.payment-methods.status');
 });
 
 Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function () {
@@ -144,6 +197,7 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
         Route::get('/preview/{key}', [SuperAdminController::class, 'startPreview'])->whereIn('key', $contentKeys)->name('preview.start');
         Route::get('/preview-exit', [SuperAdminController::class, 'stopPreview'])->name('preview.stop');
         Route::get('/activity/export', [SuperAdminController::class, 'exportActivity'])->name('activity.export');
+        Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
         Route::get('/offers/export', [SuperAdminController::class, 'exportOffers'])->name('offers.export');
         Route::delete('/partner-businesses/{business}/uploads/{document}', [PartnerBusinessController::class, 'destroyForAdmin'])->whereNumber('document')->middleware('throttle:6,1')->name('partner-businesses.documents.destroy');
         Route::get('/partner-businesses/{business}/documents/{type}', [PartnerBusinessController::class, 'showForAdmin'])->name('partner-businesses.documents.show');
@@ -158,6 +212,16 @@ Route::middleware(['auth', 'verified', EnsureSuperAdmin::class])->group(function
 
         // Sign a partner out of every device (lost phone, shared login, suspension).
         Route::delete('/partner-businesses/{partner}/sessions', [PartnerSessionController::class, 'destroyForPartner'])->whereNumber('partner')->name('partner-businesses.sessions.destroy');
+
+        // The business types partners choose from when they register a business.
+        Route::prefix('business-types')->name('business-types.')->controller(BusinessTypeController::class)->group(function () {
+            Route::post('/', 'store')->name('store');
+            Route::put('/{type}', 'update')->name('update');
+            Route::post('/{type}/hide', 'hide')->name('hide');
+            Route::post('/{type}/show', 'show')->name('show');
+            Route::post('/{type}/move', 'move')->name('move');
+            Route::delete('/{type}', 'destroy')->name('destroy');
+        });
 
         Route::prefix('mobile')->name('mobile.')->controller(MobileAppController::class)->group(function () {
             Route::put('/versions', 'updateVersions')->name('versions');

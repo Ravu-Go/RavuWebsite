@@ -45,14 +45,14 @@ class CategoryOptionsTest extends TestCase
         $this->assertSame(['Insurance'], PartnerBusinessController::categoryOptions());
     }
 
-    public function test_an_unavailable_managed_name_column_does_not_hide_partner_categories(): void
+    public function test_an_unreadable_catalogue_falls_back_to_the_defaults(): void
     {
         \Illuminate\Support\Facades\Schema::table('partner_categories', fn ($table) => $table->renameColumn('name', 'legacy_name'));
-        DB::table('partners')->insert(['name' => 'Pharmacy', 'category' => 'Pharmacy']);
-        $this->assertSame(['Pharmacy'], PartnerBusinessController::categoryOptions());
+        config(['partner.default_categories' => ['Insurance', 'Lender']]);
+        $this->assertSame(['Insurance', 'Lender'], PartnerBusinessController::categoryOptions());
     }
 
-    public function test_it_draws_on_the_managed_list_and_the_categories_partners_use(): void
+    public function test_it_starts_from_the_catalogue_and_does_not_suggest_types_partners_typed(): void
     {
         DB::table('partner_categories')->insert([
             ['name' => 'Garage and repairs', 'created_at' => now(), 'updated_at' => now()],
@@ -67,8 +67,9 @@ class CategoryOptionsTest extends TestCase
             ['name' => 'Blank', 'category' => null, 'created_at' => now(), 'updated_at' => now()],
         ]);
 
+        // Types partners typed wait for an admin to add them (Super Admin, Business types).
         $this->assertSame(
-            ['Fuel station', 'Garage and repairs', 'Pharmacy'],
+            ['Fuel station', 'Garage and repairs'],
             PartnerBusinessController::categoryOptions(),
         );
     }

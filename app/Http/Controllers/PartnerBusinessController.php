@@ -3,10 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\BusinessTypeList;
+use App\Models\PartnerBranchProfile;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerBusinessLocation;
+use App\Models\PartnerBusinessProfile;
+use App\Models\PartnerBusinessType;
 use App\Models\PartnerDocument;
 use App\Models\PartnerLicence;
+use App\Models\PartnerLogo;
+use App\Models\PartnerOfferTypes;
 use App\Models\User;
 use App\Services\BusinessIdentity;
 use App\Services\LicenceVerification\LicenceVerifier;
@@ -38,6 +44,11 @@ class PartnerBusinessController extends Controller
 
     private const EXTENSIONS = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
 
+    /** A logo is a picture only (no SVG: it could carry script), up to 2 MB. */
+    private const LOGO_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+
+    private const LOGO_MAX_KB = 2048;
+
     /** Create the partner's business, or update it. */
     public function save(Request $request): RedirectResponse
     {
@@ -49,11 +60,19 @@ class PartnerBusinessController extends Controller
         $request->merge([
             'tin' => preg_replace('/[\s-]/', '', (string) $request->input('tin')),
             'phone' => AppDatabase::phone((string) $request->input('phone')) ?? $request->input('phone'),
+            // BRELA numbers are shown in capitals; spaces around the parts don't matter.
+            'brela_number' => Str::upper(trim(preg_replace('/\s+/', ' ', (string) $request->input('brela_number')))),
+            'operating_hours' => self::tidyHours($request->input('operating_hours')),
         ]);
+        $regions = self::regions();
+        $bounds = config('tanzania.bounds');
         $data = $request->validate([
             'name' => ['required', 'string', 'max:160'],
+            'business_type' => ['required', 'string', Rule::in(self::businessTypeOptions())],
             'business_category' => ['required', 'string', 'max:60'],
             'description' => ['nullable', 'string', 'max:4000'],
+            'offer_types' => ['required', 'array', 'min:1'],
+            'offer_types.*' => ['string', 'in:'.implode(',', array_keys(PartnerOfferTypes::TYPES))],
             'phone' => ['required', 'regex:/^\+255[67][0-9]{8}$/'],
             'address' => ['required', 'string', 'max:255'],
             'area_code' => $this->areaRules(),
@@ -63,16 +82,57 @@ class PartnerBusinessController extends Controller
             'business_licence_number' => ['nullable', 'required_with:business_licence_expires_on', 'string', 'max:50'],
             'business_licence_expires_on' => ['nullable', 'required_with:business_licence_number', 'date_format:Y-m-d', 'after:today'],
             'consent_confirmed' => ['accepted'],
+            'brela_number' => ['required', 'string', 'max:30', 'regex:/^[A-Z0-9][A-Z0-9\/.\- ]*$/'],
+            'region' => ['required', 'string', Rule::in(array_keys($regions))],
+            'district' => ['required', 'string', Rule::in(is_string($request->input('region')) ? ($regions[$request->input('region')] ?? []) : [])],
+            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:'.implode(',', $bounds['lat'])],
+            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:'.implode(',', $bounds['lng'])],
+            'coverage' => ['nullable', 'string', Rule::in(array_keys(PartnerBusinessProfile::COVERAGE))],
+            'coverage_regions' => ['nullable', 'array', 'required_if:coverage,regions'],
+            'coverage_regions.*' => ['string', 'distinct', Rule::in(array_keys($regions))],
+            'operating_hours' => ['nullable', 'array:'.implode(',', array_keys(PartnerBusinessProfile::DAYS))],
+            'operating_hours.*.mode' => ['required', Rule::in(PartnerBusinessProfile::DAY_MODES)],
+            'operating_hours.*.opens' => ['nullable', 'required_if:operating_hours.*.mode,open', 'date_format:H:i'],
+            'operating_hours.*.closes' => ['nullable', 'required_if:operating_hours.*.mode,open', 'date_format:H:i', 'different:operating_hours.*.opens'],
         ], [
             'phone.regex' => 'Enter a Tanzanian mobile number, e.g. 0712 345 678.',
             'tin.regex' => 'A TIN has 9 digits, e.g. 123-456-789.',
             'business_licence_expires_on.after' => 'This licence has expired. Renew it, then enter the new expiry date.',
             'consent_confirmed.accepted' => 'Confirm the details are correct and that RAVU may review them.',
+            'offer_types.required' => 'Choose products, services or both.',
+            'offer_types.min' => 'Choose products, services or both.',
+            'offer_types.*.in' => 'Choose products, services or both.',
+            'business_type.required' => 'Choose your business category.',
+            'business_type.in' => 'Choose a business category from the list.',
+            'brela_number.required' => 'Enter your BRELA registration number.',
+            'brela_number.regex' => 'Use only the letters, numbers, dashes and slashes on your BRELA certificate.',
+            'region.required' => 'Choose your region.',
+            'region.in' => 'Choose a region from the list.',
+            'district.required' => 'Choose your district.',
+            'district.in' => 'Choose a district in the region you chose.',
+            'latitude.between' => 'This point is outside Tanzania. Check the latitude (it starts with a minus, e.g. -6.7924).',
+            'longitude.between' => 'This point is outside Tanzania. Check the longitude, e.g. 39.2083.',
+            'latitude.required_with' => 'Enter both the latitude and the longitude, or neither.',
+            'longitude.required_with' => 'Enter both the latitude and the longitude, or neither.',
+            'coverage_regions.required_if' => 'Choose the regions you serve.',
+            'operating_hours.*.opens.required_if' => 'Enter the opening time.',
+            'operating_hours.*.closes.required_if' => 'Enter the closing time.',
+            'operating_hours.*.closes.different' => 'The closing time must differ from the opening time.',
         ], [
+            // On the form the broad section is the "Business category" and the specific kind the "Business type".
             'business_category' => 'business type',
             'description' => 'business description',
+            'brela_number' => 'BRELA registration number',
         ]);
+        $profile = self::profileFrom($data);
+        $data = array_diff_key($data, array_flip(PartnerBusinessProfile::FIELDS));
         $data['consent_confirmed'] = true;
+        // A partner may type a type that isn't listed; one that matches a listed type takes its spelling.
+        $data['business_category'] = BusinessTypeList::canonical($data['business_category']);
+        // Kept beside the business (the shops table has no column for it), and not reviewed by RAVU.
+        $offerTypes = $data['offer_types'];
+        $businessType = $data['business_type'];
+        unset($data['offer_types'], $data['business_type']);
         // The partner doesn't type the licence number/expiry; an empty value means "not set", so
         // store null (keeping the both-null pair) rather than an empty string. An absent value is
         // left untouched, so a licence already read and locked in is not wiped on an edit.
@@ -84,21 +144,35 @@ class PartnerBusinessController extends Controller
 
         $created = ! $business;
         $changed = false;
-        DB::transaction(function () use (&$business, &$changed, $user, $data) {
+        $typesChanged = false;
+        DB::transaction(function () use (&$business, &$changed, &$typesChanged, $user, $data, $offerTypes, $businessType, $profile) {
             BusinessIdentity::lock();
             $business = $business ? PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail() : new PartnerBusiness;
             $this->ensureEditable($business);
             $business->fill($data);
             BusinessIdentity::validate($business, []);
+            // Checked under the same lock as the TIN, so two partners can't claim one number at once.
+            if (PartnerBusinessProfile::brelaTaken($profile['brela_number'], $business->id)) {
+                throw ValidationException::withMessages(['brela_number' => 'Another business is already registered with this BRELA number.']);
+            }
             if (! $business->exists) {
                 $business->forceFill(['owner_id' => $user->id, 'status' => 'pending', 'created_by' => $user->id]);
             }
-            if ($business->exists && ! $business->isDirty()) {
-                return;
+            if ($business->exists) {
+                $profileChanged = PartnerBusinessProfile::store($business->id, $profile);
+                if (! $business->isDirty() && ! $profileChanged['reviewed']) {
+                    $typesChanged = PartnerOfferTypes::store($business->id, $offerTypes);
+                    $typesChanged = PartnerBusinessType::store($business->id, $businessType) || $typesChanged || $profileChanged['other'];
+
+                    return;
+                }
             }
             $business->markChanged($user);
             $business->save();
             $changed = true;
+            PartnerOfferTypes::store($business->id, $offerTypes);
+            PartnerBusinessType::store($business->id, $businessType);
+            PartnerBusinessProfile::store($business->id, $profile);
 
             // Like the RAVU API: a new business operates from its registered address until branches are added.
             if (! $business->locations()->exists()) {
@@ -109,14 +183,17 @@ class PartnerBusinessController extends Controller
             }
         });
 
-        if (! $changed) {
+        if (! $changed && ! $typesChanged) {
             return back()->with('success', 'No changes to save.');
         }
         ActivityLog::record('partner', 'business_profile_saved', ['business' => $business->name, 'created' => $created], $user);
 
-        return back()->with('success', $created
-            ? 'Business registered. Next, upload your documents.'
-            : 'Business details saved. RAVU will review the changes.');
+        return back()->with('success', match (true) {
+            $created => 'Business registered. Next, upload your documents, then add your offerings.',
+            $changed => 'Business details saved. RAVU will review the changes.',
+            // Only products/services changed: that is the partner's own description, not reviewed.
+            default => 'Business details saved.',
+        });
     }
 
     /** Replace the business's branches (at least one, exactly one primary). */
@@ -131,6 +208,12 @@ class PartnerBusinessController extends Controller
             'tin' => filled($location['tin'] ?? null) ? preg_replace('/[\s-]/', '', (string) $location['tin']) : null,
         ]) : $location)->values()->all();
         $request->merge(['locations' => $locations]);
+        $regions = self::regions();
+        $bounds = config('tanzania.bounds');
+        // A district must be one of its own row's region.
+        $districtRules = collect($locations)->mapWithKeys(fn ($location, $i) => ["locations.{$i}.district" => ['required', 'string', Rule::in(
+            is_array($location) && is_string($location['region'] ?? null) ? ($regions[$location['region']] ?? []) : []
+        )]])->all();
 
         $data = $request->validate([
             'locations' => ['required', 'array', 'min:1', 'max:50'],
@@ -146,6 +229,10 @@ class PartnerBusinessController extends Controller
             'locations.*.uses_business_licence' => ['boolean'],
             'locations.*.business_licence_number' => ['nullable', 'required_if:locations.*.uses_business_licence,false', 'string', 'max:50'],
             'locations.*.business_licence_expires_on' => ['nullable', 'required_if:locations.*.uses_business_licence,false', 'date_format:Y-m-d', 'after:today'],
+            'locations.*.region' => ['required', 'string', Rule::in(array_keys($regions))],
+            ...$districtRules,
+            'locations.*.latitude' => ['nullable', 'required_with:locations.*.longitude', 'numeric', 'between:'.implode(',', $bounds['lat'])],
+            'locations.*.longitude' => ['nullable', 'required_with:locations.*.latitude', 'numeric', 'between:'.implode(',', $bounds['lng'])],
         ], [
             'locations.*.phone.regex' => 'Enter a Tanzanian mobile number, e.g. 0712 345 678.',
             'locations.*.tin.regex' => 'A TIN has 9 digits.',
@@ -153,6 +240,14 @@ class PartnerBusinessController extends Controller
             'locations.*.business_licence_number.required_if' => 'Enter this branch’s licence number, or tick “Same licence as the business”.',
             'locations.*.business_licence_expires_on.required_if' => 'Enter this branch’s licence expiry date.',
             'locations.*.business_licence_expires_on.after' => 'This licence has expired.',
+            'locations.*.region.required' => 'Choose this branch’s region.',
+            'locations.*.region.in' => 'Choose a region from the list.',
+            'locations.*.district.required' => 'Choose this branch’s district.',
+            'locations.*.district.in' => 'Choose a district in the region you chose.',
+            'locations.*.latitude.between' => 'This point is outside Tanzania. Check the latitude (it starts with a minus, e.g. -6.7924).',
+            'locations.*.longitude.between' => 'This point is outside Tanzania. Check the longitude, e.g. 39.2083.',
+            'locations.*.latitude.required_with' => 'Enter both the latitude and the longitude, or neither.',
+            'locations.*.longitude.required_with' => 'Enter both the latitude and the longitude, or neither.',
         ]);
 
         $rows = collect($data['locations'])->map(function (array $location) {
@@ -168,6 +263,12 @@ class PartnerBusinessController extends Controller
                 'uses_business_licence' => $sharesLicence,
                 'business_licence_number' => $sharesLicence ? null : $location['business_licence_number'],
                 'business_licence_expires_on' => $sharesLicence ? null : $location['business_licence_expires_on'],
+                // Kept beside the branch (see PartnerBranchProfile), not in shop_locations.
+                'profile' => [
+                    'region' => $location['region'], 'district' => $location['district'],
+                    'latitude' => filled($location['latitude'] ?? null) ? round((float) $location['latitude'], 6) : null,
+                    'longitude' => filled($location['longitude'] ?? null) ? round((float) $location['longitude'], 6) : null,
+                ],
             ];
         });
         if ($rows->where('is_primary', true)->count() > 1) {
@@ -197,9 +298,16 @@ class PartnerBusinessController extends Controller
             }
             $existing = $business->locations()->get()->keyBy('id');
             foreach ($rows->sortBy('is_primary') as $row) {
-                $attributes = collect($row)->except('id')->all();
-                $row['id'] ? $existing->get($row['id'])->fill($attributes)->save() : $business->locations()->create($attributes);
+                $attributes = collect($row)->except(['id', 'profile'])->all();
+                if ($row['id']) {
+                    $location = $existing->get($row['id']);
+                    $location->fill($attributes)->save();
+                } else {
+                    $location = $business->locations()->create($attributes);
+                }
+                PartnerBranchProfile::store($business->id, $location->id, $row['profile']);
             }
+            PartnerBranchProfile::forget($removed->all());
             $staleDocuments->each->delete();
             // Their licence checks go with them (no reminders for a licence that is gone).
             PartnerLicence::whereIn('key', $staleDocuments->map(fn (PartnerDocument $document) => PartnerLicence::keyFor($business->id, $document->location_id))->all())->delete();
@@ -235,6 +343,100 @@ class PartnerBusinessController extends Controller
         }
 
         return back()->with('success', "{$label} uploaded.");
+    }
+
+    /**
+     * Upload (or replace) the business's optional logo. It is not a registration document: the
+     * business does not go back for review, but the upload is logged for RAVU.
+     */
+    public function uploadLogo(Request $request): RedirectResponse|JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $business = $this->business($user);
+        $request->validate(['file' => ['required', 'file', 'mimetypes:'.implode(',', array_keys(self::LOGO_TYPES)), 'max:'.self::LOGO_MAX_KB]], [
+            'file.required' => 'Choose a picture for your logo.',
+            'file.uploaded' => 'The logo must be 2 MB or smaller.',
+            'file.mimetypes' => 'Upload the logo as a JPG, PNG or WebP picture.',
+            'file.max' => 'The logo must be 2 MB or smaller.',
+        ]);
+
+        $file = $request->file('file');
+        $mime = $file->getMimeType();
+        $disk = Storage::disk(config('partner.documents_disk'));
+        $path = $disk->putFileAs("partner-logos/{$business->id}", $file, Str::lower((string) Str::ulid()).'.'.self::LOGO_TYPES[$mime], 'private');
+        if (! $path) {
+            throw ValidationException::withMessages(['file' => 'The logo could not be saved. Please try again.']);
+        }
+
+        $previous = null;
+        try {
+            DB::transaction(function () use ($business, $file, $path, $mime, $user, &$previous) {
+                $business = PartnerBusiness::whereKey($business->id)->lockForUpdate()->firstOrFail();
+                $this->ensureEditable($business);
+                $logo = PartnerLogo::firstOrNew(['key' => PartnerLogo::keyFor($business->id)]);
+                $previous = $logo->path;
+                $logo->fill([
+                    'business_id' => $business->id, 'path' => $path, 'mime' => $mime, 'size' => $file->getSize(),
+                    'sha256' => hash_file('sha256', $file->getRealPath()), 'uploaded_by' => $user->id, 'uploaded_at' => now(),
+                ])->save();
+            });
+        } catch (\Throwable $e) {
+            $disk->delete($path);
+            throw $e;
+        }
+        if ($previous && $previous !== $path) {
+            $disk->delete($previous);
+        }
+        ActivityLog::record('partner', 'business_logo_saved', ['business' => $business->name, 'removed' => false], $user);
+
+        if ($request->wantsJson()) {
+            return response()->json(['message' => 'Logo saved.']);
+        }
+
+        return back()->with('success', 'Logo saved.');
+    }
+
+    public function destroyLogo(Request $request): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $business = $this->business($user);
+        $logo = PartnerLogo::forBusiness($business->id);
+        if (! $logo) {
+            return back()->with('success', 'No logo to remove.');
+        }
+        $path = $logo->path;
+        $logo->delete();
+        if ($path) {
+            Storage::disk(config('partner.documents_disk'))->delete($path);
+        }
+        ActivityLog::record('partner', 'business_logo_saved', ['business' => $business->name, 'removed' => true], $user);
+
+        return back()->with('success', 'Logo removed.');
+    }
+
+    /** The partner sees their own logo. */
+    public function showLogo(Request $request): StreamedResponse
+    {
+        $business = PartnerBusiness::ownedBy($request->user());
+        abort_unless($business, 404);
+
+        return self::streamLogo(PartnerLogo::forBusiness($business->id), 'private, max-age=86400');
+    }
+
+    /** Stream a logo picture inline, or 404 when there is none. */
+    public static function streamLogo(?PartnerLogo $logo, string $cacheControl): StreamedResponse
+    {
+        $disk = Storage::disk(config('partner.documents_disk'));
+        abort_unless($logo && $logo->path && isset(self::LOGO_TYPES[$logo->mime]) && $disk->exists($logo->path), 404);
+
+        return $disk->response($logo->path, null, [
+            'Content-Type' => $logo->mime,
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; sandbox",
+            'Cache-Control' => $cacheControl,
+        ], 'inline');
     }
 
     /** Upload (or replace) the business licence of a branch that has its own licence. */
@@ -462,6 +664,57 @@ class PartnerBusinessController extends Controller
         }
     }
 
+    /** @return array<string, list<string>> Tanzania's regions, each with its districts. */
+    public static function regions(): array
+    {
+        return config('tanzania.regions', []);
+    }
+
+    /** The details kept in the business profile, from validated input. */
+    private static function profileFrom(array $data): array
+    {
+        $coverage = $data['coverage'] ?? null;
+
+        return [
+            'brela_number' => $data['brela_number'],
+            'region' => $data['region'],
+            'district' => $data['district'],
+            'latitude' => filled($data['latitude'] ?? null) ? round((float) $data['latitude'], 6) : null,
+            'longitude' => filled($data['longitude'] ?? null) ? round((float) $data['longitude'], 6) : null,
+            'coverage' => $coverage,
+            // Regions are listed only for "In selected regions", in the list's order.
+            'coverage_regions' => $coverage === 'regions'
+                ? array_values(array_intersect(array_keys(self::regions()), (array) ($data['coverage_regions'] ?? [])))
+                : [],
+            'operating_hours' => $data['operating_hours'] ?? null,
+        ];
+    }
+
+    /**
+     * Operating hours as the form sends them, reduced to the days that are set, each with only
+     * the times its mode needs. A week with no day set is no hours at all (null).
+     */
+    private static function tidyHours(mixed $hours): ?array
+    {
+        if (! is_array($hours)) {
+            return null;
+        }
+        $days = [];
+        // In week order, so the same hours always compare equal.
+        $hours = array_replace(array_intersect_key(array_fill_keys(array_keys(PartnerBusinessProfile::DAYS), null), $hours), $hours);
+        foreach ($hours as $day => $value) {
+            $mode = is_array($value) ? ($value['mode'] ?? '') : '';
+            if ($mode === '' || $mode === null) {
+                continue;
+            }
+            $days[$day] = $mode === 'open'
+                ? ['mode' => $mode, 'opens' => $value['opens'] ?? null, 'closes' => $value['closes'] ?? null]
+                : ['mode' => $mode];
+        }
+
+        return $days ?: null;
+    }
+
     /** Active RAVU operating areas when the app has any; otherwise the area as typed. */
     private function areaRules(): array
     {
@@ -496,36 +749,57 @@ class PartnerBusinessController extends Controller
             });
     }
 
-    /** @return list<string> */
+    /** @return list<string> The business types partners see, as super admins manage them. */
     public static function categoryOptions(): array
     {
-        // Read the API's public catalogue, not empty website tables shadowing the same names.
-        $names = collect();
+        return BusinessTypeList::suggestions();
+    }
 
-        foreach (['partner_categories' => 'name', 'partners' => 'category'] as $table => $column) {
-            $table = AppSchema::publicTable($table);
-            try {
-                if (AppSchema::hasColumn($table, $column)) {
-                    $names = $names->merge(DB::table($table)->whereNotNull($column)->distinct()->pluck($column));
+    /** @return list<string> The business types partners choose from: the RAVU app's business_types, in its order. */
+    public static function businessTypeOptions(): array
+    {
+        try {
+            if (AppSchema::hasTable('business_types')) {
+                $names = DB::table(AppSchema::publicTable('business_types'))->orderBy('id')->pluck('name')
+                    ->map(fn ($name) => trim((string) $name))->filter()->unique()->values()->all();
+                if ($names) {
+                    return $names;
                 }
-            } catch (\Throwable $exception) {
-                // One optional source must not hide categories from the other source.
-                report($exception);
             }
+        } catch (\Throwable $exception) {
+            // An unreadable table must not leave partners without a list.
+            report($exception);
         }
 
-        $names = $names
-            ->map(function ($name) {
-                $translated = is_array($name) ? $name : json_decode((string) $name, true);
+        return config('partner.business_types', []);
+    }
 
-                return trim((string) (is_array($translated) ? ($translated['en'] ?? reset($translated) ?: '') : $name));
-            })
-            ->filter()
-            ->unique(fn ($name) => mb_strtolower($name))
-            ->sortBy(fn ($name) => mb_strtolower($name))
-            ->values()
-            ->all();
+    /**
+     * Which business type each category belongs to, where the RAVU app's catalogue says so
+     * (partner_categories.business_type_id), keyed by the category's name in lower case.
+     *
+     * @return array<string, string>
+     */
+    public static function categoryTypes(): array
+    {
+        try {
+            $categories = AppSchema::publicTable('partner_categories');
+            if (! AppSchema::hasTable('business_types') || ! AppSchema::hasColumn($categories, 'business_type_id')) {
+                return [];
+            }
 
-        return $names ?: config('partner.default_categories', []);
+            return DB::table($categories.' as c')->join(AppSchema::publicTable('business_types').' as t', 't.id', '=', 'c.business_type_id')
+                ->get(['c.name', 't.name as type'])
+                ->mapWithKeys(function ($row) {
+                    $name = json_decode((string) $row->name, true);
+                    $name = is_array($name) ? ($name['en'] ?? reset($name) ?: '') : (string) $row->name;
+
+                    return [mb_strtolower(BusinessTypeList::tidy($name)) => (string) $row->type];
+                })->filter(fn ($type, $name) => $name !== '')->all();
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return [];
+        }
     }
 }

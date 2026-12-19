@@ -188,12 +188,15 @@ class ActivityLogService
             'partner_registered' => "{$partner} created a partner account",
             'application_status_changed' => "{$partner}: application moved from {$status($d['from'] ?? null)} to {$status($d['to'] ?? null)}",
             'business_profile_saved' => "{$partner} updated their business details",
+            'business_logo_saved' => ! empty($d['removed']) ? "{$partner} removed their business logo" : "{$partner} updated their business logo",
             'primary_location_saved' => "{$partner} updated their business location",
             'benefit_proposal_saved' => "{$partner} updated their proposed member benefit",
             'document_uploaded' => "{$partner} uploaded ".($d['filename'] ?? 'a document'),
             'offering_added' => "{$partner} added the ".($d['kind'] ?? 'offering').' '.($d['offering'] ?? ''),
             'offering_updated' => "{$partner} updated ".($d['offering'] ?? 'an offering'),
             'offering_archived' => "{$partner} archived ".($d['offering'] ?? 'an offering'),
+            'business_deleted' => "{$partner} deleted their business ".($d['business'] ?? ''),
+            'account_deleted' => "{$partner} deleted their partner account",
             'offering_restored' => "{$partner} restored ".($d['offering'] ?? 'an offering'),
             'offering_reviewed' => ($d['offering'] ?? 'An offering').(isset($d['business']) ? " by {$d['business']}" : '').' marked '.$status($d['status'] ?? null),
             'member_checked' => "{$partner} checked member ".($d['code'] ?? '').' ('.$status($d['result'] ?? null).')',
@@ -230,6 +233,13 @@ class ActivityLogService
             'offer_submitted' => 'Proposed partner offer '.($d['code'] ?? ''),
             'offer_withdrawn' => 'Withdrew partner offer '.($d['code'] ?? ''),
             'offers_exported' => 'Exported offer redemptions',
+            'business_type_added' => 'Added business type '.($d['name'] ?? ''),
+            'business_type_updated' => 'Updated business type '.($d['name'] ?? ''),
+            'business_type_renamed' => 'Renamed business type '.($d['from'] ?? '').' to '.($d['name'] ?? '')
+                .(! empty($d['businesses']) ? " ({$d['businesses']} ".($d['businesses'] === 1 ? 'business' : 'businesses').' updated)' : ''),
+            'business_type_hidden' => 'Hid business type '.($d['name'] ?? '').' from partners',
+            'business_type_shown' => 'Showed business type '.($d['name'] ?? '').' to partners again',
+            'business_type_deleted' => 'Deleted business type '.($d['name'] ?? ''),
             'session_ended' => ($d['reason'] ?? null) === 'idle'
                 ? 'Signed out after inactivity'
                 : 'Signed out by RAVU: '.match ($d['reason'] ?? null) {

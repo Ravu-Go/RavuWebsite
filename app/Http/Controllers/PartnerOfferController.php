@@ -7,8 +7,8 @@ use App\Models\MembershipPlan;
 use App\Models\OfferRequest;
 use App\Models\PartnerBusiness;
 use App\Models\User;
-use App\Support\AppSchema;
 use App\Services\DiscountTargeting;
+use App\Support\AppSchema;
 use App\Support\DiscountCalculator;
 use App\Support\DiscountCode;
 use Carbon\CarbonImmutable;
@@ -54,12 +54,14 @@ class PartnerOfferController extends Controller
         $this->guardStacking($business, $discount, $this->startsAt($data['starts_on']), $this->endsAt($data['ends_on']));
 
         $percent = $discount['discount_percent'];
-        $value = $discount['discount_type'] === 'amount' ? $discount['discount_amount_tzs'] : $percent;
+        // Before the app's database has targeting, the terms carry no discount_type: a percentage.
+        $type = $discount['discount_type'] ?? 'percent';
+        $value = $type === 'amount' ? $discount['discount_amount_tzs'] : $percent;
         $vehicleTypes = $this->vehicleTypes($data);
         $offer = null;
         // Two partners can reach the same code at the same moment; the unique code decides, then we take the next.
         for ($attempt = 0; $attempt < 3 && ! $offer; $attempt++) {
-            $code = DiscountCode::generateFor($business->name, $discount['discount_type'], $value);
+            $code = DiscountCode::generateFor($business->name, $type, $value);
             try {
                 $offer = DB::transaction(function () use ($business, $request, $data, $vehicleTypes, $discount, $code) {
                     $record = OfferRequest::create([
@@ -95,7 +97,6 @@ class PartnerOfferController extends Controller
 
         return back()->with('success', "Offer {$offer->discount_code} is now live for members.");
     }
-
 
     /**
      * The offer form's rules, shared by proposing and editing. An edit keeps the discount (the code is made

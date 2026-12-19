@@ -15,6 +15,8 @@ import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import { BUNDLED_MEDIA, thumbFor } from "../../content";
 import { ICON_NAMES, iconFor } from "../../content/icons";
+import InfoTip from "../InfoTip";
+import Select from "../Select";
 
 /* ==========================================================================
    Schema-driven content editor.
@@ -203,7 +205,7 @@ function Section({ title, children, defaultOpen = false, errorCount = 0 }) {
                 aria-expanded={open}
             >
                 <span className="flex items-center gap-2.5 text-[14px] font-semibold tracking-tight text-slate-900">
-                    <span className={`flex h-6 w-6 items-center justify-center rounded-md border transition ${open ? "border-[#111D38]/20 bg-[#111D38]/[0.06] text-[#111D38]" : "border-slate-200 bg-slate-50 text-slate-500"}`}>
+                    <span className={`flex h-6 w-6 items-center justify-center rounded-md border transition ${open ? "border-[#040D35]/20 bg-[#040D35]/[0.06] text-[#040D35]" : "border-slate-200 bg-slate-50 text-slate-500"}`}>
                         {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                     </span>
                     {title}
@@ -292,7 +294,7 @@ const Field = memo(function Field({ name, path, value, schema, hasHighlight = fa
     const label = humanize(name);
     const fieldId = `f-${path.join("-")}`;
     const common =
-        "w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.04)] outline-none transition focus:border-[#111D38] focus:ring-4 focus:ring-[#111D38]/10 " +
+        "w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.04)] outline-none transition focus:border-[#040D35] focus:ring-4 focus:ring-[#040D35]/10 " +
         (error ? "border-rose-400" : "border-slate-200");
 
     let input;
@@ -303,13 +305,7 @@ const Field = memo(function Field({ name, path, value, schema, hasHighlight = fa
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
                     <Icon size={18} />
                 </span>
-                <select id={fieldId} value={value || ""} onChange={(e) => onChange(path, e.target.value)} className={common}>
-                    {ICON_NAMES.map((icon) => (
-                        <option key={icon} value={icon}>
-                            {icon}
-                        </option>
-                    ))}
-                </select>
+                <Select id={fieldId} size="sm" className="w-full" value={value || ""} onChange={(icon) => onChange(path, icon)} invalid={Boolean(error)} options={ICON_NAMES.map((icon) => [icon, icon])} />
             </div>
         );
     } else if (name === "image") {
@@ -371,12 +367,14 @@ const Field = memo(function Field({ name, path, value, schema, hasHighlight = fa
     return (
         <div>
             {typeof schema !== "boolean" && (
-                <label htmlFor={fieldId} className="mb-1.5 block text-[12.5px] font-medium text-slate-600">
-                    {label}
-                </label>
+                <div className="mb-1.5 flex items-center gap-1.5">
+                    <label htmlFor={fieldId} className="text-[12.5px] font-medium text-slate-600">
+                        {label}
+                    </label>
+                    {hint && <InfoTip label={`About ${label}`}>{hint}</InfoTip>}
+                </div>
             )}
             {input}
-            {hint && !error && <p className="mt-1 text-[11px] text-slate-400">{hint}</p>}
             {error && <p className="mt-1 text-xs font-semibold text-red-600">{error}</p>}
         </div>
     );
@@ -541,7 +539,7 @@ export function MediaUploadButton({ mediaMaxKb = 5120, className = "" }) {
                 type="button"
                 onClick={() => input.current?.click()}
                 disabled={uploading}
-                className={`inline-flex items-center gap-2 rounded-lg bg-[#111D38] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0b1322] disabled:opacity-60 ${className}`}
+                className={`inline-flex items-center gap-2 rounded-lg bg-[#040D35] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0b1322] disabled:opacity-60 ${className}`}
             >
                 <Upload size={14} /> {uploading ? "Uploading…" : "Upload image"}
             </button>

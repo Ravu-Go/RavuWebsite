@@ -2,10 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\EndRevokedSessions;
+use App\Http\Middleware\LocalSessionCookies;
+use App\Http\Middleware\ResolveClientIp;
+use App\Models\ActivityLog;
 use App\Models\User;
 use App\Models\UserNotification;
+use App\Support\LoginProfile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -102,15 +109,15 @@ class PartnerAccountTest extends TestCase
 
         $this->get('/partner-dashboard')
             ->assertRedirect('/login?signed_out=suspended')
-            ->assertSessionHasErrors(['email' => \App\Http\Middleware\EndRevokedSessions::MESSAGES['suspended']]);
+            ->assertSessionHasErrors(['email' => EndRevokedSessions::MESSAGES['suspended']]);
         $this->assertGuest();
         $this->assertDatabaseMissing('sessions', ['user_id' => $partner->id]);
         $this->assertDatabaseHas('sessions', ['user_id' => $bystander->id]);
-        $this->assertSame('suspended', \App\Models\ActivityLog::firstWhere('action', 'session_ended')?->details['reason'] ?? null);
+        $this->assertSame('suspended', ActivityLog::firstWhere('action', 'session_ended')?->details['reason'] ?? null);
 
         // The reason still shows if the flashed message was lost with the session.
         $this->get('/login?signed_out=suspended')->assertInertia(fn ($page) => $page
-            ->where('notice', \App\Http\Middleware\EndRevokedSessions::MESSAGES['suspended']));
+            ->where('notice', EndRevokedSessions::MESSAGES['suspended']));
         // The account row itself is left as the app wrote it.
         $this->assertSame(1, (int) DB::table('users')->where('id', $partner->id)->value('version'));
     }
@@ -129,7 +136,7 @@ class PartnerAccountTest extends TestCase
         DB::table('users')->where('id', $demoted->id)->update(['role' => 'rider']);
         $demoted->refresh(); // each request loads the account afresh
         $this->getJson('/partner-dashboard')->assertUnauthorized()
-            ->assertJson(['message' => \App\Http\Middleware\EndRevokedSessions::MESSAGES['role_changed']]);
+            ->assertJson(['message' => EndRevokedSessions::MESSAGES['role_changed']]);
         $this->assertGuest();
     }
 
@@ -139,7 +146,7 @@ class PartnerAccountTest extends TestCase
         $this->actingAs($partner)->get('/partner-dashboard')->assertOk();
 
         // Reset in the RAVU app, or on another device.
-        DB::table('users')->where('id', $partner->id)->update(['password' => \Illuminate\Support\Facades\Hash::make('A-new-password-2026')]);
+        DB::table('users')->where('id', $partner->id)->update(['password' => Hash::make('A-new-password-2026')]);
         $partner->refresh(); // each request loads the account afresh
 
         $this->get('/partner-dashboard')->assertRedirect('/login?signed_out=password_changed');
@@ -200,6 +207,10 @@ class PartnerAccountTest extends TestCase
         $this->assertSame(['code', 'name', 'plan', 'plate', 'result', 'valid_until', 'vehicle'], collect($active->json())->keys()->sort()->values()->all());
         $check("ravu:member:RAVU-{$lapsed->id}")->assertJson(['result' => 'expired', 'name' => 'Neema']);
         $check("RAVU-{$noPlan->id}")->assertJson(['result' => 'no_membership', 'plan' => null]);
+
+        // A suspended account gets no benefits and shows nothing about the person.
+        DB::table('users')->where('id', $lapsed->id)->update(['status' => 'suspended']);
+        $check("RAVU-{$lapsed->id}")->assertExactJson(['result' => 'inactive', 'code' => sprintf('RAVU-%05d', $lapsed->id), 'name' => null]);
 
         // Partner and staff accounts, unknown numbers and nonsense all read as "not found".
         $check("RAVU-{$partner->id}")->assertExactJson(['result' => 'not_found', 'code' => sprintf('RAVU-%05d', $partner->id)]);
@@ -268,7 +279,7 @@ class PartnerAccountTest extends TestCase
 
         $this->assertTrue($admin->isSuperAdmin());
         $this->post('/login', ['email' => 'admin@example.test', 'password' => 'SecurePassword123'])->assertRedirect('/super-admin')
-            ->assertCookie(\App\Support\LoginProfile::COOKIE);
+            ->assertCookie(LoginProfile::COOKIE);
 
         auth()->logout();
         $rider = User::create(['name' => 'Rider', 'email' => 'rider@example.test', 'password' => 'SecurePassword123', 'role' => 'rider']);
@@ -279,12 +290,12 @@ class PartnerAccountTest extends TestCase
 
     public function test_session_cookies_stay_on_localhost_when_the_live_cookie_domain_is_configured(): void
     {
-        $middleware = new \App\Http\Middleware\LocalSessionCookies;
+        $middleware = new LocalSessionCookies;
         $pass = fn () => response('ok');
 
         foreach (['http://127.0.0.1:8000/register', 'http://localhost:8000/register', 'http://ravu.test/register'] as $url) {
             config(['session.domain' => '.ravultd.com', 'session.secure' => true]);
-            $middleware->handle(\Illuminate\Http\Request::create($url), $pass);
+            $middleware->handle(Request::create($url), $pass);
 
             $cookie = app('cookie')->make('probe', 'value');
             $this->assertNull(config('session.domain'), $url);
@@ -293,7 +304,7 @@ class PartnerAccountTest extends TestCase
         }
 
         config(['session.domain' => '.ravultd.com', 'session.secure' => true]);
-        $middleware->handle(\Illuminate\Http\Request::create('https://website.ravultd.com/register'), $pass);
+        $middleware->handle(Request::create('https://website.ravultd.com/register'), $pass);
         $this->assertSame('.ravultd.com', config('session.domain'));
         $this->assertTrue(config('session.secure'));
     }
@@ -324,13 +335,13 @@ class PartnerAccountTest extends TestCase
         $attempt('41.59.2.9', 'repeat@example.test')->assertSessionHasErrors(['email' => $limited]);
 
         // A request that does not come through the proxy cannot pick its IP with the header.
-        $request = \Illuminate\Http\Request::create('/register', 'POST', server: ['REMOTE_ADDR' => '197.250.1.1', 'HTTP_CF_CONNECTING_IP' => '1.2.3.4']);
-        (new \App\Http\Middleware\ResolveClientIp)->handle($request, fn () => response('ok'));
+        $request = Request::create('/register', 'POST', server: ['REMOTE_ADDR' => '197.250.1.1', 'HTTP_CF_CONNECTING_IP' => '1.2.3.4']);
+        (new ResolveClientIp)->handle($request, fn () => response('ok'));
         $this->assertNull($request->headers->get('X-Forwarded-For'));
 
         // The Cloudflare worker's header wins over CF-Connecting-IP (the worker's own address).
-        $request = \Illuminate\Http\Request::create('/register', 'POST', server: ['REMOTE_ADDR' => '10.0.1.4', 'HTTP_CF_CONNECTING_IP' => '2a06:98c0:3600::103', 'HTTP_CF_ORIGINAL_IP' => '41.59.3.3']);
-        (new \App\Http\Middleware\ResolveClientIp)->handle($request, fn () => response('ok'));
+        $request = Request::create('/register', 'POST', server: ['REMOTE_ADDR' => '10.0.1.4', 'HTTP_CF_CONNECTING_IP' => '2a06:98c0:3600::103', 'HTTP_CF_ORIGINAL_IP' => '41.59.3.3']);
+        (new ResolveClientIp)->handle($request, fn () => response('ok'));
         $this->assertSame('41.59.3.3', $request->headers->get('X-Forwarded-For'));
     }
 
@@ -355,7 +366,7 @@ class PartnerAccountTest extends TestCase
         $viaProxy()->post('http://website.ravultd.com/login', ['email' => 'https-owner@example.test', 'password' => 'SecurePassword123'])
             ->assertRedirect('https://website.ravultd.com/partner-dashboard');
         $this->assertAuthenticated();
-        $this->assertTrue(\App\Models\ActivityLog::where('action', 'signed_in')->get()->contains('ip_address', '102.202.74.139'));
+        $this->assertTrue(ActivityLog::where('action', 'signed_in')->get()->contains('ip_address', '102.202.74.139'));
 
         // Without the proxy, a client cannot claim https or another IP with forwarded headers.
         auth()->logout();

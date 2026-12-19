@@ -105,6 +105,7 @@ class Offering extends Model
             'review_reason' => $this->review_reason,
             'image_url' => $this->image_path ? route('partner.offerings.image', ['offering' => $this->id, 'v' => substr((string) $this->image_sha256, 0, 12)]) : null,
             'version' => $this->version,
+            'reviewed_at' => $this->reviewed_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),
         ];

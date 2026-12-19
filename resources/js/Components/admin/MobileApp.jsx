@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import InfoTip from "../InfoTip";
+import Select from "../Select";
 
 /* ==========================================================================
    Mobile app control — remote settings the RAVU app reads at launch from
@@ -31,7 +33,7 @@ import toast from "react-hot-toast";
 
 const btn = {
     primary:
-        "inline-flex items-center justify-center gap-2 rounded-lg bg-[#111D38] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(17,29,56,0.25)] transition hover:bg-[#1c2d57] disabled:cursor-not-allowed disabled:opacity-45",
+        "inline-flex items-center justify-center gap-2 rounded-lg bg-[#040D35] px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(4,13,53,0.25)] transition hover:bg-[#1A2563] disabled:cursor-not-allowed disabled:opacity-45",
     secondary:
         "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition hover:bg-slate-50 disabled:opacity-45",
     danger:
@@ -40,7 +42,7 @@ const btn = {
 };
 
 const input =
-    "mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.04)] placeholder:text-slate-400 focus:border-[#111D38] focus:outline-none focus:ring-4 focus:ring-[#111D38]/10";
+    "mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(16,24,40,0.04)] placeholder:text-slate-400 focus:border-[#040D35] focus:outline-none focus:ring-4 focus:ring-[#040D35]/10";
 
 const TONES = {
     info: { label: "Info", bar: "bg-blue-500", soft: "bg-blue-50 text-blue-900 ring-blue-600/15" },
@@ -71,15 +73,17 @@ const when = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle
 function Field({ label, hint, error, children, className = "" }) {
     return (
         <label className={`block ${className}`}>
-            <span className="text-[12.5px] font-medium text-slate-700">{label}</span>
+            <span className="flex items-center gap-1.5 text-[12.5px] font-medium text-slate-700">
+                {label}
+                {hint && <InfoTip label={`About ${label}`}>{hint}</InfoTip>}
+            </span>
             {children}
-            {hint && !error && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}
             {error && <span className="mt-1 block text-[12px] font-medium text-rose-600">{error}</span>}
         </label>
     );
 }
 
-function Card({ title, description, icon: Icon, action, children, tone = "" }) {
+function Card({ title, description, info, icon: Icon, action, children, tone = "" }) {
     return (
         <section className={`rounded-2xl border bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] ${tone || "border-slate-200/80"}`}>
             <header className="flex flex-wrap items-start justify-between gap-3 px-4 pb-2 pt-3.5 sm:px-5">
@@ -90,7 +94,10 @@ function Card({ title, description, icon: Icon, action, children, tone = "" }) {
                         </span>
                     )}
                     <div className="min-w-0">
-                        <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">{title}</h3>
+                        <div className="flex items-center gap-1.5">
+                            <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">{title}</h3>
+                            {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
+                        </div>
                         {description && <p className="mt-0.5 text-[12.5px] text-slate-500">{description}</p>}
                     </div>
                 </div>
@@ -110,7 +117,7 @@ function Switch({ checked, onChange, label, danger = false, disabled = false }) 
             aria-label={label}
             disabled={disabled}
             onClick={() => onChange(!checked)}
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[#111D38]/20 disabled:opacity-50 ${checked ? (danger ? "bg-rose-600" : "bg-emerald-500") : "bg-slate-300"}`}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-4 focus-visible:ring-[#040D35]/20 disabled:opacity-50 ${checked ? (danger ? "bg-rose-600" : "bg-emerald-500") : "bg-slate-300"}`}
         >
             <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition ${checked ? "translate-x-5" : "translate-x-0.5"}`} />
         </button>
@@ -145,7 +152,7 @@ function PhonePreview({ revision, platform, setPlatform, version, setVersion }) 
     return (
         <Card
             title="What app users see"
-            description="Live from the same feed the app reads"
+            info="Live from the same feed the app reads."
             icon={Smartphone}
             action={
                 <button type="button" onClick={load} className={btn.icon} aria-label="Refresh preview">
@@ -154,10 +161,7 @@ function PhonePreview({ revision, platform, setPlatform, version, setVersion }) 
             }
         >
             <div className="mb-3 flex gap-2">
-                <select value={platform} onChange={(e) => setPlatform(e.target.value)} className={`${input} !mt-0`} aria-label="Platform">
-                    <option value="android">Android</option>
-                    <option value="ios">iPhone</option>
-                </select>
+                <Select aria-label="Platform" size="sm" className="w-32" value={platform} onChange={setPlatform} options={[["android", "Android"], ["ios", "iPhone"]]} />
                 <input value={version} onChange={(e) => setVersion(e.target.value.trim())} className={`${input} !mt-0 w-28`} placeholder="1.0.0" aria-label="App version" />
             </div>
 
@@ -170,7 +174,7 @@ function PhonePreview({ revision, platform, setPlatform, version, setVersion }) 
                         </div>
                     )}
                     {screen === "maintenance" && (
-                        <div className="flex h-full flex-col items-center justify-center bg-[#111D38] px-6 text-center text-white">
+                        <div className="flex h-full flex-col items-center justify-center bg-[#040D35] px-6 text-center text-white">
                             <Wrench size={30} className="opacity-90" />
                             <p className="mt-3 text-[15px] font-semibold">We'll be right back</p>
                             <p className="mt-1.5 text-[12px] leading-relaxed text-blue-100">{config.maintenance.message}</p>
@@ -179,12 +183,12 @@ function PhonePreview({ revision, platform, setPlatform, version, setVersion }) 
                     )}
                     {screen === "required" && (
                         <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-                            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#111D38] text-white">
+                            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#040D35] text-white">
                                 <Download size={22} />
                             </span>
                             <p className="mt-3 text-[15px] font-semibold text-slate-900">Update required</p>
                             <p className="mt-1.5 text-[12px] leading-relaxed text-slate-600">{update.message}</p>
-                            <span className="mt-4 rounded-lg bg-[#111D38] px-4 py-2 text-[12px] font-semibold text-white">Update now</span>
+                            <span className="mt-4 rounded-lg bg-[#040D35] px-4 py-2 text-[12px] font-semibold text-white">Update now</span>
                             <p className="mt-2 text-[10.5px] text-slate-400">Needs {update.min_version} or newer</p>
                         </div>
                     )}
@@ -247,7 +251,7 @@ function MaintenanceCard({ maintenance }) {
     return (
         <Card
             title="Maintenance mode"
-            description="Blocks the app with a message while you fix or upgrade something."
+            info="Blocks the app with a message while you fix or upgrade something."
             icon={Wrench}
             tone={on ? "border-rose-300 ring-2 ring-rose-100" : ""}
             action={
@@ -302,7 +306,7 @@ function VersionsCard({ settings, stores }) {
     };
 
     return (
-        <Card title="App versions" description="Ask or force people to update after a release." icon={Download}>
+        <Card title="App versions" info="Ask or force people to update after a release." icon={Download}>
             <form onSubmit={save}>
                 <div className="grid gap-3 sm:grid-cols-2">
                     {[
@@ -362,7 +366,7 @@ function AnnouncementForm({ announcement, onClose }) {
     const tone = TONES[form.data.tone];
 
     return (
-        <form onSubmit={submit} className="rounded-2xl border border-[#111D38]/20 bg-white p-4 shadow-[0_8px_24px_-12px_rgba(17,29,56,0.25)] motion-safe:animate-pop sm:p-5">
+        <form onSubmit={submit} className="rounded-2xl border border-[#040D35]/20 bg-white p-4 shadow-[0_8px_24px_-12px_rgba(4,13,53,0.25)] motion-safe:animate-pop sm:p-5">
             <div className="flex items-center justify-between">
                 <h3 className="text-[14px] font-semibold text-slate-900">{announcement ? "Edit announcement" : "New announcement"}</h3>
                 <button type="button" onClick={onClose} className={btn.icon} aria-label="Close">
@@ -378,27 +382,15 @@ function AnnouncementForm({ announcement, onClose }) {
                         <textarea value={form.data.body} onChange={(e) => form.setData("body", e.target.value)} maxLength={280} rows={3} className={`${input} field-sizing-content`} required />
                     </Field>
                     <Field label="Style">
-                        <select value={form.data.tone} onChange={(e) => form.setData("tone", e.target.value)} className={input}>
-                            {Object.entries(TONES).map(([id, t]) => (
-                                <option key={id} value={id}>
-                                    {t.label}
-                                </option>
-                            ))}
-                        </select>
+                        <Select size="sm" className="mt-1" value={form.data.tone} onChange={(tone) => form.setData("tone", tone)} options={Object.entries(TONES).map(([id, t]) => [id, t.label])} />
                     </Field>
                     <Field label="Who sees it">
-                        <select value={form.data.audience} onChange={(e) => form.setData("audience", e.target.value)} className={input}>
-                            {Object.entries(AUDIENCE).map(([id, label]) => (
-                                <option key={id} value={id}>
-                                    {label}
-                                </option>
-                            ))}
-                        </select>
+                        <Select size="sm" className="mt-1" value={form.data.audience} onChange={(audience) => form.setData("audience", audience)} options={Object.entries(AUDIENCE)} />
                     </Field>
                     <Field label="Button label (optional)" error={form.errors.cta_label}>
                         <input value={form.data.cta_label} onChange={(e) => form.setData("cta_label", e.target.value)} maxLength={30} placeholder="e.g. See offer" className={input} />
                     </Field>
-                    <Field label="Button link" hint="https://…, ravu://… or /page" error={form.errors.cta_url}>
+                    <Field label="Button link" hint="Use https://…, ravu://… or /page." error={form.errors.cta_url}>
                         <input value={form.data.cta_url} onChange={(e) => form.setData("cta_url", e.target.value)} placeholder="ravu://membership" className={input} />
                     </Field>
                     <Field label="Show from (optional)" error={form.errors.starts_at}>
@@ -459,7 +451,10 @@ function Announcements({ items }) {
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[13px] text-slate-500">Banners at the top of the app home screen. The most urgent show first.</p>
+                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-700">
+                    Announcements
+                    <InfoTip label="About announcements">Banners at the top of the app home screen. The most urgent show first.</InfoTip>
+                </p>
                 {editing === null && (
                     <button type="button" onClick={() => setEditing("new")} className={btn.primary}>
                         <Plus size={15} /> New announcement
@@ -520,7 +515,7 @@ function FeatureForm({ feature, onClose }) {
         feature ? form.put(`/super-admin/mobile/features/${feature.id}`, opts) : form.post("/super-admin/mobile/features", opts);
     };
     return (
-        <form onSubmit={submit} className="rounded-2xl border border-[#111D38]/20 bg-white p-4 shadow-[0_8px_24px_-12px_rgba(17,29,56,0.25)] motion-safe:animate-pop sm:p-5">
+        <form onSubmit={submit} className="rounded-2xl border border-[#040D35]/20 bg-white p-4 shadow-[0_8px_24px_-12px_rgba(4,13,53,0.25)] motion-safe:animate-pop sm:p-5">
             <div className="flex items-center justify-between">
                 <h3 className="text-[14px] font-semibold text-slate-900">{feature ? "Edit feature switch" : "New feature switch"}</h3>
                 <button type="button" onClick={onClose} className={btn.icon} aria-label="Close">
@@ -544,13 +539,7 @@ function FeatureForm({ feature, onClose }) {
                     <input value={form.data.key} onChange={(e) => form.setData((d) => ({ ...d, key: e.target.value, keyTouched: true }))} placeholder="fleet_dashboard" className={`${input} font-mono text-[13px]`} required />
                 </Field>
                 <Field label="Platforms">
-                    <select value={form.data.platforms} onChange={(e) => form.setData("platforms", e.target.value)} className={input}>
-                        {Object.entries(AUDIENCE).map(([id, label]) => (
-                            <option key={id} value={id}>
-                                {label.replace("users", "platforms")}
-                            </option>
-                        ))}
-                    </select>
+                    <Select size="sm" className="mt-1" value={form.data.platforms} onChange={(platforms) => form.setData("platforms", platforms)} options={Object.entries(AUDIENCE).map(([id, label]) => [id, label.replace("users", "platforms")])} />
                 </Field>
                 <Field label="Needs app version (optional)" error={form.errors.min_app_version}>
                     <input value={form.data.min_app_version} onChange={(e) => form.setData("min_app_version", e.target.value.trim())} placeholder="e.g. 1.4.0" className={input} />
@@ -587,7 +576,10 @@ function Features({ items }) {
     return (
         <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[13px] text-slate-500">Turn app features on or off without releasing a new version.</p>
+                <p className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-700">
+                    Feature switches
+                    <InfoTip label="About feature switches">Turn app features on or off without releasing a new version.</InfoTip>
+                </p>
                 {editing === null && (
                     <button type="button" onClick={() => setEditing("new")} className={btn.primary}>
                         <Plus size={15} /> New feature switch
@@ -635,7 +627,7 @@ function SupportCard({ settings }) {
     const form = useForm({ support: settings.support, links: settings.links });
     const set = (group, key, value) => form.setData(group, { ...form.data[group], [key]: value });
     return (
-        <Card title="Support & links" description="Shown on the app's help and account screens." icon={LifeBuoy}>
+        <Card title="Support & links" info="Shown on the app's help and account screens." icon={LifeBuoy}>
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
@@ -690,7 +682,7 @@ function Developers({ endpoint, revision }) {
 
     return (
         <div className="grid items-start gap-4 xl:grid-cols-2">
-            <Card title="Connect the app" description="Share this with the mobile team." icon={Code2}>
+            <Card title="Connect the app" info="Share this with the mobile team." icon={Code2}>
                 <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
                     <code className="min-w-0 flex-1 truncate text-[12.5px] text-slate-800">GET {endpoint}</code>
                     <button type="button" onClick={() => copy(endpoint)} className={btn.icon} aria-label="Copy endpoint">
@@ -777,9 +769,11 @@ export default function MobileApp({ mobile }) {
         <div className="space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111D38]">Mobile app</p>
-                    <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-950">App control</h2>
-                    <p className="mt-0.5 text-[13px] text-slate-500">Changes reach the RAVU app the next time it opens. Everything here is recorded in the activity log.</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#040D35]">Mobile app</p>
+                    <h2 className="flex items-center gap-2 mt-0.5 text-xl font-semibold tracking-tight text-slate-950">
+                        App control
+                        <InfoTip label="About App control">Changes reach the RAVU app the next time it opens. Everything here is recorded in the activity log.</InfoTip>
+                    </h2>
                 </div>
                 <p className="text-[12px] text-slate-500">
                     Settings version <strong className="text-slate-700">#{mobile.revision}</strong>
@@ -798,7 +792,7 @@ export default function MobileApp({ mobile }) {
                             role="tab"
                             aria-selected={tab === t.id}
                             onClick={() => choose(t.id)}
-                            className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition ${tab === t.id ? "bg-[#111D38] text-white shadow-sm" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
+                            className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] font-semibold transition ${tab === t.id ? "bg-[#040D35] text-white shadow-sm" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
                         >
                             <Icon size={15} /> {t.label}
                             {badge ? <span className={`rounded-full px-1.5 text-[11px] ${tab === t.id ? "bg-white/20" : "bg-slate-100 text-slate-700"}`}>{badge}</span> : null}
