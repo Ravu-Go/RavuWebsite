@@ -50,7 +50,7 @@ import { businessCapabilities } from "../../Components/partner/capabilities";
 import { OverviewStats, PendingActions, pendingActions } from "../../Components/partner/OverviewSummary";
 import SessionTimeout from "../../Components/SessionTimeout";
 import InfoTip from "../../Components/InfoTip";
-import { cardClass, inputClass, primaryButton, secondaryButton } from "../../Components/partner/portalUi";
+import { cardClass, Dialog, inputClass, primaryButton, secondaryButton } from "../../Components/partner/portalUi";
 
 /* --------------------------------- Helpers -------------------------------- */
 
@@ -94,6 +94,13 @@ const RESULTS = {
         tone: "amber",
         icon: CircleAlert,
         advice: "This RAVU account has no membership. Charge the normal price; they can join in the RAVU app.",
+    },
+    inactive: {
+        label: "Account not active",
+        verdict: "Charge standard price",
+        tone: "amber",
+        icon: CircleAlert,
+        advice: "This RAVU account is suspended or closed, so member benefits do not apply. The member can contact RAVU support.",
     },
     not_found: {
         label: "Not found",
@@ -200,8 +207,7 @@ export default function PartnerDashboard({
     const [checkResult, setCheckResult] = useState(null);
     const [recentChecks, setRecentChecks] = useState(checks);
     const checkInputRef = useRef(null);
-    const checkPanelRef = useRef(null);
-    const focusCheckOnHome = useRef(false);
+    const [checkOpen, setCheckOpen] = useState(false);
 
     useEffect(() => setRecentChecks(checks), [checks]);
 
@@ -227,14 +233,6 @@ export default function PartnerDashboard({
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [mobileMenuOpen]);
-
-    // "Check a member" from another page lands on Home with the cursor in the ID box.
-    useEffect(() => {
-        if (activeTab === "overview" && focusCheckOnHome.current) {
-            focusCheckOnHome.current = false;
-            checkInputRef.current?.focus({ preventScroll: true });
-        }
-    }, [activeTab]);
 
     const form = useForm({
         name: account.name || "",
@@ -277,9 +275,11 @@ export default function PartnerDashboard({
         if (window.location.hash !== hash) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
+    // Check a member opens as a dialog over whatever page is showing, starting from an empty ID box.
     const goCheck = () => {
-        focusCheckOnHome.current = true;
-        go("overview");
+        setMemberCode("");
+        setCheckResult(null);
+        setCheckOpen(true);
     };
 
     const verifyMember = async (e, { codeOverride } = {}) => {
@@ -288,7 +288,8 @@ export default function PartnerDashboard({
         if (!code || checking) return;
         if (codeOverride !== undefined) {
             setMemberCode(code);
-            checkPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+            setCheckResult(null);
+            setCheckOpen(true);
         }
         setChecking(true);
         try {
@@ -554,7 +555,7 @@ export default function PartnerDashboard({
                             ].filter(Boolean)}
                             onGo={(tab) => go(tab)}
                         />
-                        {activeTab !== "overview" && canCheck && (
+                        {canCheck && (
                             <button type="button" onClick={goCheck} className={primaryButton}>
                                 <ShieldCheck size={16} />
                                 <span className="hidden sm:inline">Check a member</span>
@@ -591,32 +592,9 @@ export default function PartnerDashboard({
                                 go={(tab) => (tab === "overview" ? goCheck() : go(tab))}
                             />
 
-                            {/* Phones read: check, next step, recent checks, activity. Desktop puts the setup column beside the check. */}
-                            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
-                                    {/* The counter: check a Member ID */}
-                                    {canCheck && (
-                                    <section ref={checkPanelRef} aria-labelledby="check-heading" className={`${cardClass} min-w-0 scroll-mt-24 p-5 sm:p-7 lg:col-start-1 lg:row-start-1`}>
-                                        <div className="flex items-center gap-1.5">
-                                            <h2 id="check-heading" className="text-lg font-semibold tracking-tight text-slate-950">
-                                                Check a member
-                                            </h2>
-                                            <InfoTip label="How to check a member">
-                                                Ask the member to open the RAVU app and show their Member ID, for example RAVU-00042. Check it here, then match the
-                                                name and vehicle plate before giving the member price.
-                                            </InfoTip>
-                                        </div>
-                                        <MemberCodeForm
-                                            inputRef={checkInputRef}
-                                            code={memberCode}
-                                            setCode={setMemberCode}
-                                            onSubmit={(e) => verifyMember(e)}
-                                            checking={checking}
-                                        />
-                                        {checkResult && <MemberResult result={checkResult} onReset={resetCheck} />}
-                                    </section>
-                                    )}
-
-                                <div className="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block lg:min-w-0 lg:space-y-6">
+                            {/* Phones read: next step, recent checks, activity. Desktop puts the setup column beside the checks. */}
+                            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+                                <div className="contents lg:col-start-2 lg:row-start-1 lg:block lg:min-w-0 lg:space-y-6">
                                     {!isTeamMember && (!setupDone || business?.status === "rejected") && (
                                         <div className="order-2 min-w-0 lg:order-none">
                                             <SetupCard
@@ -639,7 +617,7 @@ export default function PartnerDashboard({
                                     </div>
                                 </div>
 
-                                <div className="order-3 min-w-0 lg:col-start-1 lg:row-start-2">
+                                <div className="order-3 min-w-0 lg:col-start-1 lg:row-start-1">
                                     <RecentChecks
                                         checks={recentChecks}
                                         checking={checking}
@@ -915,6 +893,18 @@ export default function PartnerDashboard({
                     )}
                 </main>
             </div>
+
+            {checkOpen && canCheck && (
+                <Dialog
+                    title="Check a member"
+                    info="Ask the member to open the RAVU app and show their Member ID, for example RAVU-00042, or scan it into the box with a barcode scanner. Then match the name and vehicle plate before giving the member price."
+                    onClose={() => setCheckOpen(false)}
+                    size="sm"
+                >
+                    <MemberCodeForm inputRef={checkInputRef} code={memberCode} setCode={setMemberCode} onSubmit={(e) => verifyMember(e)} checking={checking} />
+                    {checkResult && <MemberResult result={checkResult} onReset={resetCheck} />}
+                </Dialog>
+            )}
         </div>
     );
 }
@@ -923,13 +913,14 @@ export default function PartnerDashboard({
 
 function MemberCodeForm({ code, setCode, onSubmit, checking, inputRef }) {
     return (
-        <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row">
+        <form onSubmit={onSubmit} className="flex flex-col gap-3">
             <label htmlFor="member-code" className="sr-only">
                 RAVU Member ID
             </label>
             <div className="relative flex-1">
                 <input
                     ref={inputRef}
+                    data-autofocus
                     id="member-code"
                     type="text"
                     autoComplete="off"
@@ -1003,7 +994,7 @@ function MemberResult({ result, onReset }) {
             </div>
 
             {details.length > 0 && (
-                <dl className="mt-5 grid gap-x-6 gap-y-3 border-t border-dashed border-slate-900/15 pt-4 sm:grid-cols-3">
+                <dl className="mt-5 grid gap-x-6 gap-y-3 border-t border-dashed border-slate-900/15 pt-4 sm:grid-cols-2">
                     {details.map(([label, value]) => (
                         <div key={label} className="min-w-0">
                             <dt className="text-xs text-slate-600">{label}</dt>
