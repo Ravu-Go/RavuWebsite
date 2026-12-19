@@ -476,8 +476,16 @@ class PartnerPortalController extends Controller
 
         $member = $id ? $db->table('users')->where('id', $id)->first(['id', 'name', 'role', 'status', 'closed_at']) : null;
         $portalRoles = array_merge([config('ravu_app.partner_role', 'merchant'), 'partner', 'super_admin'], (array) config('ravu_app.super_admin_roles', []));
-        if ($member && (in_array($member->role, $portalRoles, true) || $member->status !== 'active' || $member->closed_at)) {
+        // Staff and partner accounts are not members: they read as not found, as before.
+        if ($member && in_array($member->role, $portalRoles, true)) {
             $member = null;
+        }
+        // A suspended or closed account exists but gets no member benefits; say so plainly, nothing more.
+        if ($member && ($member->status !== 'active' || $member->closed_at)) {
+            $ref = AppDatabase::ref($member->id);
+            ActivityLog::record('partner', 'member_checked', ['code' => $ref, 'result' => 'inactive']);
+
+            return response()->json(['result' => 'inactive', 'code' => $ref, 'name' => null]);
         }
 
         if (! $member) {
