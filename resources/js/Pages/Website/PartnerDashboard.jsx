@@ -4,6 +4,7 @@ import {
     Bell,
     Building2,
     ChartColumn,
+    TrendingUp,
     CheckCircle2,
     CircleAlert,
     LayoutDashboard,
@@ -40,6 +41,8 @@ import Returns from "../../Components/partner/Returns";
 import Team from "../../Components/partner/Team";
 import UpdatesMenu from "../../Components/partner/UpdatesMenu";
 import Reports from "../../Components/partner/Reports";
+import RevenueEarnings from "../../Components/partner/RevenueEarnings";
+import BusinessPerformance from "../../Components/partner/BusinessPerformance";
 import PaymentMethods from "../../Components/partner/PaymentMethods";
 import Reviews from "../../Components/partner/Reviews";
 import Transactions from "../../Components/partner/Transactions";
@@ -136,7 +139,7 @@ const TONES = {
 };
 
 // Each page's address fragment. Old bookmarks without one open the Overview.
-const TAB_HASH = { overview: "", offerings: "products", transactions: "orders", team: "team", reports: "reports", payments: "payment-methods", returns: "returns", reviews: "reviews", customers: "customers", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
+const TAB_HASH = { overview: "", offerings: "products", transactions: "orders", team: "team", revenue: "revenue", reports: "reports", payments: "payment-methods", returns: "returns", reviews: "reviews", customers: "customers", offers: "benefits", business: "business-profile", branches: "branches", settings: "settings" };
 const HASH_ALIASES = { discounts: "offers", profile: "settings", registration: "business", home: "overview" };
 const tabFromHash = () => {
     if (typeof window === "undefined") return "overview";
@@ -374,6 +377,7 @@ export default function PartnerDashboard({
         {
             label: "Insights and configuration",
             items: [
+                reportsAvailable && { id: "revenue", label: "Revenue & Earnings", icon: TrendingUp },
                 reportsAvailable && { id: "reports", label: "Reports", icon: ChartColumn },
                 paymentMethodsAvailable && { id: "payments", label: "Payment Methods", icon: Wallet },
                 { id: "settings", label: "Settings", icon: Settings, alert: unread > 0 ? String(unread) : undefined },
@@ -592,6 +596,8 @@ export default function PartnerDashboard({
                                 go={(tab) => (tab === "overview" ? goCheck() : go(tab))}
                             />
 
+                            {reportsAvailable && <BusinessPerformance go={go} />}
+
                             {/* Phones read: next step, recent checks, activity. Desktop puts the setup column beside the checks. */}
                             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
                                 <div className="contents lg:col-start-2 lg:row-start-1 lg:block lg:min-w-0 lg:space-y-6">
@@ -663,6 +669,7 @@ export default function PartnerDashboard({
 
                     {/* ============================== CUSTOMERS ============================= */}
                     {activeTab === "customers" && customersAvailable && <Customers />}
+                    {activeTab === "revenue" && reportsAvailable && <RevenueEarnings go={go} />}
                     {activeTab === "reports" && reportsAvailable && <Reports />}
                     {activeTab === "payments" && paymentMethodsAvailable && <PaymentMethods branches={(business?.locations || []).map((l) => ({ id: l.id, label: l.label }))} />}
 
