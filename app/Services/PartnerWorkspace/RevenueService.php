@@ -28,9 +28,9 @@ use Illuminate\Validation\ValidationException;
  * - Member savings: the discount actually given on counted orders and bookings plus the saving recorded
  *   on confirmed redemptions.
  * - Transactions: the number of counted sales.
- * - Benefit redemptions are business-wide (the app does not record a branch), so they are counted only
- *   for people who see every branch and not under a branch filter. Each branch row plus the "no branch"
- *   rows adds up to the business total.
+ * - A benefit redemption counts under the branch the member named when they used it. Older redemptions
+ *   with no branch are counted only for people who see every branch and not under a branch filter.
+ *   Each branch row plus the "no branch" rows adds up to the business total.
  * - Days, weeks and months follow Tanzania time (Africa/Dar_es_Salaam). Money is TZS.
  * - This is money members paid the business, not profit, and RAVU does not hold or pay it out.
  */
@@ -43,6 +43,8 @@ class RevenueService
     private const MAX_DAYS = 366;
 
     private const PER_PAGE = 25;
+
+    private ?bool $redemptionBranches = null;
 
     public function __construct(private PartnerAccess $access, private TransactionService $transactions) {}
 
@@ -175,8 +177,9 @@ class RevenueService
             'branches' => $branches,
             'location' => $location,
             'locations' => $locations,
-            // Redemptions carry no branch, so they belong only to the whole-business view.
-            'redemptions' => $locations === null,
+            // Redemptions with a branch follow the branch filter; without the branch column (before API
+            // 2026_12_27_000001) they belong only to the whole-business view.
+            'redemptions' => $locations === null || $this->redemptionBranches(),
             'from' => $from, 'to' => $to, 'group' => $group,
             'start' => $from->utc(), 'end' => $to->addDay()->utc(),
             'prev_from' => $from->subDays($days), 'prev_to' => $from->subDay(),
@@ -221,15 +224,18 @@ class RevenueService
         }
 
         $minor = fn (string $column) => "COALESCE(r.{$column}_minor, r.{$column} * 100, 0)";
-        $redemptions = $this->redemptionQuery($scope['shop'])->where('r.status', 'confirmed')
+        $branches = $this->redemptionBranches();
+        $redemptions = $this->redemptions($scope)->where('r.status', 'confirmed')
             ->where('r.created_at', '>=', $start->format('Y-m-d H:i:s'))->where('r.created_at', '<', $end->format('Y-m-d H:i:s'))
             ->leftJoin('users as m', 'm.id', '=', 'r.user_id')
-            ->get(['r.id', 'r.user_id', 'r.created_at', 'm.name as member_name', 'o.title', DB::raw($minor('paid_amount').' as paid_minor'), DB::raw($minor('saving_amount').' as saving_minor')])
+            ->when($branches, fn ($q) => $q->leftJoin('shop_locations as rl', 'rl.id', '=', 'r.shop_location_id'))
+            ->get(['r.id', 'r.user_id', 'r.created_at', 'm.name as member_name', 'o.title', DB::raw($minor('paid_amount').' as paid_minor'), DB::raw($minor('saving_amount').' as saving_minor'),
+                DB::raw($branches ? 'r.shop_location_id as location_id' : 'NULL as location_id'), DB::raw($branches ? 'rl.label as location_label' : 'NULL as location_label')])
             ->map(fn ($r) => [
                 'channel' => 'benefit_redemption', 'id' => (int) $r->id, 'reference' => 'RDM-'.str_pad((string) $r->id, 6, '0', STR_PAD_LEFT),
                 'title' => json_decode((string) $r->title, true)['en'] ?? null,
                 'at' => CarbonImmutable::parse($r->created_at, 'UTC')->setTimezone(self::TIMEZONE),
-                'location_id' => null, 'location_label' => null,
+                'location_id' => $r->location_id ? (int) $r->location_id : null, 'location_label' => $r->location_label,
                 'member_id' => (int) $r->user_id, 'member_name' => $r->member_name,
                 'gross' => (int) $r->paid_minor + (int) $r->saving_minor, 'discount' => (int) $r->saving_minor,
                 'refunded' => 0, 'net' => (int) $r->paid_minor, 'full_refund' => false,
@@ -258,6 +264,19 @@ class RevenueService
             ->join('partner_offers as o', 'o.id', '=', 'mp.partner_offer_id')
             ->join(AppSchema::publicTable('partners').' as p', 'p.id', '=', 'o.partner_id')
             ->where('p.shop_id', $shop);
+    }
+
+    /** Redemptions the viewer may see: under a branch filter or branch-limited access, only that branch's. */
+    private function redemptions(array $scope): Builder
+    {
+        return $this->redemptionQuery($scope['shop'])
+            ->when($scope['locations'] !== null, fn ($q) => $q->whereIn('r.shop_location_id', $scope['locations']));
+    }
+
+    /** Whether redemptions record their branch yet (API 2026_12_27_000001). */
+    private function redemptionBranches(): bool
+    {
+        return $this->redemptionBranches ??= AppSchema::hasColumn('redemptions', 'shop_location_id');
     }
 
     private function hasRedemptions(): bool
@@ -328,9 +347,9 @@ class RevenueService
         if ($unassigned->isNotEmpty()) {
             $rows->push($line('No branch recorded', null, $unassigned));
         }
-        $redemptions = $events->where('channel', 'benefit_redemption');
+        $redemptions = $events->whereNull('location_id')->where('channel', 'benefit_redemption');
         if ($redemptions->isNotEmpty()) {
-            $rows->push($line('Benefit redemptions (business-wide)', null, $redemptions));
+            $rows->push($line('Benefit redemptions (no branch recorded)', null, $redemptions));
         }
 
         return $rows->all();
@@ -366,7 +385,7 @@ class RevenueService
         $seen = $this->completed($scope)->whereIn('t.member_id', $ids)
             ->whereRaw('COALESCE(done.at, t.updated_at) < ?', [$start])->distinct()->pluck('t.member_id')->map(fn ($id) => (int) $id);
         if ($scope['redemptions'] && $this->hasRedemptions()) {
-            $seen = $seen->concat($this->redemptionQuery($scope['shop'])->where('r.status', 'confirmed')->whereIn('r.user_id', $ids)
+            $seen = $seen->concat($this->redemptions($scope)->where('r.status', 'confirmed')->whereIn('r.user_id', $ids)
                 ->where('r.created_at', '<', $start)->distinct()->pluck('r.user_id')->map(fn ($id) => (int) $id));
         }
 
@@ -421,7 +440,7 @@ class RevenueService
             ->when($scope['locations'] !== null, fn ($q) => $q->whereIn('t.shop_location_id', $scope['locations']))
             ->groupBy('t.status')->selectRaw('t.status as status, COUNT(*) as n')->pluck('n', 'status');
         $redemptions = $scope['redemptions'] && $this->hasRedemptions()
-            ? $this->redemptionQuery($scope['shop'])->where('r.status', '!=', 'confirmed')
+            ? $this->redemptions($scope)->where('r.status', '!=', 'confirmed')
                 ->where('r.created_at', '>=', $scope['start']->format('Y-m-d H:i:s'))->where('r.created_at', '<', $scope['end']->format('Y-m-d H:i:s'))
                 ->groupBy('r.status')->selectRaw('r.status as status, COUNT(*) as n')->pluck('n', 'status')
             : collect();

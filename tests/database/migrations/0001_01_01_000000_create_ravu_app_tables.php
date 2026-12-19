@@ -293,6 +293,8 @@ return new class extends Migration
             $t->bigInteger('saving_amount_minor')->nullable();
             $t->string('currency', 3)->default('TZS');
             $t->string('status')->default('pending');
+            // API 2026_12_27_000001: the branch where the benefit was used, when the member said.
+            $t->foreignId('shop_location_id')->nullable();
             $t->timestamps();
         });
 
@@ -446,6 +448,16 @@ return new class extends Migration
             $t->bigInteger('discount_minor')->default(0);
             $t->bigInteger('line_total_minor');
             $t->timestamps();
+        });
+        // API 2026_12_27_000001: stock held for an order, given back once if it is rejected or cancelled.
+        Schema::create('stock_reservations', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('partner_transaction_id');
+            $t->foreignId('shop_offering_id');
+            $t->foreignId('shop_offering_location_id')->nullable();
+            $t->unsignedInteger('quantity');
+            $t->timestampTz('released_at')->nullable();
+            $t->timestampsTz();
         });
         Schema::create('service_bookings', function (Blueprint $t) {
             $t->id();

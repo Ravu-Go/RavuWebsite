@@ -71,13 +71,13 @@ class PartnerRevenueTest extends TestCase
             'requested_minor' => $amount * 100, 'status' => 'approved', 'refund_status' => $state, 'refund_minor' => $amount * 100, 'refunded_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
     }
 
-    private function redemption(int $member, string $status, int $paid, int $saved, string $at = '2026-12-12 09:00:00'): void
+    private function redemption(int $member, string $status, int $paid, int $saved, string $at = '2026-12-12 09:00:00', ?int $location = null): void
     {
         static $n = 0;
         $n++;
         $pass = DB::table('member_passes')->insertGetId(['user_id' => $member, 'partner_offer_id' => $this->offer, 'code' => "RVU-REV{$n}", 'expires_at' => now(), 'created_at' => $at, 'updated_at' => $at]);
         DB::table('redemptions')->insert(['user_id' => $member, 'member_pass_id' => $pass, 'status' => $status, 'quoted_amount_minor' => ($paid + $saved) * 100,
-            'paid_amount_minor' => $paid * 100, 'saving_amount_minor' => $saved * 100, 'created_at' => $at, 'updated_at' => $at]);
+            'paid_amount_minor' => $paid * 100, 'saving_amount_minor' => $saved * 100, 'shop_location_id' => $location, 'created_at' => $at, 'updated_at' => $at]);
     }
 
     private function member(string $name): int
@@ -115,7 +115,7 @@ class PartnerRevenueTest extends TestCase
         $this->assertSame(153000, array_sum(array_column($data['series'], 'sales')));
         $this->assertSame(153000, array_sum(array_column($data['channels'], 'sales')));
         $this->assertSame(153000, array_sum(array_column($data['by_branch'], 'sales')));
-        $this->assertSame([['North', 90000], ['South', 30000], ['No branch recorded', 15000], ['Benefit redemptions (business-wide)', 18000]],
+        $this->assertSame([['North', 90000], ['South', 30000], ['No branch recorded', 15000], ['Benefit redemptions (no branch recorded)', 18000]],
             array_map(fn ($r) => [$r['label'], $r['sales']], $data['by_branch']));
         $this->assertSame('day', $data['period']['group']);
 
@@ -165,6 +165,8 @@ class PartnerRevenueTest extends TestCase
         $this->sale($amina, 'completed', $this->south, 40000);
         $this->sale($amina, 'completed', null, 7000);
         $this->redemption($amina, 'confirmed', 9000, 1000);
+        // A redemption the member recorded at South counts under South.
+        $this->redemption($amina, 'confirmed', 4500, 500, location: $this->south);
 
         // Another business's sales never appear.
         $otherOwner = $this->makeUser(['role' => 'merchant']);
@@ -172,17 +174,20 @@ class PartnerRevenueTest extends TestCase
         $this->sale($amina, 'completed', null, 555000, shop: $other);
 
         $owner = $this->actingAs($this->owner)->getJson('/partner/revenue?from=2026-12-01&to=2026-12-19')->json();
-        $this->assertSame(156000, $owner['summary']['sales']);
+        $this->assertSame(160500, $owner['summary']['sales']);
+        $this->assertSame([['North', 100000], ['South', 44500], ['No branch recorded', 7000], ['Benefit redemptions (no branch recorded)', 9000]],
+            array_map(fn ($r) => [$r['label'], $r['sales']], $owner['by_branch']));
 
-        // Under a branch filter: that branch only, and no business-wide redemptions.
+        // Under a branch filter: that branch only, with the redemptions recorded there and none without a branch.
         $south = $this->actingAs($this->owner)->getJson("/partner/revenue?from=2026-12-01&to=2026-12-19&location_id={$this->south}")->json();
-        $this->assertSame(40000, $south['summary']['sales']);
-        $this->assertFalse($south['redemptions_included']);
-        $this->assertSame(['product_order', 'service_booking'], array_column($south['channels'], 'key'));
+        $this->assertSame(44500, $south['summary']['sales']);
+        $this->assertSame(500, $south['summary']['savings']);
+        $this->assertTrue($south['redemptions_included']);
+        $this->assertSame(['product_order', 'service_booking', 'benefit_redemption'], array_column($south['channels'], 'key'));
 
         $staff = $this->staff(['reports.view'], [$this->south]);
         $mine = $this->actingAs($staff)->getJson('/partner/revenue?from=2026-12-01&to=2026-12-19')->assertOk()->json();
-        $this->assertSame(40000, $mine['summary']['sales']);
+        $this->assertSame(44500, $mine['summary']['sales']);
         $this->assertSame([['id' => $this->south, 'label' => 'South']], $mine['branches']);
         $this->actingAs($staff)->getJson("/partner/revenue?location_id={$this->north}")->assertUnprocessable()->assertJsonValidationErrors('location_id');
 

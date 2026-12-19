@@ -81,7 +81,7 @@ const displayStatus = (o) => (o.status === "archived" ? "archived" : o.review_st
  * business can register first and add its catalogue gradually. The wording, suggestions and the add/edit
  * form follow the business type chosen in Business Registration (see offeringProfiles.js).
  */
-export default function MyOfferings({ offerings = [], offers = [], categories = [], available = true, canManage = false, hasBusiness = false, businessStatus, offerTypes = [], businessType, initialQuery = "", goToBusiness }) {
+export default function MyOfferings({ offerings = [], offers = [], categories = [], branches = [], available = true, canManage = false, hasBusiness = false, businessStatus, offerTypes = [], businessType, initialQuery = "", goToBusiness }) {
     const profile = offeringProfile(businessType);
     const [query, setQuery] = useState(initialQuery);
     const [kind, setKind] = useState("all");
@@ -292,6 +292,7 @@ export default function MyOfferings({ offerings = [], offers = [], categories = 
                     offering={editing.new ? null : editing}
                     newKind={editing.new}
                     categories={categories}
+                    branches={branches}
                     offerTypes={offerTypes}
                     profile={profile}
                     onClose={() => setEditing(null)}
@@ -300,6 +301,7 @@ export default function MyOfferings({ offerings = [], offers = [], categories = 
             {viewing && (
                 <OfferingDetails
                     offering={viewing}
+                    branches={branches}
                     deal={deals[viewing.id]}
                     canManage={canManage}
                     onClose={() => setViewing(null)}
@@ -437,7 +439,7 @@ function OfferingCard({ offering, tab, deal, onView }) {
     );
 }
 
-function OfferingDetails({ offering, deal, canManage, onClose, onEdit, onArchive, onRestore }) {
+function OfferingDetails({ offering, branches = [], deal, canManage, onClose, onEdit, onArchive, onRestore }) {
     const availability = AVAILABILITY[offering.availability] || AVAILABILITY.available;
     const pricing = PRICING_MODELS.find(([key]) => key === offering.pricing_model)?.[1];
     const status = displayStatus(offering);
@@ -491,6 +493,7 @@ function OfferingDetails({ offering, deal, canManage, onClose, onEdit, onArchive
                 <Detail label="Price" value={offering.price_label || "No price listed"} />
                 {offering.kind === "service" && <Detail label="Pricing model" value={pricing} />}
                 <Detail label="Availability" value={availability.label} />
+                {branches.length > 1 && <Detail label="Branches" value={branchSummary(offering, branches)} />}
                 {deal && offering.review_status === "approved" && (
                     <Detail
                         label="Best member deal"
@@ -507,6 +510,22 @@ function OfferingDetails({ offering, deal, canManage, onClose, onEdit, onArchive
     );
 }
 
+/** "All branches", or the branches it is sold at, with any stock or booking limit counted there. */
+function branchSummary(offering, branches) {
+    const rows = offering.branches;
+    if (!rows || rows.length === 0) return "All branches";
+    const byId = Object.fromEntries(rows.map((r) => [r.location_id, r]));
+    const lines = branches
+        .filter((b) => byId[b.id]?.available ?? true)
+        .map((b) => {
+            const r = byId[b.id];
+            if (r?.stock_quantity != null) return `${b.label}: ${r.stock_quantity} in stock`;
+            if (r?.capacity != null) return `${b.label}: ${r.capacity} at a time`;
+            return b.label;
+        });
+    return lines.length ? lines.join("\n") : "No branch";
+}
+
 function Detail({ label, value }) {
     return (
         <div>
@@ -516,7 +535,7 @@ function Detail({ label, value }) {
     );
 }
 
-function OfferingForm({ offering, newKind, categories, offerTypes = [], profile, onClose }) {
+function OfferingForm({ offering, newKind, categories, branches = [], offerTypes = [], profile, onClose }) {
     const editing = Boolean(offering);
     // A business that offers only products (or only services) starts there, then its type's usual kind;
     // it can still pick the other.
@@ -533,7 +552,12 @@ function OfferingForm({ offering, newKind, categories, offerTypes = [], profile,
         image: null,
         remove_image: false,
         version: offering?.version,
+        branches: branches.map((b) => {
+            const row = offering?.branches?.find((r) => r.location_id === b.id);
+            return { location_id: b.id, available: row ? row.available : true, stock_quantity: row?.stock_quantity ?? "", capacity: row?.capacity ?? "" };
+        }),
     });
+    const setBranch = (i, patch) => form.setData((data) => ({ ...data, branches: data.branches.map((b, j) => (j === i ? { ...b, ...patch } : b)) }));
     const [preview, setPreview] = useState(offering?.image_url || null);
     const isService = form.data.kind === "service";
     const words = isService ? profile.service : profile.product;
@@ -561,6 +585,7 @@ function OfferingForm({ offering, newKind, categories, offerTypes = [], profile,
             price_tzs: needsPrice ? data.price_tzs : "",
             price_max_tzs: model === "range" ? data.price_max_tzs : "",
             remove_image: data.remove_image ? 1 : 0,
+            branches: data.branches.map((b) => ({ ...b, available: b.available ? 1 : 0 })),
         }));
         form.post(editing ? `/partner/offerings/${offering.id}` : "/partner/offerings", {
             preserveScroll: true,
@@ -693,6 +718,16 @@ function OfferingForm({ offering, newKind, categories, offerTypes = [], profile,
                             </Field>
                         )}
 
+                        {branches.length > 0 && (
+                            <BranchAvailability
+                                branches={branches}
+                                rows={form.data.branches}
+                                isService={isService}
+                                onChange={setBranch}
+                                errors={form.errors}
+                            />
+                        )}
+
                         <Field id="offering-image" label={`${words.name.replace(/ name$/, "")} image`} optional hint="JPG, PNG or WebP, up to 2 MB." error={err("image")} wide>
                             <div className="flex items-center gap-4">
                                 <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-slate-300">
@@ -715,5 +750,65 @@ function OfferingForm({ offering, newKind, categories, offerTypes = [], profile,
                 )}
             </form>
         </Dialog>
+    );
+}
+
+/** Which branches sell this offering, with stock (products) or how many bookings fit at once (services) per branch. */
+function BranchAvailability({ branches, rows, isService, onChange, errors }) {
+    const countLabel = isService ? "Bookings at once" : "In stock";
+    const groupError = errors.branches;
+
+    return (
+        <fieldset className="sm:col-span-2">
+            <legend className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                Branches
+                <InfoTip label="About branches">
+                    {isService
+                        ? "Untick a branch that doesn't offer this service. Bookings at once limits overlapping bookings at that branch; leave it empty for one at a time."
+                        : "Untick a branch that doesn't sell this product. In stock is counted at that branch and goes down with each order; leave it empty if you don't count stock there."}
+                </InfoTip>
+            </legend>
+            <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+                {branches.map((branch, i) => {
+                    const row = rows[i] || {};
+                    const field = isService ? "capacity" : "stock_quantity";
+                    const error = errors[`branches.${i}.${field}`] || errors[`branches.${i}.location_id`];
+                    const id = `offering-branch-${branch.id}`;
+                    return (
+                        <li key={branch.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2.5">
+                            <label htmlFor={id} className="flex min-h-[44px] min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-sm text-slate-900">
+                                <input
+                                    id={id}
+                                    type="checkbox"
+                                    checked={Boolean(row.available)}
+                                    onChange={(e) => onChange(i, { available: e.target.checked })}
+                                    className="h-4 w-4 shrink-0 accent-[#040D35]"
+                                />
+                                <span className="truncate">{branch.label}</span>
+                            </label>
+                            {row.available && (
+                                <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                                    {countLabel}
+                                    <input
+                                        type="number"
+                                        inputMode="numeric"
+                                        min={isService ? 1 : 0}
+                                        step={1}
+                                        value={row[field] ?? ""}
+                                        onChange={(e) => onChange(i, { [field]: e.target.value })}
+                                        placeholder={isService ? "1" : "Not counted"}
+                                        aria-invalid={Boolean(error) || undefined}
+                                        aria-label={`${countLabel} at ${branch.label}`}
+                                        className={`${inputClass} !h-10 w-28 text-right tabular-nums`}
+                                    />
+                                </label>
+                            )}
+                            {error && <p role="alert" className="basis-full text-xs font-medium text-rose-700">{error}</p>}
+                        </li>
+                    );
+                })}
+            </ul>
+            {groupError && <p role="alert" className="mt-1.5 text-xs font-medium text-rose-700">{groupError}</p>}
+        </fieldset>
     );
 }
