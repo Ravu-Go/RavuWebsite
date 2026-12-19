@@ -42,6 +42,7 @@ import Team from "../../Components/partner/Team";
 import UpdatesMenu from "../../Components/partner/UpdatesMenu";
 import Reports from "../../Components/partner/Reports";
 import RevenueEarnings from "../../Components/partner/RevenueEarnings";
+import SetupPending from "../../Components/partner/SetupPending";
 import BusinessPerformance from "../../Components/partner/BusinessPerformance";
 import PaymentMethods from "../../Components/partner/PaymentMethods";
 import Reviews from "../../Components/partner/Reviews";
@@ -193,6 +194,7 @@ export default function PartnerDashboard({
     team_available: teamAvailable = false,
     reports_available: reportsAvailable = false,
     payment_methods_available: paymentMethodsAvailable = false,
+    workspace_setup_pending: setupPending = [],
     workplace = null,
     flash,
 }) {
@@ -330,6 +332,8 @@ export default function PartnerDashboard({
     const actions = isTeamMember ? [] : pendingActions({ business, offerings, offers, unread });
     const rejectedOfferings = offerings.filter((o) => o.status === "active" && o.review_status === "rejected").length;
     const declinedOffers = offers.filter((o) => o.state === "declined").length;
+    // A page whose RAVU API tables are not in the database yet keeps its place in the sidebar and says so.
+    const pending = (id) => setupPending.includes(id);
 
     // Grouped like the work: daily operations, members, the business itself, then configuration.
     // A count shows only when something is waiting on the partner.
@@ -344,14 +348,14 @@ export default function PartnerDashboard({
                     icon: Package,
                     alert: rejectedOfferings && !isTeamMember ? String(rejectedOfferings) : undefined,
                 },
-                transactionsAvailable && {
+                (transactionsAvailable || pending("transactions")) && {
                     id: "transactions",
                     label: "Orders & Transactions",
                     icon: Receipt,
                     alert: transactionsNeedingAction ? String(transactionsNeedingAction) : undefined,
                 },
-                returnsAvailable && { id: "returns", label: "Returns & Refunds", icon: RotateCcw, alert: returnsOpen ? String(returnsOpen) : undefined },
-                reviewsAvailable && {
+                (returnsAvailable || pending("returns")) && { id: "returns", label: "Returns & Refunds", icon: RotateCcw, alert: returnsOpen ? String(returnsOpen) : undefined },
+                (reviewsAvailable || pending("reviews")) && {
                     id: "reviews",
                     label: "Reviews",
                     icon: Star,
@@ -362,7 +366,7 @@ export default function PartnerDashboard({
         {
             label: "Customer relationships",
             items: [
-                customersAvailable && { id: "customers", label: "Customers", icon: Users },
+                (customersAvailable || pending("customers")) && { id: "customers", label: "Customers", icon: Users },
                 !isTeamMember && { id: "offers", label: "Member Benefits", icon: Tag, alert: declinedOffers ? String(declinedOffers) : undefined },
             ].filter(Boolean),
         },
@@ -371,15 +375,15 @@ export default function PartnerDashboard({
             items: [
                 !isTeamMember && { id: "business", label: "Business Profile", icon: Building2, alert: registration.status === "rejected" ? "Fix" : undefined },
                 !isTeamMember && { id: "branches", label: "Branches", icon: MapPin },
-                teamAvailable && { id: "team", label: "Team Members", icon: UserCog },
+                (teamAvailable || pending("team")) && { id: "team", label: "Team Members", icon: UserCog },
             ].filter(Boolean),
         },
         {
             label: "Insights and configuration",
             items: [
-                reportsAvailable && { id: "revenue", label: "Revenue & Earnings", icon: TrendingUp },
-                reportsAvailable && { id: "reports", label: "Reports", icon: ChartColumn },
-                paymentMethodsAvailable && { id: "payments", label: "Payment Methods", icon: Wallet },
+                (reportsAvailable || pending("revenue")) && { id: "revenue", label: "Revenue & Earnings", icon: TrendingUp },
+                (reportsAvailable || pending("reports")) && { id: "reports", label: "Reports", icon: ChartColumn },
+                (paymentMethodsAvailable || pending("payments")) && { id: "payments", label: "Payment Methods", icon: Wallet },
                 { id: "settings", label: "Settings", icon: Settings, alert: unread > 0 ? String(unread) : undefined },
             ].filter(Boolean),
         },
@@ -571,6 +575,7 @@ export default function PartnerDashboard({
 
                 <main key={activeTab} className={`mx-auto w-full flex-1 space-y-6 px-4 py-6 sm:px-7 sm:py-8 ${activeTab === "business" ? "max-w-none" : "max-w-[1200px]"}`}>
                     {/* ================================ HOME ================================ */}
+                    {pending(activeTab) && <SetupPending page={current?.label} />}
                     {activeTab === "overview" && (
                         <>
                             <section>

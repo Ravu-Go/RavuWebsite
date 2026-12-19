@@ -27,6 +27,7 @@ use App\Services\PartnerWorkspace\PartnerTeam;
 use App\Services\PartnerWorkspace\PaymentMethodService;
 use App\Services\PartnerWorkspace\ReportService;
 use App\Services\PartnerWorkspace\ReturnService;
+use App\Services\PartnerWorkspace\RevenueService;
 use App\Services\PartnerWorkspace\ReviewService;
 use App\Services\PartnerWorkspace\TeamService;
 use App\Services\PartnerWorkspace\TransactionService;
@@ -95,6 +96,7 @@ class PartnerPortalController extends Controller
                 'team_available' => false,
                 'reports_available' => false,
                 'payment_methods_available' => false,
+                'workspace_setup_pending' => [],
                 'workplace' => null,
             ]),
             ...$this->panel('offers', fn () => $this->offerProps($user), [
@@ -185,7 +187,35 @@ class PartnerPortalController extends Controller
                 'role' => TeamService::ROLES[app(PartnerTeam::class)->membershipFor($user)?->role ?? 'custom'] ?? 'Team member',
             ] : null,
             'customers_available' => CustomerService::available() && $access->business($user) !== null && $access->can($user, 'customers.view'),
+            'workspace_setup_pending' => $this->setupPending($user, $access),
         ];
+    }
+
+    /**
+     * The workspace pages this account may open whose RAVU API tables are not in the database yet.
+     * They stay in the sidebar with a notice, so a database update that has not run shows up as
+     * such instead of the pages quietly disappearing.
+     *
+     * @return list<string>
+     */
+    private function setupPending(User $user, PartnerAccess $access): array
+    {
+        if ($access->business($user) === null) {
+            return [];
+        }
+
+        $pages = [
+            'transactions' => [TransactionService::available(), 'orders.view'],
+            'returns' => [ReturnService::available(), 'returns.manage'],
+            'reviews' => [ReviewService::available(), null],
+            'customers' => [CustomerService::available(), 'customers.view'],
+            'team' => [TeamService::available(), 'team.manage'],
+            'revenue' => [RevenueService::available(), 'reports.view'],
+            'reports' => [ReportService::available(), 'reports.view'],
+            'payments' => [PaymentMethodService::available(), 'payment_methods.manage'],
+        ];
+
+        return array_keys(array_filter($pages, fn (array $page) => ! $page[0] && ($page[1] === null || $access->can($user, $page[1]))));
     }
 
     /**
