@@ -106,6 +106,9 @@ class RevenueService
         $scope = $this->scope($user, $filters);
         $events = $this->events($scope, $scope['start'], $scope['end'])
             ->when($filters['channel'] ?? null, fn (Collection $c, $channel) => $c->where('channel', $channel))
+            ->when(strtoupper(trim((string) ($filters['q'] ?? ''))), fn (Collection $c, string $q) => $c->filter(
+                fn ($e) => str_contains(strtoupper((string) $e['reference']), $q) || ($e['member_id'] && str_contains(AppDatabase::ref($e['member_id']), $q))
+            ))
             ->sortByDesc('at')->values();
         $page = max(1, (int) ($filters['page'] ?? 1));
 

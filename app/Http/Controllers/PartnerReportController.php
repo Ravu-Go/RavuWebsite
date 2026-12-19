@@ -41,6 +41,7 @@ class PartnerReportController extends Controller
     {
         return response()->json($this->revenue->list($request->user(), $this->revenueFilters($request) + $request->validate([
             'channel' => ['nullable', Rule::in(array_keys(RevenueService::CHANNELS))],
+            'q' => ['nullable', 'string', 'max:60'],
             'page' => ['nullable', 'integer', 'min:1'],
         ])));
     }

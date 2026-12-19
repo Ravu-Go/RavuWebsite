@@ -1,4 +1,4 @@
-import { CalendarClock, ChevronLeft, ChevronRight, CircleAlert, Loader2, Plus, Receipt, Search, Trash2, X } from "lucide-react";
+import { CalendarClock, ChevronLeft, ChevronRight, CircleAlert, Loader2, Plus, Receipt, Search, Smartphone, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import InfoTip from "../InfoTip";
@@ -38,7 +38,7 @@ const newKey = () => (window.crypto?.randomUUID ? window.crypto.randomUUID() : `
 export default function Transactions({ capabilities, branches = [], offerings = [], permissions = [], returnsAvailable = false, onChanged }) {
     const views = VIEWS.filter((v) => !v.needs || capabilities[v.needs]);
     const [view, setView] = useState("all");
-    const [filters, setFilters] = useState({ status: "", location_id: "", payment_status: "", from: "", to: "", q: "" });
+    const [filters, setFilters] = useState({ status: "", location_id: "", payment_status: "", source: "", from: "", to: "", q: "" });
     const [page, setPage] = useState(1);
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -147,6 +147,9 @@ export default function Transactions({ capabilities, branches = [], offerings = 
                 <Select id="tx-status" aria-label="Status" size="sm" className="lg:w-48" value={filters.status} onChange={set("status")} options={[["", "Any status"], ...Object.entries(statusOptions)]} />
                 {branches.length > 1 && view !== "redemptions" && (
                     <Select id="tx-branch" aria-label="Branch" size="sm" className="lg:w-44" value={filters.location_id} onChange={set("location_id")} options={[["", "All branches"], ...branches.map((b) => [String(b.id), b.label])]} />
+                )}
+                {view !== "redemptions" && (
+                    <Select id="tx-source" aria-label="Placed through" size="sm" className="lg:w-44" value={filters.source} onChange={set("source")} options={[["", "Any channel"], ...Object.entries(SOURCES)]} />
                 )}
                 {view !== "redemptions" && (
                     <Select id="tx-payment" aria-label="Payment" size="sm" className="lg:w-40" value={filters.payment_status} onChange={set("payment_status")} options={[["", "Any payment"], ...Object.entries(PAYMENT_STATUSES)]} />
@@ -263,6 +266,18 @@ async function openDetail(id, setOpen) {
     }
 }
 
+/** Where an order or booking came from: the member's RAVU app, or recorded by the business. */
+const SOURCES = { member_app: "RAVU app", partner: "Partner Dashboard" };
+
+function AppBadge({ className = "" }) {
+    return (
+        <span className={`inline-flex items-center gap-1 rounded-full bg-[#1864E8]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1864E8] ${className}`}>
+            <Smartphone className="size-3" aria-hidden="true" />
+            RAVU app
+        </span>
+    );
+}
+
 function TransactionRow({ row, onOpen }) {
     return (
         <button
@@ -275,6 +290,7 @@ function TransactionRow({ row, onOpen }) {
                 <span className="block text-xs text-slate-500">
                     {TYPE_LABEL[row.type]}, {when(row.created_at)}
                 </span>
+                {row.source === "member_app" && <AppBadge className="mt-1" />}
             </span>
             <span className="col-span-2 row-start-2 min-w-0 lg:col-span-1 lg:row-start-auto">
                 <span className="block truncate text-sm text-slate-800">{row.summary || "—"}</span>
@@ -361,6 +377,7 @@ function TransactionDetail({ detail, onClose, onChanged, onReturn }) {
         isBooking && ["Preferred time", detail.booking?.preferred_at ? when(detail.booking.preferred_at) : "None given"],
         isBooking && ["Appointment", detail.booking?.scheduled_at ? when(detail.booking.scheduled_at) : "Not set"],
         !isBooking && detail.order?.delivery_address && ["Deliver to", detail.order.delivery_address],
+        ["Placed through", SOURCES[detail.source] || "Partner Dashboard"],
         ["Recorded", when(detail.created_at)],
     ].filter(Boolean);
 
@@ -369,6 +386,7 @@ function TransactionDetail({ detail, onClose, onChanged, onReturn }) {
             <div className="flex flex-wrap items-center gap-2">
                 <Pill status={detail.status} label={detail.status_label} />
                 <Pill status={detail.payment_status} label={PAYMENT_STATUSES[detail.payment_status]} />
+                {detail.source === "member_app" && <AppBadge />}
             </div>
 
             <dl className="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">

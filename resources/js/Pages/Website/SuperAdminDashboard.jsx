@@ -30,6 +30,7 @@ import {
     LogOut,
     Menu,
     Package,
+    Receipt,
     MessageSquareWarning,
     RotateCcw,
     Save,
@@ -59,6 +60,7 @@ import MembershipRevenue from "../../Components/admin/MembershipRevenue";
 import MobileApp from "../../Components/admin/MobileApp";
 import OfferTracking from "../../Components/admin/OfferTracking";
 import OfferingReviews from "../../Components/admin/OfferingReviews";
+import MemberOrders from "../../Components/admin/MemberOrders";
 import { BUNDLED_MEDIA, CONTENT_DEFAULTS, thumbFor } from "../../content";
 
 /* ==========================================================================
@@ -487,6 +489,7 @@ export default function SuperAdminDashboard({
                 { id: "overview", label: "Overview", icon: BarChart3 },
                 { id: "partners", label: "Partners", icon: Building2 },
                 { id: "offerings", label: "Offering reviews", icon: Package, badge: partnerSummary?.offerings_to_review || null },
+                { id: "orders", label: "Partner orders", icon: Receipt },
                 { id: "business-types", label: "Business types", icon: Tags },
                 { id: "activity", label: "Activity log", icon: ScrollText },
             ],
@@ -692,6 +695,7 @@ export default function SuperAdminDashboard({
                         ) : (
                             <EditorSkeleton label={pages.find((p) => p.key === selectedKey)?.label} />
                         ))}
+                    {section === "orders" && <MemberOrders />}
                     {section === "business-types" && <BusinessTypes data={businessTypes} />}
                     {section === "offerings" && <OfferingReviews data={offeringReviews} loading={offeringsLoading} onChange={changeOfferings} />}
                     {section === "offers" && <OfferTracking data={offers} loading={offersLoading} onChange={changeOffers} />}
