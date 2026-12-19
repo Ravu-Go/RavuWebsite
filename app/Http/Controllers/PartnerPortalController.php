@@ -163,34 +163,58 @@ class PartnerPortalController extends Controller
         }
     }
 
-    /** What this account may do in the workspace, and the transaction figures the sidebar and Overview show. */
+    /**
+     * What this account may do in the workspace, and the transaction figures the sidebar and Overview show.
+     * Each part is read on its own: a page whose query fails (say, a database update that ran only in
+     * part) is listed as waiting for setup instead of taking every workspace page out of the sidebar.
+     */
     private function workspaceProps(User $user): array
     {
         $access = app(PartnerAccess::class);
-        $available = TransactionService::available() && $access->business($user) !== null && $access->can($user, 'orders.view');
-        $transactions = app(TransactionService::class);
-        $returns = ReturnService::available() && $access->business($user) !== null && $access->can($user, 'returns.manage');
-        $reviews = ReviewService::available() && $access->business($user) !== null;
+        $business = $this->panel('workspace.business', fn () => $access->business($user), null);
+        $can = fn (string $permission) => $business !== null && $this->panel('workspace.can', fn () => $access->can($user, $permission), false);
+        $failed = [];
+        $part = function (string $page, \Closure $build, mixed $fallback) use (&$failed) {
+            try {
+                return $build();
+            } catch (\Throwable $e) {
+                $failed[] = $page;
 
-        return [
-            'permissions' => $access->permissions($user),
+                return $this->panel('workspace.'.$page, fn () => throw $e, $fallback);
+            }
+        };
+
+        $available = $part('transactions', fn () => TransactionService::available(), false) && $can('orders.view');
+        $transactions = app(TransactionService::class);
+        $returns = $part('returns', fn () => ReturnService::available(), false) && $can('returns.manage');
+        $reviews = $part('reviews', fn () => ReviewService::available(), false) && $business !== null;
+        $reports = $part('reports', fn () => ReportService::available(), false) && $can('reports.view');
+
+        $props = [
+            'permissions' => $this->panel('workspace.permissions', fn () => $access->permissions($user), []),
             'transactions_available' => $available,
-            'transactions_needing_action' => $available ? $transactions->needsAction($user) : 0,
-            'transaction_overview' => $available ? $transactions->overview($user) : null,
+            'transactions_needing_action' => $available ? $part('transactions', fn () => $transactions->needsAction($user), 0) : 0,
+            'transaction_overview' => $available ? $part('transactions', fn () => $transactions->overview($user), null) : null,
             'returns_available' => $returns,
-            'returns_open' => $returns ? app(ReturnService::class)->openCount($user) : 0,
+            'returns_open' => $returns ? $part('returns', fn () => app(ReturnService::class)->openCount($user), 0) : 0,
             'reviews_available' => $reviews,
-            'review_summary' => $reviews ? app(ReviewService::class)->summary($user) : null,
-            'team_available' => TeamService::available() && $access->can($user, 'team.manage'),
-            'reports_available' => ReportService::available() && $access->business($user) !== null && $access->can($user, 'reports.view'),
-            'payment_methods_available' => PaymentMethodService::available() && $access->business($user) !== null && $access->can($user, 'payment_methods.manage'),
-            'workplace' => $access->business($user) && ! $access->isOwner($user) ? [
-                'business' => $access->business($user)->name,
+            'review_summary' => $reviews ? $part('reviews', fn () => app(ReviewService::class)->summary($user), null) : null,
+            'team_available' => $part('team', fn () => TeamService::available(), false) && $can('team.manage'),
+            'reports_available' => $reports,
+            'payment_methods_available' => $part('payments', fn () => PaymentMethodService::available(), false) && $can('payment_methods.manage'),
+            'workplace' => $this->panel('workspace.workplace', fn () => $business && ! $access->isOwner($user) ? [
+                'business' => $business->name,
                 'role' => TeamService::ROLES[app(PartnerTeam::class)->membershipFor($user)?->role ?? 'custom'] ?? 'Team member',
-            ] : null,
-            'customers_available' => CustomerService::available() && $access->business($user) !== null && $access->can($user, 'customers.view'),
-            'workspace_setup_pending' => $this->setupPending($user, $access),
+            ] : null, null),
+            'customers_available' => $part('customers', fn () => CustomerService::available(), false) && $can('customers.view'),
         ];
+        $pending = $this->panel('workspace.pending', fn () => $this->setupPending($user, $access), []);
+        if (in_array('reports', $failed, true) || in_array('transactions', $failed, true)) {
+            $failed[] = 'revenue';
+        }
+        $props['workspace_setup_pending'] = array_values(array_unique([...$pending, ...array_filter($failed, fn ($page) => $business !== null)]));
+
+        return $props;
     }
 
     /**

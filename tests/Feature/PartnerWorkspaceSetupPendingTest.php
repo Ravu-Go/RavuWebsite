@@ -54,4 +54,18 @@ class PartnerWorkspaceSetupPendingTest extends TestCase
 
         $this->assertSame([], $props['workspace_setup_pending']);
     }
+
+    public function test_a_page_that_fails_to_load_does_not_take_the_others_out_of_the_sidebar(): void
+    {
+        $owner = $this->owner();
+        // The orders query breaks (say, a database update that ran only in part).
+        DB::statement('ALTER TABLE partner_transactions RENAME COLUMN status TO status_old');
+
+        $props = $this->actingAs($owner)->get('/partner-dashboard')->assertOk()->viewData('page')['props'];
+
+        $this->assertTrue($props['reports_available']);
+        $this->assertContains('transactions', $props['workspace_setup_pending']);
+        $this->assertContains('revenue', $props['workspace_setup_pending']);
+        $this->assertNotEmpty($props['permissions']);
+    }
 }

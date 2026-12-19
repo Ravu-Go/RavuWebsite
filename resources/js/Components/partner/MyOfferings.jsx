@@ -1,5 +1,5 @@
 import { router, useForm } from "@inertiajs/react";
-import { Archive, ArchiveRestore, ArrowUpRight, Building2, CircleAlert, ImagePlus, Package, Pencil, Plus, Search, Wrench } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowUpRight, Building2, LayoutGrid, List, CircleAlert, ImagePlus, Package, Pencil, Plus, Search, Wrench } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
     cardClass,
@@ -87,6 +87,22 @@ export default function MyOfferings({ offerings = [], offers = [], categories = 
     const [kind, setKind] = useState("all");
     const [status, setStatus] = useState("all");
     const [availability, setAvailability] = useState("all");
+    // Thumbnails or a compact list; the choice is kept in this browser.
+    const [view, setViewState] = useState(() => {
+        try {
+            return window.localStorage.getItem("ravu.offerings.view") === "list" ? "list" : "grid";
+        } catch {
+            return "grid";
+        }
+    });
+    const setView = (v) => {
+        setViewState(v);
+        try {
+            window.localStorage.setItem("ravu.offerings.view", v);
+        } catch {
+            // Private browsing: the choice lasts for this visit only.
+        }
+    };
     const [tab, setTab] = useState("all");
     const deals = useMemo(() => bestDeals(offers), [offers]);
     const [editing, setEditing] = useState(null); // null, "new" or an offering
@@ -262,6 +278,7 @@ export default function MyOfferings({ offerings = [], offers = [], categories = 
                                     />
                                 </>
                             )}
+                            <ViewSwitch value={view} onChange={setView} />
                         </div>
                     </div>
                 )}
@@ -279,11 +296,19 @@ export default function MyOfferings({ offerings = [], offers = [], categories = 
                 ) : shown.length === 0 ? (
                     <TabEmpty tab={tab} filtered={Boolean(query.trim()) || kind !== "all" || status !== "all" || availability !== "all"} />
                 ) : (
-                    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                        {shown.map((offering) => (
-                            <OfferingCard key={offering.id} offering={offering} tab={tab} deal={deals[offering.id]} onView={() => setViewing(offering)} />
-                        ))}
-                    </ul>
+                    view === "list" ? (
+                        <ul className={`${cardClass} divide-y divide-slate-100 overflow-hidden`}>
+                            {shown.map((offering) => (
+                                <OfferingRow key={offering.id} offering={offering} tab={tab} deal={deals[offering.id]} onView={() => setViewing(offering)} />
+                            ))}
+                        </ul>
+                    ) : (
+                        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                            {shown.map((offering) => (
+                                <OfferingCard key={offering.id} offering={offering} tab={tab} deal={deals[offering.id]} onView={() => setViewing(offering)} />
+                            ))}
+                        </ul>
+                    )
                 )}
             </div>
 
@@ -368,29 +393,94 @@ function TabEmpty({ tab, filtered }) {
 const relative = new Intl.RelativeTimeFormat("en-GB", { numeric: "auto" });
 const daysAgo = (iso) => relative.format(-Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 86400000)), "day");
 
-/** A catalogue card: the picture first, then the name and price, then what the open view is about. */
-function OfferingCard({ offering, tab, deal, onView }) {
-    const Icon = KINDS[offering.kind]?.icon || Package;
-    const archived = offering.status === "archived";
-    const status = displayStatus(offering);
-
-    let footer;
+/** What a card or row says under the price: the deal on Best deals, when it was added on New arrivals, else its status. */
+function cardFooter(offering, tab, deal, status) {
     if (tab === "best_deals" && deal) {
-        footer = (
+        return (
             <span className="text-sm text-slate-600">
                 <span className="font-semibold text-[#040D35]">{deal.label}</span> with code <span className="font-semibold text-slate-950">{deal.code}</span>
             </span>
         );
     } else if (tab === "new_arrivals") {
-        footer = (
+        return (
             <span className="text-sm text-slate-600">
                 Added <span className="font-semibold text-slate-950">{daysAgo(offering.created_at)}</span>
                 {offering.reviewed_at && offering.review_status === "approved" && <>, approved {daysAgo(offering.reviewed_at)}</>}
             </span>
         );
     } else {
-        footer = <StatusPill status={status} />;
+        return <StatusPill status={status} />;
     }
+}
+
+/** Thumbnails or list. */
+function ViewSwitch({ value, onChange }) {
+    const options = [
+        ["grid", "Thumbnails", LayoutGrid],
+        ["list", "List", List],
+    ];
+    return (
+        <div role="group" aria-label="Show as" className="inline-flex rounded-lg bg-slate-100 p-1">
+            {options.map(([key, label, Icon]) => (
+                <button
+                    key={key}
+                    type="button"
+                    onClick={() => onChange(key)}
+                    aria-pressed={value === key}
+                    aria-label={label}
+                    title={label}
+                    className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1864E8] ${
+                        value === key ? "bg-white text-[#040D35] shadow-sm" : "text-slate-500 hover:text-slate-900"
+                    }`}
+                >
+                    <Icon size={17} />
+                </button>
+            ))}
+        </div>
+    );
+}
+
+/** One offering as a list row: a small picture, name and category, price, then status or deal. */
+function OfferingRow({ offering, tab, deal, onView }) {
+    const Icon = KINDS[offering.kind]?.icon || Package;
+    const archived = offering.status === "archived";
+    const status = displayStatus(offering);
+    const price = tab === "best_deals" && deal?.member_price ? `TZS ${deal.member_price.toLocaleString("en-GB")}` : offering.price_label || "No price listed";
+
+    return (
+        <li className={`group relative flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-slate-50 sm:gap-4 sm:px-4 ${archived ? "opacity-75" : ""}`}>
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#F3F4F6] text-slate-300">
+                {offering.image_url ? <img src={offering.image_url} alt="" loading="lazy" className="h-full w-full object-cover" /> : <Icon size={22} strokeWidth={1.5} />}
+            </span>
+            <div className="min-w-0 flex-1">
+                <h3 className="truncate text-[15px] font-medium text-slate-950">{offering.name}</h3>
+                <p className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] text-slate-500">
+                    <Icon size={12} aria-hidden="true" className="shrink-0" />
+                    {KINDS[offering.kind]?.label}, {offering.category}
+                </p>
+                <p className="mt-0.5 text-[13px] font-medium text-slate-700 sm:hidden">{price}</p>
+            </div>
+            <p className="hidden w-40 shrink-0 text-right text-[15px] text-slate-700 sm:block">{price}</p>
+            <div className="hidden w-48 shrink-0 md:block">{cardFooter(offering, tab, deal, status)}</div>
+            <button
+                type="button"
+                onClick={onView}
+                aria-label={`Open ${offering.name}`}
+                className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-500 transition-colors after:absolute after:inset-0 after:content-[''] hover:bg-[#040D35] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] group-hover:bg-[#040D35] group-hover:text-white"
+            >
+                <ArrowUpRight size={18} />
+            </button>
+        </li>
+    );
+}
+
+/** A catalogue card: the picture first, then the name and price, then what the open view is about. */
+function OfferingCard({ offering, tab, deal, onView }) {
+    const Icon = KINDS[offering.kind]?.icon || Package;
+    const archived = offering.status === "archived";
+    const status = displayStatus(offering);
+
+    const footer = cardFooter(offering, tab, deal, status);
 
     return (
         <li className={`${cardClass} group relative flex flex-col p-3 transition-transform duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${archived ? "opacity-75" : ""}`}>

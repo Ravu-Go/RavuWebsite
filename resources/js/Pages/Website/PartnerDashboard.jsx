@@ -336,7 +336,9 @@ export default function PartnerDashboard({
     const rejectedOfferings = offerings.filter((o) => o.status === "active" && o.review_status === "rejected").length;
     const declinedOffers = offers.filter((o) => o.state === "declined").length;
     // A page whose RAVU API tables are not in the database yet keeps its place in the sidebar and says so.
-    const pending = (id) => setupPending.includes(id);
+    // The owner always sees every workspace page: one the server could not open yet shows the notice.
+    const ready = { transactions: transactionsAvailable, returns: returnsAvailable, reviews: reviewsAvailable, customers: customersAvailable, team: teamAvailable, revenue: reportsAvailable, reports: reportsAvailable, payments: paymentMethodsAvailable };
+    const pending = (id) => setupPending.includes(id) || (!isTeamMember && Boolean(business) && id in ready && !ready[id]);
 
     // Grouped like the work: daily operations, members, the business itself, then configuration.
     // A count shows only when something is waiting on the partner.
