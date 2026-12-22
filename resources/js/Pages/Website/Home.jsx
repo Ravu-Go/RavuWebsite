@@ -4,7 +4,10 @@ import StickyShowcase from "../../Components/StickyShowcase";
 import ViewportVideo from "../../Components/ViewportVideo";
 import headerVideo from "../../../imgs/Header.mp4";
 import headerPoster from "../../../imgs/Header.jpg";
-import { StoreButtons } from "../../Components/sections";
+import {
+    MemberNetworkSection,
+    StoreButtons,
+} from "../../Components/sections";
 import {
     Headline,
     keyFor,
@@ -18,6 +21,7 @@ import { MapPin } from "lucide-react";
 export default function Home() {
     const { seo, hero, features, slideshow, appShowcase } =
         useSiteContent("home");
+    const { memberNetwork } = useSiteContent("global");
 
     return (
         <WebsiteLayout seo={seo}>
@@ -146,6 +150,8 @@ export default function Home() {
                     </div>
                 </div>
             </section>
+
+            <MemberNetworkSection network={memberNetwork} />
 
             {/* ----------------------- PILOT STATUS & STATS (CITY SKYLINE) */}
             <CommunitySection />

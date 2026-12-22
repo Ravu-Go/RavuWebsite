@@ -12,8 +12,8 @@ import { Headline, keyFor, resolveMedia, useSiteContent } from "../../content";
 import { iconFor } from "../../content/icons";
 
 export default function HowItWorks() {
-    const { seo, hero, features, memberNetwork, sides } =
-        useSiteContent("howItWorks");
+    const { seo, hero, features, sides } = useSiteContent("howItWorks");
+    const { memberNetwork } = useSiteContent("global");
 
     return (
         <WebsiteLayout seo={seo}>
