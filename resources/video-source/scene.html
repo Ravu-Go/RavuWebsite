@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=block" rel="stylesheet">
+<style>
+:root { --navy:#040D35; --blue:#1D4ED8; --blue2:#1864E8; --ink:#0B1220; --muted:#64748B; --line:#E5E9F0; --soft:#F1F5FB; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body { width:1600px; height:720px; overflow:hidden; font-family:Inter, -apple-system, sans-serif; -webkit-font-smoothing:antialiased; }
+#stage { position:relative; width:1600px; height:720px; overflow:hidden;
+  background:
+    radial-gradient(ellipse 620px 260px at 800px 760px, rgba(24,100,232,.30), rgba(24,100,232,0) 70%),
+    linear-gradient(180deg, #FFFFFF 0%, #F6F8FB 55%, #EEF3FB 100%); }
+/* phone */
+#phone { position:absolute; left:50%; top:22px; width:330px; height:686px; margin-left:-165px; border-radius:54px;
+  background:linear-gradient(145deg,#3a3f4a,#15171c 40%,#2b2f37); padding:9px;
+  box-shadow: 0 40px 70px -20px rgba(4,13,53,.35), 0 18px 30px -18px rgba(4,13,53,.35), inset 0 0 0 1.5px rgba(255,255,255,.12); }
+#screen { position:relative; width:312px; height:668px; border-radius:46px; overflow:hidden; background:#fff; }
+#scaler { position:absolute; left:0; top:0; width:390px; height:835px; transform:scale(.8); transform-origin:0 0; }
+.island { position:absolute; left:50%; top:11px; width:96px; height:28px; margin-left:-48px; background:#000; border-radius:20px; z-index:50; }
+.homebar { position:absolute; left:50%; bottom:8px; width:134px; height:5px; margin-left:-67px; background:#0B1220; border-radius:4px; z-index:50; }
+.status { position:absolute; left:0; right:0; top:0; height:50px; z-index:40; display:flex; justify-content:space-between; align-items:center; padding:6px 30px 0 34px; font-weight:600; font-size:15px; color:#0B1220; }
+.status .icons { display:flex; gap:6px; align-items:center; }
+.scr { position:absolute; inset:0; background:#fff; overflow:hidden; will-change:transform,opacity; }
+.pad { padding:0 22px; }
+.navy-btn { position:absolute; left:22px; right:22px; height:52px; border-radius:14px; background:var(--navy); color:#fff; font-weight:600; font-size:15px; display:flex; align-items:center; justify-content:center; }
+.hdr { position:absolute; top:58px; left:0; right:0; height:40px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:16px; color:var(--ink); }
+.hdr .back { position:absolute; left:22px; top:10px; }
+.card { background:var(--soft); border-radius:14px; }
+.lbl { font-size:9.5px; letter-spacing:.06em; color:var(--muted); font-weight:600; text-transform:uppercase; }
+.tabbar { position:absolute; left:10px; right:10px; bottom:22px; height:64px; border-radius:22px; border:1px solid var(--line); background:#fff; display:flex; justify-content:space-around; align-items:center; }
+.tab { display:flex; flex-direction:column; align-items:center; gap:3px; font-size:12px; color:#64748B; width:70px; }
+.tab.on { color:var(--ink); font-weight:700; }
+.tab.on svg { background:#E8EEFC; border-radius:10px; padding:2px 10px; width:44px; box-sizing:content-box; }
+.map { position:absolute; left:0; right:0; top:0; }
+.chip { display:inline-flex; align-items:center; justify-content:center; height:26px; padding:0 14px; border-radius:13px; background:#EEF1F6; font-size:11.5px; font-weight:600; color:var(--ink); }
+.row { display:flex; align-items:center; gap:14px; padding:14px 0; border-bottom:1px solid var(--line); }
+.pin { width:34px; height:34px; border-radius:17px; background:#F1F4F9; display:flex; align-items:center; justify-content:center; flex:none; }
+.t1 { font-size:14px; font-weight:700; color:var(--ink); }
+.t2 { font-size:11.5px; color:var(--muted); margin-top:3px; }
+.ride { display:flex; align-items:center; gap:14px; padding:12px 14px; border:1.5px solid var(--line); border-radius:16px; margin-bottom:10px; background:#fff; }
+.ride.sel { border-color:var(--blue); box-shadow:0 0 0 3px rgba(29,78,216,.10); background:#F7F9FF; }
+.carbox { width:64px; height:44px; border-radius:10px; background:#EAF0FC; display:flex; align-items:center; justify-content:center; flex:none; }
+.navycard { border-radius:18px; color:#fff; position:relative; overflow:hidden;
+  background: radial-gradient(ellipse 160px 120px at 95% 110%, rgba(37,99,235,.9), rgba(37,99,235,0) 70%),
+              linear-gradient(120deg, #040D35 55%, #0A1F7A 80%, #1D4ED8 100%); }
+.navycard:after { content:""; position:absolute; right:-40px; top:-30px; width:200px; height:200px; border-radius:50%;
+  border:18px solid rgba(255,255,255,.05); }
+/* side chips */
+.side { position:absolute; display:flex; align-items:center; gap:12px; height:56px; padding:0 22px 0 16px; border-radius:28px;
+  background:rgba(255,255,255,.86); border:1px solid rgba(255,255,255,.9); box-shadow:0 18px 40px -16px rgba(4,13,53,.22), 0 2px 6px rgba(4,13,53,.05);
+  font-size:18px; font-weight:600; color:#0B1220; white-space:nowrap; backdrop-filter:blur(6px); }
+.side .ic { width:32px; height:32px; border-radius:16px; background:#E8EEFC; display:flex; align-items:center; justify-content:center; }
+/* tap */
+#tap { position:absolute; width:38px; height:38px; margin:-19px 0 0 -19px; border-radius:50%; background:rgba(15,23,42,.28); border:2px solid rgba(255,255,255,.9); z-index:60; pointer-events:none; }
+#ripple { position:absolute; width:38px; height:38px; margin:-19px 0 0 -19px; border-radius:50%; border:2px solid rgba(29,78,216,.7); z-index:59; pointer-events:none; }
+.hl { position:absolute; border-radius:14px; background:rgba(29,78,216,.10); pointer-events:none; opacity:0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="side" id="chipL" style="right:1170px; top:250px;"><span class="ic" id="chipLic"></span><span id="chipLtx"></span></div>
+  <div class="side" id="chipR" style="left:1170px; top:420px;"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span id="chipRtx">Verified Member ID</span></div>
+
+  <div id="phone"><div id="screen">
+    <div class="island"></div>
+    <div class="homebar"></div>
+    <div id="scaler">
+      <div class="status"><span>9:41</span><span class="icons">
+        <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#0B1220"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#0B1220"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#0B1220"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#0B1220"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0z" fill="#0B1220"/><path d="M3.4 6.8a6.6 6.6 0 0 1 9.2 0" stroke="#0B1220" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M1 4.3a10 10 0 0 1 14 0" stroke="#0B1220" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+        <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3.5" stroke="#0B1220" stroke-opacity=".4" fill="none"/><rect x="2.5" y="2.5" width="18" height="7" rx="2" fill="#0B1220"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#0B1220" fill-opacity=".4"/></svg>
+      </span></div>
+      <div id="screens"></div>
+      <div class="hl" id="hl"></div>
+      <div id="tap"></div><div id="ripple"></div>
+    </div>
+  </div></div>
+</div>
+
+<script>
+const I = {
+  pinB:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  pinG:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  bell:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+  search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+  cal:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  chev:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>',
+  back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+  swap:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15-3 3-3-3M4 18V6M17 9l3-3 3 3M20 6v12"/></svg>',
+  car:(c='#1D4ED8')=>`<svg width="46" height="28" viewBox="0 0 46 28"><path d="M5 17c0-2 1-3.5 3-4l5-6c1-1.2 2.3-1.8 4-1.8h11c1.6 0 3 .6 4 1.8l4.5 5.6c3.5.6 5.5 2 5.5 4.4v3.5c0 1-.8 1.8-1.8 1.8H6.8C5.8 22.3 5 21.5 5 20.5z" fill="#040D35"/><path d="M14.5 8.2c.6-.8 1.5-1.2 2.5-1.2h5v5.6h-10.6zM24 7h4c1 0 1.9.4 2.5 1.2l3.2 4.4H24z" fill="#9DB4E8"/><path d="M5.5 15.5 18 15l-3 5.5H5.5z" fill="${c}"/><circle cx="12.5" cy="22" r="4.2" fill="#0B1220"/><circle cx="12.5" cy="22" r="1.8" fill="#94A3B8"/><circle cx="34" cy="22" r="4.2" fill="#0B1220"/><circle cx="34" cy="22" r="1.8" fill="#94A3B8"/></svg>`,
+  user:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>',
+  shield:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  phone:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  msg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg>',
+  star:'<svg width="12" height="12" viewBox="0 0 24 24" fill="#F59E0B"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>',
+};
+function tabs(on){
+  const t=[['Home','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'],
+   ['Trips','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>'],
+   ['Wallet','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>'],
+   ['Account','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>']];
+  return `<div class="tabbar">${t.map(([n,s])=>`<div class="tab ${n===on?'on':''}">${s}<span>${n}</span></div>`).join('')}</div>`;
+}
+/* stylised Dar es Salaam-like map: land, sea on the right, roads, parks */
+function map(h, route, id){
+  const roads = [
+    'M-10 120 C80 140 150 100 240 130 S390 170 420 150','M40 -10 C60 90 90 180 80 300 S120 420 110 520','M-10 260 C90 240 170 280 260 250 S360 230 420 260',
+    'M180 -10 C190 80 170 160 200 240 S230 380 210 520','M-10 380 C70 360 150 400 230 380 S330 350 420 380','M300 -10 C280 60 300 130 290 200',
+    'M120 200 L260 330','M20 470 C120 450 200 470 300 440','M250 60 L330 150'];
+  const minor=[]; for(let y=30;y<h;y+=46){ minor.push(`M-10 ${y} C100 ${y+8} 200 ${y-6} 330 ${y+4}`); } for(let x=20;x<340;x+=58){ minor.push(`M${x} -10 C${x+6} ${h/3} ${x-8} ${2*h/3} ${x+4} ${h+10}`); }
+  const labels=[['Mwenge',150,92],['Kariakoo',262,258],['Sinza',34,214],['Tandika',190,340],['Upanga',300,300],['Ilala',330,200],['Kimara',20,420]];
+  return `<svg class="map" id="${id||''}" width="390" height="${h}" viewBox="0 0 390 ${h}">
+    <rect width="390" height="${h}" fill="#EEEFE7"/>
+    <path d="M318 -10 C300 60 340 110 322 170 S352 260 336 330 S372 420 360 ${h+10} L400 ${h+10} L400 -10z" fill="#BCD8F1"/>
+    <path d="M60 300 c20-12 46-6 52 10 s-14 30-36 26 -30-24-16-36z M210 150 c18-10 40-4 42 12 s-16 22-34 18 -20-20-8-30z M110 40 c16-8 34-2 36 10s-14 18-28 14-16-16-8-24z" fill="#D3E5C5"/>
+    ${minor.map(d=>`<path d="${d}" stroke="#F8F8F3" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".9"/>`).join('')}
+    ${roads.map(d=>`<path d="${d}" stroke="#D9D6CB" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#FFFFFF" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}
+    ${labels.map(([t,x,y])=>`<text x="${x}" y="${y}" font-size="9.5" fill="#8A8F98" font-family="Inter" font-weight="500">${t}</text>`).join('')}
+    <text x="346" y="90" font-size="9" fill="#7FA6CC" font-family="Inter" font-style="italic">Indian Ocean</text>
+    ${route||''}
+  </svg>`;
+}
+const ROUTE_D = 'M92 322 L150 282 C170 270 180 262 186 240 L204 196 C210 182 222 176 238 170 L296 140';
+function routeSvg(id){ return `<path id="${id}" d="${ROUTE_D}" stroke="#1D4ED8" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="92" cy="322" r="8" fill="#fff" stroke="#1D4ED8" stroke-width="4"/><circle cx="296" cy="140" r="8" fill="#0B1220"/>`; }
+
+const S = {};
+S.home = `<div class="scr" id="s-home">${map(430,'','m-home')}
+  <div style="position:absolute;left:20px;right:76px;top:62px;height:60px;background:#fff;border-radius:16px;box-shadow:0 6px 18px rgba(15,23,42,.10);display:flex;align-items:center;gap:12px;padding:0 14px">${I.pinB}<div><div class="lbl">Your location</div><div class="t1" style="font-size:13px;margin-top:2px">Mlimani City, Dar es Salaam</div></div></div>
+  <div style="position:absolute;right:20px;top:66px;width:50px;height:50px;border-radius:25px;background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.10);display:flex;align-items:center;justify-content:center">${I.bell}</div>
+  <div style="position:absolute;left:162px;top:200px;width:64px;height:64px;border-radius:32px;background:rgba(29,78,216,.14);display:flex;align-items:center;justify-content:center"><div style="width:20px;height:20px;border-radius:10px;background:#1D4ED8;border:3.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)"></div></div>
+  <div style="position:absolute;left:142px;top:272px;height:28px;padding:0 14px;border-radius:14px;background:#0B1220;color:#fff;font-size:11.5px;font-weight:600;display:flex;align-items:center">You are here</div>
+  <div style="position:absolute;left:0;right:0;top:350px;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:26px 22px 0">
+    <div style="font-size:23px;font-weight:700;color:#0B1220;letter-spacing:-.02em">Where are you headed?</div>
+    <div class="t2" style="font-size:12.5px;margin-top:6px">Share the ride. Keep more for you.</div>
+    <div id="home-search" style="margin-top:18px;height:52px;border-radius:14px;background:#F1F4F9;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:15px;font-weight:600;color:#0B1220">${I.search}Enter your destination</div>
+    <div style="display:flex;gap:10px;margin-top:14px"><span class="chip" style="flex:1">Home</span><span class="chip" style="flex:1">Work</span><span class="chip" style="flex:1">Saved</span></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:20px;font-size:13.5px;font-weight:600;color:#0B1220">${I.cal}<span style="flex:1">Plan a ride for later</span>${I.chev}</div>
+    <div class="navycard" style="margin-top:18px;height:80px;padding:16px 16px"><div style="font-size:15px;font-weight:700">A little sharing.</div><div style="font-size:15px;font-weight:700;color:#7FA8FF">A lot more value.</div><div style="font-size:10.5px;color:#CBD5E1;margin-top:6px">Explore Ravu Share</div></div>
+  </div>${tabs('Home')}</div>`;
+
+S.dest = `<div class="scr" id="s-dest"><div class="hdr"><span class="back">${I.back}</span>Plan your ride</div>
+  <div class="pad" style="position:absolute;top:118px;left:0;right:0">
+    <div style="display:flex;gap:12px;align-items:center"><div style="flex:1">
+      <div class="card" style="height:56px;display:flex;align-items:center;gap:12px;padding:0 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg><div><div class="lbl">Pickup</div><div style="font-size:13.5px;font-weight:500;color:#0B1220;margin-top:2px">Mlimani City · Main entrance</div></div></div>
+      <div class="card" style="height:56px;display:flex;align-items:center;gap:12px;padding:0 14px;margin-top:10px">${I.pinB}<div><div class="lbl">Where to?</div><div style="font-size:13.5px;font-weight:500;color:#0B1220;margin-top:2px"><span id="dest-typed"></span><span id="caret" style="display:inline-block;width:1.5px;height:15px;background:#1D4ED8;vertical-align:-2px;margin-left:1px"></span></div></div></div>
+    </div>${I.swap}</div>
+    <div style="display:flex;gap:10px;margin-top:16px"><span class="chip" style="background:#E8EEFC;color:#1D4ED8;width:100px">1 passenger</span><span class="chip" style="width:100px">Leave now</span></div>
+    <div style="font-size:13px;font-weight:700;color:#0B1220;margin-top:24px">Suggested destination</div>
+    <div class="row" id="dest-posta"><div class="pin">${I.pinG}</div><div style="flex:1"><div class="t1">Posta · Samora Avenue</div><div class="t2">Dar es Salaam · 12.4 km away</div></div>${I.chev}</div>
+    <div class="row"><div class="pin">${I.pinG}</div><div style="flex:1"><div class="t1">Kariakoo Market</div><div class="t2">Lumumba Street · 9.1 km away</div></div>${I.chev}</div>
+    <div class="row"><div class="pin">${I.pinG}</div><div style="flex:1"><div class="t1">Coco Beach</div><div class="t2">Oyster Bay · 10.2 km away</div></div>${I.chev}</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:18px;font-size:13px;color:#1D4ED8;font-weight:500">${I.pinB}Choose a location on the map</div>
+  </div>
+  <div class="navy-btn" id="dest-confirm" style="bottom:46px">Confirm destination</div></div>`;
+
+S.choose = `<div class="scr" id="s-choose">${map(380,routeSvg('r-choose'),'m-choose')}
+  <div style="position:absolute;left:20px;top:62px;width:42px;height:42px;border-radius:21px;background:#fff;box-shadow:0 4px 12px rgba(15,23,42,.12);display:flex;align-items:center;justify-content:center">${I.back}</div>
+  <div style="position:absolute;left:118px;top:68px;height:32px;padding:0 16px;border-radius:16px;background:#fff;box-shadow:0 4px 12px rgba(15,23,42,.10);font-size:12px;font-weight:700;display:flex;align-items:center">Mlimani City → Posta</div>
+  <div id="eta-choose" style="position:absolute;left:106px;top:300px;height:28px;padding:0 14px;border-radius:14px;background:#0B1220;color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center">26 min · 12.4 km</div>
+  <div style="position:absolute;left:0;right:0;top:350px;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:16px 20px 0">
+    <div style="width:40px;height:4px;border-radius:2px;background:#E2E8F0;margin:0 auto 14px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:22px;font-weight:700;letter-spacing:-.02em">Choose your ride</div><span class="chip" style="background:#E8EEFC;color:#1D4ED8">1 passenger</span></div>
+    <div style="margin-top:14px">
+      <div class="ride" id="ride-share"><div class="carbox">${I.car()}</div><div style="flex:1"><div class="t1">Ravu Share</div><div class="t2">5 min away</div><div class="t2" style="display:flex;gap:5px;align-items:center">${I.user}1 seat · shared</div></div><div id="ride-tick" style="width:22px;height:22px;border-radius:11px;border:2px solid #CBD5E1"></div></div>
+      <div class="ride"><div class="carbox">${I.car()}</div><div style="flex:1"><div class="t1">Ravu Go</div><div class="t2">3 min away</div><div class="t2" style="display:flex;gap:5px;align-items:center">${I.user}Private ride</div></div><div style="width:22px;height:22px;border-radius:11px;border:2px solid #CBD5E1"></div></div>
+      <div class="ride"><div class="carbox">${I.car('#3B82F6')}</div><div style="flex:1"><div class="t1">Ravu XL</div><div class="t2">6 min away</div><div class="t2" style="display:flex;gap:5px;align-items:center">${I.user}Private ride</div></div><div style="width:22px;height:22px;border-radius:11px;border:2px solid #CBD5E1"></div></div>
+    </div></div>
+  <div class="navy-btn" id="choose-btn" style="bottom:46px">Continue with Share</div></div>`;
+
+S.driver = `<div class="scr" id="s-driver">${map(400,routeSvg('r-driver')+'<g id="cardot"><circle r="11" fill="#fff" stroke="#040D35" stroke-width="2"/><circle r="5" fill="#040D35"/></g>','m-driver')}
+  <div style="position:absolute;left:20px;top:64px;height:30px;padding:0 14px;border-radius:15px;background:#0B1220;color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;display:flex;align-items:center">RIDE CONFIRMED</div>
+  <div style="position:absolute;right:20px;top:58px;width:44px;height:44px;border-radius:22px;background:#fff;box-shadow:0 4px 12px rgba(15,23,42,.12);display:flex;align-items:center;justify-content:center">${I.shield}</div>
+  <div style="position:absolute;left:0;right:0;top:362px;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:16px 20px 0">
+    <div style="width:40px;height:4px;border-radius:2px;background:#E2E8F0;margin:0 auto 14px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:21px;font-weight:700;letter-spacing:-.02em">Amina is on her way</div><span class="chip" style="background:#E8EEFC;color:#1D4ED8" id="drv-min">4 min</span></div>
+    <div class="t2" style="font-size:12.5px;margin-top:4px">Meet at Mlimani City, main entrance.</div>
+    <div style="height:1px;background:#E5E9F0;margin:14px 0"></div>
+    <div style="display:flex;align-items:center;gap:12px"><div style="width:46px;height:46px;border-radius:23px;background:linear-gradient(135deg,#1D4ED8,#040D35);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center">AM</div>
+      <div style="flex:1"><div class="t1">Amina Mohamed</div><div class="t2" style="display:flex;gap:4px;align-items:center">${I.star}4.9 · Verified driver</div></div>
+      <div style="text-align:right"><span class="chip" style="font-size:11px">T 842 DXY</span><div class="t2">Navy SUV</div></div></div>
+    <div style="display:flex;gap:10px;margin-top:14px"><div class="card" style="flex:1;height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:12.5px;color:#64748B">${I.msg}Message Amina…</div><div class="card" style="width:52px;height:44px;display:flex;align-items:center;justify-content:center;background:#E8EEFC">${I.phone}</div></div>
+    <div class="navycard" style="margin-top:14px;height:64px;padding:0 18px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:9.5px;letter-spacing:.06em;color:#BFD0FF;font-weight:600">YOUR PICKUP CODE</div><div style="font-size:11px;color:#E2E8F0;margin-top:4px">Share this with your driver</div></div><div style="font-size:26px;font-weight:700;letter-spacing:.18em">2741</div></div>
+  </div>
+  <div class="navy-btn" id="drv-btn" style="bottom:46px">Track my ride</div></div>`;
+
+S.live = `<div class="scr" id="s-live">${map(420,routeSvg('r-live')+'<g id="livedot"><circle r="13" fill="rgba(29,78,216,.18)"/><circle r="7" fill="#1D4ED8" stroke="#fff" stroke-width="3"/></g>','m-live')}
+  <div class="navycard" style="position:absolute;left:20px;right:20px;top:60px;height:74px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:9.5px;letter-spacing:.06em;color:#BFD0FF;font-weight:600">ARRIVING AT POSTA</div><div style="font-size:25px;font-weight:700;margin-top:3px">10:24 AM</div></div><div style="text-align:right"><div style="font-size:20px;font-weight:700" id="live-min">18 min</div><div style="font-size:10px;color:#BFD0FF">8.6 km remaining</div></div></div>
+  <div style="position:absolute;right:20px;top:330px;height:44px;padding:0 18px;border-radius:22px;background:#B91C1C;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 18px rgba(185,28,28,.3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>SOS</div>
+  <div style="position:absolute;left:0;right:0;top:392px;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:16px 20px 0">
+    <div style="width:40px;height:4px;border-radius:2px;background:#E2E8F0;margin:0 auto 14px"></div>
+    <div style="font-size:21px;font-weight:700;letter-spacing:-.02em">You're on your way</div>
+    <div class="t2" style="font-size:12.5px;margin-top:4px">Relax. We'll let you know when you're close.</div>
+    <div class="card" style="margin-top:14px;padding:12px 14px;display:flex;gap:12px;align-items:center">${I.user}<div><div style="font-size:13px;font-weight:700">Sharing with 1 co-rider</div><div class="t2">Next stop: Mwenge · +3 min</div></div></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:14px"><div style="width:42px;height:42px;border-radius:21px;background:linear-gradient(135deg,#1D4ED8,#040D35);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center">AM</div><div style="flex:1"><div class="t1">Amina Mohamed</div><div class="t2">T 842 DXY · Ravu Share</div></div><span class="chip" style="background:#E8EEFC;color:#1D4ED8">Share trip</span></div>
+    <div style="margin-top:14px;border:1px solid #E5E9F0;border-radius:14px;height:50px;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:13.5px;font-weight:600">${I.shield}<span style="flex:1">Safety &amp; support</span>${I.chev}</div>
+  </div>
+  <div class="navy-btn" style="bottom:46px">Share my trip</div></div>`;
+
+S.account = `<div class="scr" id="s-account"><div class="pad" style="padding-top:66px">
+    <div style="font-size:28px;font-weight:700;letter-spacing:-.02em">Account</div>
+    <div style="display:flex;align-items:center;gap:14px;margin-top:18px"><div style="width:56px;height:56px;border-radius:28px;background:#E8EEFC;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><div style="flex:1"><div style="font-size:17px;font-weight:700">Alex Mwakalinga</div><div class="t2" style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Verified Ravu member</div></div>${I.chev}</div>
+    <div class="navycard" id="acc-card" style="margin-top:20px;height:112px;padding:20px 18px"><div style="font-size:10px;letter-spacing:.06em;color:#BFD0FF;font-weight:600">RAVU MEMBERSHIP</div><div style="font-size:19px;font-weight:700;margin-top:8px">More opportunities.</div><div style="font-size:11.5px;color:#CBD5E1;margin-top:6px">More value with every journey.</div></div>
+    ${[['Saved locations','<path d="M6 3h12v18l-6-4-6 4z"/>'],['Safety &amp; trusted contacts','<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'],['Notifications','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>'],['Help &amp; support','<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'],['Edit profile','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']].map(([t,p])=>`<div style="display:flex;align-items:center;gap:14px;height:52px;border-bottom:1px solid #E5E9F0;font-size:14px;color:#0B1220"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg><span style="flex:1">${t}</span>${I.chev}</div>`).join('')}
+  </div>${tabs('Account')}</div>`;
+
+document.getElementById('screens').innerHTML = Object.values(S).join('');
+document.querySelector('#s-account .tab').id='acc-home';
+const $ = id => document.getElementById(id);
+const ease = x => x<0?0:x>1?1:(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+function center(el){ const r=el.getBoundingClientRect(), s=$('scaler').getBoundingClientRect(); const k=.8; return [(r.left-s.left+r.width/2)/k,(r.top-s.top+r.height/2)/k]; }
+
+/* timeline (seconds). Each screen: [id, in, out]. Slides left in, left out. */
+const T=20;
+const order=[['s-home',0,2.6],['s-dest',2.6,6.2],['s-choose',6.2,9.6],['s-driver',9.6,12.8],['s-live',12.8,16.0],['s-account',16.0,19.3]];
+const TR=.45;
+// taps: [time, elementId or [x,y], highlightElId]
+const taps=[[1.75,'home-search','home-search'],[4.65,'dest-posta','dest-posta'],[5.55,'dest-confirm',null],[7.7,'ride-share','ride-share'],[8.85,'choose-btn',null],[12.05,'drv-btn',null],[17.9,'acc-card','acc-card'],[19.15,'acc-home',null]];
+const chipText=[[0,'Find a shared ride'],[2.6,'Where to?'],[6.2,'Choose your ride'],[9.6,'Know who\'s picking you up'],[12.8,'Share your trip, stay safe'],[16.0,'One membership, more value'],[19.3,'Find a shared ride']];
+const chipIcons={0:I.search,2.6:I.pinB,6.2:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>',9.6:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/></svg>',12.8:I.shield,19.3:I.search,16.0:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6-4.5-4.1 6-.7z"/></svg>'};
+let targets=null;
+function prep(){ document.querySelectorAll('.scr').forEach(e=>{e.style.transform='none';}); targets = taps.map(([t,el,h])=>[t, Array.isArray(el)?el:center($(el)), h]); }
+const pathEl = ()=>null;
+
+window.render = function(t){
+  t = ((t % T)+T)%T;
+  if(!targets) prep();
+  // screens: last screen slides out to home at T
+  for(const [id,a,b] of order){
+    const el=$(id); let x=100, op=1;
+    if(t>=a && t<b) x=0;
+    if(a>0 && t>=a && t<a+TR) x=100*(1-ease((t-a)/TR));
+    if(t>=b && t<b+TR) x=-30*ease((t-b)/TR);
+    if(t>=b+TR || t<a) { x=100; }
+    if(t>=b && t<b+TR){ el.style.zIndex=1; } else el.style.zIndex=2;
+    // home also visible at loop end (account fades to home)
+    el.style.transform=`translateX(${x}%)`;
+    el.style.opacity=op;
+  }
+  // loop: account -> home crossfade at 19.4..20
+  if(t>=19.3){ const k=ease(clamp((t-19.3)/TR)); $('s-home').style.transform=`translateX(${100*(1-k)}%)`; $('s-home').style.zIndex=3; }
+  // typing destination
+  const word='Posta, Dar es Salaam', ts=3.3, te=4.3;
+  $('dest-typed').textContent = t<ts?'':word.slice(0, Math.round(clamp((t-ts)/(te-ts))*word.length));
+  $('caret').style.opacity = (Math.floor(t*2.4)%2===0 || (t>ts&&t<te))?1:0;
+  // choose: route draw + selection
+  const rc=$('r-choose'); const L=rc.getTotalLength(); rc.style.strokeDasharray=L; rc.style.strokeDashoffset = L*(1-ease(clamp((t-6.5)/1.0)));
+  $('eta-choose').style.opacity = clamp((t-7.2)/.3);
+  const sel = t>=7.75; $('ride-share').classList.toggle('sel',sel);
+  $('ride-tick').style.cssText = sel?'width:22px;height:22px;border-radius:11px;background:#1D4ED8;display:flex;align-items:center;justify-content:center':'width:22px;height:22px;border-radius:11px;border:2px solid #CBD5E1';
+  $('ride-tick').innerHTML = sel?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>':'';
+  // driver car moves from destination end towards pickup
+  const rd=$('r-driver'); const Ld=rd.getTotalLength(); const k1=ease(clamp((t-9.9)/2.6)); const p=rd.getPointAtLength(Ld*(1-.55*k1-.3));
+  $('cardot').setAttribute('transform',`translate(${p.x} ${p.y})`);
+  $('drv-min').textContent = (t<11.2?'4':'3')+' min';
+  // live trip dot pickup -> destination
+  const rl=$('r-live'); const Ll=rl.getTotalLength(); const k2=clamp((t-13.0)/3.0); const q=rl.getPointAtLength(Ll*(.08+.6*k2));
+  $('livedot').setAttribute('transform',`translate(${q.x} ${q.y})`);
+  $('live-min').textContent = (18-Math.floor(k2*4))+' min';
+  // tap dot
+  let tx=null, ty=null, alpha=0, press=0, rip=0, ripAlpha=0;
+  for(let i=0;i<targets.length;i++){
+    const [tt,[x,y]]=targets[i];
+    const prev = i>0?targets[i-1]:null;
+    if(t>=tt-.9 && t<=tt+.35){
+      // approach from slightly lower-right
+      const a=ease(clamp((t-(tt-.9))/.65));
+      const sx=x+70, sy=y+120;
+      tx=sx+(x-sx)*a; ty=sy+(y-sy)*a;
+      alpha = clamp((t-(tt-.9))/.25)*(1-clamp((t-tt-.12)/.23));
+      press = t>=tt-.08 && t<=tt+.12 ? 1:0;
+    }
+    if(t>=tt && t<tt+.5){ rip=(t-tt)/.5; ripAlpha=1-rip; $('ripple').style.left=x+'px'; $('ripple').style.top=y+'px'; }
+  }
+  const tap=$('tap');
+  if(tx!==null){ tap.style.left=tx+'px'; tap.style.top=ty+'px'; tap.style.opacity=alpha; tap.style.transform=`scale(${press?0.82:1})`; } else tap.style.opacity=0;
+  $('ripple').style.opacity=ripAlpha*.9; $('ripple').style.transform=`scale(${1+rip*1.6})`;
+  // highlight row on tap
+  const hl=$('hl'); hl.style.opacity=0;
+  for(const [tt,_,h] of taps){ if(h && t>=tt-.05 && t<tt+.45){ const r=$(h).getBoundingClientRect(), s=$('scaler').getBoundingClientRect(); hl.style.left=((r.left-s.left)/.8)+'px'; hl.style.top=((r.top-s.top)/.8)+'px'; hl.style.width=(r.width/.8)+'px'; hl.style.height=(r.height/.8)+'px'; hl.style.opacity= .9*(1-clamp((t-tt)/.45)); } }
+  // side chips
+  let cur=chipText[0]; for(const c of chipText) if(t>=c[0]) cur=c;
+  const idx=chipText.indexOf(cur); const next=chipText[idx+1]?.[0];
+  const fin = idx===0 ? 1 : clamp((t-cur[0])/.35);
+  const fout = next===undefined ? 1 : 1-clamp((t-(next-.3))/.3);
+  const fade = fin*fout;
+  $('chipLtx').textContent=cur[1]; $('chipLic').innerHTML=chipIcons[cur[0]];
+  const cl=$('chipL'); cl.style.opacity=fade; cl.style.transform=`translateY(${(1-fade)*10 + Math.sin(t/T*2*Math.PI*4)*4}px)`;
+  $('chipR').style.transform=`translateY(${Math.sin(t/T*2*Math.PI*3+1.5)*5}px)`;
+};
+window.T=T;
+</script>
+</body>
+</html>

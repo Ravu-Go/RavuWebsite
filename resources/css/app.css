@@ -408,6 +408,7 @@
    The list is doubled, so sliding by half loops without a jump. */
 .ravu-marquee-track {
     animation: ravu-marquee 45s linear infinite;
+    will-change: transform;
 }
 
 .ravu-marquee-reverse {
@@ -424,10 +425,173 @@
     }
 }
 
+/* "Members in the centre" circle: a slow orbit, a soft ring on the chosen word,
+   a gently breathing centre, and a bar showing when the next word comes. */
+.ravu-network-orbit {
+    animation: ravu-orbit 40s linear infinite;
+    will-change: transform;
+}
+
+.ravu-network-runner {
+    animation: ravu-runner 1.4s linear infinite;
+    will-change: transform, opacity;
+}
+
+@keyframes ravu-runner {
+    0% { transform: translateX(-100%); opacity: 0; }
+    15% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateX(0); opacity: 0; }
+}
+
+@keyframes ravu-orbit {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.ravu-network-ping {
+    animation: ravu-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ravu-ping {
+    from {
+        opacity: 0.55;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(1.35);
+    }
+}
+
+/* Breathing glow: a ring behind the centre that scales and fades (no box-shadow
+   animation, which would repaint every frame). */
+.ravu-network-center::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    z-index: -1;
+    border-radius: 9999px;
+    background: rgba(24, 100, 232, 0.1);
+    animation: ravu-breathe 5s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+@keyframes ravu-breathe {
+    0%,
+    100% {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.ravu-network-progress {
+    animation-name: ravu-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+}
+
+@keyframes ravu-progress {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* Home "What is the RAVU ecosystem?": a light runs along the line from members to
+   partners to the ecosystem, and each circle rings as the light reaches it. */
+.ravu-flow-x,
+.ravu-flow-y {
+    opacity: 0;
+    animation-duration: 3.6s;
+    animation-timing-function: linear;
+    animation-delay: 1.4s;
+    animation-iteration-count: infinite;
+}
+
+.ravu-flow-x {
+    animation-name: ravu-flow-x;
+}
+
+.ravu-flow-y {
+    animation-name: ravu-flow-y;
+}
+
+/* The runner is as long as the line; sliding it by its own length moves the dot
+   (at its far end) from start to finish using transforms only. */
+@keyframes ravu-flow-x {
+    0% { transform: translateX(-100%); opacity: 0; }
+    6% { opacity: 1; }
+    94% { opacity: 1; }
+    100% { transform: translateX(0); opacity: 0; }
+}
+
+@keyframes ravu-flow-y {
+    0% { transform: translateY(-100%); opacity: 0; }
+    6% { opacity: 1; }
+    94% { opacity: 1; }
+    100% { transform: translateY(0); opacity: 0; }
+}
+
+.ravu-flow-ping {
+    opacity: 0;
+    animation: ravu-flow-ping 3.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ravu-flow-ping {
+    0% { opacity: 0.6; transform: scale(1); }
+    30% { opacity: 0; transform: scale(1.5); }
+    100% { opacity: 0; transform: scale(1.5); }
+}
+
+/* Home app section: the phones float up and down very gently. */
+.ravu-app-float {
+    will-change: transform;
+    animation-name: ravu-app-float;
+    animation-duration: 6s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+@keyframes ravu-app-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
 /* Respect the user's motion preference across the whole system. */
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
+    }
+
+    .ravu-flow-x,
+    .ravu-flow-y,
+    .ravu-flow-ping {
+        display: none !important;
+    }
+
+    .ravu-app-float {
+        animation: none !important;
+    }
+
+    .ravu-network-orbit,
+    .ravu-network-ping,
+    .ravu-network-center::before,
+    .ravu-network-runner,
+    .ravu-network-progress {
+        animation: none !important;
     }
 
     .ravu-marquee-track {
@@ -440,8 +604,8 @@
         display: none;
     }
 
-    .ravu-marquee {
-        mask-image: none !important;
+    .ravu-marquee-fade {
+        display: none;
     }
 
     .ravu-reveal,
