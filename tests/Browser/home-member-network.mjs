@@ -120,6 +120,20 @@ try {
         "rgb(255, 255, 255)",
         "The ecosystem section should have a white background.",
     );
+    assert.equal(
+        await ecosystemSection.locator("#ecosystem-title").evaluate(
+            (element) => getComputedStyle(element).textAlign,
+        ),
+        "center",
+        "The ecosystem title should be centered.",
+    );
+    assert.equal(
+        await ecosystemSection.locator("p").first().evaluate(
+            (element) => getComputedStyle(element).textAlign,
+        ),
+        "center",
+        "The ecosystem description should be centered.",
+    );
     const ecosystemTrack = page.locator('[data-ecosystem-track="desktop"]');
     const ecosystemTrackHandle = await ecosystemTrack.elementHandle();
     assert(
