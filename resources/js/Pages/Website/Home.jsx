@@ -15,10 +15,11 @@ import {
     useSiteContent,
 } from "../../content";
 import { iconFor } from "../../content/icons";
-import { MapPin } from "lucide-react";
+import { Link } from "@inertiajs/react";
+import { ArrowRight, Check, MapPin } from "lucide-react";
 
 export default function Home() {
-    const { seo, hero, features, steps, sides, appShowcase } =
+    const { seo, hero, ecosystem, features, steps, sides, appShowcase } =
         useSiteContent("home");
     const { memberNetwork } = useSiteContent("global");
 
@@ -103,6 +104,64 @@ export default function Home() {
                 </div>
             </section>
 
+            {/* ------------------------------- WHAT IS THE RAVU ECOSYSTEM */}
+            <section
+                id="ecosystem"
+                aria-labelledby="ecosystem-title"
+                className="scroll-mt-20 bg-white py-16 sm:py-20"
+            >
+                <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14">
+                    <div className="lg:col-span-7">
+                        {ecosystem.eyebrow && (
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                                {ecosystem.eyebrow}
+                            </p>
+                        )}
+                        <h2
+                            id="ecosystem-title"
+                            className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl"
+                        >
+                            <Headline
+                                title={ecosystem.title}
+                                highlight={ecosystem.highlight}
+                                highlightClassName="text-[#1864E8]"
+                            />
+                        </h2>
+                        <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
+                            {ecosystem.text}
+                        </p>
+                        {ecosystem.ctaLabel && ecosystem.ctaHref && (
+                            <Link
+                                href={ecosystem.ctaHref}
+                                prefetch
+                                className="mt-6 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-[#00289A] underline decoration-transparent underline-offset-4 transition-colors hover:text-[#1864E8] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8] motion-reduce:transition-none"
+                            >
+                                {ecosystem.ctaLabel}
+                                <ArrowRight size={18} aria-hidden="true" />
+                            </Link>
+                        )}
+                    </div>
+                    {ecosystem.points?.length > 0 && (
+                        <ul className="space-y-4 self-center lg:col-span-5">
+                            {ecosystem.points.map((point, index) => (
+                                <li
+                                    key={keyFor(point, index)}
+                                    className="flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-[#F6F8FB] p-5 text-base leading-relaxed text-slate-700"
+                                >
+                                    <Check
+                                        size={20}
+                                        strokeWidth={2.5}
+                                        className="mt-0.5 shrink-0 text-[#1864E8]"
+                                        aria-hidden="true"
+                                    />
+                                    <span>{point}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            </section>
+
             {/* Members in the centre, then how it works and who it is for */}
             <MemberNetworkSection network={memberNetwork} />
 
@@ -149,7 +208,6 @@ export default function Home() {
                 </div>
             </section>
 
-            {/* ----------------------- PILOT STATUS & STATS (CITY SKYLINE) */}
         </WebsiteLayout>
     );
 }

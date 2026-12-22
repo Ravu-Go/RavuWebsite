@@ -49,6 +49,7 @@ const LABELS = {
     sides: "Who RAVU is for",
     slides: "Slides",
     bullets: "Bullet points",
+    points: "Points",
     items: "Items",
     stats: "Statistics",
     faq: "FAQs",

@@ -74,23 +74,6 @@
                 "ctaHref": "/login",
                 "image": "ravu_fleet_multi_vehicle.jpg",
                 "imageAlt": "Multi-vehicle fleet of motorcycles, Bajaj, SUV, truck and bus in Dar es Salaam"
-            },
-            {
-                "tabLabel": "4. Dar es Salaam Pilot",
-                "badge": "200 – 500 Active Members • 4 – 6 Months",
-                "caption": "Phased Launch Program",
-                "eyebrow": "START WITH A PILOT",
-                "title": "Launch in Dar es Salaam, measure results and scale nationwide.",
-                "description": "Co-design a 4–6 month pilot with 200–500 active verified RAVU members in Dar es Salaam to evaluate uptake, discount conversion and operational workflows before national rollout.",
-                "bullets": [
-                    "Co-branded member awareness campaigns & onboarding activations",
-                    "Real-time redemption tracking inside your RAVU Partner Dashboard",
-                    "Pathway to Official RAVU Service Center & Preferred Partner status"
-                ],
-                "ctaLabel": "Join Dar es Salaam Pilot",
-                "ctaHref": "/register",
-                "image": "RAVU Community Mobility Ecosystem.jpg",
-                "imageAlt": "RAVU Community Mobility Ecosystem in Dar es Salaam"
             }
         ]
     },
@@ -207,26 +190,8 @@
             "Encourage timely policy renewals, repeat workshop visits and service feedback"
         ]
     },
-    "pilot": {
-        "badge": "Structured Phased Rollout",
-        "title": "Start with the Dar es Salaam pilot",
-        "text": "We recommend launching new insurance and service partnerships through a focused pilot phase in Dar es Salaam. At the conclusion of the pilot, both parties evaluate performance metrics to scale nationwide.",
-        "stats": [
-            { "label": "Pilot Location", "value": "Dar es Salaam" },
-            { "label": "Initial Cohort", "value": "200 – 500 Members" },
-            { "label": "Pilot Duration", "value": "4 – 6 Months" }
-        ],
-        "objectivesTitle": "Pilot Evaluation Objectives",
-        "objectives": [
-            "Measure member uptake, utilization and partner sales volume",
-            "Assess product suitability and evaluate discount effectiveness",
-            "Monitor claims experience and workshop service turnaround",
-            "Refine member onboarding and digital ID verification workflows",
-            "Establish operational best practices for national expansion"
-        ]
-    },
     "roadmap": {
-        "eyebrow": "AFTER THE PILOT",
+        "eyebrow": "WHAT COMES NEXT",
         "title": "Growing from Dar es Salaam to the rest of Tanzania.",
         "items": [
             { "title": "Embedded Digital Insurance", "text": "In-app policy enrollment, digital policy management and tier-based member protection." },
