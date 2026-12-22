@@ -349,9 +349,9 @@ export function MemberNetworkSection({ network }) {
                         <AnimatePresence mode="wait" initial={false}>
                         <motion.div
                             key={activeItem.id}
-                            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                            initial={reduceMotion ? false : { opacity: 0, transform: "translateY(8px)" }}
+                            animate={{ opacity: 1, transform: "translateY(0px)" }}
+                            exit={reduceMotion ? undefined : { opacity: 0, transform: "translateY(-6px)" }}
                             transition={{ duration: 0.25, ease: "easeOut" }}
                         >
                         <div className="flex items-center gap-3">
@@ -411,17 +411,7 @@ export function MemberNetworkSection({ network }) {
                             stroke="#CBD5E1"
                             strokeWidth="2"
                         />
-                        <circle
-                            className="ravu-network-orbit"
-                            cx="240"
-                            cy="240"
-                            r="168"
-                            stroke="#1864E8"
-                            strokeOpacity="0.45"
-                            strokeWidth="2"
-                            strokeDasharray="2 22"
-                            strokeLinecap="round"
-                        />
+
                         {MEMBER_NETWORK_POINTS.map((point, index) => (
                             <line
                                 key={network.items[index].id}
@@ -434,14 +424,35 @@ export function MemberNetworkSection({ network }) {
                                 className="transition-[stroke] duration-300 motion-reduce:transition-none"
                             />
                         ))}
-                        {!reduceMotion && MEMBER_NETWORK_POINTS[activeIndex] && (
-                            <circle key={activeItem.id} r="5" fill="#1864E8">
-                                <animate attributeName="cx" values={`240;${MEMBER_NETWORK_POINTS[activeIndex].x}`} dur="1.4s" repeatCount="indefinite" />
-                                <animate attributeName="cy" values={`240;${MEMBER_NETWORK_POINTS[activeIndex].y}`} dur="1.4s" repeatCount="indefinite" />
-                                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" dur="1.4s" repeatCount="indefinite" />
-                            </circle>
-                        )}
                     </svg>
+                    {/* Slow dotted orbit, on its own layer so turning it costs no repaint */}
+                    {!reduceMotion && (
+                        <svg aria-hidden="true" className="ravu-network-orbit pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 480 480" fill="none">
+                            <circle cx="240" cy="240" r="168" stroke="#1864E8" strokeOpacity="0.45" strokeWidth="2" strokeDasharray="2 22" strokeLinecap="round" />
+                        </svg>
+                    )}
+                    {/* A dot running from Members to the chosen word (moved with transforms only) */}
+                    {!reduceMotion && MEMBER_NETWORK_POINTS[activeIndex] && (() => {
+                        const point = MEMBER_NETWORK_POINTS[activeIndex];
+                        const dx = point.x - 240;
+                        const dy = point.y - 240;
+                        return (
+                            <div
+                                key={activeItem.id}
+                                aria-hidden="true"
+                                className="pointer-events-none absolute left-1/2 top-1/2 h-0"
+                                style={{
+                                    width: `${(Math.hypot(dx, dy) / 480) * 100}%`,
+                                    transform: `rotate(${Math.atan2(dy, dx)}rad)`,
+                                    transformOrigin: "0 0",
+                                }}
+                            >
+                                <span className="ravu-network-runner absolute inset-0">
+                                    <span className="absolute right-0 top-0 size-2.5 -translate-y-1/2 translate-x-1/2 rounded-full bg-[#1864E8]" />
+                                </span>
+                            </div>
+                        );
+                    })()}
 
                     <div className="ravu-network-center absolute left-1/2 top-1/2 z-10 flex aspect-square w-[39%] max-w-[190px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full bg-[#050B17] px-3 text-center text-white">
                         <span className="text-xl font-bold tracking-tight sm:text-2xl">
@@ -464,8 +475,8 @@ export function MemberNetworkSection({ network }) {
                                     key={item.id}
                                     style={MEMBER_NETWORK_POSITIONS[index]}
                                     className="absolute z-20 aspect-square w-[21%] min-w-[68px] max-w-[104px] -translate-x-1/2 -translate-y-1/2"
-                                    initial={reduceMotion ? false : { opacity: 0, scale: 0.6 }}
-                                    animate={enterOnce || reduceMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
+                                    initial={reduceMotion ? false : { opacity: 0, transform: "scale(0.6)" }}
+                                    animate={enterOnce || reduceMotion ? { opacity: 1, transform: "scale(1)" } : { opacity: 0, transform: "scale(0.6)" }}
                                     transition={{ duration: 0.45, delay: 0.15 + index * 0.09, ease: [0.22, 1, 0.36, 1] }}
                                 >
                                 {isActive && !reduceMotion && (
@@ -649,7 +660,10 @@ function MarqueeRow({ label, items = [], reverse = false }) {
     return (
         <div>
             {label && <p className="text-sm font-semibold text-slate-950">{label}</p>}
-            <div className="ravu-marquee mt-3 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+            <div className="ravu-marquee relative mt-3 overflow-hidden">
+                {/* Edge fades drawn on top (cheaper to scroll than a CSS mask over moving content) */}
+                <span aria-hidden="true" className="ravu-marquee-fade pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#F6F8FB] to-transparent sm:w-16" />
+                <span aria-hidden="true" className="ravu-marquee-fade pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#F6F8FB] to-transparent sm:w-16" />
                 <ul
                     aria-label={label}
                     className={`ravu-marquee-track flex w-max gap-3 ${reverse ? "ravu-marquee-reverse" : ""}`}

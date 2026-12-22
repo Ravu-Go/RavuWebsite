@@ -1,6 +1,7 @@
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import ViewportVideo from "../../Components/ViewportVideo";
 import headerVideo from "../../../imgs/AppHeader.mp4";
+import headerVideoMobile from "../../../imgs/AppHeader-mobile.mp4";
 import headerPoster from "../../../imgs/AppHeader.jpg";
 import {
     AudienceSection,
@@ -42,8 +43,8 @@ export default function Home() {
         reduceMotion
             ? {}
             : {
-                  initial: { opacity: 0, y: 18 },
-                  whileInView: { opacity: 1, y: 0 },
+                  initial: { opacity: 0, transform: "translateY(18px)" },
+                  whileInView: { opacity: 1, transform: "translateY(0px)" },
                   viewport: { once: true, amount: 0.5 },
                   transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] },
               };
@@ -91,10 +92,13 @@ export default function Home() {
                 {/* Edge-to-Edge Full-Width Header Video */}
                 <div className="relative mt-10 w-full sm:mt-14">
                     <ViewportVideo
-                        src={headerVideo}
                         poster={headerPoster}
                         className="h-[26rem] w-full object-cover select-none sm:h-auto sm:object-contain"
-                    />
+                    >
+                        {/* Phones get a smaller cut of the same video: about a third of the pixels to decode */}
+                        <source src={headerVideo} type="video/mp4" media="(min-width: 640px)" />
+                        <source src={headerVideoMobile} type="video/mp4" />
+                    </ViewportVideo>
                 </div>
             </section>
 
@@ -172,9 +176,9 @@ export default function Home() {
                                 aria-hidden="true"
                                 data-ecosystem-track="mobile"
                                 initial={{
-                                    scaleY: reduceMotion ? 1 : 0,
+                                    transform: reduceMotion ? "scaleY(1)" : "scaleY(0)",
                                 }}
-                                whileInView={{ scaleY: 1 }}
+                                whileInView={{ transform: "scaleY(1)" }}
                                 viewport={{ once: true, amount: 0.6 }}
                                 transition={{
                                     duration: reduceMotion ? 0 : 1.2,
@@ -190,9 +194,9 @@ export default function Home() {
                                 aria-hidden="true"
                                 data-ecosystem-track="desktop"
                                 initial={{
-                                    scaleX: reduceMotion ? 1 : 0,
+                                    transform: reduceMotion ? "scaleX(1)" : "scaleX(0)",
                                 }}
-                                whileInView={{ scaleX: 1 }}
+                                whileInView={{ transform: "scaleX(1)" }}
                                 viewport={{ once: true, amount: 0.6 }}
                                 transition={{
                                     duration: reduceMotion ? 0 : 1.2,
@@ -203,11 +207,15 @@ export default function Home() {
                             {/* A soft light that keeps travelling along the line once it is drawn */}
                             {!reduceMotion && (
                                 <>
-                                    <div aria-hidden="true" className="pointer-events-none absolute top-7 right-[16.667%] left-[16.667%] hidden lg:block">
-                                        <span className="ravu-flow-x absolute top-0 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1864E8] shadow-[0_0_0_6px_rgba(24,100,232,0.15),0_0_18px_4px_rgba(24,100,232,0.45)]" />
+                                    <div aria-hidden="true" className="pointer-events-none absolute top-7 right-[16.667%] left-[16.667%] hidden h-0 lg:block">
+                                        <span className="ravu-flow-x absolute inset-0">
+                                            <span className="absolute right-0 top-0 size-2.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1864E8] shadow-[0_0_0_6px_rgba(24,100,232,0.15),0_0_18px_4px_rgba(24,100,232,0.45)]" />
+                                        </span>
                                     </div>
-                                    <div aria-hidden="true" className="pointer-events-none absolute inset-y-7 left-7 lg:hidden">
-                                        <span className="ravu-flow-y absolute left-0 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1864E8] shadow-[0_0_0_6px_rgba(24,100,232,0.15),0_0_18px_4px_rgba(24,100,232,0.45)]" />
+                                    <div aria-hidden="true" className="pointer-events-none absolute inset-y-7 left-7 w-0 lg:hidden">
+                                        <span className="ravu-flow-y absolute inset-0">
+                                            <span className="absolute bottom-0 left-0 size-2.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-[#1864E8] shadow-[0_0_0_6px_rgba(24,100,232,0.15),0_0_18px_4px_rgba(24,100,232,0.45)]" />
+                                        </span>
                                     </div>
                                 </>
                             )}
@@ -219,8 +227,8 @@ export default function Home() {
                                     return (
                                         <motion.li
                                             key={keyFor(point, index)}
-                                            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-                                            whileInView={{ opacity: 1, y: 0 }}
+                                            initial={reduceMotion ? false : { opacity: 0, transform: "translateY(14px)" }}
+                                            whileInView={{ opacity: 1, transform: "translateY(0px)" }}
                                             viewport={{ once: true, amount: 0.6 }}
                                             transition={{ duration: 0.5, delay: reduceMotion ? 0 : 0.15 + index * 0.45, ease: [0.22, 1, 0.36, 1] }}
                                             className="flex items-start gap-5 lg:flex-col lg:items-center lg:px-8 lg:text-center"
@@ -265,8 +273,8 @@ export default function Home() {
                         {/* Phone screens: slide in once, then float gently and drift with the scroll */}
                         <motion.div
                             className="relative lg:col-span-7"
-                            initial={reduceMotion ? false : { opacity: 0, x: -60, scale: 0.94 }}
-                            whileInView={{ opacity: 1, x: 0, scale: 1 }}
+                            initial={reduceMotion ? false : { opacity: 0, transform: "translateX(-60px) scale(0.94)" }}
+                            whileInView={{ opacity: 1, transform: "translateX(0px) scale(1)" }}
                             viewport={{ once: true, amount: 0.35 }}
                             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
                         >
