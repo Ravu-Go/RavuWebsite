@@ -16,7 +16,15 @@ import {
 } from "../../content";
 import { iconFor } from "../../content/icons";
 import { Link } from "@inertiajs/react";
-import { ArrowRight, Check, MapPin } from "lucide-react";
+import {
+    ArrowRight,
+    Layers3,
+    MapPin,
+    Store,
+    UsersRound,
+} from "lucide-react";
+
+const ECOSYSTEM_POINT_ICONS = [UsersRound, Store, Layers3];
 
 export default function Home() {
     const { seo, hero, ecosystem, features, steps, sides, appShowcase } =
@@ -108,55 +116,62 @@ export default function Home() {
             <section
                 id="ecosystem"
                 aria-labelledby="ecosystem-title"
-                className="scroll-mt-20 bg-white py-16 sm:py-20"
+                className="scroll-mt-20 bg-[#050B17] py-20 text-white sm:py-24 lg:py-28"
             >
-                <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14">
-                    <div className="lg:col-span-7">
-                        {ecosystem.eyebrow && (
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
-                                {ecosystem.eyebrow}
-                            </p>
-                        )}
+                <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-16 lg:px-10">
+                    <div className="lg:col-span-5">
                         <h2
                             id="ecosystem-title"
-                            className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl"
+                            className="max-w-[13ch] text-4xl leading-[1.04] font-bold tracking-[-0.035em] text-white text-balance sm:text-5xl lg:text-6xl"
                         >
                             <Headline
                                 title={ecosystem.title}
                                 highlight={ecosystem.highlight}
-                                highlightClassName="text-[#1864E8]"
+                                highlightClassName="text-[#88B0FF]"
                             />
                         </h2>
-                        <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
+                        <p className="mt-6 max-w-[38rem] text-base leading-relaxed text-[#CFDAEF] text-pretty sm:text-lg">
                             {ecosystem.text}
                         </p>
                         {ecosystem.ctaLabel && ecosystem.ctaHref && (
                             <Link
                                 href={ecosystem.ctaHref}
                                 prefetch
-                                className="mt-6 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-[#00289A] underline decoration-transparent underline-offset-4 transition-colors hover:text-[#1864E8] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8] motion-reduce:transition-none"
+                                className="group mt-8 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-white underline decoration-white/40 underline-offset-4 transition-colors hover:text-blue-300 hover:decoration-current focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-300 motion-reduce:transition-none"
                             >
                                 {ecosystem.ctaLabel}
-                                <ArrowRight size={18} aria-hidden="true" />
+                                <ArrowRight
+                                    size={18}
+                                    aria-hidden="true"
+                                    className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                                />
                             </Link>
                         )}
                     </div>
                     {ecosystem.points?.length > 0 && (
-                        <ul className="space-y-4 self-center lg:col-span-5">
-                            {ecosystem.points.map((point, index) => (
-                                <li
-                                    key={keyFor(point, index)}
-                                    className="flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-[#F6F8FB] p-5 text-base leading-relaxed text-slate-700"
-                                >
-                                    <Check
-                                        size={20}
-                                        strokeWidth={2.5}
-                                        className="mt-0.5 shrink-0 text-[#1864E8]"
-                                        aria-hidden="true"
-                                    />
-                                    <span>{point}</span>
-                                </li>
-                            ))}
+                        <ul className="divide-y divide-white/15 lg:col-span-6 lg:col-start-7">
+                            {ecosystem.points.map((point, index) => {
+                                const Icon =
+                                    ECOSYSTEM_POINT_ICONS[index] ?? Layers3;
+
+                                return (
+                                    <li
+                                        key={keyFor(point, index)}
+                                        className="flex items-start gap-5 py-6 text-lg leading-relaxed text-[#F2F5FC] sm:py-7 sm:text-xl"
+                                    >
+                                        <span className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/5 text-[#88B0FF]">
+                                            <Icon
+                                                size={22}
+                                                strokeWidth={1.8}
+                                                aria-hidden="true"
+                                            />
+                                        </span>
+                                        <span className="max-w-[34rem]">
+                                            {point}
+                                        </span>
+                                    </li>
+                                );
+                            })}
                         </ul>
                     )}
                 </div>

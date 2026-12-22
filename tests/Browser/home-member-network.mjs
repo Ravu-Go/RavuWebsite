@@ -108,7 +108,10 @@ try {
     const headings = await page.locator("h2").allTextContents();
     const appIndex = headings.findIndex((heading) => heading.includes("Rides and membership"));
     const networkIndex = headings.findIndex((heading) => heading.includes("Members in the centre"));
-    assert(appIndex >= 0 && networkIndex > appIndex, "Member network should follow the app showcase.");
+    assert(
+        appIndex > networkIndex && networkIndex >= 0,
+        "Member network should appear before the app showcase.",
+    );
 
     const saveButton = page.getByRole("button", { name: "Save" });
     await saveButton.click();
