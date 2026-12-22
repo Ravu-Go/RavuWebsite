@@ -447,9 +447,11 @@ export function MemberNetworkSection({ network }) {
                         <span className="text-xl font-bold tracking-tight sm:text-2xl">
                             {network.centerTitle}
                         </span>
-                        <span className="mt-1 max-w-[9rem] text-xs leading-snug text-slate-200 sm:text-sm">
-                            {network.centerText}
-                        </span>
+                        {network.centerText && (
+                            <span className="mt-1 max-w-[9rem] text-xs leading-snug text-slate-200 sm:text-sm">
+                                {network.centerText}
+                            </span>
+                        )}
                     </div>
 
                     <div className="absolute inset-0">

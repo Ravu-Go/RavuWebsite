@@ -185,17 +185,39 @@ export default function Home() {
                                 }}
                                 className="absolute top-7 right-[16.667%] left-[16.667%] hidden h-px origin-left bg-[#1864E8] lg:block"
                             />
+                            {/* A soft light that keeps travelling along the line once it is drawn */}
+                            {!reduceMotion && (
+                                <>
+                                    <div aria-hidden="true" className="pointer-events-none absolute top-7 right-[16.667%] left-[16.667%] hidden lg:block">
+                                        <span className="ravu-flow-x absolute top-0 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1864E8] shadow-[0_0_0_6px_rgba(24,100,232,0.15),0_0_18px_4px_rgba(24,100,232,0.45)]" />
+                                    </div>
+                                    <div aria-hidden="true" className="pointer-events-none absolute inset-y-7 left-7 lg:hidden">
+                                        <span className="ravu-flow-y absolute left-0 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1864E8] shadow-[0_0_0_6px_rgba(24,100,232,0.15),0_0_18px_4px_rgba(24,100,232,0.45)]" />
+                                    </div>
+                                </>
+                            )}
                             <ul className="relative grid gap-8 lg:grid-cols-3 lg:gap-0">
                                 {ecosystem.points.map((point, index) => {
                                     const Icon =
                                         ECOSYSTEM_POINT_ICONS[index] ?? Layers3;
 
                                     return (
-                                        <li
+                                        <motion.li
                                             key={keyFor(point, index)}
+                                            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: true, amount: 0.6 }}
+                                            transition={{ duration: 0.5, delay: reduceMotion ? 0 : 0.15 + index * 0.45, ease: [0.22, 1, 0.36, 1] }}
                                             className="flex items-start gap-5 lg:flex-col lg:items-center lg:px-8 lg:text-center"
                                         >
                                             <span className="relative z-10 flex size-14 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-white text-[#1864E8]">
+                                                {!reduceMotion && (
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="ravu-flow-ping absolute inset-0 rounded-full border-2 border-[#1864E8]"
+                                                        style={{ animationDelay: `${1.4 + index * 1.8}s` }}
+                                                    />
+                                                )}
                                                 <Icon
                                                     size={23}
                                                     strokeWidth={1.7}
@@ -205,7 +227,7 @@ export default function Home() {
                                             <span className="max-w-[38ch] pt-1 text-base leading-relaxed text-slate-700 text-pretty sm:text-lg lg:mt-6 lg:pt-0 lg:text-xl">
                                                 {point}
                                             </span>
-                                        </li>
+                                        </motion.li>
                                     );
                                 })}
                             </ul>
