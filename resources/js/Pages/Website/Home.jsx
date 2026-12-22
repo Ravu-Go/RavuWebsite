@@ -16,6 +16,7 @@ import {
 } from "../../content";
 import { iconFor } from "../../content/icons";
 import { Link } from "@inertiajs/react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
     ArrowRight,
     Layers3,
@@ -30,6 +31,7 @@ export default function Home() {
     const { seo, hero, ecosystem, features, steps, sides, appShowcase } =
         useSiteContent("home");
     const { memberNetwork } = useSiteContent("global");
+    const reduceMotion = useReducedMotion();
 
     return (
         <WebsiteLayout seo={seo}>
@@ -116,63 +118,100 @@ export default function Home() {
             <section
                 id="ecosystem"
                 aria-labelledby="ecosystem-title"
-                className="scroll-mt-20 bg-[#050B17] py-20 text-white sm:py-24 lg:py-28"
+                className="scroll-mt-20 border-t border-slate-100 bg-white py-16 sm:py-20 lg:py-24"
             >
-                <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-16 lg:px-10">
-                    <div className="lg:col-span-5">
+                <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                    <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
                         <h2
                             id="ecosystem-title"
-                            className="max-w-[13ch] text-4xl leading-[1.04] font-bold tracking-[-0.035em] text-white text-balance sm:text-5xl lg:text-6xl"
+                            className="max-w-[15ch] text-4xl leading-[1.04] font-bold tracking-[-0.035em] text-slate-950 text-balance sm:text-5xl lg:col-span-6 lg:text-6xl"
                         >
                             <Headline
                                 title={ecosystem.title}
                                 highlight={ecosystem.highlight}
-                                highlightClassName="text-[#88B0FF]"
+                                highlightClassName="text-slate-950"
                             />
                         </h2>
-                        <p className="mt-6 max-w-[38rem] text-base leading-relaxed text-[#CFDAEF] text-pretty sm:text-lg">
-                            {ecosystem.text}
-                        </p>
-                        {ecosystem.ctaLabel && ecosystem.ctaHref && (
-                            <Link
-                                href={ecosystem.ctaHref}
-                                prefetch
-                                className="group mt-8 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-white underline decoration-white/40 underline-offset-4 transition-colors hover:text-blue-300 hover:decoration-current focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-300 motion-reduce:transition-none"
-                            >
-                                {ecosystem.ctaLabel}
-                                <ArrowRight
-                                    size={18}
-                                    aria-hidden="true"
-                                    className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-                                />
-                            </Link>
-                        )}
+                        <div className="max-w-[42rem] lg:col-span-5 lg:col-start-8">
+                            <p className="text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
+                                {ecosystem.text}
+                            </p>
+                            {ecosystem.ctaLabel && ecosystem.ctaHref && (
+                                <Link
+                                    href={ecosystem.ctaHref}
+                                    prefetch
+                                    className="mt-6 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-[#00289A] underline decoration-transparent underline-offset-4 transition-colors hover:text-[#1864E8] hover:decoration-current focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
+                                >
+                                    {ecosystem.ctaLabel}
+                                    <ArrowRight size={18} aria-hidden="true" />
+                                </Link>
+                            )}
+                        </div>
                     </div>
-                    {ecosystem.points?.length > 0 && (
-                        <ul className="divide-y divide-white/15 lg:col-span-6 lg:col-start-7">
-                            {ecosystem.points.map((point, index) => {
-                                const Icon =
-                                    ECOSYSTEM_POINT_ICONS[index] ?? Layers3;
 
-                                return (
-                                    <li
-                                        key={keyFor(point, index)}
-                                        className="flex items-start gap-5 py-6 text-lg leading-relaxed text-[#F2F5FC] sm:py-7 sm:text-xl"
-                                    >
-                                        <span className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/5 text-[#88B0FF]">
-                                            <Icon
-                                                size={22}
-                                                strokeWidth={1.8}
-                                                aria-hidden="true"
-                                            />
-                                        </span>
-                                        <span className="max-w-[34rem]">
-                                            {point}
-                                        </span>
-                                    </li>
-                                );
-                            })}
-                        </ul>
+                    {ecosystem.points?.length > 0 && (
+                        <div className="relative mt-14">
+                            <div
+                                aria-hidden="true"
+                                className="absolute inset-y-7 left-7 w-px bg-slate-200 lg:hidden"
+                            />
+                            <motion.div
+                                aria-hidden="true"
+                                data-ecosystem-track="mobile"
+                                initial={{
+                                    scaleY: reduceMotion ? 1 : 0,
+                                }}
+                                whileInView={{ scaleY: 1 }}
+                                viewport={{ once: true, amount: 0.6 }}
+                                transition={{
+                                    duration: reduceMotion ? 0 : 1.2,
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
+                                className="absolute inset-y-7 left-7 w-px origin-top bg-[#1864E8] lg:hidden"
+                            />
+                            <div
+                                aria-hidden="true"
+                                className="absolute top-7 right-[16.667%] left-[16.667%] hidden h-px bg-slate-200 lg:block"
+                            />
+                            <motion.div
+                                aria-hidden="true"
+                                data-ecosystem-track="desktop"
+                                initial={{
+                                    scaleX: reduceMotion ? 1 : 0,
+                                }}
+                                whileInView={{ scaleX: 1 }}
+                                viewport={{ once: true, amount: 0.6 }}
+                                transition={{
+                                    duration: reduceMotion ? 0 : 1.2,
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
+                                className="absolute top-7 right-[16.667%] left-[16.667%] hidden h-px origin-left bg-[#1864E8] lg:block"
+                            />
+                            <ul className="relative grid gap-8 lg:grid-cols-3 lg:gap-0">
+                                {ecosystem.points.map((point, index) => {
+                                    const Icon =
+                                        ECOSYSTEM_POINT_ICONS[index] ?? Layers3;
+
+                                    return (
+                                        <li
+                                            key={keyFor(point, index)}
+                                            className="flex items-start gap-5 lg:flex-col lg:items-center lg:px-8 lg:text-center"
+                                        >
+                                            <span className="relative z-10 flex size-14 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-white text-[#1864E8]">
+                                                <Icon
+                                                    size={23}
+                                                    strokeWidth={1.7}
+                                                    aria-hidden="true"
+                                                />
+                                            </span>
+                                            <span className="max-w-[38ch] pt-1 text-base leading-relaxed text-slate-700 text-pretty sm:text-lg lg:mt-6 lg:pt-0">
+                                                {point}
+                                            </span>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </div>
                     )}
                 </div>
             </section>
