@@ -7,6 +7,7 @@
     },
     "scripts": {
         "test:browser:registration": "node tests/Browser/registration.mjs",
+        "test:browser:home-member-network": "node tests/Browser/home-member-network.mjs",
         "build": "vite build && node scripts/build-cloudflare.mjs",
         "build:cf": "vite build && node scripts/build-cloudflare.mjs",
         "dev": "vite",

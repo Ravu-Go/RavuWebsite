@@ -32,3 +32,16 @@ dpkg-deb -x libasound2t64_*.deb "$HOME/.local/share/ravu-browser-deps"
 
 The test adds that directory's `usr/lib/x86_64-linux-gnu` to Chromium's library path,
 retaining any existing `LD_LIBRARY_PATH`. No global library changes are needed.
+
+## Homepage member-network browser test
+
+Run after building the site:
+
+```sh
+npm run build
+BROWSER_EXECUTABLE=/path/to/chromium npm run test:browser:home-member-network
+```
+
+The test starts an isolated temporary SQLite-backed site, checks the homepage's section
+order and interactive member-network selection, and verifies there is no horizontal
+overflow at 390px. It does not use staging or production data.
