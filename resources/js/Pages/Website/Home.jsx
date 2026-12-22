@@ -121,10 +121,10 @@ export default function Home() {
                 className="scroll-mt-20 border-t border-slate-100 bg-white py-16 sm:py-20 lg:py-24"
             >
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-                    <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
+                    <div className="mx-auto max-w-6xl text-center">
                         <h2
                             id="ecosystem-title"
-                            className="max-w-[15ch] text-4xl leading-[1.04] font-bold tracking-[-0.035em] text-slate-950 text-balance sm:text-5xl lg:col-span-6 lg:text-6xl"
+                            className="font-serif text-3xl leading-tight font-bold text-slate-950 text-balance sm:text-4xl"
                         >
                             <Headline
                                 title={ecosystem.title}
@@ -132,21 +132,19 @@ export default function Home() {
                                 highlightClassName="text-slate-950"
                             />
                         </h2>
-                        <div className="max-w-[42rem] lg:col-span-5 lg:col-start-8">
-                            <p className="text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
-                                {ecosystem.text}
-                            </p>
-                            {ecosystem.ctaLabel && ecosystem.ctaHref && (
-                                <Link
-                                    href={ecosystem.ctaHref}
-                                    prefetch
-                                    className="mt-6 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-[#00289A] underline decoration-transparent underline-offset-4 transition-colors hover:text-[#1864E8] hover:decoration-current focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
-                                >
-                                    {ecosystem.ctaLabel}
-                                    <ArrowRight size={18} aria-hidden="true" />
-                                </Link>
-                            )}
-                        </div>
+                        <p className="mx-auto mt-8 max-w-[68ch] font-serif text-xl leading-[1.55] text-slate-700 text-pretty sm:mt-12 sm:text-2xl lg:mt-16 lg:text-[2rem]">
+                            {ecosystem.text}
+                        </p>
+                        {ecosystem.ctaLabel && ecosystem.ctaHref && (
+                            <Link
+                                href={ecosystem.ctaHref}
+                                prefetch
+                                className="mt-5 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-[#00289A] underline decoration-transparent underline-offset-4 transition-colors hover:text-[#1864E8] hover:decoration-current focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
+                            >
+                                {ecosystem.ctaLabel}
+                                <ArrowRight size={18} aria-hidden="true" />
+                            </Link>
+                        )}
                     </div>
 
                     {ecosystem.points?.length > 0 && (
@@ -204,7 +202,7 @@ export default function Home() {
                                                     aria-hidden="true"
                                                 />
                                             </span>
-                                            <span className="max-w-[38ch] pt-1 text-base leading-relaxed text-slate-700 text-pretty sm:text-lg lg:mt-6 lg:pt-0">
+                                            <span className="max-w-[38ch] pt-1 text-base leading-relaxed text-slate-700 text-pretty sm:text-lg lg:mt-6 lg:pt-0 lg:text-xl">
                                                 {point}
                                             </span>
                                         </li>
