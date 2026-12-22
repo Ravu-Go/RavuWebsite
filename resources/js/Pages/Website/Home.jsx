@@ -18,7 +18,7 @@ import {
 import { iconFor } from "../../content/icons";
 import { Link } from "@inertiajs/react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     ArrowRight,
     Layers3,
@@ -36,6 +36,9 @@ export default function Home() {
     const reduceMotion = useReducedMotion();
     // App section: the phones drift a little against the scroll, for depth.
     const appRef = useRef(null);
+    // Header video: pick the file in JavaScript (Safari can keep the phone cut from a
+    // <source media> choice made before the window has its real width).
+    const wideHeader = useWideHeader();
     const { scrollYProgress: appProgress } = useScroll({ target: appRef, offset: ["start end", "end start"] });
     const appDrift = useTransform(appProgress, [0, 1], reduceMotion ? [0, 0] : [36, -36]);
     const appTilt = useTransform(appProgress, [0, 1], reduceMotion ? [0, 0] : [-2.5, 1.5]);
@@ -91,14 +94,15 @@ export default function Home() {
 
                 {/* Edge-to-Edge Full-Width Header Video */}
                 <div className="relative mt-10 w-full sm:mt-14">
+                    {/* Phones get a smaller centre cut of the same video: about a third of the pixels
+                        to decode. From 640px the box has the video's own shape, so its size never
+                        depends on when the video's details load. */}
                     <ViewportVideo
+                        key={wideHeader ? "wide" : "phone"}
+                        src={wideHeader ? headerVideo : headerVideoMobile}
                         poster={headerPoster}
-                        className="h-[26rem] w-full object-cover select-none sm:h-auto sm:object-contain"
-                    >
-                        {/* Phones get a smaller cut of the same video: about a third of the pixels to decode */}
-                        <source src={headerVideo} type="video/mp4" media="(min-width: 640px)" />
-                        <source src={headerVideoMobile} type="video/mp4" />
-                    </ViewportVideo>
+                        className="h-[26rem] w-full object-cover select-none sm:aspect-[20/9] sm:h-auto sm:object-contain"
+                    />
                 </div>
             </section>
 
@@ -317,4 +321,20 @@ export default function Home() {
 
         </WebsiteLayout>
     );
+}
+
+/** True from 640px wide (Tailwind's sm), kept up to date as the window changes. */
+function useWideHeader() {
+    const query = "(min-width: 640px)";
+    const [wide, setWide] = useState(() =>
+        typeof window === "undefined" ? true : window.matchMedia(query).matches,
+    );
+    useEffect(() => {
+        const list = window.matchMedia(query);
+        const update = () => setWide(list.matches);
+        update();
+        list.addEventListener("change", update);
+        return () => list.removeEventListener("change", update);
+    }, []);
+    return wide;
 }
