@@ -21,79 +21,79 @@
     },
     "features": [
         {
-            "icon": "Smartphone",
-            "title": "1. Join via the app",
-            "text": "Riders and drivers register directly in the RAVU mobile app."
+            "title": "Join the waitlist",
+            "text": "Send us a message on WhatsApp. We will tell you when RAVU opens."
         },
         {
-            "icon": "BadgeCheck",
-            "title": "2. Get verified ID",
-            "text": "Receive your digital RAVU Member ID for instant recognition."
+            "title": "Get your Member ID",
+            "text": "When the RAVU app opens, register there and get your ID."
         },
         {
-            "icon": "Building2",
-            "title": "3. Use partner discounts",
-            "text": "Access discounts, workshops and services across the network."
+            "title": "Show your ID to partners",
+            "text": "They will know you are a member and give you the member offer."
         }
     ],
-    "steps": {
-        "eyebrow": "STEP BY STEP",
-        "title": "Six steps,",
-        "highlight": "start to finish.",
-        "text": "Six clear steps, each building on the last.",
+    "memberNetwork": {
+        "title": "Members in the centre. Help all around.",
+        "description": "Choose a word to see what it means.",
+        "centerTitle": "Members",
+        "centerText": "Boda boda and Bajaj first",
+        "note": "RAVU is being built now, and services will come in stages. We will announce partners and services once they are confirmed.",
         "items": [
             {
-                "title": "Discover RAVU",
-                "text": "Learn what membership covers and who the partners are.",
-                "image": "RAVU Community Mobility Ecosystem.jpg",
-                "imageAlt": "RAVU riders, a partner workshop and a fuel station in Dar es Salaam"
+                "id": "earn",
+                "title": "Earn",
+                "icon": "Banknote",
+                "description": "Find rides and jobs, and track what you earn.",
+                "helpers": "The RAVU app"
             },
             {
-                "title": "Register",
-                "text": "Sign up in the mobile app or share your interest online to join the network.",
-                "image": "map.jpg",
-                "imageAlt": "The RAVU app's home screen with a map of Mlimani City"
+                "id": "save",
+                "title": "Save",
+                "icon": "Wrench",
+                "description": "Look for member prices on rides and vehicle services as partners join.",
+                "helpers": "Confirmed RAVU partner businesses"
             },
             {
-                "title": "Become a member",
-                "text": "Complete verification and activate your digital RAVU Member ID.",
-                "image": "ravuRiderID.jpg",
-                "imageAlt": "A RAVU Member ID card"
+                "id": "protect",
+                "title": "Protect",
+                "icon": "ShieldCheck",
+                "description": "Show your verified Member ID when you use a partner offer.",
+                "helpers": "Your RAVU Member ID"
             },
             {
-                "title": "Use partner services",
-                "text": "Find partner garages, parts shops, fuel stations and insurers in the app.",
-                "image": "fundRepairShop1.jpg",
-                "imageAlt": "Mechanics servicing a motorcycle at a RAVU partner workshop"
+                "id": "grow",
+                "title": "Grow",
+                "icon": "TrendingUp",
+                "description": "Discover rides, work and services as RAVU expands.",
+                "helpers": "The RAVU app and partner network"
             },
             {
-                "title": "Join the community",
-                "text": "Take part in safety training and local rider meet-ups.",
-                "image": "RAVU Riders Sharing a Moment.jpg",
-                "imageAlt": "Two RAVU members talking beside their motorcycles"
-            },
-            {
-                "title": "Keep saving",
-                "text": "Lower running costs every month you stay a member.",
-                "image": "rider.jpg",
-                "imageAlt": "A RAVU rider on his motorcycle in Dar es Salaam"
+                "id": "belong",
+                "title": "Belong",
+                "icon": "UsersRound",
+                "description": "Connect with riders, drivers and vehicle owners through RAVU.",
+                "helpers": "The RAVU community"
             }
         ]
     },
     "sides": {
-        "eyebrow": "MEMBERS AND PARTNERS",
-        "title": "Members at the centre.",
-        "highlight": "Partners all around.",
+        "title": "Who is RAVU for?",
+        "highlight": "",
         "cards": [
             {
                 "icon": "UsersRound",
-                "title": "Members at the Centre",
-                "text": "Members are riders, drivers and vehicle owners. Everything RAVU builds is judged by whether it saves them money or time."
+                "title": "Riders and drivers",
+                "text": "One membership to help you earn, save and stay protected.",
+                "ctaLabel": "See membership",
+                "ctaHref": "/membership"
             },
             {
                 "icon": "Building2",
-                "title": "Partners around them",
-                "text": "Partners offer discounts on maintenance, fuel, insurance and finance in return for a steady flow of verified customers."
+                "title": "Businesses",
+                "text": "One partnership to reach riders and drivers.",
+                "ctaLabel": "See partners",
+                "ctaHref": "/partners"
             }
         ]
     }
