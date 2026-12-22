@@ -60,7 +60,7 @@ html,body { width:1600px; height:720px; overflow:hidden; font-family:Inter, -app
 <body>
 <div id="stage">
   <div class="side" id="chipL" style="right:1170px; top:250px;"><span class="ic" id="chipLic"></span><span id="chipLtx"></span></div>
-  <div class="side" id="chipR" style="left:1170px; top:420px;"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span id="chipRtx">Verified Member ID</span></div>
+  <div class="side" id="chipR" style="left:1170px; top:420px;"><span class="ic" id="chipRic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span id="chipRtx">Verified Member ID</span></div>
 
   <div id="phone"><div id="screen">
     <div class="island"></div>
@@ -97,8 +97,8 @@ const I = {
 };
 function tabs(on){
   const t=[['Home','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'],
-   ['Trips','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>'],
-   ['Wallet','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg>'],
+   ['Rides','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>'],
+   ['Market','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12v8h13v-8M10 20v-5h4v5"/></svg>'],
    ['Account','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>']];
   return `<div class="tabbar">${t.map(([n,s])=>`<div class="tab ${n===on?'on':''}">${s}<span>${n}</span></div>`).join('')}</div>`;
 }
@@ -125,170 +125,184 @@ const ROUTE_D = 'M92 322 L150 282 C170 270 180 262 186 240 L204 196 C210 182 222
 function routeSvg(id){ return `<path id="${id}" d="${ROUTE_D}" stroke="#1D4ED8" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="92" cy="322" r="8" fill="#fff" stroke="#1D4ED8" stroke-width="4"/><circle cx="296" cy="140" r="8" fill="#0B1220"/>`; }
 
+const ic = (p, c='#1D4ED8', w=20) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const P = {
+  car:'<path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  store:'<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12v8h13v-8M10 20v-5h4v5"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  shieldok:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  spark:'<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6-4.5-4.1 6-.7z"/>',
+  truck:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+  parts:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M7 7h4"/>',
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  id:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M14 10h5M14 14h3"/>',
+  doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/>',
+};
+const tick = (on, id) => `<span id="${id||''}" style="width:24px;height:24px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;${on?'background:#16A34A':'border:2px solid #CBD5E1'}">${on?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>':''}</span>`;
+
 const S = {};
-S.home = `<div class="scr" id="s-home">${map(430,'','m-home')}
-  <div style="position:absolute;left:20px;right:76px;top:62px;height:60px;background:#fff;border-radius:16px;box-shadow:0 6px 18px rgba(15,23,42,.10);display:flex;align-items:center;gap:12px;padding:0 14px">${I.pinB}<div><div class="lbl">Your location</div><div class="t1" style="font-size:13px;margin-top:2px">Mlimani City, Dar es Salaam</div></div></div>
-  <div style="position:absolute;right:20px;top:66px;width:50px;height:50px;border-radius:25px;background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.10);display:flex;align-items:center;justify-content:center">${I.bell}</div>
-  <div style="position:absolute;left:162px;top:200px;width:64px;height:64px;border-radius:32px;background:rgba(29,78,216,.14);display:flex;align-items:center;justify-content:center"><div style="width:20px;height:20px;border-radius:10px;background:#1D4ED8;border:3.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25)"></div></div>
-  <div style="position:absolute;left:142px;top:272px;height:28px;padding:0 14px;border-radius:14px;background:#0B1220;color:#fff;font-size:11.5px;font-weight:600;display:flex;align-items:center">You are here</div>
-  <div style="position:absolute;left:0;right:0;top:350px;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:26px 22px 0">
-    <div style="font-size:23px;font-weight:700;color:#0B1220;letter-spacing:-.02em">Where are you headed?</div>
-    <div class="t2" style="font-size:12.5px;margin-top:6px">Share the ride. Keep more for you.</div>
-    <div id="home-search" style="margin-top:18px;height:52px;border-radius:14px;background:#F1F4F9;display:flex;align-items:center;gap:12px;padding:0 16px;font-size:15px;font-weight:600;color:#0B1220">${I.search}Enter your destination</div>
-    <div style="display:flex;gap:10px;margin-top:14px"><span class="chip" style="flex:1">Home</span><span class="chip" style="flex:1">Work</span><span class="chip" style="flex:1">Saved</span></div>
-    <div style="display:flex;align-items:center;gap:12px;margin-top:20px;font-size:13.5px;font-weight:600;color:#0B1220">${I.cal}<span style="flex:1">Plan a ride for later</span>${I.chev}</div>
-    <div class="navycard" style="margin-top:18px;height:80px;padding:16px 16px"><div style="font-size:15px;font-weight:700">A little sharing.</div><div style="font-size:15px;font-weight:700;color:#7FA8FF">A lot more value.</div><div style="font-size:10.5px;color:#CBD5E1;margin-top:6px">Explore Ravu Share</div></div>
+/* 1. Drive and earn: driver home */
+S.drive = `<div class="scr" id="s-drive"><div class="pad" style="padding-top:62px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div><div class="t2" style="font-size:13px;margin:0">Good morning,</div><div style="font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:2px">Amina</div></div>
+      <div style="display:flex;gap:10px"><div style="width:44px;height:44px;border-radius:22px;background:#F1F4F9;display:flex;align-items:center;justify-content:center">${I.bell}</div><div style="width:44px;height:44px;border-radius:22px;background:linear-gradient(135deg,#1D4ED8,#040D35);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center">AM</div></div>
+    </div>
+    <div class="navycard" style="margin-top:18px;height:84px;padding:0 18px;display:flex;align-items:center;justify-content:space-between">
+      <div style="position:relative;height:40px;width:220px"><div id="off-txt" style="position:absolute;inset:0"><div style="font-size:19px;font-weight:700">You're offline</div><div style="font-size:11.5px;color:#BFD0FF;margin-top:3px">Go online to get ride requests.</div></div>
+        <div id="on-txt" style="position:absolute;inset:0;opacity:0"><div style="font-size:19px;font-weight:700">You're online</div><div style="font-size:11.5px;color:#BFD0FF;margin-top:3px">Riders near you can find you.</div></div></div>
+      <div id="tog" style="position:relative;width:58px;height:32px;border-radius:16px;background:rgba(255,255,255,.18)"><div id="tog-on" style="position:absolute;inset:0;border-radius:16px;background:#22C55E;opacity:0"></div><div id="knob" style="position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)"></div></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:22px;right:22px;top:232px;height:240px;border-radius:18px;overflow:hidden">${map(240,'<g id="riders"><circle cx="120" cy="70" r="7" fill="#1D4ED8" stroke="#fff" stroke-width="3"/><circle cx="250" cy="120" r="7" fill="#1D4ED8" stroke="#fff" stroke-width="3"/><circle cx="90" cy="160" r="7" fill="#1D4ED8" stroke="#fff" stroke-width="3"/><circle cx="200" cy="45" r="7" fill="#1D4ED8" stroke="#fff" stroke-width="3"/></g><circle cx="175" cy="110" r="12" fill="#040D35" stroke="#fff" stroke-width="4"/>','m-drive')}
+    <div id="riders-lbl" style="position:absolute;left:12px;bottom:12px;height:28px;padding:0 12px;border-radius:14px;background:#fff;box-shadow:0 4px 12px rgba(15,23,42,.12);font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:6px;opacity:0">${ic(P.users,'#1D4ED8',14)}Riders nearby</div></div>
+  <div class="pad" style="position:absolute;left:0;right:0;top:488px">
+    <div style="display:flex;gap:10px">${[['Rides today','6'],['Online','3h 20m'],['Rating','4.9']].map(([a,b])=>`<div class="card" style="flex:1;padding:12px 12px"><div class="lbl" style="text-transform:none;letter-spacing:0;font-size:10.5px">${a}</div><div style="font-size:18px;font-weight:700;margin-top:4px">${b}</div></div>`).join('')}</div>
+    <div style="margin-top:14px;border:1px solid #E5E9F0;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center"><div style="width:40px;height:40px;border-radius:20px;background:#E8EEFC;display:flex;align-items:center;justify-content:center;flex:none">${ic(P.car)}</div><div><div style="font-size:14px;font-weight:700">Your next opportunity starts here</div><div class="t2" style="font-size:11.5px">Connect with riders across your city, on your schedule.</div></div></div>
   </div>${tabs('Home')}</div>`;
 
-S.dest = `<div class="scr" id="s-dest"><div class="hdr"><span class="back">${I.back}</span>Plan your ride</div>
-  <div class="pad" style="position:absolute;top:118px;left:0;right:0">
-    <div style="display:flex;gap:12px;align-items:center"><div style="flex:1">
-      <div class="card" style="height:56px;display:flex;align-items:center;gap:12px;padding:0 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg><div><div class="lbl">Pickup</div><div style="font-size:13.5px;font-weight:500;color:#0B1220;margin-top:2px">Mlimani City · Main entrance</div></div></div>
-      <div class="card" style="height:56px;display:flex;align-items:center;gap:12px;padding:0 14px;margin-top:10px">${I.pinB}<div><div class="lbl">Where to?</div><div style="font-size:13.5px;font-weight:500;color:#0B1220;margin-top:2px"><span id="dest-typed"></span><span id="caret" style="display:inline-block;width:1.5px;height:15px;background:#1D4ED8;vertical-align:-2px;margin-left:1px"></span></div></div></div>
-    </div>${I.swap}</div>
-    <div style="display:flex;gap:10px;margin-top:16px"><span class="chip" style="background:#E8EEFC;color:#1D4ED8;width:100px">1 passenger</span><span class="chip" style="width:100px">Leave now</span></div>
-    <div style="font-size:13px;font-weight:700;color:#0B1220;margin-top:24px">Suggested destination</div>
-    <div class="row" id="dest-posta"><div class="pin">${I.pinG}</div><div style="flex:1"><div class="t1">Posta · Samora Avenue</div><div class="t2">Dar es Salaam · 12.4 km away</div></div>${I.chev}</div>
-    <div class="row"><div class="pin">${I.pinG}</div><div style="flex:1"><div class="t1">Kariakoo Market</div><div class="t2">Lumumba Street · 9.1 km away</div></div>${I.chev}</div>
-    <div class="row"><div class="pin">${I.pinG}</div><div style="flex:1"><div class="t1">Coco Beach</div><div class="t2">Oyster Bay · 10.2 km away</div></div>${I.chev}</div>
-    <div style="display:flex;align-items:center;gap:10px;margin-top:18px;font-size:13px;color:#1D4ED8;font-weight:500">${I.pinB}Choose a location on the map</div>
-  </div>
-  <div class="navy-btn" id="dest-confirm" style="bottom:46px">Confirm destination</div></div>`;
-
-S.choose = `<div class="scr" id="s-choose">${map(380,routeSvg('r-choose'),'m-choose')}
-  <div style="position:absolute;left:20px;top:62px;width:42px;height:42px;border-radius:21px;background:#fff;box-shadow:0 4px 12px rgba(15,23,42,.12);display:flex;align-items:center;justify-content:center">${I.back}</div>
-  <div style="position:absolute;left:118px;top:68px;height:32px;padding:0 16px;border-radius:16px;background:#fff;box-shadow:0 4px 12px rgba(15,23,42,.10);font-size:12px;font-weight:700;display:flex;align-items:center">Mlimani City → Posta</div>
-  <div id="eta-choose" style="position:absolute;left:106px;top:300px;height:28px;padding:0 14px;border-radius:14px;background:#0B1220;color:#fff;font-size:11.5px;font-weight:700;display:flex;align-items:center">26 min · 12.4 km</div>
-  <div style="position:absolute;left:0;right:0;top:350px;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:16px 20px 0">
+/* 2. Ravu Share: a shared trip request */
+S.share = `<div class="scr" id="s-share">${map(430,routeSvg('r-share')+'<circle cx="150" cy="282" r="9" fill="#fff" stroke="#16A34A" stroke-width="4"/>','m-share')}
+  <div class="navycard" style="position:absolute;left:20px;right:20px;top:60px;height:76px;padding:14px 18px"><div style="font-size:16px;font-weight:700">Share the ride. Keep more.</div><div style="font-size:11.5px;color:#BFD0FF;margin-top:5px">Meet people headed your way.</div></div>
+  <div id="req" style="position:absolute;left:0;right:0;top:330px;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:16px 20px 0;box-shadow:0 -10px 30px rgba(15,23,42,.08)">
     <div style="width:40px;height:4px;border-radius:2px;background:#E2E8F0;margin:0 auto 14px"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:22px;font-weight:700;letter-spacing:-.02em">Choose your ride</div><span class="chip" style="background:#E8EEFC;color:#1D4ED8">1 passenger</span></div>
-    <div style="margin-top:14px">
-      <div class="ride" id="ride-share"><div class="carbox">${I.car()}</div><div style="flex:1"><div class="t1">Ravu Share</div><div class="t2">5 min away</div><div class="t2" style="display:flex;gap:5px;align-items:center">${I.user}1 seat · shared</div></div><div id="ride-tick" style="width:22px;height:22px;border-radius:11px;border:2px solid #CBD5E1"></div></div>
-      <div class="ride"><div class="carbox">${I.car()}</div><div style="flex:1"><div class="t1">Ravu Go</div><div class="t2">3 min away</div><div class="t2" style="display:flex;gap:5px;align-items:center">${I.user}Private ride</div></div><div style="width:22px;height:22px;border-radius:11px;border:2px solid #CBD5E1"></div></div>
-      <div class="ride"><div class="carbox">${I.car('#3B82F6')}</div><div style="flex:1"><div class="t1">Ravu XL</div><div class="t2">6 min away</div><div class="t2" style="display:flex;gap:5px;align-items:center">${I.user}Private ride</div></div><div style="width:22px;height:22px;border-radius:11px;border:2px solid #CBD5E1"></div></div>
-    </div></div>
-  <div class="navy-btn" id="choose-btn" style="bottom:46px">Continue with Share</div></div>`;
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:21px;font-weight:700;letter-spacing:-.02em">New shared trip</div><span class="chip" style="background:#E8EEFC;color:#1D4ED8">Ravu Share</span></div>
+    <div class="t2" style="font-size:12.5px;margin-top:4px">See trip details before you accept.</div>
+    <div style="margin-top:14px;display:flex;gap:12px"><div style="display:flex;flex-direction:column;align-items:center;padding-top:4px"><span style="width:12px;height:12px;border-radius:6px;border:3px solid #1D4ED8"></span><span style="width:2px;height:30px;background:#CBD5E1;margin:3px 0"></span><span style="width:12px;height:12px;border-radius:3px;background:#0B1220"></span></div>
+      <div style="flex:1"><div class="t1" style="font-weight:600">Mwenge · bus stand</div><div class="t2" style="margin-bottom:14px">Pickup · 3 min from you</div><div class="t1" style="font-weight:600">Posta · Samora Avenue</div><div class="t2">Drop-off · 12.4 km</div></div></div>
+    <div class="card" style="margin-top:14px;padding:12px 14px;display:flex;gap:12px;align-items:center">${ic(P.users,'#1D4ED8',18)}<div style="flex:1"><div style="font-size:13px;font-weight:700">2 riders headed your way</div><div class="t2">Neema · 4.8 and Juma · 4.9</div></div></div>
+    <div style="display:flex;gap:10px;margin-top:16px"><div style="flex:1;height:52px;border-radius:14px;border:1.5px solid #E2E8F0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px">Decline</div>
+      <div id="accept" style="flex:1.6;position:relative;height:52px;border-radius:14px;background:#040D35;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;overflow:hidden"><span id="acc-a">Accept</span><span id="acc-b" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;background:#16A34A;opacity:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Trip accepted</span></div></div>
+  </div>${tabs('Rides')}</div>`;
 
-S.driver = `<div class="scr" id="s-driver">${map(400,routeSvg('r-driver')+'<g id="cardot"><circle r="11" fill="#fff" stroke="#040D35" stroke-width="2"/><circle r="5" fill="#040D35"/></g>','m-driver')}
-  <div style="position:absolute;left:20px;top:64px;height:30px;padding:0 14px;border-radius:15px;background:#0B1220;color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;display:flex;align-items:center">RIDE CONFIRMED</div>
-  <div style="position:absolute;right:20px;top:58px;width:44px;height:44px;border-radius:22px;background:#fff;box-shadow:0 4px 12px rgba(15,23,42,.12);display:flex;align-items:center;justify-content:center">${I.shield}</div>
-  <div style="position:absolute;left:0;right:0;top:362px;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:16px 20px 0">
-    <div style="width:40px;height:4px;border-radius:2px;background:#E2E8F0;margin:0 auto 14px"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:21px;font-weight:700;letter-spacing:-.02em">Amina is on her way</div><span class="chip" style="background:#E8EEFC;color:#1D4ED8" id="drv-min">4 min</span></div>
-    <div class="t2" style="font-size:12.5px;margin-top:4px">Meet at Mlimani City, main entrance.</div>
-    <div style="height:1px;background:#E5E9F0;margin:14px 0"></div>
-    <div style="display:flex;align-items:center;gap:12px"><div style="width:46px;height:46px;border-radius:23px;background:linear-gradient(135deg,#1D4ED8,#040D35);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center">AM</div>
-      <div style="flex:1"><div class="t1">Amina Mohamed</div><div class="t2" style="display:flex;gap:4px;align-items:center">${I.star}4.9 · Verified driver</div></div>
-      <div style="text-align:right"><span class="chip" style="font-size:11px">T 842 DXY</span><div class="t2">Navy SUV</div></div></div>
-    <div style="display:flex;gap:10px;margin-top:14px"><div class="card" style="flex:1;height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:12.5px;color:#64748B">${I.msg}Message Amina…</div><div class="card" style="width:52px;height:44px;display:flex;align-items:center;justify-content:center;background:#E8EEFC">${I.phone}</div></div>
-    <div class="navycard" style="margin-top:14px;height:64px;padding:0 18px;display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:9.5px;letter-spacing:.06em;color:#BFD0FF;font-weight:600">YOUR PICKUP CODE</div><div style="font-size:11px;color:#E2E8F0;margin-top:4px">Share this with your driver</div></div><div style="font-size:26px;font-weight:700;letter-spacing:.18em">2741</div></div>
-  </div>
-  <div class="navy-btn" id="drv-btn" style="bottom:46px">Track my ride</div></div>`;
+/* 3. Market: partner services */
+const tiles=[['Insurance','Cover for you and your car',P.shield],['Garages & repairs','Servicing near you',P.wrench],['Spare parts','Genuine parts and tyres',P.parts],['Towing & recovery','Help on the road',P.truck],['Fuel stations','Partner stations',P.fuel],['Building consultation','Home and business',P.home]];
+S.market = `<div class="scr" id="s-market"><div class="pad" style="padding-top:62px">
+    <div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:26px;font-weight:700;letter-spacing:-.02em">Market</div><div style="display:flex;background:#F1F4F9;border-radius:14px;padding:3px"><span style="height:24px;padding:0 10px;border-radius:12px;background:#040D35;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center">EN</span><span style="height:24px;padding:0 10px;font-size:11px;font-weight:700;color:#64748B;display:flex;align-items:center">SW</span></div></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:600">${I.pinB}Kinondoni, Dar es Salaam</div>
+    <div class="navycard" style="margin-top:14px;height:86px;padding:16px 18px"><div style="font-size:9.5px;letter-spacing:.06em;color:#BFD0FF;font-weight:600">EVERYDAY HELP</div><div style="font-size:15px;font-weight:700;margin-top:6px">Find the service you need.</div><div style="font-size:11.5px;color:#CBD5E1;margin-top:3px">Get a quote before you confirm.</div></div>
+    <div style="font-size:14px;font-weight:700;margin-top:18px">Services from RAVU partners</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">${tiles.map(([t,d,p],i)=>`<div class="tile" id="tile-${i}" style="border:1px solid #E5E9F0;border-radius:16px;padding:14px 14px;height:98px;background:#fff"><div style="width:36px;height:36px;border-radius:12px;background:#E8EEFC;display:flex;align-items:center;justify-content:center">${ic(p,'#1D4ED8',19)}</div><div style="font-size:13px;font-weight:700;margin-top:10px">${t}</div><div class="t2" style="font-size:10.5px;margin-top:2px">${d}</div></div>`).join('')}</div>
+  </div>${tabs('Market')}</div>`;
 
-S.live = `<div class="scr" id="s-live">${map(420,routeSvg('r-live')+'<g id="livedot"><circle r="13" fill="rgba(29,78,216,.18)"/><circle r="7" fill="#1D4ED8" stroke="#fff" stroke-width="3"/></g>','m-live')}
-  <div class="navycard" style="position:absolute;left:20px;right:20px;top:60px;height:74px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:9.5px;letter-spacing:.06em;color:#BFD0FF;font-weight:600">ARRIVING AT POSTA</div><div style="font-size:25px;font-weight:700;margin-top:3px">10:24 AM</div></div><div style="text-align:right"><div style="font-size:20px;font-weight:700" id="live-min">18 min</div><div style="font-size:10px;color:#BFD0FF">8.6 km remaining</div></div></div>
-  <div style="position:absolute;right:20px;top:330px;height:44px;padding:0 18px;border-radius:22px;background:#B91C1C;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 18px rgba(185,28,28,.3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>SOS</div>
-  <div style="position:absolute;left:0;right:0;top:392px;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:16px 20px 0">
-    <div style="width:40px;height:4px;border-radius:2px;background:#E2E8F0;margin:0 auto 14px"></div>
-    <div style="font-size:21px;font-weight:700;letter-spacing:-.02em">You're on your way</div>
-    <div class="t2" style="font-size:12.5px;margin-top:4px">Relax. We'll let you know when you're close.</div>
-    <div class="card" style="margin-top:14px;padding:12px 14px;display:flex;gap:12px;align-items:center">${I.user}<div><div style="font-size:13px;font-weight:700">Sharing with 1 co-rider</div><div class="t2">Next stop: Mwenge · +3 min</div></div></div>
-    <div style="display:flex;align-items:center;gap:12px;margin-top:14px"><div style="width:42px;height:42px;border-radius:21px;background:linear-gradient(135deg,#1D4ED8,#040D35);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center">AM</div><div style="flex:1"><div class="t1">Amina Mohamed</div><div class="t2">T 842 DXY · Ravu Share</div></div><span class="chip" style="background:#E8EEFC;color:#1D4ED8">Share trip</span></div>
-    <div style="margin-top:14px;border:1px solid #E5E9F0;border-radius:14px;height:50px;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:13.5px;font-weight:600">${I.shield}<span style="flex:1">Safety &amp; support</span>${I.chev}</div>
-  </div>
-  <div class="navy-btn" style="bottom:46px">Share my trip</div></div>`;
+/* 4. Refer & earn */
+S.refer = `<div class="scr" id="s-refer"><div class="hdr"><span class="back">${I.back}</span>Refer a friend</div>
+  <div class="pad" style="position:absolute;top:112px;left:0;right:0">
+    <div class="navycard" style="height:118px;padding:18px 18px"><div style="width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center">${ic(P.gift,'#fff',19)}</div><div style="font-size:17px;font-weight:700;margin-top:10px">More value, together.</div><div style="font-size:11.5px;color:#CBD5E1;margin-top:3px">Invite a friend to join Ravu. Earn when they qualify.</div></div>
+    <div class="card" style="margin-top:14px;height:66px;padding:0 12px 0 16px;display:flex;align-items:center;justify-content:space-between"><div><div class="lbl">Your invite code</div><div style="font-size:21px;font-weight:700;letter-spacing:.12em;margin-top:3px">RVU8012</div></div>
+      <div id="copy" style="position:relative;width:92px;height:40px;border-radius:12px;background:#040D35;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden"><span id="copy-a">Copy</span><span id="copy-b" style="position:absolute;inset:0;background:#16A34A;display:flex;align-items:center;justify-content:center;opacity:0">Copied</span></div></div>
+    <div style="font-size:13px;font-weight:700;margin-top:16px">Share via</div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px">${[['Message',P.msg],['Share',P.share],['Email',P.mail],['Copy link',P.link]].map(([t,p])=>`<div style="width:74px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:#475569"><div style="width:46px;height:46px;border-radius:23px;background:#F1F4F9;display:flex;align-items:center;justify-content:center">${ic(p,'#0B1220',19)}</div>${t}</div>`).join('')}</div>
+    <div style="font-size:13px;font-weight:700;margin-top:18px">How it works</div>
+    ${[['Share your code','Send your invite code to a friend.'],['They join Ravu','They enter it when signing up.'],['Earn a reward','Once their qualifying steps are confirmed.']].map(([a,b],i)=>`<div class="step" id="step-${i}" style="display:flex;gap:12px;align-items:center;margin-top:12px"><span style="width:28px;height:28px;border-radius:14px;background:#040D35;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">${i+1}</span><div><div style="font-size:13.5px;font-weight:700">${a}</div><div class="t2" style="margin-top:1px">${b}</div></div></div>`).join('')}
+  </div>${tabs('Account')}</div>`;
 
-S.account = `<div class="scr" id="s-account"><div class="pad" style="padding-top:66px">
-    <div style="font-size:28px;font-weight:700;letter-spacing:-.02em">Account</div>
-    <div style="display:flex;align-items:center;gap:14px;margin-top:18px"><div style="width:56px;height:56px;border-radius:28px;background:#E8EEFC;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><div style="flex:1"><div style="font-size:17px;font-weight:700">Alex Mwakalinga</div><div class="t2" style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Verified Ravu member</div></div>${I.chev}</div>
-    <div class="navycard" id="acc-card" style="margin-top:20px;height:112px;padding:20px 18px"><div style="font-size:10px;letter-spacing:.06em;color:#BFD0FF;font-weight:600">RAVU MEMBERSHIP</div><div style="font-size:19px;font-weight:700;margin-top:8px">More opportunities.</div><div style="font-size:11.5px;color:#CBD5E1;margin-top:6px">More value with every journey.</div></div>
-    ${[['Saved locations','<path d="M6 3h12v18l-6-4-6 4z"/>'],['Safety &amp; trusted contacts','<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'],['Notifications','<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>'],['Help &amp; support','<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'],['Edit profile','<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']].map(([t,p])=>`<div style="display:flex;align-items:center;gap:14px;height:52px;border-bottom:1px solid #E5E9F0;font-size:14px;color:#0B1220"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg><span style="flex:1">${t}</span>${I.chev}</div>`).join('')}
+/* 5. Verified member */
+const docs=['National ID (NIDA)','Driving licence','Police clearance report'];
+S.verify = `<div class="scr" id="s-verify"><div class="hdr"><span class="back">${I.back}</span>Verification</div>
+  <div class="pad" style="position:absolute;top:112px;left:0;right:0">
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center">
+      <div id="v-badge" style="width:76px;height:76px;border-radius:38px;background:#DCFCE7;display:flex;align-items:center;justify-content:center"><div style="width:52px;height:52px;border-radius:26px;background:#16A34A;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div></div>
+      <div id="v-txt"><div style="font-size:23px;font-weight:700;letter-spacing:-.02em;margin-top:14px">You're approved</div>
+      <div class="t2" style="font-size:12.5px;margin-top:4px">All required documents verified.</div></div>
+    </div>
+    <div style="margin-top:18px;border:1px solid #E5E9F0;border-radius:16px;padding:4px 16px">${docs.map((d,i)=>`<div style="display:flex;align-items:center;gap:12px;height:54px;${i<docs.length-1?'border-bottom:1px solid #E5E9F0':''}">${ic(P.doc,'#64748B',19)}<span style="flex:1;font-size:13.5px;font-weight:600">${d}</span><span id="doc-${i}-off">${tick(false)}</span><span id="doc-${i}-on" style="display:none">${tick(true)}</span></div>`).join('')}</div>
+    <div class="navycard" id="v-card" style="margin-top:18px;height:132px;padding:18px 18px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:10px;letter-spacing:.08em;color:#BFD0FF;font-weight:600">RAVU MEMBER ID</div><span style="height:24px;padding:0 10px;border-radius:12px;background:rgba(34,197,94,.18);color:#86EFAC;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px">${ic(P.shieldok,'#86EFAC',13)}Verified</span></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:16px"><div style="width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-weight:700">AM</div><div><div style="font-size:17px;font-weight:700">Amina Mohamed</div><div style="font-size:12px;color:#CBD5E1;margin-top:2px;letter-spacing:.06em">RVU 24 0871</div></div></div>
+    </div>
   </div>${tabs('Account')}</div>`;
 
 document.getElementById('screens').innerHTML = Object.values(S).join('');
-document.querySelector('#s-account .tab').id='acc-home';
 const $ = id => document.getElementById(id);
 const ease = x => x<0?0:x>1?1:(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2);
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 function center(el){ const r=el.getBoundingClientRect(), s=$('scaler').getBoundingClientRect(); const k=.8; return [(r.left-s.left+r.width/2)/k,(r.top-s.top+r.height/2)/k]; }
 
-/* timeline (seconds). Each screen: [id, in, out]. Slides left in, left out. */
-const T=20;
-const order=[['s-home',0,2.6],['s-dest',2.6,6.2],['s-choose',6.2,9.6],['s-driver',9.6,12.8],['s-live',12.8,16.0],['s-account',16.0,19.3]];
-const TR=.45;
-// taps: [time, elementId or [x,y], highlightElId]
-const taps=[[1.75,'home-search','home-search'],[4.65,'dest-posta','dest-posta'],[5.55,'dest-confirm',null],[7.7,'ride-share','ride-share'],[8.85,'choose-btn',null],[12.05,'drv-btn',null],[17.9,'acc-card','acc-card'],[19.15,'acc-home',null]];
-const chipText=[[0,'Find a shared ride'],[2.6,'Where to?'],[6.2,'Choose your ride'],[9.6,'Know who\'s picking you up'],[12.8,'Share your trip, stay safe'],[16.0,'One membership, more value'],[19.3,'Find a shared ride']];
-const chipIcons={0:I.search,2.6:I.pinB,6.2:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>',9.6:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/></svg>',12.8:I.shield,19.3:I.search,16.0:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6-4.5-4.1 6-.7z"/></svg>'};
+const T=20, TR=.45;
+const order=[['s-drive',0,4.0],['s-share',4.0,8.0],['s-market',8.0,12.0],['s-refer',12.0,16.0],['s-verify',16.0,19.55]];
+const taps=[[1.25,'tog',null],[6.3,'accept',null],[10.4,'tile-0','tile-0'],[13.9,'copy',null]];
+const cs = (p)=>ic(p,'#1D4ED8',18);
+const chips=[ // [time, left text, left icon, right text, right icon]
+  [0,'Drive and earn',cs(P.car),'On your schedule',cs(P.clock)],
+  [4.0,'Share rides, keep more',cs(P.users),'Meet people headed your way',cs(P.pin)],
+  [8.0,'Partner services near you',cs(P.store),'Insurance, garages, parts',cs(P.wrench)],
+  [12.0,'Invite friends',cs(P.gift),'Grow together',cs(P.spark)],
+  [16.0,'Verified Member ID',cs(P.shieldok),'Feel safe, every mile',cs(P.shield)],
+  [19.55,'Drive and earn',cs(P.car),'On your schedule',cs(P.clock)]];
 let targets=null;
-function prep(){ document.querySelectorAll('.scr').forEach(e=>{e.style.transform='none';}); targets = taps.map(([t,el,h])=>[t, Array.isArray(el)?el:center($(el)), h]); }
-const pathEl = ()=>null;
+function prep(){ document.querySelectorAll('.scr').forEach(e=>{e.style.transform='none';}); targets = taps.map(([t,el,h])=>[t, center($(el)), h]); }
 
 window.render = function(t){
   t = ((t % T)+T)%T;
   if(!targets) prep();
-  // screens: last screen slides out to home at T
   for(const [id,a,b] of order){
-    const el=$(id); let x=100, op=1;
+    const el=$(id); let x=100;
     if(t>=a && t<b) x=0;
     if(a>0 && t>=a && t<a+TR) x=100*(1-ease((t-a)/TR));
     if(t>=b && t<b+TR) x=-30*ease((t-b)/TR);
-    if(t>=b+TR || t<a) { x=100; }
-    if(t>=b && t<b+TR){ el.style.zIndex=1; } else el.style.zIndex=2;
-    // home also visible at loop end (account fades to home)
+    if(t>=b+TR || t<a) x=100;
+    el.style.zIndex = (t>=b && t<b+TR) ? 1 : 2;
     el.style.transform=`translateX(${x}%)`;
-    el.style.opacity=op;
   }
-  // loop: account -> home crossfade at 19.4..20
-  if(t>=19.3){ const k=ease(clamp((t-19.3)/TR)); $('s-home').style.transform=`translateX(${100*(1-k)}%)`; $('s-home').style.zIndex=3; }
-  // typing destination
-  const word='Posta, Dar es Salaam', ts=3.3, te=4.3;
-  $('dest-typed').textContent = t<ts?'':word.slice(0, Math.round(clamp((t-ts)/(te-ts))*word.length));
-  $('caret').style.opacity = (Math.floor(t*2.4)%2===0 || (t>ts&&t<te))?1:0;
-  // choose: route draw + selection
-  const rc=$('r-choose'); const L=rc.getTotalLength(); rc.style.strokeDasharray=L; rc.style.strokeDashoffset = L*(1-ease(clamp((t-6.5)/1.0)));
-  $('eta-choose').style.opacity = clamp((t-7.2)/.3);
-  const sel = t>=7.75; $('ride-share').classList.toggle('sel',sel);
-  $('ride-tick').style.cssText = sel?'width:22px;height:22px;border-radius:11px;background:#1D4ED8;display:flex;align-items:center;justify-content:center':'width:22px;height:22px;border-radius:11px;border:2px solid #CBD5E1';
-  $('ride-tick').innerHTML = sel?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>':'';
-  // driver car moves from destination end towards pickup
-  const rd=$('r-driver'); const Ld=rd.getTotalLength(); const k1=ease(clamp((t-9.9)/2.6)); const p=rd.getPointAtLength(Ld*(1-.55*k1-.3));
-  $('cardot').setAttribute('transform',`translate(${p.x} ${p.y})`);
-  $('drv-min').textContent = (t<11.2?'4':'3')+' min';
-  // live trip dot pickup -> destination
-  const rl=$('r-live'); const Ll=rl.getTotalLength(); const k2=clamp((t-13.0)/3.0); const q=rl.getPointAtLength(Ll*(.08+.6*k2));
-  $('livedot').setAttribute('transform',`translate(${q.x} ${q.y})`);
-  $('live-min').textContent = (18-Math.floor(k2*4))+' min';
+  // loop: verify -> drive slides in again; drive is in its starting state
+  if(t>=19.55){ const k=ease(clamp((t-19.55)/TR)); $('s-drive').style.transform=`translateX(${100*(1-k)}%)`; $('s-drive').style.zIndex=3; }
+  const ld = t>=19.55 ? 0 : t; // drive screen local time (start state while sliding back in)
+
+  // 1. go online
+  const on = ease(clamp((ld-1.25)/.3));
+  $('knob').style.transform=`translateX(${26*on}px)`; $('tog-on').style.opacity=on;
+  $('off-txt').style.opacity=1-on; $('on-txt').style.opacity=on;
+  const rp = clamp((ld-1.7)/.5);
+  $('riders').style.opacity = rp; $('riders-lbl').style.opacity = clamp((ld-2.1)/.3);
+  // 2. route draws, accept
+  const rs=$('r-share'); const L=rs.getTotalLength(); rs.style.strokeDasharray=L; rs.style.strokeDashoffset = L*(1-ease(clamp((t-4.4)/1.0)));
+  $('req').style.transform=`translateY(${(1-ease(clamp((t-4.5)/.6)))*60}px)`;
+  const acc = clamp((t-6.3)/.25); $('acc-b').style.opacity=acc; $('acc-a').style.opacity=1-acc;
+  // 3. tiles stagger in
+  for(let i=0;i<6;i++){ const k=ease(clamp((t-8.45-i*.12)/.4)); const el=$('tile-'+i); el.style.opacity=t<8||t>=12.5?1:k; el.style.transform=`translateY(${(t<8||t>=12.5?0:(1-k))*14}px)`; }
+  // 4. copy + steps
+  const cp = clamp((t-13.9)/.2); $('copy-b').style.opacity=cp; $('copy-a').style.opacity=1-cp;
+  for(let i=0;i<3;i++){ const k=ease(clamp((t-14.4-i*.35)/.4)); const el=$('step-'+i); const inRange=t>=12&&t<16.5; el.style.opacity=inRange?.35+.65*k:1; }
+  // 5. documents tick, card rises
+  for(let i=0;i<3;i++){ const done = t>=16.6+i*.4 || t<16; $('doc-'+i+'-on').style.display=done?'inline':'none'; $('doc-'+i+'-off').style.display=done?'none':'inline'; }
+  const bk = ease(clamp((t-17.45)/.4)); $('v-txt').style.opacity = t>=16&&t<19.6? clamp((t-17.55)/.35):1; const vb=$('v-badge'); vb.style.transform=`scale(${t>=16&&t<19.6? .6+.4*bk : 1})`; vb.style.opacity = t>=16&&t<19.6? bk:1;
+  const vc = ease(clamp((t-17.95)/.5)); $('v-card').style.transform=`translateY(${t>=16&&t<19.6?(1-vc)*40:0}px)`; $('v-card').style.opacity = t>=16&&t<19.6? vc:1;
+
   // tap dot
   let tx=null, ty=null, alpha=0, press=0, rip=0, ripAlpha=0;
-  for(let i=0;i<targets.length;i++){
-    const [tt,[x,y]]=targets[i];
-    const prev = i>0?targets[i-1]:null;
-    if(t>=tt-.9 && t<=tt+.35){
-      // approach from slightly lower-right
-      const a=ease(clamp((t-(tt-.9))/.65));
-      const sx=x+70, sy=y+120;
-      tx=sx+(x-sx)*a; ty=sy+(y-sy)*a;
-      alpha = clamp((t-(tt-.9))/.25)*(1-clamp((t-tt-.12)/.23));
-      press = t>=tt-.08 && t<=tt+.12 ? 1:0;
-    }
+  for(const [tt,[x,y]] of targets){
+    if(t>=tt-.9 && t<=tt+.35){ const a=ease(clamp((t-(tt-.9))/.65)); const sx=x+70, sy=y+120; tx=sx+(x-sx)*a; ty=sy+(y-sy)*a;
+      alpha = clamp((t-(tt-.9))/.25)*(1-clamp((t-tt-.12)/.23)); press = t>=tt-.08 && t<=tt+.12 ? 1:0; }
     if(t>=tt && t<tt+.5){ rip=(t-tt)/.5; ripAlpha=1-rip; $('ripple').style.left=x+'px'; $('ripple').style.top=y+'px'; }
   }
   const tap=$('tap');
   if(tx!==null){ tap.style.left=tx+'px'; tap.style.top=ty+'px'; tap.style.opacity=alpha; tap.style.transform=`scale(${press?0.82:1})`; } else tap.style.opacity=0;
   $('ripple').style.opacity=ripAlpha*.9; $('ripple').style.transform=`scale(${1+rip*1.6})`;
-  // highlight row on tap
   const hl=$('hl'); hl.style.opacity=0;
-  for(const [tt,_,h] of taps){ if(h && t>=tt-.05 && t<tt+.45){ const r=$(h).getBoundingClientRect(), s=$('scaler').getBoundingClientRect(); hl.style.left=((r.left-s.left)/.8)+'px'; hl.style.top=((r.top-s.top)/.8)+'px'; hl.style.width=(r.width/.8)+'px'; hl.style.height=(r.height/.8)+'px'; hl.style.opacity= .9*(1-clamp((t-tt)/.45)); } }
-  // side chips
-  let cur=chipText[0]; for(const c of chipText) if(t>=c[0]) cur=c;
-  const idx=chipText.indexOf(cur); const next=chipText[idx+1]?.[0];
+  for(const [tt,_,h] of taps){ if(h && t>=tt-.05 && t<tt+.45){ const r=$(h).getBoundingClientRect(), s=$('scaler').getBoundingClientRect(); hl.style.left=((r.left-s.left)/.8)+'px'; hl.style.top=((r.top-s.top)/.8)+'px'; hl.style.width=(r.width/.8)+'px'; hl.style.height=(r.height/.8)+'px'; hl.style.opacity=.9*(1-clamp((t-tt)/.45)); } }
+
+  // side chips: both swap with the screen
+  let idx=0; for(let i=0;i<chips.length;i++) if(t>=chips[i][0]) idx=i;
+  const cur=chips[idx], next=chips[idx+1]?.[0];
   const fin = idx===0 ? 1 : clamp((t-cur[0])/.35);
   const fout = next===undefined ? 1 : 1-clamp((t-(next-.3))/.3);
-  const fade = fin*fout;
-  $('chipLtx').textContent=cur[1]; $('chipLic').innerHTML=chipIcons[cur[0]];
-  const cl=$('chipL'); cl.style.opacity=fade; cl.style.transform=`translateY(${(1-fade)*10 + Math.sin(t/T*2*Math.PI*4)*4}px)`;
-  $('chipR').style.transform=`translateY(${Math.sin(t/T*2*Math.PI*3+1.5)*5}px)`;
+  const fadeL = fin*fout;
+  const finR = idx===0 ? 1 : clamp((t-cur[0]-.12)/.35);
+  const fadeR = finR*fout;
+  $('chipLtx').textContent=cur[1]; $('chipLic').innerHTML=cur[2];
+  $('chipRtx').textContent=cur[3]; $('chipRic').innerHTML=cur[4];
+  $('chipL').style.opacity=fadeL; $('chipL').style.transform=`translateY(${(1-fadeL)*10 + Math.sin(t/T*2*Math.PI*4)*4}px)`;
+  $('chipR').style.opacity=fadeR; $('chipR').style.transform=`translateY(${(1-fadeR)*10 + Math.sin(t/T*2*Math.PI*3+1.5)*5}px)`;
 };
 window.T=T;
 </script>
