@@ -286,6 +286,140 @@ export function EcosystemSection() {
     );
 }
 
+const MEMBER_NETWORK_POSITIONS = [
+    { left: "50%", top: "16%" },
+    { left: "82%", top: "40%" },
+    { left: "70%", top: "78%" },
+    { left: "30%", top: "78%" },
+    { left: "18%", top: "40%" },
+];
+
+const MEMBER_NETWORK_POINTS = [
+    { x: 240, y: 77 },
+    { x: 394, y: 193 },
+    { x: 335, y: 374 },
+    { x: 145, y: 374 },
+    { x: 86, y: 193 },
+];
+
+export function MemberNetworkSection({ network }) {
+    const [activeItemId, setActiveItemId] = useState(network.items[0]?.id);
+    const activeItem =
+        network.items.find((item) => item.id === activeItemId) ?? network.items[0];
+    const ActiveIcon = iconFor(activeItem.icon);
+    const activeIndex = network.items.findIndex((item) => item.id === activeItem.id);
+
+    return (
+        <section className="border-t border-slate-100 bg-[#F6F8FB] py-16 sm:py-24">
+            <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:px-10">
+                <div>
+                    <h2 className="max-w-xl text-3xl font-bold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem]">
+                        {network.title}
+                    </h2>
+                    <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
+                        {network.description}
+                    </p>
+
+                    <div
+                        aria-live="polite"
+                        className="mt-8 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8"
+                    >
+                        <div className="flex items-center gap-3">
+                            <ActiveIcon
+                                aria-hidden="true"
+                                className="h-6 w-6 shrink-0 text-[#1864E8]"
+                            />
+                            <h3 className="text-2xl font-bold tracking-[-0.025em] text-slate-950">
+                                {activeItem.title}
+                            </h3>
+                        </div>
+                        <p className="mt-4 text-base leading-relaxed text-slate-600">
+                            {activeItem.description}
+                        </p>
+                        <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                            <strong className="font-semibold text-slate-900">
+                                Who helps:
+                            </strong>{" "}
+                            {activeItem.helpers}
+                        </p>
+                    </div>
+                    <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-600">
+                        {network.note}
+                    </p>
+                </div>
+
+                <div
+                    role="group"
+                    aria-label="Explore the ways RAVU supports its members"
+                    className="relative mx-auto aspect-square w-full max-w-[500px]"
+                >
+                    <svg
+                        aria-hidden="true"
+                        className="absolute inset-0 h-full w-full"
+                        viewBox="0 0 480 480"
+                        fill="none"
+                    >
+                        <circle
+                            cx="240"
+                            cy="240"
+                            r="168"
+                            stroke="#CBD5E1"
+                            strokeWidth="2"
+                        />
+                        {MEMBER_NETWORK_POINTS.map((point, index) => (
+                            <line
+                                key={network.items[index].id}
+                                x1="240"
+                                y1="240"
+                                x2={point.x}
+                                y2={point.y}
+                                stroke={index === activeIndex ? "#1864E8" : "#CBD5E1"}
+                                strokeWidth={index === activeIndex ? "3" : "2"}
+                            />
+                        ))}
+                    </svg>
+
+                    <div className="absolute left-1/2 top-1/2 z-10 flex aspect-square w-[39%] max-w-[190px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full bg-[#050B17] px-3 text-center text-white">
+                        <span className="text-xl font-bold tracking-tight sm:text-2xl">
+                            {network.centerTitle}
+                        </span>
+                        <span className="mt-1 max-w-[9rem] text-xs leading-snug text-slate-200 sm:text-sm">
+                            {network.centerText}
+                        </span>
+                    </div>
+
+                    <div className="absolute inset-0">
+                        {network.items.map((item, index) => {
+                            const Icon = iconFor(item.icon);
+                            const isActive = item.id === activeItem.id;
+
+                            return (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    aria-pressed={isActive}
+                                    onClick={() => setActiveItemId(item.id)}
+                                    style={MEMBER_NETWORK_POSITIONS[index]}
+                                    className={`absolute z-20 flex aspect-square w-[21%] min-w-[68px] max-w-[104px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-1.5 rounded-full border text-center transition-colors motion-reduce:transition-none ${
+                                        isActive
+                                            ? "border-[#1864E8] bg-[#1864E8] text-white"
+                                            : "border-slate-300 bg-white text-slate-900 hover:border-[#1864E8] hover:text-[#1864E8]"
+                                    } focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]`}
+                                >
+                                    <Icon aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6" />
+                                    <span className="text-sm font-bold sm:text-base">
+                                        {item.title}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+}
+
 /**
  * Closing split section, as on the home page: phone screens on the larger side,
  * the app's pitch and store badges beside them. Content: global.appPromo.
