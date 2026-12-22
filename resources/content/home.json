@@ -150,6 +150,35 @@
         "eyebrow": "Members and partners",
         "title": "Who is RAVU for?",
         "highlight": "",
+        "rows": [
+            {
+                "label": "Who can join",
+                "items": [
+                    { "icon": "Motorbike", "label": "Boda boda riders" },
+                    { "icon": "CarFront", "label": "Bajaj drivers" },
+                    { "icon": "CarTaxiFront", "label": "Taxi and ride-hailing drivers" },
+                    { "icon": "Package", "label": "Delivery riders" },
+                    { "icon": "Car", "label": "Private car owners" },
+                    { "icon": "Bus", "label": "Truck and bus drivers" },
+                    { "icon": "Truck", "label": "Fleet owners" }
+                ]
+            },
+            {
+                "label": "Who can partner",
+                "items": [
+                    { "icon": "ShieldCheck", "label": "Insurers" },
+                    { "icon": "Wrench", "label": "Garages and mechanics" },
+                    { "icon": "Cog", "label": "Spare parts shops" },
+                    { "icon": "BatteryCharging", "label": "Tyre and battery shops" },
+                    { "icon": "Fuel", "label": "Fuel stations" },
+                    { "icon": "Landmark", "label": "Banks and microfinance" },
+                    { "icon": "Smartphone", "label": "Mobile money" },
+                    { "icon": "HeartPulse", "label": "Health clinics" },
+                    { "icon": "Scale", "label": "Legal advisers" },
+                    { "icon": "GraduationCap", "label": "Training centres" }
+                ]
+            }
+        ],
         "cards": [
             {
                 "icon": "UsersRound",

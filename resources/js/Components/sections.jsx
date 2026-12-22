@@ -550,7 +550,40 @@ export function StepsSection({ eyebrow, title = "Simple steps.", items = [] }) {
 }
 
 /** "Who is RAVU for?": one card for members and one for businesses, each with a link. */
-export function AudienceSection({ eyebrow, title, highlight, cards = [] }) {
+/** One endless, slowly moving row of icon + label chips. Pauses on hover; stands still with reduced motion. */
+function MarqueeRow({ label, items = [], reverse = false }) {
+    if (!items.length) return null;
+    const chips = (hidden) =>
+        items.map((item, index) => {
+            const Icon = iconFor(item.icon);
+            return (
+                <li
+                    key={`${hidden ? "b" : "a"}-${keyFor(item, index)}`}
+                    aria-hidden={hidden || undefined}
+                    className="flex shrink-0 items-center gap-2.5 rounded-full border border-slate-200/80 bg-white px-4 py-2.5 text-sm font-medium text-slate-800"
+                >
+                    <Icon size={18} className="shrink-0 text-[#040D35]" aria-hidden="true" />
+                    {item.label}
+                </li>
+            );
+        });
+    return (
+        <div>
+            {label && <p className="text-sm font-semibold text-slate-950">{label}</p>}
+            <div className="ravu-marquee mt-3 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+                <ul
+                    aria-label={label}
+                    className={`ravu-marquee-track flex w-max gap-3 ${reverse ? "ravu-marquee-reverse" : ""}`}
+                >
+                    {chips(false)}
+                    {chips(true)}
+                </ul>
+            </div>
+        </div>
+    );
+}
+
+export function AudienceSection({ eyebrow, title, highlight, rows = [], cards = [] }) {
     return (
         <section className="bg-[#F6F8FB] py-16 sm:py-24">
             <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
@@ -560,7 +593,14 @@ export function AudienceSection({ eyebrow, title, highlight, cards = [] }) {
                         <Headline title={title} highlight={highlight} />
                     </h2>
                 </div>
-                <div className="mt-8 grid gap-5 lg:grid-cols-2">
+                {rows.length > 0 && (
+                    <div className="mt-8 space-y-6">
+                        {rows.map((row, index) => (
+                            <MarqueeRow key={keyFor(row, index)} label={row.label} items={row.items} reverse={index % 2 === 1} />
+                        ))}
+                    </div>
+                )}
+                <div className="mt-10 grid gap-5 lg:grid-cols-2">
                     {cards.map((card, index) => {
                         const Icon = iconFor(card.icon);
                         return (

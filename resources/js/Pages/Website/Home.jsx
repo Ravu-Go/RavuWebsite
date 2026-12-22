@@ -219,7 +219,7 @@ export default function Home() {
 
             <StepsSection eyebrow={steps.eyebrow} title={steps.title} items={steps.items} />
 
-            <AudienceSection eyebrow={sides.eyebrow} title={sides.title} highlight={sides.highlight} cards={sides.cards} />
+            <AudienceSection eyebrow={sides.eyebrow} title={sides.title} highlight={sides.highlight} rows={sides.rows} cards={sides.cards} />
 
             {/* --------------------------------- THE RAVU APP (PHONE SCREENS) */}
             <section className="overflow-hidden bg-white py-16 sm:py-24 lg:py-28">
