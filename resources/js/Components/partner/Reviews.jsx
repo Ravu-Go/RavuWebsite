@@ -67,7 +67,7 @@ export default function Reviews({ branches = [], onChanged }) {
                 <div className="flex items-center gap-2">
                     <h2 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-[28px]">Reviews</h2>
                     <InfoTip label="About reviews">
-                        Members rate your business in the RAVU app after an order, booking or visit. Your reply is public under their review. If a review
+                        Members rate your business on RAVU after an order, booking or visit. Your reply is public under their review. If a review
                         is abusive, false or not about your business, report it and RAVU will look at it. You cannot change or remove a member's review.
                     </InfoTip>
                 </div>
@@ -129,7 +129,7 @@ export default function Reviews({ branches = [], onChanged }) {
                         <Star size={20} />
                     </span>
                     <p className="mt-4 text-sm font-semibold text-slate-900">{filtered ? "No reviews match these filters" : "No reviews yet"}</p>
-                    <p className="mt-1 max-w-sm text-sm text-slate-500">{filtered ? "Try another rating or branch." : "Members can review you in the RAVU app after they buy, book or use a benefit. Their reviews appear here."}</p>
+                    <p className="mt-1 max-w-sm text-sm text-slate-500">{filtered ? "Try another rating or branch." : "Members can review you on RAVU after they buy, book or use a benefit. Their reviews appear here."}</p>
                 </section>
             ) : (
                 <ul className={`space-y-3 ${loading ? "opacity-60" : ""}`}>
@@ -225,7 +225,7 @@ function ReviewCard({ review, onChanged, onReport }) {
                         save(text.trim());
                     }}
                 >
-                    <Field id={`reply-${review.id}`} label="Your reply" hint="Shown publicly under the review in the RAVU app.">
+                    <Field id={`reply-${review.id}`} label="Your reply" hint="Shown publicly under the review.">
                         <textarea id={`reply-${review.id}`} rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} className={inputClass} autoFocus />
                     </Field>
                     <div className="flex flex-wrap gap-2">

@@ -431,7 +431,7 @@ function SavingsTab({ data }) {
                 <Panel title="Savings by channel">
                     {s.total === 0 ? <Empty>No discounts given in this period.</Empty> : <ShareRows rows={data.channels} value="savings" detail={(r) => `${sales(r.transactions)}, ${tzs(r.sales)} paid`} />}
                 </Panel>
-                <Panel title="Savings by benefit" info="Confirmed redemptions of your member benefits in the RAVU app. Under a branch filter, only redemptions recorded at that branch.">
+                <Panel title="Savings by benefit" info="Confirmed redemptions of your member benefits. Under a branch filter, only redemptions recorded at that branch.">
                     {!data.redemptions_included ? (
                         <Empty>Benefit redemptions are shown for all branches together.</Empty>
                     ) : s.benefits.length === 0 ? (

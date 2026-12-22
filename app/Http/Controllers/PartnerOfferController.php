@@ -538,7 +538,7 @@ class PartnerOfferController extends Controller
         $live = $offer->status === OfferRequest::WITHDRAWN ? null
             : DB::table('partner_offers')->where('discount_code', $offer->discount_code)->first(['id', 'status', 'ends_at']);
         if (! $live) {
-            throw ValidationException::withMessages(['offer' => "Offer {$offer->discount_code} is not in the RAVU app, so there is nothing to change."]);
+            throw ValidationException::withMessages(['offer' => "Offer {$offer->discount_code} is not live for members, so there is nothing to change."]);
         }
 
         return [$business, $live];

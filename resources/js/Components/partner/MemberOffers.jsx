@@ -9,9 +9,9 @@ import { cardClass, inputClass, primaryButton, secondaryButton } from "./portalU
 export const OFFER_STATE = {
     submitted: { label: "Waiting for RAVU", tone: "bg-amber-50 text-amber-800 ring-amber-200", note: "RAVU checks the wording in English and Swahili before it goes to members." },
     in_review: { label: "In review", tone: "bg-blue-50 text-blue-800 ring-blue-200", note: "RAVU is reviewing and approving this offer." },
-    live: { label: "Live", tone: "bg-emerald-50 text-emerald-800 ring-emerald-200", note: "Members can use this code in the RAVU app now." },
+    live: { label: "Live", tone: "bg-emerald-50 text-emerald-800 ring-emerald-200", note: "Members can use this code now." },
     paused: { label: "Paused", tone: "bg-amber-50 text-amber-800 ring-amber-200", note: "RAVU paused this offer. Members cannot use it for now. Contact RAVU support to resume it." },
-    disabled: { label: "Disabled", tone: "bg-slate-100 text-slate-600 ring-slate-200", note: "You disabled this offer. Members cannot see or use it in the RAVU app." },
+    disabled: { label: "Disabled", tone: "bg-slate-100 text-slate-600 ring-slate-200", note: "You disabled this offer. Members cannot see or use it." },
     ended: { label: "Ended", tone: "bg-slate-100 text-slate-600 ring-slate-200", note: "The offer reached its end date." },
     declined: { label: "Not accepted", tone: "bg-rose-50 text-rose-800 ring-rose-200", note: null },
     withdrawn: { label: "Withdrawn", tone: "bg-slate-100 text-slate-500 ring-slate-200", note: "You withdrew this offer." },
@@ -214,7 +214,7 @@ function OfferRow({ offer, canEdit, onEdit, offerings = [], branches = [] }) {
         router.post(`/partner/offers/${offer.id}/${action}`, {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
     };
     const remove = () => {
-        if (!window.confirm(`Delete offer ${offer.code}? It is switched off in the RAVU app and removed from your offers. This cannot be undone, and the code will not be used again.`)) return;
+        if (!window.confirm(`Delete offer ${offer.code}? It is switched off for members and removed from your offers. This cannot be undone, and the code will not be used again.`)) return;
         router.delete(`/partner/offers/${offer.id}`, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
     };
     // Only an offer no member has used can change or go: used offers keep the terms members were shown.

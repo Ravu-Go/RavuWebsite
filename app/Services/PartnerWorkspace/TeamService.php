@@ -180,7 +180,7 @@ class TeamService
         $id = AppDatabase::idFromRef($value);
         $person = $id ? User::find($id) : User::whereRaw('LOWER(email) = ?', [mb_strtolower($value)])->first();
         if (! $person || ! $person->isActiveAccount()) {
-            throw ValidationException::withMessages(['account' => 'No active RAVU account has that email or Member ID. Ask them to sign up in the RAVU app first.']);
+            throw ValidationException::withMessages(['account' => 'No active RAVU account has that email or Member ID. Ask them to create a RAVU account first.']);
         }
         if ($person->portalRole() === 'super_admin') {
             throw ValidationException::withMessages(['account' => 'RAVU staff accounts cannot join a business team.']);

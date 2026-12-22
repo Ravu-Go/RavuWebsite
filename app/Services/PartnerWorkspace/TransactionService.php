@@ -504,7 +504,7 @@ class TransactionService
         }
         $id = AppDatabase::idFromRef($code);
         if (! $id || ! DB::table('users')->where('id', $id)->where('status', 'active')->whereNull('closed_at')->exists()) {
-            throw ValidationException::withMessages(['member_code' => 'No active RAVU member has this ID. Check it in the member\'s RAVU app.']);
+            throw ValidationException::withMessages(['member_code' => 'No active RAVU member has this ID. Check the Member ID with the member.']);
         }
 
         return $id;
