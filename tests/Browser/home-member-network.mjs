@@ -95,6 +95,7 @@ try {
     browser = await chromium.launch({ executablePath, headless: true });
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     page.setDefaultTimeout(5000);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
 
@@ -113,12 +114,53 @@ try {
         "Member network should appear before the app showcase.",
     );
 
+    const ecosystemSection = page.locator("#ecosystem");
+    assert.equal(
+        await ecosystemSection.evaluate((element) => getComputedStyle(element).backgroundColor),
+        "rgb(255, 255, 255)",
+        "The ecosystem section should have a white background.",
+    );
+    const ecosystemTrack = page.locator('[data-ecosystem-track="desktop"]');
+    const ecosystemTrackHandle = await ecosystemTrack.elementHandle();
+    assert(
+        await ecosystemTrack.evaluate(
+            (element) =>
+                new DOMMatrixReadOnly(getComputedStyle(element).transform).a < 0.01,
+        ),
+        "The ecosystem connector should begin unfilled.",
+    );
+    await ecosystemSection.scrollIntoViewIfNeeded();
+    await page.waitForFunction((element) => {
+        const scale = new DOMMatrixReadOnly(getComputedStyle(element).transform).a;
+        return scale > 0.05 && scale < 0.95;
+    }, ecosystemTrackHandle);
+    await page.waitForFunction((element) => {
+        const scale = new DOMMatrixReadOnly(getComputedStyle(element).transform).a;
+        return scale >= 0.99;
+    }, ecosystemTrackHandle);
+
     const saveButton = page.getByRole("button", { name: "Save" });
     await saveButton.click();
     assert.equal(await saveButton.getAttribute("aria-pressed"), "true");
     await page.getByText("Confirmed RAVU partner businesses").waitFor();
 
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(origin, { waitUntil: "domcontentloaded" });
+    const reducedMotionTrack = page.locator('[data-ecosystem-track="desktop"]');
+    await reducedMotionTrack.waitFor({ state: "attached" });
+    assert(
+        await reducedMotionTrack.evaluate(
+            (element) =>
+                new DOMMatrixReadOnly(getComputedStyle(element).transform).a >= 0.99,
+        ),
+        "Reduced motion should show the completed, static ecosystem connector.",
+    );
+
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(origin, { waitUntil: "domcontentloaded" });
+    await page.getByRole("heading", {
+        name: "Members in the centre. Help all around.",
+    }).waitFor({ state: "visible" });
     assert(
         await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
         "Homepage should not overflow horizontally at 390px.",
@@ -144,7 +186,7 @@ try {
     );
 
     assert.deepEqual(errors, [], "Browser errors");
-    console.log("PASS: the member network appears on both pages in the expected order, its selection works, and the homepage has no 390px overflow.");
+    console.log("PASS: the ecosystem connector animates and respects reduced motion; member-network checks and 390px overflow also pass.");
 } catch (error) {
     console.error(`Browser failure artifacts: ${run}`);
     throw error;
