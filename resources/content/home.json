@@ -1,14 +1,27 @@
 {
     "seo": {
         "title": "RAVU — One Membership, Endless Opportunity",
-        "description": "RAVU is a membership for boda boda riders, Bajaj operators and vehicle owners in Tanzania: discounted insurance, spare parts and garage servicing, and rides in the same app. Piloting in Dar es Salaam."
+        "description": "RAVU is a membership for boda boda riders, Bajaj operators and vehicle owners in Tanzania: discounted insurance, spare parts and garage servicing, and rides in the same app."
     },
     "hero": {
-        "eyebrow": "PILOTING IN DAR ES SALAAM",
+        "eyebrow": "",
         "title": "One Membership",
         "highlight": "Endless Opportunity",
         "text": "Earn, Save And Stay Protected.",
-        "socialProof": "Riders, drivers and vehicle owners can register for the pilot."
+        "socialProof": "Riders, drivers and vehicle owners can join the waitlist on WhatsApp."
+    },
+    "ecosystem": {
+        "eyebrow": "THE RAVU ECOSYSTEM",
+        "title": "What is the",
+        "highlight": "RAVU ecosystem?",
+        "text": "RAVU connects riders, drivers and vehicle owners with the businesses that keep them moving: insurers, garages, spare parts shops, fuel stations, banks and more.",
+        "points": [
+            "Members join once and get a verified RAVU Member ID.",
+            "Partner businesses offer services to members through RAVU.",
+            "Services are added in stages, as partners are confirmed."
+        ],
+        "ctaLabel": "Learn more about RAVU",
+        "ctaHref": "/about-ravu"
     },
     "features": [
         {
@@ -100,23 +113,6 @@
                 "ctaHref": "/how-it-works",
                 "image": "ravuRiderID1.jpg",
                 "imageAlt": "Verified RAVU Rider Member ID card"
-            },
-            {
-                "tabLabel": "Dar es Salaam Pilot",
-                "badge": "200 – 500 Initial Cohort • 4 – 6 Months",
-                "caption": "Dar es Salaam Launch",
-                "eyebrow": "THE PILOT",
-                "title": "Launching in Dar es Salaam and scaling across Tanzania.",
-                "description": "Our 4–6 month Dar es Salaam pilot program connects 200–500 initial riders, drivers and vehicle owners directly with foundational insurance, spare parts and workshop partners.",
-                "bullets": [
-                    "Priority onboarding for Dar es Salaam riders, drivers & fleets",
-                    "Direct referrals and marketing activations for foundational partners",
-                    "Nationwide rollout once the pilot proves the discounts work"
-                ],
-                "ctaLabel": "Join the waitlist",
-                "ctaHref": "/join",
-                "image": "RAVU Mobility Hub in Tanzania.jpg",
-                "imageAlt": "RAVU Mobility Hub in Dar es Salaam, Tanzania"
             }
         ]
     },

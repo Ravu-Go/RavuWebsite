@@ -1,7 +1,7 @@
 {
     "seo": {
         "title": "RAVU Membership — Insurance, parts and garage discounts",
-        "description": "What RAVU membership includes, who can join, and how the Dar es Salaam pilot works."
+        "description": "What RAVU membership includes, who can join, and how to join."
     },
     "hero": {
         "eyebrow": "RAVU MEMBERSHIP",
@@ -74,23 +74,6 @@
                 "ctaHref": "/partners",
                 "image": "ravu_spare_parts_garage.jpg",
                 "imageAlt": "RAVU member vehicle being serviced at official partner garage"
-            },
-            {
-                "tabLabel": "Dar es Salaam Pilot",
-                "badge": "200 – 500 Initial Members • 4 – 6 Months",
-                "caption": "Priority Onboarding",
-                "eyebrow": "THE PILOT",
-                "title": "Start in Dar es Salaam.",
-                "description": "Join the first 200–500 members in Dar es Salaam and get new partner discounts first as RAVU expands.",
-                "bullets": [
-                    "Verified digital & physical RAVU Member ID recognition",
-                    "Direct access to pilot insurance and workshop partners",
-                    "Safety training and rider community events"
-                ],
-                "ctaLabel": "Join the waitlist",
-                "ctaHref": "/join",
-                "image": "RAVU Mobility Hub in Tanzania.jpg",
-                "imageAlt": "RAVU Mobility Hub in Dar es Salaam, Tanzania"
             }
         ]
     },
@@ -137,11 +120,5 @@
             { "title": "Save on Maintenance", "text": "Redeem up to 25% spare parts discounts and up to 20% garage servicing discounts." },
             { "title": "Keep saving", "text": "Spend less on running your vehicle and lose fewer days to repairs." }
         ]
-    },
-    "pilot": {
-        "title": "Dar es Salaam pilot",
-        "badge": "200 – 500 Initial Members • 4 – 6 Months",
-        "text": "RAVU starts with 200–500 verified riders, drivers and vehicle owners in Dar es Salaam before expanding nationwide. Register your interest to join the first group.",
-        "cta": { "label": "Join the waitlist", "href": "/join" }
     }
 }

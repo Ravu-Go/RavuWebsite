@@ -33,7 +33,8 @@ class SiteContentTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Website/Home')
-                ->where('content.hero.eyebrow', 'PILOTING IN DAR ES SALAAM')
+                ->where('content.hero.eyebrow', '')
+                ->where('content.ecosystem.ctaHref', '/about-ravu')
                 ->where('site.global.brand.siteName', 'Ravu')
                 ->where('site.preview', false));
 
@@ -53,7 +54,7 @@ class SiteContentTest extends TestCase
 
         // Visitors still see the live version.
         auth()->logout();
-        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('content.hero.eyebrow', 'PILOTING IN DAR ES SALAAM'));
+        $this->get('/')->assertInertia(fn (Assert $page) => $page->where('content.hero.eyebrow', ''));
 
         // The admin can preview the draft across the site.
         $this->actingAs($admin)->get('/super-admin/preview/home')->assertRedirect('/');
@@ -61,7 +62,7 @@ class SiteContentTest extends TestCase
             ->where('content.hero.eyebrow', 'DRAFT EYEBROW')
             ->where('site.preview', true));
         $this->actingAs($admin)->get('/super-admin/preview-exit')->assertRedirect('/super-admin');
-        $this->actingAs($admin)->get('/')->assertInertia(fn (Assert $page) => $page->where('content.hero.eyebrow', 'PILOTING IN DAR ES SALAAM'));
+        $this->actingAs($admin)->get('/')->assertInertia(fn (Assert $page) => $page->where('content.hero.eyebrow', ''));
 
         // Publishing makes it live.
         $this->actingAs($admin)->post('/super-admin/content/home/publish')->assertSessionHasNoErrors();
@@ -191,7 +192,7 @@ class SiteContentTest extends TestCase
         $this->actingAs($partner)
             ->withSession([SiteContentService::PREVIEW_SESSION_KEY => true])
             ->get('/')
-            ->assertInertia(fn (Assert $page) => $page->where('content.hero.eyebrow', 'PILOTING IN DAR ES SALAAM'));
+            ->assertInertia(fn (Assert $page) => $page->where('content.hero.eyebrow', ''));
     }
 
     public function test_image_fields_take_site_paths_or_https_urls(): void

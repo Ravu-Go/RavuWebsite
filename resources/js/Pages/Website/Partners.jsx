@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/react";
-import { ArrowRight, Award, BadgeCheck, BadgePercent, Check, Compass, Handshake, Mail, MapPin, ShieldCheck, Store, Truck, Wrench } from "lucide-react";
+import { ArrowRight, Award, BadgeCheck, BadgePercent, Check, Handshake, Mail, MapPin, ShieldCheck, Store, Truck, Wrench } from "lucide-react";
 import { useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import StickyShowcase from "../../Components/StickyShowcase";
@@ -25,7 +25,6 @@ export default function Partners() {
         programs,
         operations,
         responsibility,
-        pilot,
         roadmap,
         contact,
     } = useSiteContent("partners");
@@ -498,7 +497,7 @@ export default function Partners() {
                 </div>
             </section>
 
-            {/* ----------------------- MUTUAL COMMITMENTS & DAR ES SALAAM PILOT */}
+            {/* ----------------------- MUTUAL COMMITMENTS AND WHAT COMES NEXT */}
             <section className="border-t border-slate-100 bg-white py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10 space-y-16">
                     {/* Mutual Commitments Matrix */}
@@ -573,58 +572,6 @@ export default function Partners() {
                                                 strokeWidth={2.5}
                                             />
                                             <span>{item}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Dar es Salaam Pilot Program Card */}
-                    <div className="rounded-3xl bg-[#050B17] p-8 text-white sm:p-10">
-                        <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-                            <div className="lg:col-span-7">
-                                <span className="inline-flex items-center gap-2 text-sm font-medium text-sky-300">
-                                    <Compass size={13} />
-                                    <span>{pilot.badge}</span>
-                                </span>
-                                <h3 className="mt-4 text-2xl font-bold tracking-[-0.03em] text-white sm:text-3xl">
-                                    {pilot.title}
-                                </h3>
-                                <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300">
-                                    {pilot.text}
-                                </p>
-
-                                <div className="mt-6 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
-                                    {pilot.stats.map((stat, index) => (
-                                        <div key={keyFor(stat, index)}>
-                                            <p className="text-xs font-bold uppercase tracking-wider text-sky-300">
-                                                {stat.label}
-                                            </p>
-                                            <p className="mt-1 text-lg font-bold text-white sm:text-xl">
-                                                {stat.value}
-                                            </p>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="lg:col-span-5 border-t border-white/15 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-                                <h4 className="text-sm font-bold uppercase tracking-wider text-sky-300">
-                                    {pilot.objectivesTitle}
-                                </h4>
-                                <ul className="mt-4 space-y-2.5 text-xs text-slate-200">
-                                    {pilot.objectives.map((goal, index) => (
-                                        <li
-                                            key={keyFor(goal, index)}
-                                            className="flex items-start gap-2.5"
-                                        >
-                                            <Check
-                                                size={14}
-                                                className="mt-0.5 shrink-0 text-sky-400"
-                                                strokeWidth={2.5}
-                                            />
-                                            <span>{goal}</span>
                                         </li>
                                     ))}
                                 </ul>

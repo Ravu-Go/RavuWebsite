@@ -1,5 +1,4 @@
-import { Link } from "@inertiajs/react";
-import { ArrowRight, Check, UsersRound } from "lucide-react";
+import { Check } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import StickyShowcase from "../../Components/StickyShowcase";
 import { AppPromo, FeatureStrip, Hero } from "../../Components/sections";
@@ -13,7 +12,7 @@ import {
 import { iconFor } from "../../content/icons";
 
 export default function Membership() {
-    const { seo, hero, features, slideshow, categories, meaning, journey, pilot } =
+    const { seo, hero, features, slideshow, categories, meaning, journey } =
         useSiteContent("membership");
     const heroImage = resolveMedia(hero.image);
 
@@ -177,36 +176,6 @@ export default function Membership() {
                                 </p>
                             </div>
                         ))}
-                    </div>
-
-                    {/* Dar es Salaam Pilot Rollout Banner */}
-                    <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs sm:flex-row sm:items-center sm:p-8">
-                        <div className="flex items-start gap-4">
-                            <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#040D35]">
-                                <UsersRound size={20} />
-                            </div>
-                            <div>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <h3 className="text-base font-bold text-slate-950">
-                                        {pilot.title}
-                                    </h3>
-                                    <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
-                                        {pilot.badge}
-                                    </span>
-                                </div>
-                                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
-                                    {pilot.text}
-                                </p>
-                            </div>
-                        </div>
-                        <Link
-                            href={pilot.cta.href}
-                            prefetch
-                            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-slate-950 px-5 py-2.5 text-xs font-bold text-white transition-all hover:bg-slate-800"
-                        >
-                            <span>{pilot.cta.label}</span>
-                            <ArrowRight size={14} />
-                        </Link>
                     </div>
                 </div>
             </section>
