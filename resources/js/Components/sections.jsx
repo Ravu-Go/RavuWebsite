@@ -294,6 +294,91 @@ const MEMBER_NETWORK_POSITIONS = [
     { left: "18%", top: "40%" },
 ];
 
+/** Small uppercase label above a section title. */
+function Eyebrow({ children }) {
+    if (!children) return null;
+    return (
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+            {children}
+        </p>
+    );
+}
+
+/** "How it works": numbered steps in a row (a column on phones). */
+export function StepsSection({ eyebrow, title, steps = [] }) {
+    return (
+        <section className="border-t border-slate-100 bg-white py-16 sm:py-20">
+            <div className="mx-auto max-w-6xl px-5 sm:px-8">
+                <Eyebrow>{eyebrow}</Eyebrow>
+                <h2 className={`${eyebrow ? "mt-3 " : ""}text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl`}>
+                    {title}
+                </h2>
+                <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-10">
+                    {steps.map((step, index) => (
+                        <li key={keyFor(step, index)}>
+                            <span className="text-sm font-bold tabular-nums text-[#1864E8]">
+                                {index + 1}
+                            </span>
+                            <h3 className="mt-3 text-lg font-bold text-slate-950">
+                                {step.title}
+                            </h3>
+                            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                                {step.text}
+                            </p>
+                        </li>
+                    ))}
+                </ol>
+            </div>
+        </section>
+    );
+}
+
+/** "Who is RAVU for?": one card per audience, each with a link to its page. */
+export function AudienceSection({ eyebrow, title, highlight, cards = [] }) {
+    return (
+        <section className="bg-[#F6F8FB] py-16 sm:py-24">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                <div className="max-w-2xl">
+                    <Eyebrow>{eyebrow}</Eyebrow>
+                    <h2 className={`${eyebrow ? "mt-3 " : ""}text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:leading-[1.06]`}>
+                        <Headline title={title} highlight={highlight} />
+                    </h2>
+                </div>
+
+                <div className="mt-8 grid gap-5 lg:grid-cols-2">
+                    {cards.map((card, index) => {
+                        const Icon = iconFor(card.icon);
+                        return (
+                            <div
+                                key={keyFor(card, index)}
+                                className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7"
+                            >
+                                <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#040D35]">
+                                    <Icon size={20} />
+                                </div>
+                                <h3 className="mt-4 text-lg font-bold text-slate-950">
+                                    {card.title}
+                                </h3>
+                                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                                    {card.text}
+                                </p>
+                                <Link
+                                    href={card.ctaHref}
+                                    prefetch
+                                    className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#00289A] underline decoration-transparent underline-offset-4 transition-colors hover:text-[#1864E8] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8] motion-reduce:transition-none"
+                                >
+                                    {card.ctaLabel}
+                                    <ArrowRight size={16} aria-hidden="true" />
+                                </Link>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        </section>
+    );
+}
+
 const MEMBER_NETWORK_POINTS = [
     { x: 240, y: 77 },
     { x: 394, y: 193 },

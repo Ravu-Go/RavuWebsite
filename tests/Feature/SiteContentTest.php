@@ -123,9 +123,9 @@ class SiteContentTest extends TestCase
             ->assertSessionHasErrors('content.hero.title');
 
         $content = $this->homeWith('OK');
-        $content['slideshow']['slides'][0]['ctaHref'] = 'javascript:alert(1)';
+        $content['audience']['cards'][0]['ctaHref'] = 'javascript:alert(1)';
         $this->actingAs($admin)->put('/super-admin/content/home', ['content' => $content])
-            ->assertSessionHasErrors('content.slideshow.slides.0.ctaHref');
+            ->assertSessionHasErrors('content.audience.cards.0.ctaHref');
 
         $content = $this->homeWith('OK');
         $content['appShowcase']['image'] = '../../.env';
