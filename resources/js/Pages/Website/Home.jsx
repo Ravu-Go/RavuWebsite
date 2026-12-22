@@ -16,7 +16,8 @@ import {
 } from "../../content";
 import { iconFor } from "../../content/icons";
 import { Link } from "@inertiajs/react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 import {
     ArrowRight,
     Layers3,
@@ -32,6 +33,20 @@ export default function Home() {
         useSiteContent("home");
     const { memberNetwork } = useSiteContent("global");
     const reduceMotion = useReducedMotion();
+    // App section: the phones drift a little against the scroll, for depth.
+    const appRef = useRef(null);
+    const { scrollYProgress: appProgress } = useScroll({ target: appRef, offset: ["start end", "end start"] });
+    const appDrift = useTransform(appProgress, [0, 1], reduceMotion ? [0, 0] : [36, -36]);
+    const appTilt = useTransform(appProgress, [0, 1], reduceMotion ? [0, 0] : [-2.5, 1.5]);
+    const rise = (delay) =>
+        reduceMotion
+            ? {}
+            : {
+                  initial: { opacity: 0, y: 18 },
+                  whileInView: { opacity: 1, y: 0 },
+                  viewport: { once: true, amount: 0.5 },
+                  transition: { duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] },
+              };
 
     return (
         <WebsiteLayout seo={seo}>
@@ -244,11 +259,19 @@ export default function Home() {
             <AudienceSection eyebrow={sides.eyebrow} title={sides.title} highlight={sides.highlight} rows={sides.rows} cards={sides.cards} />
 
             {/* --------------------------------- THE RAVU APP (PHONE SCREENS) */}
-            <section className="overflow-hidden bg-white py-16 sm:py-24 lg:py-28">
+            <section ref={appRef} className="overflow-hidden bg-white py-16 sm:py-24 lg:py-28">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-                        {/* Phone screens: the larger half, bleeding slightly past the column */}
-                        <div className="lg:col-span-7">
+                        {/* Phone screens: slide in once, then float gently and drift with the scroll */}
+                        <motion.div
+                            className="relative lg:col-span-7"
+                            initial={reduceMotion ? false : { opacity: 0, x: -60, scale: 0.94 }}
+                            whileInView={{ opacity: 1, x: 0, scale: 1 }}
+                            viewport={{ once: true, amount: 0.35 }}
+                            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                            <motion.div style={{ y: appDrift, rotate: appTilt }}>
+                            <div className="ravu-app-float">
                             <img
                                 src={resolveMedia(appShowcase.image)}
                                 alt={appShowcase.imageAlt}
@@ -256,27 +279,29 @@ export default function Home() {
                                 decoding="async"
                                 className="mx-auto h-auto w-full max-w-2xl select-none drop-shadow-[0_30px_40px_rgba(15,23,42,0.18)] lg:max-w-none lg:w-[112%] lg:-ml-[6%]"
                             />
-                        </div>
+                            </div>
+                            </motion.div>
+                        </motion.div>
 
                         {/* Text & store badges */}
                         <div className="lg:col-span-5">
                             {appShowcase.eyebrow && (
-                                <p className="text-sm font-medium text-[#040D35]">
+                                <motion.p {...rise(0.1)} className="text-sm font-medium text-[#040D35]">
                                     {appShowcase.eyebrow}
-                                </p>
+                                </motion.p>
                             )}
-                            <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.04]">
+                            <motion.h2 {...rise(0.2)} className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.04]">
                                 <Headline
                                     title={appShowcase.title}
                                     highlight={appShowcase.highlight}
                                 />
-                            </h2>
-                            <p className="mt-5 max-w-md text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
+                            </motion.h2>
+                            <motion.p {...rise(0.35)} className="mt-5 max-w-md text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
                                 {appShowcase.text}
-                            </p>
-                            <div className="mt-8">
+                            </motion.p>
+                            <motion.div {...rise(0.5)} className="mt-8">
                                 <StoreButtons />
-                            </div>
+                            </motion.div>
                         </div>
                     </div>
                 </div>

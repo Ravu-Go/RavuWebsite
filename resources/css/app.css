@@ -525,6 +525,24 @@
     100% { opacity: 0; transform: scale(1.5); }
 }
 
+/* Home app section: the phones float up and down very gently. */
+.ravu-app-float {
+    animation-name: ravu-app-float;
+    animation-duration: 6s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+}
+
+@keyframes ravu-app-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
 /* Respect the user's motion preference across the whole system. */
 @media (prefers-reduced-motion: reduce) {
     html {
@@ -535,6 +553,10 @@
     .ravu-flow-y,
     .ravu-flow-ping {
         display: none !important;
+    }
+
+    .ravu-app-float {
+        animation: none !important;
     }
 
     .ravu-network-orbit,
