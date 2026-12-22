@@ -1,25 +1,25 @@
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import CommunitySection from "../../Components/CommunitySection";
-import StickyShowcase from "../../Components/StickyShowcase";
 import ViewportVideo from "../../Components/ViewportVideo";
 import headerVideo from "../../../imgs/Header.mp4";
 import headerPoster from "../../../imgs/Header.jpg";
 import {
+    AudienceSection,
     MemberNetworkSection,
+    StepsSection,
     StoreButtons,
 } from "../../Components/sections";
 import {
     Headline,
     keyFor,
     resolveMedia,
-    toSlides,
     useSiteContent,
 } from "../../content";
 import { iconFor } from "../../content/icons";
 import { MapPin } from "lucide-react";
 
 export default function Home() {
-    const { seo, hero, features, slideshow, appShowcase } =
+    const { seo, hero, features, steps, sides, appShowcase } =
         useSiteContent("home");
     const { memberNetwork } = useSiteContent("global");
 
@@ -104,13 +104,12 @@ export default function Home() {
                 </div>
             </section>
 
-            {/* ----------------------- INTERACTIVE ECOSYSTEM SLIDESHOW */}
-            <StickyShowcase
-                eyebrow={slideshow.eyebrow}
-                title={[slideshow.title, slideshow.highlight].filter(Boolean).join(" ")}
-                description={slideshow.description}
-                slides={toSlides(slideshow.slides, "home-slide")}
-            />
+            {/* Members in the centre, then how it works and who it is for */}
+            <MemberNetworkSection network={memberNetwork} />
+
+            <StepsSection eyebrow={steps.eyebrow} title={steps.title} items={steps.items} />
+
+            <AudienceSection eyebrow={sides.eyebrow} title={sides.title} highlight={sides.highlight} cards={sides.cards} />
 
             {/* --------------------------------- THE RAVU APP (PHONE SCREENS) */}
             <section className="overflow-hidden bg-white py-16 sm:py-24 lg:py-28">
@@ -150,8 +149,6 @@ export default function Home() {
                     </div>
                 </div>
             </section>
-
-            <MemberNetworkSection network={memberNetwork} />
 
             {/* ----------------------- PILOT STATUS & STATS (CITY SKYLINE) */}
             <CommunitySection />

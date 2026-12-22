@@ -45,6 +45,8 @@ const LABELS = {
     socialProof: "Social proof line",
     features: "Feature strip (3 highlights)",
     slideshow: "Image slideshow",
+    steps: "How it works (steps)",
+    sides: "Who RAVU is for",
     slides: "Slides",
     bullets: "Bullet points",
     items: "Items",
