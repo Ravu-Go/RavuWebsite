@@ -35,7 +35,7 @@ export default function Home() {
                     )}
 
                     {/* Centered Headline */}
-                    <h1 className="mx-auto mt-5 max-w-6xl text-[2.25rem] font-bold leading-[1.08] tracking-[-0.03em] text-slate-950 text-balance sm:text-5xl lg:whitespace-nowrap lg:text-[3.5rem]">
+                    <h1 className="mx-auto mt-5 max-w-6xl text-[2rem] font-bold leading-[1.08] tracking-[-0.03em] text-slate-950 text-balance sm:text-[2.75rem] lg:whitespace-nowrap lg:text-5xl">
                         <Headline title={hero.title} highlight={hero.highlight} />
                     </h1>
 
