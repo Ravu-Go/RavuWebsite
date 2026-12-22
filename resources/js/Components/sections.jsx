@@ -528,14 +528,14 @@ export function InlineLink({ href, children }) {
     );
 }
 
-/** "Three simple steps": numbered steps in three columns, with an optional eyebrow above the heading. */
-export function StepsSection({ eyebrow, title = "Three simple steps.", items = [] }) {
+/** "How it works": numbered steps in three or four columns, with an optional eyebrow above the heading. */
+export function StepsSection({ eyebrow, title = "Simple steps.", items = [] }) {
     return (
         <section className="border-t border-slate-100 bg-white py-16 sm:py-20">
             <div className="mx-auto max-w-6xl px-5 sm:px-8">
                 {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">{eyebrow}</p>}
                 <h2 className={`${eyebrow ? "mt-3 " : ""}text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl`}>{title}</h2>
-                <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-10">
+                <ol className={`mt-10 grid gap-8 sm:gap-10 ${items.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
                     {items.map((item, index) => (
                         <li key={keyFor(item, index)}>
                             <span className="text-sm font-bold tabular-nums text-[#1864E8]">{index + 1}</span>

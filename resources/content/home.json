@@ -126,19 +126,23 @@
     },
     "steps": {
         "eyebrow": "How it works",
-        "title": "Three simple steps.",
+        "title": "Four simple steps.",
         "items": [
             {
-                "title": "Join the waitlist",
-                "text": "Send us a message on WhatsApp. We will tell you when RAVU opens."
+                "title": "Download the app",
+                "text": "Get the RAVU app from the App Store or Google Play. Until it opens, join the waitlist on WhatsApp and we will tell you."
+            },
+            {
+                "title": "Register as a member",
+                "text": "Sign up in the app as a rider, driver or vehicle owner."
             },
             {
                 "title": "Get your Member ID",
-                "text": "When the RAVU app opens, register there and get your ID."
+                "text": "Once your details are checked, your RAVU Member ID appears in the app."
             },
             {
                 "title": "Show your ID to partners",
-                "text": "They will know you are a member and give you the member offer."
+                "text": "They will know you are a member."
             }
         ]
     },
