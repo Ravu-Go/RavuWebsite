@@ -2,7 +2,6 @@ import { Link } from "@inertiajs/react";
 import { ArrowRight, MessageSquare } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import ViewportVideo from "../../Components/ViewportVideo";
-import CommunitySection from "../../Components/CommunitySection";
 import { FAQAccordion, FeatureStrip, Hero } from "../../Components/sections";
 import supportVideo from "../../../imgs/Headset.mp4";
 import supportPoster from "../../../imgs/Headset-poster.jpg";
@@ -85,7 +84,6 @@ export default function Support() {
                 </div>
             </section>
 
-            <CommunitySection />
         </WebsiteLayout>
     );
 }

@@ -2,7 +2,6 @@ import { Link } from "@inertiajs/react";
 import { ArrowRight, Award, BadgeCheck, BadgePercent, Check, Compass, Handshake, Mail, MapPin, ShieldCheck, Store, Truck, Wrench } from "lucide-react";
 import { useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
-import CommunitySection from "../../Components/CommunitySection";
 import StickyShowcase from "../../Components/StickyShowcase";
 import { FeatureStrip, Hero } from "../../Components/sections";
 import {
@@ -720,7 +719,6 @@ export default function Partners() {
                 </div>
             </section>
 
-            <CommunitySection />
         </WebsiteLayout>
     );
 }

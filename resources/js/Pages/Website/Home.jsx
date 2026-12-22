@@ -1,5 +1,4 @@
 import WebsiteLayout from "../../Components/WebsiteLayout";
-import CommunitySection from "../../Components/CommunitySection";
 import ViewportVideo from "../../Components/ViewportVideo";
 import headerVideo from "../../../imgs/Header.mp4";
 import headerPoster from "../../../imgs/Header.jpg";
@@ -151,7 +150,6 @@ export default function Home() {
             </section>
 
             {/* ----------------------- PILOT STATUS & STATS (CITY SKYLINE) */}
-            <CommunitySection />
         </WebsiteLayout>
     );
 }
