@@ -1,5 +1,12 @@
 import { Link } from "@inertiajs/react";
-import { ArrowRight, Facebook, Globe, Instagram, Linkedin, Youtube } from "lucide-react";
+import {
+    ArrowRight,
+    Facebook,
+    Globe,
+    Instagram,
+    Linkedin,
+    Youtube,
+} from "lucide-react";
 import { keyFor, useSiteContent } from "../content";
 import logoImg from "../../imgs/Logo.png";
 
@@ -26,7 +33,12 @@ function SocialIcon({ platform }) {
         case "x (twitter)":
         case "twitter":
             return (
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                >
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
             );
@@ -37,6 +49,34 @@ function SocialIcon({ platform }) {
 
 const FOCUS =
     "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400";
+
+function AppleIcon() {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="currentColor"
+            aria-hidden="true"
+        >
+            <path d="M17.05 20.28c-.98.95-2.05.86-3.08.41-1.09-.47-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.41C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
+        </svg>
+    );
+}
+
+function PlayStoreIcon() {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            width="19"
+            height="19"
+            fill="currentColor"
+            aria-hidden="true"
+        >
+            <path d="M3.6 1.8c-.3.3-.5.8-.5 1.4v17.6c0 .6.2 1.1.5 1.4l.1.1 9.9-9.9v-.1L3.7 1.7l-.1.1zm3.3 13.4 2.6-2.6v-.1L6.9 9.9 3.5 13.3c-.6.6-.6 1.5 0 2.1l3.4-3.4v.2zm12.6-4.9-3.4-1.9-2.7 2.7v.1l2.7 2.7 3.4-1.9c1-.6 1-1.2 0-1.7zM9.5 12.6l-2.6 2.6 8.9 5c.6.3 1.2.3 1.7 0l-8-7.6z" />
+        </svg>
+    );
+}
 
 /**
  * Site footer: a closing row with the one main action, then the directory
@@ -65,23 +105,58 @@ export default function Footer() {
                                 </p>
                             )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-x-7 gap-y-4 lg:shrink-0">
-                            {close.primaryCta?.label && (
-                                <Link
-                                    href={close.primaryCta.href}
-                                    className="inline-flex items-center gap-2 rounded-full bg-[#040D35] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
-                                >
-                                    {close.primaryCta.label}
-                                    <ArrowRight size={18} aria-hidden="true" />
-                                </Link>
-                            )}
-                            {close.secondaryCta?.label && (
-                                <Link
-                                    href={close.secondaryCta.href}
-                                    className={`text-base font-medium text-slate-300 underline decoration-white/25 underline-offset-[6px] transition-colors hover:text-white hover:decoration-white ${FOCUS}`}
-                                >
-                                    {close.secondaryCta.label}
-                                </Link>
+                        <div className="flex flex-col items-start gap-6 lg:shrink-0 lg:items-end">
+                            <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+                                {close.primaryCta?.label && (
+                                    <Link
+                                        href={close.primaryCta.href}
+                                        className="inline-flex items-center gap-2 rounded-full bg-[#040D35] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
+                                    >
+                                        {close.primaryCta.label}
+                                        <ArrowRight
+                                            size={18}
+                                            aria-hidden="true"
+                                        />
+                                    </Link>
+                                )}
+                                {close.secondaryCta?.label && (
+                                    <Link
+                                        href={close.secondaryCta.href}
+                                        className={`text-base font-medium text-slate-300 underline decoration-white/25 underline-offset-[6px] transition-colors hover:text-white hover:decoration-white ${FOCUS}`}
+                                    >
+                                        {close.secondaryCta.label}
+                                    </Link>
+                                )}
+                            </div>
+                            {close.appLinks?.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-3">
+                                    {close.appLinks.map((app, appIndex) =>
+                                        app.label && app.href ? (
+                                            <a
+                                                key={keyFor(app, appIndex)}
+                                                href={app.href}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className={`inline-flex items-center gap-2.5 rounded-lg border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10 ${FOCUS}`}
+                                            >
+                                                {app.platform === "appstore" ? (
+                                                    <AppleIcon />
+                                                ) : (
+                                                    <PlayStoreIcon />
+                                                )}
+                                                <span className="text-left leading-tight">
+                                                    <span className="block text-[10px] uppercase tracking-wide text-slate-400">
+                                                        {app.platform ===
+                                                        "appstore"
+                                                            ? "Download on the"
+                                                            : "Get it on"}
+                                                    </span>
+                                                    {app.label}
+                                                </span>
+                                            </a>
+                                        ) : null,
+                                    )}
+                                </div>
                             )}
                         </div>
                     </div>
@@ -114,7 +189,6 @@ export default function Footer() {
                             </p>
                         )}
 
-
                         {socials.length > 0 && (
                             <div className="mt-6 flex items-center gap-4">
                                 {socials.map((social, index) => (
@@ -126,7 +200,9 @@ export default function Footer() {
                                         aria-label={social.platform}
                                         className={`transition-colors hover:text-white ${FOCUS}`}
                                     >
-                                        <SocialIcon platform={social.platform} />
+                                        <SocialIcon
+                                            platform={social.platform}
+                                        />
                                     </a>
                                 ))}
                             </div>

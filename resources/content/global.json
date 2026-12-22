@@ -116,8 +116,8 @@
     },
     "footer": {
         "close": {
-            "title": "Join the RAVU ecosystem.",
-            "text": "Riders, drivers and vehicle owners join the waitlist on WhatsApp. Businesses apply to become partners.",
+            "title": "Register.",
+            "text": "Register now, or download the RAVU app from the App Store or Google Play.",
             "primaryCta": {
                 "label": "Join the waitlist",
                 "href": "/join"
@@ -125,7 +125,19 @@
             "secondaryCta": {
                 "label": "Become a partner",
                 "href": "/partners"
-            }
+            },
+            "appLinks": [
+                {
+                    "platform": "appstore",
+                    "label": "App Store",
+                    "href": "#"
+                },
+                {
+                    "platform": "googleplay",
+                    "label": "Google Play",
+                    "href": "#"
+                }
+            ]
         },
         "columns": [
             {
