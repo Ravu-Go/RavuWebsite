@@ -101,7 +101,7 @@ export default function UpdatesMenu({ notifications = [], attention = [], onGo }
                                 <BellRing size={16} className="text-slate-500" />
                                 Desktop alerts
                                 <InfoTip label="About desktop alerts">
-                                    New app orders and bookings show here within about 30 seconds while the portal is open. Turn on desktop alerts to also get a pop-up from your browser when this tab is in the background.
+                                    New orders and bookings from members show here within about 30 seconds while the portal is open. Turn on desktop alerts to also get a pop-up from your browser when this tab is in the background.
                                 </InfoTip>
                             </p>
                             {alerts === "granted" ? (

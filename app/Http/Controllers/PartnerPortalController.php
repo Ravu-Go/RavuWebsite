@@ -634,7 +634,7 @@ class PartnerPortalController extends Controller
         $data = $request->validate(['email_updates' => ['required', 'boolean']]);
         PartnerNotificationPreference::setEmailUpdates($request->user(), (bool) $data['email_updates']);
 
-        return back()->with('success', $data['email_updates'] ? 'Updates will be emailed to you too.' : 'Updates will show here and in the RAVU app only.');
+        return back()->with('success', $data['email_updates'] ? 'Updates will be emailed to you too.' : 'Updates will show here only.');
     }
 
     public function markNotificationRead(Request $request, string $notification): RedirectResponse

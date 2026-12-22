@@ -50,7 +50,7 @@ export function OverviewStats({ capabilities, offerings = [], offers = [], check
             tab: "offers",
             value: live,
             detail: redemptions === 1 ? "1 redemption so far" : `${redemptions.toLocaleString("en-GB")} redemptions so far`,
-            info: "Benefits members can use now, and every redemption of your benefits recorded in the RAVU app, whatever its status.",
+            info: "Benefits members can use now, and every redemption of your benefits recorded, whatever its status.",
         },
         {
             key: "checks",

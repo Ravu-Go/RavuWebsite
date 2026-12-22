@@ -444,7 +444,7 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                 </FormSection>
 
                 <FormSection title="Category and type">
-                    <Field id="biz-type" label="Business category" hint="The broad section members find you under in the RAVU app, e.g. Maintenance & repairs." error={form.errors.business_type}>
+                    <Field id="biz-type" label="Business category" hint="The broad section members find you under on RAVU, e.g. Maintenance & repairs." error={form.errors.business_type}>
                         <Select
                             id="biz-type"
                             value={form.data.business_type}
@@ -1738,7 +1738,7 @@ function OperatingHoursField({ form }) {
 
 function AreaField({ id, areas, value, onChange, error }) {
     return (
-        <Field id={id} label="RAVU area" hint="The RAVU operating area members browse by in the app." error={error}>
+        <Field id={id} label="RAVU area" hint="The RAVU operating area members browse by." error={error}>
             {areas.length ? (
                 <Select
                     id={id}

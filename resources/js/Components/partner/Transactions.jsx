@@ -775,7 +775,7 @@ function RecordDialog({ kind, branches, offerings, onClose, onCreated }) {
                         {isOrder ? "Add a product with a fixed price under Products & Services first." : "Add a service under Products & Services first."}
                     </p>
                 )}
-                <Field id="rec-member" label="Member ID" optional error={errors.member_code} hint="From the member's RAVU app, e.g. RAVU-00042. Leave empty for a walk-in customer.">
+                <Field id="rec-member" label="Member ID" optional error={errors.member_code} hint="The member's RAVU Member ID, e.g. RAVU-00042. Leave empty for a walk-in customer.">
                     <input id="rec-member" value={form.member_code} onChange={set("member_code")} autoCapitalize="characters" className={inputClass} aria-invalid={Boolean(errors.member_code)} />
                 </Field>
                 {branches.length > 0 && (

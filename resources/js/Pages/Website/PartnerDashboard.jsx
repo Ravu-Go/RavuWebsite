@@ -91,14 +91,14 @@ const RESULTS = {
         verdict: "Charge standard price",
         tone: "amber",
         icon: CircleAlert,
-        advice: "This membership is not active. Charge the normal price; the member can renew in the RAVU app.",
+        advice: "This membership is not active. Charge the normal price; the member can renew their membership.",
     },
     no_membership: {
         label: "No membership",
         verdict: "Charge standard price",
         tone: "amber",
         icon: CircleAlert,
-        advice: "This RAVU account has no membership. Charge the normal price; they can join in the RAVU app.",
+        advice: "This RAVU account has no membership. Charge the normal price; they can become a RAVU member.",
     },
     inactive: {
         label: "Account not active",
@@ -112,7 +112,7 @@ const RESULTS = {
         verdict: "ID not recognised",
         tone: "rose",
         icon: XCircle,
-        advice: "No RAVU member has this ID. Check the number in the member's RAVU app and try again.",
+        advice: "No RAVU member has this ID. Check the Member ID with the member and try again.",
     },
 };
 
@@ -915,7 +915,7 @@ export default function PartnerDashboard({
             {checkOpen && canCheck && (
                 <Dialog
                     title="Check a member"
-                    info="Ask the member to open the RAVU app and show their Member ID, for example RAVU-00042, or scan it into the box with a barcode scanner. Then match the name and vehicle plate before giving the member price."
+                    info="Ask the member for their RAVU Member ID, for example RAVU-00042, or scan it into the box with a barcode scanner. Then match the name and vehicle plate before giving the member price."
                     onClose={() => setCheckOpen(false)}
                     size="sm"
                 >
@@ -1197,7 +1197,7 @@ function RecentActivity({ items }) {
     );
 }
 
-/** Email copies of portal updates: on by default; updates always show in the portal and the RAVU app. */
+/** Email copies of portal updates: on by default; updates always show in the portal. */
 function EmailUpdates({ on, email }) {
     const [saving, setSaving] = useState(false);
     const toggle = () =>
@@ -1208,7 +1208,7 @@ function EmailUpdates({ on, email }) {
                 <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
                     Email me a copy
                     <InfoTip label="About email copies">
-                        Updates always show here and in the RAVU app. With this on, each one is also emailed to {email}.
+                        Updates always show here. With this on, each one is also emailed to {email}.
                     </InfoTip>
                 </p>
                 <p className="text-xs text-slate-500">{on ? "On" : "Off"}</p>

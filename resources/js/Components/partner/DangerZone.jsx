@@ -110,7 +110,7 @@ export function DeleteBusinessCard({ business }) {
                     title={`Delete ${business.name}?`}
                     info="RAVU keeps a record of past member discounts and redemptions, as the law and members' receipts require. Nothing else stays visible."
                     consequences={[
-                        "The business leaves the RAVU app and the member directory.",
+                        "The business leaves RAVU and the member directory.",
                         "Its member discounts stop and any waiting for review are withdrawn.",
                         "Its products, services and branches are no longer shown.",
                     ]}
@@ -135,7 +135,7 @@ export function DeleteAccountCard({ account, businessName }) {
             <DangerCard
                 icon={UserX}
                 title="Delete account"
-                info="Closes your RAVU partner account and signs you out everywhere, including the RAVU app."
+                info="Closes your RAVU partner account and signs you out everywhere."
                 action="Delete account"
                 onAction={() => setOpen(true)}
             />
@@ -145,7 +145,7 @@ export function DeleteAccountCard({ account, businessName }) {
                     info="RAVU keeps a record of past member discounts and redemptions, as the law and members' receipts require."
                     consequences={[
                         businessName ? `${businessName} is deleted too: it leaves the app and its discounts stop.` : null,
-                        "You're signed out on every device, including the RAVU app.",
+                        "You're signed out on every device.",
                         "You can't sign in with this account again.",
                     ].filter(Boolean)}
                     expected={expected}
