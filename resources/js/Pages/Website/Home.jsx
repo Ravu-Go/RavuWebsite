@@ -1,7 +1,7 @@
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import ViewportVideo from "../../Components/ViewportVideo";
-import headerVideo from "../../../imgs/Header.mp4";
-import headerPoster from "../../../imgs/Header.jpg";
+import headerVideo from "../../../imgs/AppHeader.mp4";
+import headerPoster from "../../../imgs/AppHeader.jpg";
 import {
     AudienceSection,
     MemberNetworkSection,
@@ -78,7 +78,7 @@ export default function Home() {
                     <ViewportVideo
                         src={headerVideo}
                         poster={headerPoster}
-                        className="h-auto w-full object-contain select-none"
+                        className="h-[26rem] w-full object-cover select-none sm:h-auto sm:object-contain"
                     />
                 </div>
             </section>
