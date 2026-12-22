@@ -1,7 +1,6 @@
 import { usePage } from "@inertiajs/react";
 import { Check } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
-import CommunitySection from "../../Components/CommunitySection";
 import MemberDirectory from "../../Components/MemberDirectory";
 import StickyShowcase from "../../Components/StickyShowcase";
 import { AppPromo, FeatureStrip, Hero } from "../../Components/sections";
@@ -113,7 +112,6 @@ export default function Benefits() {
 
             <AppPromo />
 
-            <CommunitySection />
         </WebsiteLayout>
     );
 }

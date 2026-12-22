@@ -65,7 +65,6 @@ const LABELS = {
     url: "Link",
     appPromo: "App promo section",
     ecosystem: "Ecosystem section",
-    community: "Community & statistics banner",
     brand: "Brand & contact",
     navigation: "Navigation bar & menu",
     footer: "Footer",

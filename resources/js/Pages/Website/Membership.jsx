@@ -1,7 +1,6 @@
 import { Link } from "@inertiajs/react";
 import { ArrowRight, Check, UsersRound } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
-import CommunitySection from "../../Components/CommunitySection";
 import StickyShowcase from "../../Components/StickyShowcase";
 import { AppPromo, FeatureStrip, Hero } from "../../Components/sections";
 import {
@@ -214,7 +213,6 @@ export default function Membership() {
 
             <AppPromo />
 
-            <CommunitySection />
         </WebsiteLayout>
     );
 }

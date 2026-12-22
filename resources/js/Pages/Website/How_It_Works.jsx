@@ -1,5 +1,4 @@
 import WebsiteLayout from "../../Components/WebsiteLayout";
-import CommunitySection from "../../Components/CommunitySection";
 import {
     AppPromo,
     AudienceSection,
@@ -36,7 +35,6 @@ export default function HowItWorks() {
 
             <AppPromo />
 
-            <CommunitySection />
         </WebsiteLayout>
     );
 }
