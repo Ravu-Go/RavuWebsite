@@ -47,6 +47,7 @@ const LABELS = {
     slideshow: "Image slideshow",
     steps: "How it works (steps)",
     sides: "Who RAVU is for",
+    rows: "Sliding rows (types of members and partners, no company names)",
     slides: "Slides",
     bullets: "Bullet points",
     points: "Points",

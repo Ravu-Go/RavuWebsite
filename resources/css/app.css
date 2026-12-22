@@ -404,10 +404,44 @@
     }
 }
 
+/* Home "Who is RAVU for?": two slowly moving rows of member and partner types.
+   The list is doubled, so sliding by half loops without a jump. */
+.ravu-marquee-track {
+    animation: ravu-marquee 45s linear infinite;
+}
+
+.ravu-marquee-reverse {
+    animation-direction: reverse;
+}
+
+.ravu-marquee:hover .ravu-marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes ravu-marquee {
+    to {
+        transform: translateX(calc(-50% - 0.375rem));
+    }
+}
+
 /* Respect the user's motion preference across the whole system. */
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
+    }
+
+    .ravu-marquee-track {
+        animation: none !important;
+        width: auto;
+        flex-wrap: wrap;
+    }
+
+    .ravu-marquee-track > [aria-hidden="true"] {
+        display: none;
+    }
+
+    .ravu-marquee {
+        mask-image: none !important;
     }
 
     .ravu-reveal,
