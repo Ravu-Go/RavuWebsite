@@ -11,9 +11,21 @@
         "socialProof": "Riders, drivers and vehicle owners can register for the pilot."
     },
     "features": [
-        { "icon": "Zap", "title": "Rides", "text": "Book and track trips in the RAVU app." },
-        { "icon": "Users", "title": "Preferred member pricing", "text": "Negotiated rates of up to 30% on insurance premiums and up to 25% on spare parts." },
-        { "icon": "ShieldCheck", "title": "Verified members", "text": "Every member is checked before they get a RAVU ID." }
+        {
+            "icon": "Zap",
+            "title": "Rides",
+            "text": "Book and track trips in the RAVU app."
+        },
+        {
+            "icon": "Users",
+            "title": "Preferred member pricing",
+            "text": "Negotiated rates of up to 30% on insurance premiums and up to 25% on spare parts."
+        },
+        {
+            "icon": "ShieldCheck",
+            "title": "Verified members",
+            "text": "Every member is checked before they get a RAVU ID."
+        }
     ],
     "slideshow": {
         "eyebrow": "WHAT MEMBERS GET",
@@ -115,5 +127,44 @@
         "text": "Book rides, track trips, show your Member ID and find partner garages near you.",
         "image": "welcom.png",
         "imageAlt": "Ravu mobile app interface showing map and destination search"
+    },
+    "steps": {
+        "eyebrow": "How it works",
+        "title": "Three simple steps.",
+        "items": [
+            {
+                "title": "Join the waitlist",
+                "text": "Send us a message on WhatsApp. We will tell you when RAVU opens."
+            },
+            {
+                "title": "Get your Member ID",
+                "text": "When the RAVU app opens, register there and get your ID."
+            },
+            {
+                "title": "Show your ID to partners",
+                "text": "They will know you are a member and give you the member offer."
+            }
+        ]
+    },
+    "sides": {
+        "eyebrow": "Members and partners",
+        "title": "Who is RAVU for?",
+        "highlight": "",
+        "cards": [
+            {
+                "icon": "UsersRound",
+                "title": "Riders and drivers",
+                "text": "One membership to help you earn, save and stay protected.",
+                "ctaLabel": "See membership",
+                "ctaHref": "/membership"
+            },
+            {
+                "icon": "Building2",
+                "title": "Businesses",
+                "text": "One partnership to reach riders and drivers.",
+                "ctaLabel": "See partners",
+                "ctaHref": "/partners"
+            }
+        ]
     }
 }

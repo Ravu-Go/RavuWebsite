@@ -527,3 +527,62 @@ export function InlineLink({ href, children }) {
         </Link>
     );
 }
+
+/** "Three simple steps": numbered steps in three columns, with an optional eyebrow above the heading. */
+export function StepsSection({ eyebrow, title = "Three simple steps.", items = [] }) {
+    return (
+        <section className="border-t border-slate-100 bg-white py-16 sm:py-20">
+            <div className="mx-auto max-w-6xl px-5 sm:px-8">
+                {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">{eyebrow}</p>}
+                <h2 className={`${eyebrow ? "mt-3 " : ""}text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl`}>{title}</h2>
+                <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-10">
+                    {items.map((item, index) => (
+                        <li key={keyFor(item, index)}>
+                            <span className="text-sm font-bold tabular-nums text-[#1864E8]">{index + 1}</span>
+                            <h3 className="mt-3 text-lg font-bold text-slate-950">{item.title}</h3>
+                            <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.text}</p>
+                        </li>
+                    ))}
+                </ol>
+            </div>
+        </section>
+    );
+}
+
+/** "Who is RAVU for?": one card for members and one for businesses, each with a link. */
+export function AudienceSection({ eyebrow, title, highlight, cards = [] }) {
+    return (
+        <section className="bg-[#F6F8FB] py-16 sm:py-24">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                <div className="max-w-2xl">
+                    {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">{eyebrow}</p>}
+                    <h2 className={`${eyebrow ? "mt-3 " : ""}text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:leading-[1.06]`}>
+                        <Headline title={title} highlight={highlight} />
+                    </h2>
+                </div>
+                <div className="mt-8 grid gap-5 lg:grid-cols-2">
+                    {cards.map((card, index) => {
+                        const Icon = iconFor(card.icon);
+                        return (
+                            <div key={keyFor(card, index)} className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-7">
+                                <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#040D35]">
+                                    <Icon size={20} />
+                                </div>
+                                <h3 className="mt-4 text-lg font-bold text-slate-950">{card.title}</h3>
+                                <p className="mt-2 text-sm leading-relaxed text-slate-600">{card.text}</p>
+                                <Link
+                                    href={card.ctaHref}
+                                    prefetch
+                                    className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#00289A] underline decoration-transparent underline-offset-4 transition-colors hover:text-[#1864E8] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8] motion-reduce:transition-none"
+                                >
+                                    {card.ctaLabel}
+                                    <ArrowRight size={16} aria-hidden="true" />
+                                </Link>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        </section>
+    );
+}
