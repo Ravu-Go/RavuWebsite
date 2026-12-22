@@ -107,8 +107,8 @@
                         "href": "/login"
                     },
                     {
-                        "label": "Register Interest",
-                        "href": "/register"
+                        "label": "Join the waitlist",
+                        "href": "/join"
                     }
                 ]
             }
@@ -117,10 +117,10 @@
     "footer": {
         "close": {
             "title": "Register for the RAVU pilot.",
-            "text": "Riders, drivers and vehicle owners can register now. Businesses apply to become partners.",
+            "text": "Riders, drivers and vehicle owners join the waitlist on WhatsApp. Businesses apply to become partners.",
             "primaryCta": {
-                "label": "Register interest",
-                "href": "/register"
+                "label": "Join the waitlist",
+                "href": "/join"
             },
             "secondaryCta": {
                 "label": "Become a partner",

@@ -113,6 +113,26 @@ class SiteContentTest extends TestCase
             ->where('site.global.navigation.links.5.label', 'Careers'));
     }
 
+    public function test_join_opens_whatsapp_with_the_chat_number(): void
+    {
+        $this->get('/join')->assertRedirect('https://wa.me/255779832301?text='.rawurlencode('Hello RAVU, I would like to join the waitlist.'));
+
+        $version = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request());
+        $this->get('/join', ['X-Inertia' => 'true', 'X-Inertia-Version' => (string) $version])
+            ->assertStatus(409)
+            ->assertHeader('X-Inertia-Location', 'https://wa.me/255779832301?text='.rawurlencode('Hello RAVU, I would like to join the waitlist.'));
+    }
+
+    public function test_join_falls_back_to_support_without_a_whatsapp_number(): void
+    {
+        $global = app(SiteContentService::class)->defaults('global');
+        $global['chat']['whatsappNumber'] = '';
+        $this->actingAs($this->superAdmin())->post('/super-admin/content/global/publish', ['content' => $global]);
+        auth()->logout();
+
+        $this->get('/join')->assertRedirect('/support');
+    }
+
     public function test_content_is_validated_against_the_page_schema(): void
     {
         $admin = $this->superAdmin();

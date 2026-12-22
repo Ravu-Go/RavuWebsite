@@ -8,7 +8,7 @@
         "title": "One Member ID. Lower prices on",
         "highlight": "cover, parts and repairs.",
         "text": "A RAVU membership connects motorcycle riders, Bajaj operators, private vehicle owners, families and commercial fleets to exclusive insurance discounts, genuine spare parts savings and priority garage servicing across Tanzania.",
-        "primaryCta": { "label": "Register Interest", "href": "/register" },
+        "primaryCta": { "label": "Join the waitlist", "href": "/join" },
         "secondaryCta": { "label": "See Member Discounts", "href": "/benefits" },
         "image": "ravuRiderID1.jpg",
         "imageAlt": "RAVU Rider Member ID card and branded lanyard"
@@ -36,8 +36,8 @@
                     "Category C: Private sedans, SUVs, pickups & household vehicles",
                     "Categories D, E & F: Trucks, logistics, buses & commercial fleets"
                 ],
-                "ctaLabel": "Register Membership Interest",
-                "ctaHref": "/register",
+                "ctaLabel": "Join the waitlist",
+                "ctaHref": "/join",
                 "image": "ravu_fleet_multi_vehicle.jpg",
                 "imageAlt": "RAVU multi-vehicle categories in Dar es Salaam"
             },
@@ -87,8 +87,8 @@
                     "Direct access to pilot insurance and workshop partners",
                     "Safety training and rider community events"
                 ],
-                "ctaLabel": "Join the pilot",
-                "ctaHref": "/register",
+                "ctaLabel": "Join the waitlist",
+                "ctaHref": "/join",
                 "image": "RAVU Mobility Hub in Tanzania.jpg",
                 "imageAlt": "RAVU Mobility Hub in Dar es Salaam, Tanzania"
             }
@@ -142,6 +142,6 @@
         "title": "Dar es Salaam pilot",
         "badge": "200 – 500 Initial Members • 4 – 6 Months",
         "text": "RAVU starts with 200–500 verified riders, drivers and vehicle owners in Dar es Salaam before expanding nationwide. Register your interest to join the first group.",
-        "cta": { "label": "Join the pilot", "href": "/register" }
+        "cta": { "label": "Join the waitlist", "href": "/join" }
     }
 }

@@ -113,8 +113,8 @@
                     "Direct referrals and marketing activations for foundational partners",
                     "Nationwide rollout once the pilot proves the discounts work"
                 ],
-                "ctaLabel": "Join the pilot",
-                "ctaHref": "/register",
+                "ctaLabel": "Join the waitlist",
+                "ctaHref": "/join",
                 "image": "RAVU Mobility Hub in Tanzania.jpg",
                 "imageAlt": "RAVU Mobility Hub in Dar es Salaam, Tanzania"
             }
