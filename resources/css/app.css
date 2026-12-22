@@ -424,10 +424,74 @@
     }
 }
 
+/* "Members in the centre" circle: a slow orbit, a soft ring on the chosen word,
+   a gently breathing centre, and a bar showing when the next word comes. */
+.ravu-network-orbit {
+    transform-origin: 240px 240px;
+    animation: ravu-orbit 40s linear infinite;
+}
+
+@keyframes ravu-orbit {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.ravu-network-ping {
+    animation: ravu-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ravu-ping {
+    from {
+        opacity: 0.55;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(1.35);
+    }
+}
+
+.ravu-network-center {
+    animation: ravu-breathe 5s ease-in-out infinite;
+}
+
+@keyframes ravu-breathe {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(24, 100, 232, 0);
+    }
+    50% {
+        box-shadow: 0 0 0 14px rgba(24, 100, 232, 0.1);
+    }
+}
+
+.ravu-network-progress {
+    animation-name: ravu-progress;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+}
+
+@keyframes ravu-progress {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
 /* Respect the user's motion preference across the whole system. */
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
+    }
+
+    .ravu-network-orbit,
+    .ravu-network-ping,
+    .ravu-network-center,
+    .ravu-network-progress {
+        animation: none !important;
     }
 
     .ravu-marquee-track {
