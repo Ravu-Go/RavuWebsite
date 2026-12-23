@@ -59,7 +59,7 @@ export default function UpdatesMenu({ notifications = [], attention = [], onGo }
             >
                 <Bell size={18} />
                 {badge > 0 && (
-                    <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white tabular-nums">
+                    <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white ring-2 ring-white tabular-nums">
                         {badge > 99 ? "99+" : badge}
                     </span>
                 )}

@@ -70,7 +70,7 @@ export default function LanguagePicker({ variant = "bar", onDark = false, onPick
                 onClick={() => setOpen(true)}
                 aria-haspopup="dialog"
                 aria-label={`${t.open}: ${currentLabel}`}
-                className={`inline-flex h-9 items-center gap-2 rounded-full px-2.5 text-xs font-bold transition-colors ${
+                className={`inline-flex h-9 items-center gap-2 rounded-full px-2.5 text-xs font-semibold transition-colors ${
                     onDark
                         ? "text-white hover:bg-white/10"
                         : "text-slate-800 hover:bg-slate-100"
@@ -142,7 +142,7 @@ function LanguageDialog({ open, locale, onClose, onChoose }) {
                         className="w-full max-w-md rounded-2xl bg-white p-5 shadow-[0_24px_60px_-12px_rgba(4,13,53,0.35)] sm:p-6"
                     >
                         <div className="flex items-center justify-between gap-4">
-                            <h2 id="language-dialog-title" className="text-lg font-bold tracking-tight text-slate-950">
+                            <h2 id="language-dialog-title" className="text-lg font-semibold tracking-tight text-slate-950">
                                 {t.title}
                             </h2>
                             <button

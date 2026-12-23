@@ -86,7 +86,7 @@ export default function MemberOffers({
                 <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
                     <div className="max-w-xl">
                         <div className="flex items-center gap-2">
-                            <h2 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">Member Benefits</h2>
+                            <h2 className="text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">Member Benefits</h2>
                             <InfoTip label="About Member Benefits">
                                 Choose exactly what RAVU members get a discount on: one product or service, a whole category, or everything you offer. Each
                                 discount gets its own code, like <span className="font-semibold">JUMAD10</span> for 10% off at Juma Garage, and members
@@ -111,7 +111,7 @@ export default function MemberOffers({
                                 Members saved
                                 <InfoTip label="About members saved">The discount members received on confirmed uses of all your benefits, since each one started.</InfoTip>
                             </dt>
-                            <dd className="mt-0.5 text-xl font-bold tabular-nums text-slate-950">{tzs(savedMinor)}</dd>
+                            <dd className="mt-0.5 text-xl font-semibold tabular-nums text-slate-950">{tzs(savedMinor)}</dd>
                         </div>
                     </dl>
                 )}
@@ -200,7 +200,7 @@ function Stat({ label, value }) {
     return (
         <div>
             <dt className="text-xs text-slate-500">{label}</dt>
-            <dd className="mt-0.5 text-xl font-bold tabular-nums text-slate-950">{value}</dd>
+            <dd className="mt-0.5 text-xl font-semibold tabular-nums text-slate-950">{value}</dd>
         </div>
     );
 }
@@ -227,12 +227,12 @@ function OfferRow({ offer, canEdit, onEdit, offerings = [], branches = [] }) {
         <li className={`${cardClass} p-5 sm:p-6`}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                 <div className="flex shrink-0 flex-col items-start gap-1.5 sm:w-40">
-                    <span className="rounded-lg bg-[#040D35] px-3 py-1.5 text-base font-bold tracking-wide text-white">{offer.code}</span>
+                    <span className="rounded-lg bg-[#040D35] px-3 py-1.5 text-base font-semibold tracking-wide text-white">{offer.code}</span>
                     <span className="text-xs font-semibold text-slate-500">{offer.discount?.label || `${offer.percent}% off`}</span>
                 </div>
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-[15px] font-bold text-slate-950">{offer.title?.en}</h3>
+                        <h3 className="text-[15px] font-semibold text-slate-950">{offer.title?.en}</h3>
                         <span className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ring-1 ring-inset ${state.tone}`}>{state.label}</span>
                         {(note || (offer.used && (offer.state === "live" || offer.state === "paused"))) && !(offer.state === "declined" && offer.decline_reason) && (
                             <InfoTip label={`About the ${state.label} status`}>
@@ -261,7 +261,7 @@ function OfferRow({ offer, canEdit, onEdit, offerings = [], branches = [] }) {
                             {offer.targets.filter((t) => t.preview).slice(0, 3).map((t) => (
                                 <li key={t.id} className="rounded-lg bg-slate-50 px-2.5 py-1 text-xs text-slate-600 ring-1 ring-inset ring-slate-200">
                                     {t.name}: <span className="text-slate-400 line-through">{shillings(t.preview.original)}</span>{" "}
-                                    <span className="font-bold text-slate-900">{shillings(t.preview.member_price)}</span>
+                                    <span className="font-semibold text-slate-900">{shillings(t.preview.member_price)}</span>
                                 </li>
                             ))}
                         </ul>
@@ -320,11 +320,11 @@ function OfferRow({ offer, canEdit, onEdit, offerings = [], branches = [] }) {
                     <Stat label="Waiting for confirmation" value={r.counts.pending + r.counts.disputed} />
                     <div>
                         <dt className="text-xs text-slate-500">Members saved</dt>
-                        <dd className="mt-0.5 text-base font-bold tabular-nums text-slate-950">{tzs(r.confirmed.saving_minor)}</dd>
+                        <dd className="mt-0.5 text-base font-semibold tabular-nums text-slate-950">{tzs(r.confirmed.saving_minor)}</dd>
                     </div>
                     <div>
                         <dt className="text-xs text-slate-500">Members paid you</dt>
-                        <dd className="mt-0.5 text-base font-bold tabular-nums text-slate-950">{tzs(r.confirmed.paid_minor)}</dd>
+                        <dd className="mt-0.5 text-base font-semibold tabular-nums text-slate-950">{tzs(r.confirmed.paid_minor)}</dd>
                     </div>
                 </dl>
             )}
@@ -487,7 +487,7 @@ function OfferForm({ offer = null, plans, audiences, vehicleTypes = [], offering
         <form onSubmit={submit} noValidate className={`${cardClass} p-5 sm:p-8`}>
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-5">
                 <div>
-                    <h3 className="flex items-center gap-2 text-lg font-bold text-slate-950">
+                    <h3 className="flex items-center gap-2 text-lg font-semibold text-slate-950">
                         {editing ? `Edit discount ${offer.code}` : "Create a discount"}
                         <InfoTip label="About this form">
                             {editing
@@ -583,7 +583,7 @@ function OfferForm({ offer = null, plans, audiences, vehicleTypes = [], offering
                         </div>
                         {validPercent && (
                             <p className="mt-2 text-sm text-slate-600 lg:hidden">
-                                Code: <span className="rounded-md bg-[#040D35] px-2 py-0.5 font-bold tracking-wide text-white">{code || "…"}</span>
+                                Code: <span className="rounded-md bg-[#040D35] px-2 py-0.5 font-semibold tracking-wide text-white">{code || "…"}</span>
                             </p>
                         )}
                     </fieldset>
@@ -698,7 +698,7 @@ function OfferForm({ offer = null, plans, audiences, vehicleTypes = [], offering
                                 : isAmount ? "Enter the amount off to see the code." : "Enter a percentage to see the code."}
                         </InfoTip>
                     </p>
-                    <p className="mt-2 break-all text-3xl font-bold tracking-wide" aria-live="polite">
+                    <p className="mt-2 break-all text-3xl font-semibold tracking-wide" aria-live="polite">
                         {code || (validPercent ? "…" : "—")}
                     </p>
                 </aside>
@@ -759,7 +759,7 @@ function TargetPicker({ data, setData, errors, offerings, goToOfferings }) {
                                 className="sr-only"
                             />
                             <span className="flex items-center gap-1.5">
-                                <span className="text-sm font-bold text-slate-950">{label}</span>
+                                <span className="text-sm font-semibold text-slate-950">{label}</span>
                                 <InfoTip label={`About ${label}`}>{hint}</InfoTip>
                             </span>
                         </label>
@@ -855,7 +855,7 @@ function DiscountPreview({ data, offerings }) {
                                 <dl className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1 text-slate-600 sm:grid-cols-4">
                                     <div><dt className="text-[11px] text-slate-500">Original price</dt><dd className="font-medium tabular-nums">{shillings(calc.original)}</dd></div>
                                     <div><dt className="text-[11px] text-slate-500">Discount</dt><dd className="font-medium">{off}</dd></div>
-                                    <div><dt className="text-[11px] text-slate-500">RAVU member price</dt><dd className="font-bold tabular-nums text-slate-950">{shillings(calc.member_price)}</dd></div>
+                                    <div><dt className="text-[11px] text-slate-500">RAVU member price</dt><dd className="font-semibold tabular-nums text-slate-950">{shillings(calc.member_price)}</dd></div>
                                     <div><dt className="text-[11px] text-slate-500">Amount saved</dt><dd className="font-medium tabular-nums">{shillings(calc.saved)}</dd></div>
                                 </dl>
                             ) : (

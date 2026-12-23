@@ -575,7 +575,7 @@ function OfferingDetails({ offering, branches = [], deal, canManage, onClose, on
             </div>
             {offering.review_reason && status === "rejected" && (
                 <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs leading-relaxed text-rose-800">
-                    <span className="font-bold">RAVU&apos;s note: </span>
+                    <span className="font-semibold">RAVU&apos;s note: </span>
                     {offering.review_reason}
                 </p>
             )}
@@ -714,7 +714,7 @@ function OfferingForm({ offering, newKind, categories, branches = [], offerTypes
                 )}
 
                 <fieldset>
-                    <legend className="mb-2 text-xs font-bold text-slate-700">What are you adding?</legend>
+                    <legend className="mb-2 text-xs font-semibold text-slate-700">What are you adding?</legend>
                     <div className="grid grid-cols-2 gap-3">
                         {Object.entries(KINDS)
                             .sort(([a], [b]) => (b === profile.primary) - (a === profile.primary))
@@ -730,7 +730,7 @@ function OfferingForm({ offering, newKind, categories, branches = [], offerTypes
                                     <Icon size={17} />
                                 </span>
                                 <span className="flex items-center gap-1.5">
-                                    <span className="text-sm font-bold text-slate-950">{label}</span>
+                                    <span className="text-sm font-semibold text-slate-950">{label}</span>
                                     <InfoTip label={`About ${label}`}>{key === "product" ? "Something you sell." : "Work you do for a customer."}</InfoTip>
                                 </span>
                             </label>
@@ -850,7 +850,7 @@ function BranchAvailability({ branches, rows, isService, onChange, errors }) {
 
     return (
         <fieldset className="sm:col-span-2">
-            <legend className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-700">
+            <legend className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                 Branches
                 <InfoTip label="About branches">
                     {isService

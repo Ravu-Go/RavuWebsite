@@ -138,7 +138,7 @@ export function Hero({
                         {eyebrow}
                     </p>
                 )}
-                <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-bold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[4.5rem]">
+                <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[4.5rem]">
                     <Headline title={title} highlight={highlight} />
                 </h1>
                 {text && (
@@ -244,7 +244,7 @@ export function FeatureStrip({ items = [] }) {
                                     </div>
                                 )}
                                 <div>
-                                    <p className="text-sm font-bold text-slate-900">
+                                    <p className="text-sm font-semibold text-slate-900">
                                         {item.title}
                                     </p>
                                     <p className="mt-0.5 max-w-[230px] text-xs leading-relaxed text-slate-500">
@@ -271,7 +271,7 @@ export function EcosystemSection() {
                             {ecosystem.eyebrow}
                         </p>
                     )}
-                    <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06]">
+                    <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06]">
                         <Headline title={ecosystem.title} highlight={ecosystem.highlight} />
                     </h2>
                     {ecosystem.text && (
@@ -345,7 +345,7 @@ export function MemberNetworkSection({ network }) {
         <section className="border-t border-slate-100 bg-[#F6F8FB] py-16 sm:py-24">
             <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:px-10">
                 <div>
-                    <h2 className="max-w-xl text-3xl font-bold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem]">
+                    <h2 className="max-w-xl text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem]">
                         {network.title}
                     </h2>
                     <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
@@ -369,7 +369,7 @@ export function MemberNetworkSection({ network }) {
                                 aria-hidden="true"
                                 className="h-6 w-6 shrink-0 text-[#1864E8]"
                             />
-                            <h3 className="text-2xl font-bold tracking-[-0.025em] text-slate-950">
+                            <h3 className="text-2xl font-semibold tracking-[-0.025em] text-slate-950">
                                 {activeItem.title}
                             </h3>
                         </div>
@@ -465,7 +465,7 @@ export function MemberNetworkSection({ network }) {
                     })()}
 
                     <div className="ravu-network-center absolute left-1/2 top-1/2 z-10 flex aspect-square w-[39%] max-w-[190px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full bg-[#050B17] px-3 text-center text-white">
-                        <span className="text-xl font-bold tracking-tight sm:text-2xl">
+                        <span className="text-xl font-semibold tracking-tight sm:text-2xl">
                             {network.centerTitle}
                         </span>
                         {network.centerText && (
@@ -506,7 +506,7 @@ export function MemberNetworkSection({ network }) {
                                     } focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]`}
                                 >
                                     <Icon aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6" />
-                                    <span className="text-sm font-bold sm:text-base">
+                                    <span className="text-sm font-semibold sm:text-base">
                                         {item.title}
                                     </span>
                                 </button>
@@ -543,7 +543,7 @@ export function AppPromo() {
                         {appPromo.eyebrow && (
                             <p className="text-sm font-medium text-[#040D35]">{appPromo.eyebrow}</p>
                         )}
-                        <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.04]">
+                        <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.04]">
                             <Headline title={appPromo.title} highlight={appPromo.highlight} />
                         </h2>
                         <p className="mt-5 max-w-md text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
@@ -578,7 +578,7 @@ export function FAQAccordion({ items, className = "" }) {
                                 aria-expanded={isOpen}
                                 aria-controls={`faq-panel-${index}`}
                                 id={`faq-trigger-${index}`}
-                                className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left text-[15px] font-bold text-slate-950 transition-colors hover:bg-slate-50/80 sm:px-6"
+                                className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left text-[15px] font-semibold text-slate-950 transition-colors hover:bg-slate-50/80 sm:px-6"
                             >
                                 <span>{item.question}</span>
                                 <span
@@ -621,7 +621,7 @@ export function InlineLink({ href, children }) {
         <Link
             href={href}
             prefetch
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-[#040D35] transition-colors hover:text-[#1A2563] hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#040D35] transition-colors hover:text-[#1A2563] hover:underline"
         >
             {children}
         </Link>
@@ -635,12 +635,12 @@ export function StepsSection({ eyebrow, title, items = [] }) {
         <section className="border-t border-slate-100 bg-white py-16 sm:py-20">
             <div className="mx-auto max-w-6xl px-5 sm:px-8">
                 {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">{eyebrow}</p>}
-                <h2 className={`${eyebrow ? "mt-3 " : ""}text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl`}>{title || t.fourSteps}</h2>
+                <h2 className={`${eyebrow ? "mt-3 " : ""}text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl`}>{title || t.fourSteps}</h2>
                 <ol className={`mt-10 grid gap-8 sm:gap-10 ${items.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
                     {items.map((item, index) => (
                         <li key={keyFor(item, index)}>
-                            <span className="text-sm font-bold tabular-nums text-[#1864E8]">{index + 1}</span>
-                            <h3 className="mt-3 text-lg font-bold text-slate-950">{item.title}</h3>
+                            <span className="text-sm font-semibold tabular-nums text-[#1864E8]">{index + 1}</span>
+                            <h3 className="mt-3 text-lg font-semibold text-slate-950">{item.title}</h3>
                             <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.text}</p>
                         </li>
                     ))}
@@ -693,7 +693,7 @@ export function AudienceSection({ eyebrow, title, highlight, rows = [], cards = 
             <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                 <div className="max-w-2xl">
                     {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">{eyebrow}</p>}
-                    <h2 className={`${eyebrow ? "mt-3 " : ""}text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:leading-[1.06]`}>
+                    <h2 className={`${eyebrow ? "mt-3 " : ""}text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:leading-[1.06]`}>
                         <Headline title={title} highlight={highlight} />
                     </h2>
                 </div>
@@ -712,7 +712,7 @@ export function AudienceSection({ eyebrow, title, highlight, rows = [], cards = 
                                 <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#040D35]">
                                     <Icon size={20} />
                                 </div>
-                                <h3 className="mt-4 text-lg font-bold text-slate-950">{card.title}</h3>
+                                <h3 className="mt-4 text-lg font-semibold text-slate-950">{card.title}</h3>
                                 <p className="mt-2 text-sm leading-relaxed text-slate-600">{card.text}</p>
                                 <Link
                                     href={card.ctaHref}

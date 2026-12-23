@@ -1,6 +1,6 @@
 {
     "seo": {
-        "title": "Uanachama wa RAVU — Kitambulisho kimoja, kinatambuliwa na washirika wa RAVU",
+        "title": "Uanachama wa RAVU — Kitambulisho kimoja kwa waendeshaji, madereva na wamiliki wa vyombo",
         "description": "Uanachama wa RAVU unajumuisha nini, nani anaweza kujiunga, na jinsi ya kujiunga."
     },
     "hero": {
@@ -27,8 +27,8 @@
         },
         {
             "icon": "BadgeCheck",
-            "title": "Washirika wanaoaminika",
-            "text": "Kampuni za bima, maduka ya vipuri na gereji zinajiunga na RAVU hatua kwa hatua, kadri washirika wanavyothibitishwa."
+            "title": "Ofa za washirika",
+            "text": "Ofa za wanachama kwenye bima, vipuri na kazi za gereji, zinaongezwa kadri washirika wanavyozithibitisha."
         },
         {
             "icon": "UsersRound",
@@ -97,7 +97,7 @@
         "eyebrow": "RAVU INAMHUDUMIA NANI",
         "title": "Makundi",
         "highlight": "sita ya wanachama.",
-        "text": "Kuanzia pikipiki na Bajaji hadi magari, malori, mabasi na makundi ya magari.",
+        "text": "Makundi sita ya wanachama, kuanzia pikipiki hadi mabasi na makundi ya malori.",
         "items": [
             {
                 "icon": "Users",
@@ -133,25 +133,25 @@
     },
     "meaning": {
         "eyebrow": "KWA NINI UJIUNGE",
-        "title": "Kitambulisho kimoja",
-        "highlight": "kinachotambuliwa na washirika.",
-        "text": "Kitambulisho chako cha RAVU kinaonyesha washirika kuwa wewe ni mwendeshaji, dereva au mmiliki wa chombo aliyethibitishwa. Tunaleta kampuni za bima, maduka ya vipuri na gereji ndani ya RAVU hatua kwa hatua.",
+        "title": "Kitambulisho kimoja,",
+        "highlight": "kinachojulikana na washirika wetu.",
+        "text": "Onyesha kitambulisho chako cha RAVU kwa kampuni za bima, maduka ya vipuri na gereji washirika, nao watajua wewe ni mwanachama aliyethibitishwa.",
         "items": [
-            "Bima ya pikipiki, Bajaji, magari na makundi ya magari, kadri kampuni za bima zinavyojiunga.",
-            "Vipuri halisi, matairi, betri, vilainishi na filters kutoka maduka washirika.",
-            "Matengenezo ya kawaida, huduma ya injini, breki na uchunguzi wa hitilafu kwenye gereji washirika.",
-            "Kwa wamiliki wa makundi ya magari: sajili madereva na vyombo vyako kwenye RAVU."
+            "Bima ya pikipiki, Bajaji, magari binafsi na makundi ya magari, kadri kampuni za bima zinavyojiunga na RAVU.",
+            "Vipuri halisi, matairi, betri, vilainishi na filters kwenye maduka washirika.",
+            "Huduma ya gari, breki na uchunguzi wa hitilafu kwenye gereji washirika.",
+            "Akaunti moja ya makundi ya magari kwa wasafirishaji wa abiria, mizigo na usambazaji."
         ],
         "cards": [
             {
                 "icon": "CreditCard",
-                "title": "Uanachama wako, umethibitishwa.",
-                "text": "Onyesha Kitambulisho chako cha RAVU kwa washirika wa RAVU ili wajue wewe ni mwanachama aliyethibitishwa."
+                "title": "Uanachama wako, unathibitishwa papo hapo.",
+                "text": "Onyesha kitambulisho chako cha RAVU kwa kampuni za bima, maduka ya vipuri, maduka ya matairi na gereji washirika ili wakithibitishe papo hapo."
             },
             {
                 "icon": "ShieldCheck",
-                "title": "Tunajenga hatua kwa hatua.",
-                "text": "Tunaongeza huduma hatua kwa hatua kadri washirika wanavyothibitishwa, na tunawajulisha wanachama kila moja ikiwa tayari."
+                "title": "Washirika zaidi kadri tunavyokua.",
+                "text": "Tunaongeza washirika na huduma kwa wanachama hatua kwa hatua, na tutakujulisha kila moja likithibitishwa."
             }
         ]
     },
@@ -171,19 +171,19 @@
             },
             {
                 "title": "Uthibitisho",
-                "text": "Pokea Kitambulisho chako cha RAVU kilichothibitishwa kwenye app."
+                "text": "Pokea kitambulisho chako cha RAVU kilichothibitishwa ili utambulike papo hapo kwenye matawi ya washirika."
             },
             {
                 "title": "Bima",
-                "text": "Angalia ofa za bima kwa wanachama kadri kampuni za bima zinavyojiunga."
+                "text": "Tumia ofa za wanachama kutoka kampuni za bima kadri zinavyojiunga na RAVU."
             },
             {
                 "title": "Vipuri na matengenezo",
-                "text": "Onyesha Kitambulisho chako kwenye maduka ya vipuri na gereji washirika."
+                "text": "Tumia ofa za wanachama kwenye maduka ya vipuri na gereji washirika."
             },
             {
-                "title": "Endelea kuwa mwanachama",
-                "text": "Weka Kitambulisho chako hai na upate habari za washirika wapya wanapojiunga."
+                "title": "Endelea kukitumia",
+                "text": "Onyesha Kitambulisho chako kila unapomtembelea mshirika."
             }
         ]
     }

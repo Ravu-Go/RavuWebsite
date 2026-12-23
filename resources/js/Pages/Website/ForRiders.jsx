@@ -49,7 +49,7 @@ export default function ForRiders() {
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
                                 {app.eyebrow}
                             </p>
-                            <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
+                            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
                                 <Headline
                                     title={app.title}
                                     highlight={app.highlight}
@@ -62,7 +62,7 @@ export default function ForRiders() {
                                 <Link
                                     href={app.primaryCta.href}
                                     prefetch
-                                    className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-xs font-bold text-white shadow-xs transition-all hover:bg-slate-800 sm:text-sm"
+                                    className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-xs font-semibold text-white shadow-xs transition-all hover:bg-slate-800 sm:text-sm"
                                 >
                                     <span>{app.primaryCta.label}</span>
                                     <ArrowRight size={15} />
@@ -79,7 +79,7 @@ export default function ForRiders() {
 
                         <div className="lg:col-span-6">
                             <div className="rounded-3xl border border-slate-200/80 bg-slate-50/70 p-7 sm:p-9">
-                                <div className="inline-flex items-center gap-2 rounded-full bg-[#EBF3FE] px-3.5 py-1.5 text-xs font-bold text-[#040D35]">
+                                <div className="inline-flex items-center gap-2 rounded-full bg-[#EBF3FE] px-3.5 py-1.5 text-xs font-semibold text-[#040D35]">
                                     <ShieldCheck size={15} />
                                     <span>{app.listTitle}</span>
                                 </div>
@@ -115,7 +115,7 @@ export default function ForRiders() {
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
                             {journey.eyebrow}
                         </p>
-                        <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
+                        <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
                             <Headline
                                 title={journey.title}
                                 highlight={journey.highlight}
@@ -132,7 +132,7 @@ export default function ForRiders() {
                                 <span className="inline-flex text-sm font-semibold tabular-nums text-[#040D35]">
                                     {String(index + 1).padStart(2, "0")}
                                 </span>
-                                <h3 className="mt-5 text-base font-bold text-slate-950">
+                                <h3 className="mt-5 text-base font-semibold text-slate-950">
                                     {step.title}
                                 </h3>
                                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
