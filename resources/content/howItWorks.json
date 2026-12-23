@@ -22,19 +22,19 @@
     "features": [
         {
             "title": "Download the app",
-            "text": "Get the RAVU app from Google Play. Until it opens, join the waitlist on WhatsApp and we will tell you."
+            "text": "Get the RAVU app from Google Play."
         },
         {
-            "title": "Register as a member",
-            "text": "Sign up in the app as a rider, driver or vehicle owner."
+            "title": "Register and get checked",
+            "text": "Sign up as a rider, driver or vehicle owner. We check your details."
         },
         {
             "title": "Get your Member ID",
-            "text": "Once your details are checked, your RAVU Member ID appears in the app."
+            "text": "Once you are approved, your RAVU Member ID appears in the app."
         },
         {
-            "title": "Show your ID to partners",
-            "text": "They will know you are a member."
+            "title": "Both sides gain",
+            "text": "Show your Member ID at a partner and get the member offer. The partner serves a verified RAVU member."
         }
     ],
     "sides": {

@@ -1,7 +1,7 @@
 {
     "brand": {
         "siteName": "Ravu",
-        "footerQuote": "A membership that lowers what riders, drivers and vehicle owners in Tanzania pay for insurance, spare parts and repairs.",
+        "footerQuote": "Connecting Tanzania's mobility community through one trusted platform.",
         "contactEmail": "nyindo@posteo.de",
         "copyright": "RAVU Ltd. All rights reserved."
     },
@@ -21,11 +21,14 @@
             "href": "/for-riders"
         },
         "secondaryCta": {
-            "label": "Partner",
+            "label": "Become a partner",
             "href": "/partners"
         },
-        "mobileSecondaryLabel": "Partner With RAVU",
         "links": [
+            {
+                "label": "Ecosystem",
+                "href": "/"
+            },
             {
                 "label": "Ride",
                 "href": "/for-riders"
@@ -39,78 +42,20 @@
                 "href": "/membership"
             },
             {
+                "label": "Benefits",
+                "href": "/benefits"
+            },
+            {
+                "label": "How it works",
+                "href": "/how-it-works"
+            },
+            {
                 "label": "About",
                 "href": "/about-ravu"
             },
             {
                 "label": "Support",
                 "href": "/support"
-            }
-        ],
-        "menuGroups": [
-            {
-                "title": "Discover",
-                "items": [
-                    {
-                        "label": "Home",
-                        "href": "/"
-                    },
-                    {
-                        "label": "About RAVU",
-                        "href": "/about-ravu"
-                    },
-                    {
-                        "label": "How It Works",
-                        "href": "/how-it-works"
-                    }
-                ]
-            },
-            {
-                "title": "Rider Membership",
-                "items": [
-                    {
-                        "label": "For Riders",
-                        "href": "/for-riders"
-                    },
-                    {
-                        "label": "Membership Plans",
-                        "href": "/membership"
-                    },
-                    {
-                        "label": "Member Benefits",
-                        "href": "/benefits"
-                    }
-                ]
-            },
-            {
-                "title": "Partnerships",
-                "items": [
-                    {
-                        "label": "Partner Overview",
-                        "href": "/partners"
-                    },
-                    {
-                        "label": "Partner Portal",
-                        "href": "/login"
-                    }
-                ]
-            },
-            {
-                "title": "Account & Support",
-                "items": [
-                    {
-                        "label": "Help & Support",
-                        "href": "/support"
-                    },
-                    {
-                        "label": "Sign in",
-                        "href": "/login"
-                    },
-                    {
-                        "label": "Join the waitlist",
-                        "href": "/join"
-                    }
-                ]
             }
         ]
     },
@@ -119,7 +64,7 @@
             "title": "Register.",
             "text": "Register now, or download the RAVU app from Google Play.",
             "primaryCta": {
-                "label": "Join the waitlist",
+                "label": "Register interest",
                 "href": "/join"
             },
             "secondaryCta": {
@@ -228,6 +173,10 @@
             {
                 "platform": "YouTube",
                 "url": "https://youtube.com"
+            },
+            {
+                "platform": "TikTok",
+                "url": ""
             }
         ],
         "legalLinks": [

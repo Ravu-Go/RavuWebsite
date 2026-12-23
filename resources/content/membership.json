@@ -8,7 +8,7 @@
         "title": "One Member ID. Lower prices on",
         "highlight": "cover, parts and repairs.",
         "text": "A RAVU membership connects motorcycle riders, Bajaj operators, private vehicle owners, families and commercial fleets to exclusive insurance discounts, genuine spare parts savings and priority garage servicing across Tanzania.",
-        "primaryCta": { "label": "Join the waitlist", "href": "/join" },
+        "primaryCta": { "label": "Register interest", "href": "/join" },
         "secondaryCta": { "label": "See Member Discounts", "href": "/benefits" },
         "image": "ravuRiderID1.jpg",
         "imageAlt": "RAVU Rider Member ID card and branded lanyard"
@@ -36,7 +36,7 @@
                     "Category C: Private sedans, SUVs, pickups & household vehicles",
                     "Categories D, E & F: Trucks, logistics, buses & commercial fleets"
                 ],
-                "ctaLabel": "Join the waitlist",
+                "ctaLabel": "Register interest",
                 "ctaHref": "/join",
                 "image": "ravu_fleet_multi_vehicle.jpg",
                 "imageAlt": "RAVU multi-vehicle categories in Dar es Salaam"

@@ -59,7 +59,6 @@ const LABELS = {
     appLinks: "App store links",
     appStoreUrl: "Apple App Store link",
     googlePlayUrl: "Google Play link",
-    menuGroups: "Expanded menu groups",
     links: "Links",
     legalLinks: "Legal links (bottom bar)",
     socials: "Social media profiles",

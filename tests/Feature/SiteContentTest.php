@@ -43,6 +43,38 @@ class SiteContentTest extends TestCase
         }
     }
 
+    public function test_visitors_can_read_the_public_pages_in_kiswahili(): void
+    {
+        $this->withUnencryptedCookie(SiteContentService::LOCALE_COOKIE, 'sw')
+            ->get('/')
+            ->assertOk()
+            ->assertSee('<html lang="sw">', false)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('site.locale', 'sw')
+                ->where('content.seo.title', 'Uanachama Mmoja, Fursa Zisizo na Kikomo')
+                ->where('site.global.navigation.signInLabel', 'Ingia')
+                // Links stay as they are.
+                ->where('content.ecosystem.ctaHref', '/about-ravu'));
+
+        // Every page has a translation file that matches its English shape.
+        $content = app(SiteContentService::class);
+        foreach (array_keys($content->pages()) as $key) {
+            $this->assertFileExists(resource_path("content/sw/{$key}.json"));
+            $this->assertNotSame($content->defaults($key), $content->translated($key, 'sw'), $key);
+        }
+    }
+
+    public function test_unknown_languages_fall_back_to_english(): void
+    {
+        $this->withUnencryptedCookie(SiteContentService::LOCALE_COOKIE, 'fr')
+            ->get('/')
+            ->assertOk()
+            ->assertSee('<html lang="en">', false)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('site.locale', 'en')
+                ->where('site.global.navigation.signInLabel', 'Sign in'));
+    }
+
     public function test_draft_is_private_until_published(): void
     {
         $admin = $this->superAdmin();
@@ -111,17 +143,17 @@ class SiteContentTest extends TestCase
         auth()->logout();
 
         $this->get('/membership')->assertInertia(fn (Assert $page) => $page
-            ->where('site.global.navigation.links.5.label', 'Careers'));
+            ->where('site.global.navigation.links.8.label', 'Careers'));
     }
 
     public function test_join_opens_whatsapp_with_the_chat_number(): void
     {
-        $this->get('/join')->assertRedirect('https://wa.me/255779832301?text='.rawurlencode('Hello RAVU, I would like to join the waitlist.'));
+        $this->get('/join')->assertRedirect('https://wa.me/255779832301?text='.rawurlencode('Hello RAVU, I would like to register my interest in RAVU membership.'));
 
         $version = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request());
         $this->get('/join', ['X-Inertia' => 'true', 'X-Inertia-Version' => (string) $version])
             ->assertStatus(409)
-            ->assertHeader('X-Inertia-Location', 'https://wa.me/255779832301?text='.rawurlencode('Hello RAVU, I would like to join the waitlist.'));
+            ->assertHeader('X-Inertia-Location', 'https://wa.me/255779832301?text='.rawurlencode('Hello RAVU, I would like to register my interest in RAVU membership.'));
     }
 
     public function test_join_falls_back_to_support_without_a_whatsapp_number(): void

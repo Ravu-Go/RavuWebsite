@@ -1,0 +1,281 @@
+{
+    "brand": {
+        "siteName": "Ravu",
+        "footerQuote": "Tunaunganisha jamii ya usafiri Tanzania kupitia jukwaa moja la kuaminika.",
+        "contactEmail": "nyindo@posteo.de",
+        "copyright": "RAVU Ltd. Haki zote zimehifadhiwa."
+    },
+    "chat": {
+        "label": "Ongea nasi",
+        "whatsappNumber": "+255779832301",
+        "message": "Habari RAVU, nina swali."
+    },
+    "appLinks": {
+        "appStoreUrl": "#app-store",
+        "googlePlayUrl": "#google-play"
+    },
+    "navigation": {
+        "signInLabel": "Ingia",
+        "primaryCta": {
+            "label": "Pata App ya RAVU",
+            "href": "/for-riders"
+        },
+        "secondaryCta": {
+            "label": "Kuwa mshirika",
+            "href": "/partners"
+        },
+        "links": [
+            {
+                "label": "Mfumo wa RAVU",
+                "href": "/"
+            },
+            {
+                "label": "Safari",
+                "href": "/for-riders"
+            },
+            {
+                "label": "Biashara",
+                "href": "/partners"
+            },
+            {
+                "label": "Uanachama",
+                "href": "/membership"
+            },
+            {
+                "label": "Faida",
+                "href": "/benefits"
+            },
+            {
+                "label": "Jinsi inavyofanya kazi",
+                "href": "/how-it-works"
+            },
+            {
+                "label": "Kuhusu",
+                "href": "/about-ravu"
+            },
+            {
+                "label": "Msaada",
+                "href": "/support"
+            }
+        ]
+    },
+    "footer": {
+        "close": {
+            "title": "Jisajili.",
+            "text": "Jisajili sasa, au pakua app ya RAVU kutoka Google Play.",
+            "primaryCta": {
+                "label": "Onyesha nia yako",
+                "href": "/join"
+            },
+            "secondaryCta": {
+                "label": "Kuwa mshirika",
+                "href": "/partners"
+            },
+            "appLinks": [
+                {
+                    "platform": "appstore",
+                    "label": "App Store",
+                    "href": "#"
+                },
+                {
+                    "platform": "googleplay",
+                    "label": "Google Play",
+                    "href": "#"
+                }
+            ]
+        },
+        "columns": [
+            {
+                "title": "Gundua",
+                "links": [
+                    {
+                        "label": "Kuhusu RAVU",
+                        "href": "/about-ravu"
+                    },
+                    {
+                        "label": "Kwa Waendeshaji",
+                        "href": "/for-riders"
+                    },
+                    {
+                        "label": "Uanachama",
+                        "href": "/membership"
+                    },
+                    {
+                        "label": "Faida",
+                        "href": "/benefits"
+                    },
+                    {
+                        "label": "Jinsi inavyofanya kazi",
+                        "href": "/how-it-works"
+                    },
+                    {
+                        "label": "Pata App ya RAVU",
+                        "href": "/for-riders"
+                    }
+                ]
+            },
+            {
+                "title": "Biashara",
+                "links": [
+                    {
+                        "label": "Washirika",
+                        "href": "/partners"
+                    },
+                    {
+                        "label": "Endesha na RAVU",
+                        "href": "/for-riders"
+                    },
+                    {
+                        "label": "Huduma kwa Biashara",
+                        "href": "/partners"
+                    }
+                ]
+            },
+            {
+                "title": "Msaada",
+                "links": [
+                    {
+                        "label": "Kituo cha Msaada",
+                        "href": "/support"
+                    },
+                    {
+                        "label": "Wasiliana Nasi",
+                        "href": "/support"
+                    },
+                    {
+                        "label": "Usalama",
+                        "href": "/about-ravu"
+                    },
+                    {
+                        "label": "Maswali ya Mara kwa Mara",
+                        "href": "/support"
+                    }
+                ]
+            }
+        ],
+        "socials": [
+            {
+                "platform": "Instagram",
+                "url": "https://instagram.com"
+            },
+            {
+                "platform": "X",
+                "url": "https://x.com"
+            },
+            {
+                "platform": "Facebook",
+                "url": "https://facebook.com"
+            },
+            {
+                "platform": "LinkedIn",
+                "url": "https://linkedin.com"
+            },
+            {
+                "platform": "YouTube",
+                "url": "https://youtube.com"
+            },
+            {
+                "platform": "TikTok",
+                "url": ""
+            }
+        ],
+        "legalLinks": [
+            {
+                "label": "Masharti",
+                "href": "/support"
+            },
+            {
+                "label": "Faragha",
+                "href": "/support"
+            },
+            {
+                "label": "Vidakuzi",
+                "href": "/support"
+            }
+        ]
+    },
+    "ecosystem": {
+        "eyebrow": "WANAOHUSIKA",
+        "title": "Wanaoletwa pamoja",
+        "highlight": "na RAVU.",
+        "text": "Wanachama wanapata bei nafuu. Washirika wanapata wateja waliothibitishwa kila mara. Hiyo ndiyo dhana nzima.",
+        "items": [
+            {
+                "title": "Wanachama",
+                "text": "Waendesha bodaboda, madereva na wamiliki wa vyombo vya moto wanaojiunga na kupata kitambulisho cha mwanachama kilichothibitishwa."
+            },
+            {
+                "title": "Waendeshaji na Madereva",
+                "text": "Waendesha bodaboda na wasafirishaji ambao kazi yao inaifanya miji na mitaa iendelee kusonga."
+            },
+            {
+                "title": "Biashara",
+                "text": "Wafanyabiashara wa kila siku, vituo vya mafuta na taasisi zinazowahudumia wanachama."
+            },
+            {
+                "title": "Washirika",
+                "text": "Kampuni za bima, taasisi za fedha, gereji, maduka ya vipuri na watoa huduma za teknolojia."
+            },
+            {
+                "title": "Huduma",
+                "text": "Msaada wa vitendo, ulinzi na akiba vilivyoandaliwa kwa ajili ya safari za kila siku."
+            },
+            {
+                "title": "Jumuiya",
+                "text": "Mafunzo ya usalama, vituo vya mitaani na vikundi vya waendeshaji, tukianzia Dar es Salaam."
+            }
+        ]
+    },
+    "memberNetwork": {
+        "title": "Wanachama katikati. Msaada pande zote.",
+        "description": "Chagua neno uone maana yake.",
+        "centerTitle": "Wanachama",
+        "centerText": "",
+        "note": "RAVU inajengwa sasa, na huduma zitakuja kwa awamu. Tutatangaza washirika na huduma pindi zitakapothibitishwa.",
+        "items": [
+            {
+                "id": "earn",
+                "title": "Pata kipato",
+                "icon": "Banknote",
+                "description": "Pata safari na kazi, na fuatilia kipato chako.",
+                "helpers": "App ya RAVU"
+            },
+            {
+                "id": "save",
+                "title": "Okoa",
+                "icon": "Wrench",
+                "description": "Tafuta bei za wanachama kwenye safari na huduma za vyombo vya moto kadri washirika wanavyojiunga.",
+                "helpers": "Biashara washirika wa RAVU waliothibitishwa"
+            },
+            {
+                "id": "protect",
+                "title": "Linda",
+                "icon": "ShieldCheck",
+                "description": "Onyesha kitambulisho chako cha mwanachama unapotumia ofa ya mshirika.",
+                "helpers": "Kitambulisho chako cha Mwanachama wa RAVU"
+            },
+            {
+                "id": "grow",
+                "title": "Kua",
+                "icon": "TrendingUp",
+                "description": "Gundua safari, kazi na huduma kadri RAVU inavyokua.",
+                "helpers": "App ya RAVU na mtandao wa washirika"
+            },
+            {
+                "id": "belong",
+                "title": "Kuwa sehemu",
+                "icon": "UsersRound",
+                "description": "Ungana na waendeshaji, madereva na wamiliki wa vyombo vya moto kupitia RAVU.",
+                "helpers": "Jumuiya ya RAVU"
+            }
+        ]
+    },
+    "appPromo": {
+        "eyebrow": "APP YA RAVU",
+        "title": "Jiunge na utumie RAVU\n",
+        "highlight": "kwenye simu yako.",
+        "text": "Waendeshaji na madereva wanajiunga na kutumia RAVU moja kwa moja kupitia app: usajili, kitambulisho cha kidijitali, ofa za washirika na zana za kila siku sehemu moja.",
+        "image": "welcom.png",
+        "imageAlt": "Muonekano wa app ya RAVU"
+    }
+}

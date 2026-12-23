@@ -1,0 +1,250 @@
+{
+    "seo": {
+        "title": "Uanachama Mmoja, Fursa Zisizo na Kikomo",
+        "description": "RAVU ni uanachama kwa waendesha bodaboda, madereva wa Bajaji na wamiliki wa vyombo vya moto Tanzania: bima, vipuri na huduma za gereji, pamoja na safari ndani ya app moja."
+    },
+    "hero": {
+        "eyebrow": "",
+        "title": "Uanachama mmoja, fursa\n",
+        "highlight": "zisizo na kikomo",
+        "text": "Pata Kipato, Okoa na Uwe Salama.",
+        "socialProof": "Imeandaliwa kwa wanachama na washirika kote Tanzania."
+    },
+    "ecosystem": {
+        "eyebrow": "MFUMO WA RAVU",
+        "title": "Mfumo wa",
+        "highlight": "RAVU ni nini?",
+        "text": "Unawaunganisha waendeshaji, madereva na wamiliki wa vyombo vya moto na biashara zinazowawezesha kusonga mbele: kampuni za bima, gereji, maduka ya vipuri, vituo vya mafuta, benki na zaidi.",
+        "points": [
+            "Wanachama wanajiunga mara moja na kupata kitambulisho cha mwanachama wa RAVU kilichothibitishwa.",
+            "Biashara washirika zinatoa huduma kwa wanachama kupitia RAVU.",
+            "Huduma zinaongezwa kwa awamu, kadri washirika wanavyothibitishwa."
+        ],
+        "ctaLabel": "Jifunze zaidi kuhusu RAVU",
+        "ctaHref": "/about-ravu"
+    },
+    "features": [
+        {
+            "icon": "IdCard",
+            "title": "Kitambulisho Kimoja",
+            "text": "Jiunge mara moja na utumie kitambulisho chako cha RAVU kwa kila mshirika."
+        },
+        {
+            "icon": "Store",
+            "title": "Washirika wa kuaminika",
+            "text": "Kampuni za bima, gereji, maduka ya vipuri na wengine, wanaofanya kazi na RAVU."
+        },
+        {
+            "icon": "ShieldCheck",
+            "title": "Wanachama waliothibitishwa",
+            "text": "Kila mwanachama anahakikiwa kabla ya kupata kitambulisho cha RAVU."
+        }
+    ],
+    "slideshow": {
+        "eyebrow": "WANACHAMA WANAPATA NINI",
+        "title": "Bima, vipuri na gereji",
+        "highlight": "kwa wanachama.",
+        "description": "Kampuni za bima, maduka ya vipuri na gereji zinazofanya kazi na RAVU. Haya ndiyo yanayohusika.",
+        "slides": [
+            {
+                "tabLabel": "Nani Anaweza Kujiunga",
+                "badge": "Makundi 6 ya Vyombo na Wanachama",
+                "caption": "Dar es Salaam na Nchi Nzima",
+                "eyebrow": "NANI ANAWEZA KUJIUNGA",
+                "title": "Kuanzia bodaboda na Bajaji hadi magari binafsi, malori, mabasi na makundi ya magari.",
+                "description": "Uanachama uko wazi kwa waendesha pikipiki na Bajaji, wamiliki wa magari binafsi, madereva wa biashara, na wamiliki wa malori na mabasi.",
+                "bullets": [
+                    "Pikipiki (bodaboda na usafirishaji wa mizigo) na Bajaji za magurudumu matatu",
+                    "Magari binafsi ya familia, SUV, pick-up na magari ya nyumbani",
+                    "Teksi, magari ya safari kwa app, malori, mabasi na magari ya kampuni"
+                ],
+                "ctaLabel": "Angalia Uanachama",
+                "ctaHref": "/membership",
+                "image": "ravu_fleet_multi_vehicle.jpg",
+                "imageAlt": "Mfumo wa RAVU Dar es Salaam ukionyesha pikipiki, Bajaji, SUV, lori la mizigo na basi"
+            },
+            {
+                "tabLabel": "Bima",
+                "badge": "Bima kwa Wanachama",
+                "caption": "Aina 8 za Bima",
+                "eyebrow": "BIMA",
+                "title": "Bima nafuu kwa chombo chako, familia na biashara.",
+                "description": "Tunakubaliana na kampuni za bima viwango vya pamoja kwa wanachama waliothibitishwa, kwenye aina 8 za bima.",
+                "bullets": [
+                    "Bima ya pikipiki, Bajaji, gari binafsi na magari ya biashara",
+                    "Bima ya ajali binafsi, afya, maisha ya familia na biashara ndogo",
+                    "Kiasi kidogo cha kuchangia, madai kushughulikiwa kwanza na msaada barabarani saa 24"
+                ],
+                "ctaLabel": "Angalia Faida za Bima",
+                "ctaHref": "/benefits",
+                "image": "ravu_insurance_protection.jpg",
+                "imageAlt": "Mshauri wa bima wa Kitanzania akipitia bima ya kidijitali ya RAVU na mwendesha pikipiki na mmiliki wa gari"
+            },
+            {
+                "tabLabel": "Vipuri na Gereji",
+                "badge": "Maduka na Gereji Washirika",
+                "caption": "Mtandao Rasmi wa Huduma",
+                "eyebrow": "VIPURI NA GEREJI",
+                "title": "Tumia kidogo kwenye vipuri na matengenezo.",
+                "description": "Maduka na gereji washirika kwa vipuri halisi, matairi, betri, vilainishi na matengenezo.",
+                "bullets": [
+                    "Vipuri vya pikipiki, gari, lori na basi, matairi na betri",
+                    "Matengenezo ya kawaida, injini, breki na suspension",
+                    "Mpango wa makundi ya magari ya biashara wenye bei za jumla na nafasi za kipaumbele gereji"
+                ],
+                "ctaLabel": "Angalia Mtandao wa Washirika",
+                "ctaHref": "/partners",
+                "image": "ravu_spare_parts_garage.jpg",
+                "imageAlt": "Gereji na duka la vipuri la mshirika wa RAVU Dar es Salaam"
+            },
+            {
+                "tabLabel": "Kitambulisho cha Mwanachama Kilichothibitishwa",
+                "badge": "Uthibitisho wa Papo Hapo kwa Washirika",
+                "caption": "Kitambulisho cha Kidijitali na cha Kawaida",
+                "eyebrow": "KITAMBULISHO CHA MWANACHAMA",
+                "title": "Onyesha kitambulisho chako, lipa bei ya mwanachama.",
+                "description": "Kila mwanachama aliyethibitishwa anapata kitambulisho cha RAVU. Wafanyakazi wa mshirika wanakihakiki kwenye Lango la Washirika na kutoa punguzo.",
+                "bullets": [
+                    "Uthibitisho wa papo hapo kupitia Lango la Washirika la RAVU",
+                    "Bei za wanachama zilizo wazi kwenye matawi yote yanayoshiriki",
+                    "Zawadi kwa wanachama wanaoendesha kwa usalama, bila madai na walio hai"
+                ],
+                "ctaLabel": "Jinsi Inavyofanya Kazi",
+                "ctaHref": "/how-it-works",
+                "image": "ravuRiderID1.jpg",
+                "imageAlt": "Kadi ya kitambulisho cha mwanachama wa RAVU kilichothibitishwa"
+            }
+        ]
+    },
+    "appShowcase": {
+        "eyebrow": "",
+        "title": "Safari na uanachama\n",
+        "highlight": "kwenye app moja.",
+        "text": "Agiza safari, fuatilia safari, onyesha kitambulisho chako na tafuta gereji washirika karibu nawe.",
+        "image": "welcom.png",
+        "imageAlt": "App ya RAVU ikionyesha ramani na utafutaji wa unakoenda"
+    },
+    "steps": {
+        "eyebrow": "Jinsi inavyofanya kazi",
+        "title": "Hatua nne rahisi.",
+        "items": [
+            {
+                "title": "Pakua app",
+                "text": "Pata app ya RAVU kutoka Google Play."
+            },
+            {
+                "title": "Jisajili na uhakikiwe",
+                "text": "Jisajili kama mwendeshaji, dereva au mmiliki wa chombo cha moto. Tunahakiki taarifa zako."
+            },
+            {
+                "title": "Pata kitambulisho chako",
+                "text": "Ukishaidhinishwa, kitambulisho chako cha RAVU kinaonekana kwenye app."
+            },
+            {
+                "title": "Pande zote zinanufaika",
+                "text": "Onyesha kitambulisho chako kwa mshirika na upate ofa ya mwanachama. Mshirika anamhudumia mwanachama wa RAVU aliyethibitishwa."
+            }
+        ]
+    },
+    "sides": {
+        "eyebrow": "Wanachama na washirika",
+        "title": "RAVU ni kwa ajili ya nani?",
+        "highlight": "",
+        "rows": [
+            {
+                "label": "Nani anaweza kujiunga",
+                "items": [
+                    {
+                        "icon": "Motorbike",
+                        "label": "Waendesha bodaboda"
+                    },
+                    {
+                        "icon": "CarFront",
+                        "label": "Madereva wa Bajaji"
+                    },
+                    {
+                        "icon": "CarTaxiFront",
+                        "label": "Madereva wa teksi na wa app"
+                    },
+                    {
+                        "icon": "Package",
+                        "label": "Wasafirishaji wa mizigo"
+                    },
+                    {
+                        "icon": "Car",
+                        "label": "Wamiliki wa magari binafsi"
+                    },
+                    {
+                        "icon": "Bus",
+                        "label": "Madereva wa malori na mabasi"
+                    },
+                    {
+                        "icon": "Truck",
+                        "label": "Wamiliki wa makundi ya magari"
+                    }
+                ]
+            },
+            {
+                "label": "Nani anaweza kushirikiana",
+                "items": [
+                    {
+                        "icon": "ShieldCheck",
+                        "label": "Kampuni za bima"
+                    },
+                    {
+                        "icon": "Wrench",
+                        "label": "Gereji na mafundi"
+                    },
+                    {
+                        "icon": "Cog",
+                        "label": "Maduka ya vipuri"
+                    },
+                    {
+                        "icon": "BatteryCharging",
+                        "label": "Maduka ya matairi na betri"
+                    },
+                    {
+                        "icon": "Fuel",
+                        "label": "Vituo vya mafuta"
+                    },
+                    {
+                        "icon": "Landmark",
+                        "label": "Benki na taasisi za mikopo midogo"
+                    },
+                    {
+                        "icon": "Smartphone",
+                        "label": "Pesa kwa simu"
+                    },
+                    {
+                        "icon": "HeartPulse",
+                        "label": "Kliniki za afya"
+                    },
+                    {
+                        "icon": "Scale",
+                        "label": "Washauri wa sheria"
+                    },
+                    {
+                        "icon": "GraduationCap",
+                        "label": "Vituo vya mafunzo"
+                    }
+                ]
+            }
+        ],
+        "cards": [
+            {
+                "icon": "UsersRound",
+                "title": "Waendeshaji na madereva",
+                "text": "Uanachama mmoja wa kukusaidia kupata kipato, kuokoa na kuwa salama.",
+                "ctaLabel": "Angalia uanachama",
+                "ctaHref": "/membership"
+            },
+            {
+                "icon": "Building2",
+                "title": "Biashara",
+                "text": "Ushirikiano mmoja wa kuwafikia waendeshaji na madereva.",
+                "ctaLabel": "Angalia washirika",
+                "ctaHref": "/partners"
+            }
+        ]
+    }
+}

@@ -1,0 +1,192 @@
+{
+    "seo": {
+        "title": "Uanachama wa RAVU — Ofa za bima, vipuri na gereji",
+        "description": "Uanachama wa RAVU unajumuisha nini, nani anaweza kujiunga, na jinsi ya kujiunga."
+    },
+    "hero": {
+        "eyebrow": "UANACHAMA WA RAVU",
+        "title": "Kitambulisho kimoja. Bei nafuu kwa",
+        "highlight": "bima, vipuri na matengenezo.",
+        "text": "Uanachama wa RAVU unawaunganisha waendesha pikipiki, madereva wa Bajaji, wamiliki wa magari binafsi, familia na makundi ya magari ya biashara na ofa maalum za bima, akiba kwenye vipuri halisi na huduma ya kipaumbele gereji kote Tanzania.",
+        "primaryCta": {
+            "label": "Onyesha nia yako",
+            "href": "/join"
+        },
+        "secondaryCta": {
+            "label": "Angalia Ofa za Wanachama",
+            "href": "/benefits"
+        },
+        "image": "ravuRiderID1.jpg",
+        "imageAlt": "Kadi ya kitambulisho cha mwanachama wa RAVU na kamba yenye nembo"
+    },
+    "features": [
+        {
+            "icon": "CreditCard",
+            "title": "Kitambulisho Kilichothibitishwa",
+            "text": "Utambulisho mmoja unaotambulika kwa waendeshaji, madereva, wamiliki wa vyombo na makundi ya magari."
+        },
+        {
+            "icon": "BadgeCheck",
+            "title": "Ofa za washirika",
+            "text": "Ofa za wanachama kwenye bima, vipuri na kazi za gereji, zinaongezwa kadri washirika wanavyozithibitisha."
+        },
+        {
+            "icon": "UsersRound",
+            "title": "Chombo chochote",
+            "text": "Tunahudumia pikipiki, Bajaji, magari binafsi, teksi, malori, mabasi na makundi ya magari ya biashara."
+        }
+    ],
+    "slideshow": {
+        "eyebrow": "KINACHOJUMUISHWA",
+        "title": "Imeandaliwa kwa waendeshaji, wamiliki wa vyombo,",
+        "highlight": "familia na makundi ya magari.",
+        "description": "Mwanachama anapata nini, kwa kila kundi.",
+        "slides": [
+            {
+                "tabLabel": "Makundi 6 ya Vyombo",
+                "badge": "Pikipiki • Bajaji • Magari • Malori • Mabasi • Makundi ya magari",
+                "caption": "Makundi yote sita",
+                "eyebrow": "NANI ANAWEZA KUWA MWANACHAMA",
+                "title": "Uanachama mmoja kwa kila mmiliki na mwendeshaji wa chombo cha moto.",
+                "description": "Makundi sita ya wanachama, kuanzia waendesha bodaboda hadi wamiliki wa mabasi na malori.",
+                "bullets": [
+                    "Makundi A na B: Bodaboda, wasafirishaji wa mizigo, madereva wa Bajaji na teksi",
+                    "Kundi C: Magari binafsi, SUV, pick-up na magari ya nyumbani",
+                    "Makundi D, E na F: Malori, usafirishaji wa mizigo, mabasi na makundi ya magari ya biashara"
+                ],
+                "ctaLabel": "Onyesha nia yako",
+                "ctaHref": "/join",
+                "image": "ravu_fleet_multi_vehicle.jpg",
+                "imageAlt": "Makundi mbalimbali ya vyombo vya RAVU Dar es Salaam"
+            },
+            {
+                "tabLabel": "Ulinzi wa Bima",
+                "badge": "Bima kwa Wanachama",
+                "caption": "Bima ya Chombo, Afya na Familia",
+                "eyebrow": "BIMA",
+                "title": "Bima nafuu kwa chombo chako, afya yako na wapendwa wako.",
+                "description": "Tumia uanachama wako wa RAVU kupata viwango maalum kwenye bima kubwa ya chombo, bima ya ajali binafsi, matibabu ya familia na bima ya elimu.",
+                "bullets": [
+                    "Viwango vya kundi kwa wanachama waliothibitishwa",
+                    "Malipo kwa awamu, kiasi kidogo cha kuchangia na madai kushughulikiwa kwanza",
+                    "Machaguo ya bima kwa wenzi, wategemezi na biashara ndogo na za kati"
+                ],
+                "ctaLabel": "Angalia Faida Zote za Bima",
+                "ctaHref": "/benefits",
+                "image": "ravu_insurance_protection.jpg",
+                "imageAlt": "Mwanachama wa RAVU akipitia faida za bima na mshauri"
+            },
+            {
+                "tabLabel": "Akiba kwenye Vipuri na Gereji",
+                "badge": "Vipuri na Gereji",
+                "caption": "Gharama Ndogo za Uendeshaji",
+                "eyebrow": "VIPURI NA GEREJI",
+                "title": "Okoa kwenye kila kipuri, tairi, betri na kila unapopeleka chombo gereji.",
+                "description": "Matengenezo ni moja ya gharama kubwa za kuendesha chombo cha moto. Wanachama wanapata punguzo na nafasi za kipaumbele kwenye gereji washirika.",
+                "bullets": [
+                    "Vipuri halisi, matairi, betri, vilainishi na filters",
+                    "Huduma ya kawaida, matengenezo ya injini, breki na umeme",
+                    "Chombo kukaa muda mchache gereji na kipato zaidi kila siku"
+                ],
+                "ctaLabel": "Angalia Gereji Washirika",
+                "ctaHref": "/partners",
+                "image": "ravu_spare_parts_garage.jpg",
+                "imageAlt": "Chombo cha mwanachama wa RAVU kikitengenezwa kwenye gereji rasmi ya mshirika"
+            }
+        ]
+    },
+    "categories": {
+        "eyebrow": "RAVU INAMHUDUMIA NANI",
+        "title": "Makundi",
+        "highlight": "sita ya wanachama.",
+        "text": "RAVU inaanza na waendesha bodaboda na madereva wa Bajaji, kisha inahusisha makundi mengine manne ya vyombo na makundi ya magari.",
+        "items": [
+            {
+                "icon": "Users",
+                "title": "Waendesha Pikipiki na Bodaboda",
+                "text": "Waendesha bodaboda, wasafirishaji wa mizigo, waendesha pikipiki za biashara na wamiliki wa pikipiki binafsi."
+            },
+            {
+                "icon": "Car",
+                "title": "Madereva wa Bajaji na Vyombo vya Biashara",
+                "text": "Madereva wa Bajaji (magurudumu matatu) za biashara na binafsi, madereva wa teksi, madereva wa app na magari ya huduma."
+            },
+            {
+                "icon": "ShieldCheck",
+                "title": "Wamiliki wa Magari Binafsi na Familia",
+                "text": "Wanachama binafsi na familia wanaomiliki magari madogo, SUV, pick-up na magari ya familia."
+            },
+            {
+                "icon": "Truck",
+                "title": "Wamiliki wa Malori na Wasafirishaji wa Mizigo",
+                "text": "Wasafirishaji wa mizigo, biashara za malori ya safari ndefu, usafirishaji wa vifaa vya ujenzi na kampuni za usambazaji."
+            },
+            {
+                "icon": "Building2",
+                "title": "Wamiliki wa Mabasi na Usafiri wa Abiria",
+                "text": "Wamiliki wa mabasi ya mjini, kampuni za mabasi ya mikoani, usafiri wa wanafunzi na usafiri wa wafanyakazi."
+            },
+            {
+                "icon": "Layers",
+                "title": "Wamiliki wa Makundi ya Magari na Biashara Ndogo",
+                "text": "Makundi ya magari ya biashara, kampuni, usafirishaji, ukodishaji na pikipiki yanayopata vipuri kwa jumla na bima ya makundi ya magari."
+            }
+        ]
+    },
+    "meaning": {
+        "eyebrow": "KWA NINI UJIUNGE",
+        "title": "Bei za kundi,",
+        "highlight": "si bei ya mteja mmoja.",
+        "text": "Peke yako unalipa bei ya kawaida ya mteja mmoja. Ukiwa mwanachama wa RAVU unapata bei ya kundi kwenye bima, vipuri, matairi, betri, vilainishi na matengenezo.",
+        "items": [
+            "Bei za wanachama kwenye bima ya pikipiki, Bajaji, gari binafsi, makundi ya magari, afya na familia.",
+            "Vipuri halisi, matairi, betri, vilainishi na filters kwa wauzaji washirika.",
+            "Matengenezo ya kawaida, huduma ya injini, breki na uchunguzi wa hitilafu kwenye gereji washirika.",
+            "Mpango wa ofa kulingana na wingi kwa wasafirishaji wa abiria, mizigo na usambazaji."
+        ],
+        "cards": [
+            {
+                "icon": "CreditCard",
+                "title": "Uanachama wako, unathibitishwa papo hapo.",
+                "text": "Onyesha kitambulisho chako cha RAVU kwa kampuni za bima, maduka ya vipuri, maduka ya matairi na gereji zinazoshiriki ili uthibitishwe papo hapo na upate bei za wanachama zilizo wazi."
+            },
+            {
+                "icon": "ShieldCheck",
+                "title": "Ulinzi kwako na kwa familia yako.",
+                "text": "Zaidi ya bima ya chombo na ofa za gereji, uanachama wa RAVU unahusisha bima ya ajali binafsi, matibabu ya familia, bima ya elimu na zawadi kwa wasio na madai."
+            }
+        ]
+    },
+    "journey": {
+        "eyebrow": "JINSI YA KUJIUNGA",
+        "title": "Kutoka usajili",
+        "highlight": "hadi akiba.",
+        "text": "Hatua sita kutoka usajili hadi ofa yako ya kwanza.",
+        "steps": [
+            {
+                "title": "Jisajili",
+                "text": "Onyesha nia yako mtandaoni au jisajili moja kwa moja kwenye app ya RAVU."
+            },
+            {
+                "title": "Omba",
+                "text": "Chagua kundi lako: mwendeshaji, dereva, mmiliki wa gari binafsi au mmiliki wa makundi ya magari."
+            },
+            {
+                "title": "Uthibitisho",
+                "text": "Pokea kitambulisho chako cha RAVU kilichothibitishwa ili utambulike papo hapo kwenye matawi ya washirika."
+            },
+            {
+                "title": "Linda na Kata Bima",
+                "text": "Pata viwango vya bima vya wanachama na malipo kwa awamu kadri kampuni za bima zinavyojiunga."
+            },
+            {
+                "title": "Okoa kwenye Matengenezo",
+                "text": "Tumia ofa za wanachama kwenye maduka ya vipuri na gereji washirika."
+            },
+            {
+                "title": "Endelea kuokoa",
+                "text": "Tumia kidogo kuendesha chombo chako na upoteze siku chache kwa matengenezo."
+            }
+        ]
+    }
+}
