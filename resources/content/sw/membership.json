@@ -5,19 +5,19 @@
     },
     "hero": {
         "eyebrow": "UANACHAMA WA RAVU",
-        "title": "Kitambulisho kimoja. Bei nafuu kwa",
-        "highlight": "bima, vipuri na matengenezo.",
-        "text": "Uanachama wa RAVU unawaunganisha waendesha pikipiki, madereva wa Bajaji, wamiliki wa magari binafsi, familia na makundi ya magari ya biashara na ofa maalum za bima, akiba kwenye vipuri halisi na huduma ya kipaumbele gereji kote Tanzania.",
+        "title": "Kitambulisho kimoja cha Mwanachama",
+        "highlight": "kwa kila mtu barabarani.",
+        "text": "Uanachama wa RAVU unawapa waendesha bodaboda, madereva na wamiliki wa vyombo vya moto Kitambulisho cha Mwanachama kilichothibitishwa. Kitumie kwa bima, gereji na maduka ya vipuri yanayoaminika kote Tanzania.",
         "primaryCta": {
             "label": "Onyesha nia yako",
             "href": "/join"
         },
         "secondaryCta": {
-            "label": "Angalia Ofa za Wanachama",
-            "href": "/benefits"
+            "label": "Angalia jinsi ya kujiunga",
+            "href": "/how-it-works"
         },
         "image": "ravuRiderID1.jpg",
-        "imageAlt": "Kadi ya kitambulisho cha mwanachama wa RAVU na kamba yenye nembo"
+        "imageAlt": "Kitambulisho cha Mwanachama wa RAVU kikining'inia kwenye kamba ya RAVU"
     },
     "features": [
         {

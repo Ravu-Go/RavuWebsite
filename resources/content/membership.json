@@ -5,13 +5,13 @@
     },
     "hero": {
         "eyebrow": "RAVU MEMBERSHIP",
-        "title": "One Member ID. Lower prices on",
-        "highlight": "cover, parts and repairs.",
-        "text": "A RAVU membership connects motorcycle riders, Bajaj operators, private vehicle owners, families and commercial fleets to exclusive insurance discounts, genuine spare parts savings and priority garage servicing across Tanzania.",
+        "title": "One Member ID for",
+        "highlight": "everyone on the road.",
+        "text": "RAVU membership gives riders, drivers and vehicle owners a verified Member ID. Use it with trusted insurers, garages and spare-parts shops across Tanzania.",
         "primaryCta": { "label": "Register interest", "href": "/join" },
-        "secondaryCta": { "label": "See Member Discounts", "href": "/benefits" },
+        "secondaryCta": { "label": "See how to join", "href": "/how-it-works" },
         "image": "ravuRiderID1.jpg",
-        "imageAlt": "RAVU Rider Member ID card and branded lanyard"
+        "imageAlt": "RAVU Member ID card hanging from a RAVU lanyard"
     },
     "features": [
         { "icon": "CreditCard", "title": "Verified Member ID", "text": "One recognised identity connecting riders, drivers, vehicle owners and fleets." },
