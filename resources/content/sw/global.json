@@ -21,11 +21,14 @@
             "href": "/for-riders"
         },
         "secondaryCta": {
-            "label": "Mshirika",
+            "label": "Kuwa mshirika",
             "href": "/partners"
         },
-        "mobileSecondaryLabel": "Shirikiana na RAVU",
         "links": [
+            {
+                "label": "Mfumo wa RAVU",
+                "href": "/"
+            },
             {
                 "label": "Safari",
                 "href": "/for-riders"
@@ -39,78 +42,20 @@
                 "href": "/membership"
             },
             {
+                "label": "Faida",
+                "href": "/benefits"
+            },
+            {
+                "label": "Jinsi inavyofanya kazi",
+                "href": "/how-it-works"
+            },
+            {
                 "label": "Kuhusu",
                 "href": "/about-ravu"
             },
             {
                 "label": "Msaada",
                 "href": "/support"
-            }
-        ],
-        "menuGroups": [
-            {
-                "title": "Gundua",
-                "items": [
-                    {
-                        "label": "Mwanzo",
-                        "href": "/"
-                    },
-                    {
-                        "label": "Kuhusu RAVU",
-                        "href": "/about-ravu"
-                    },
-                    {
-                        "label": "Jinsi Inavyofanya Kazi",
-                        "href": "/how-it-works"
-                    }
-                ]
-            },
-            {
-                "title": "Uanachama wa Waendeshaji",
-                "items": [
-                    {
-                        "label": "Kwa Waendeshaji",
-                        "href": "/for-riders"
-                    },
-                    {
-                        "label": "Mipango ya Uanachama",
-                        "href": "/membership"
-                    },
-                    {
-                        "label": "Faida za Wanachama",
-                        "href": "/benefits"
-                    }
-                ]
-            },
-            {
-                "title": "Ushirikiano",
-                "items": [
-                    {
-                        "label": "Muhtasari wa Ushirikiano",
-                        "href": "/partners"
-                    },
-                    {
-                        "label": "Lango la Washirika",
-                        "href": "/login"
-                    }
-                ]
-            },
-            {
-                "title": "Akaunti na Msaada",
-                "items": [
-                    {
-                        "label": "Msaada",
-                        "href": "/support"
-                    },
-                    {
-                        "label": "Ingia",
-                        "href": "/login"
-                    },
-                    {
-                        "label": "Ongea nasi",
-                        "href": "/join"
-                    }
-                ]
             }
         ]
     },

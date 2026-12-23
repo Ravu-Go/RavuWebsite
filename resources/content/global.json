@@ -21,11 +21,14 @@
             "href": "/for-riders"
         },
         "secondaryCta": {
-            "label": "Partner",
+            "label": "Become a partner",
             "href": "/partners"
         },
-        "mobileSecondaryLabel": "Partner With RAVU",
         "links": [
+            {
+                "label": "Ecosystem",
+                "href": "/"
+            },
             {
                 "label": "Ride",
                 "href": "/for-riders"
@@ -39,78 +42,20 @@
                 "href": "/membership"
             },
             {
+                "label": "Benefits",
+                "href": "/benefits"
+            },
+            {
+                "label": "How it works",
+                "href": "/how-it-works"
+            },
+            {
                 "label": "About",
                 "href": "/about-ravu"
             },
             {
                 "label": "Support",
                 "href": "/support"
-            }
-        ],
-        "menuGroups": [
-            {
-                "title": "Discover",
-                "items": [
-                    {
-                        "label": "Home",
-                        "href": "/"
-                    },
-                    {
-                        "label": "About RAVU",
-                        "href": "/about-ravu"
-                    },
-                    {
-                        "label": "How It Works",
-                        "href": "/how-it-works"
-                    }
-                ]
-            },
-            {
-                "title": "Rider Membership",
-                "items": [
-                    {
-                        "label": "For Riders",
-                        "href": "/for-riders"
-                    },
-                    {
-                        "label": "Membership Plans",
-                        "href": "/membership"
-                    },
-                    {
-                        "label": "Member Benefits",
-                        "href": "/benefits"
-                    }
-                ]
-            },
-            {
-                "title": "Partnerships",
-                "items": [
-                    {
-                        "label": "Partner Overview",
-                        "href": "/partners"
-                    },
-                    {
-                        "label": "Partner Portal",
-                        "href": "/login"
-                    }
-                ]
-            },
-            {
-                "title": "Account & Support",
-                "items": [
-                    {
-                        "label": "Help & Support",
-                        "href": "/support"
-                    },
-                    {
-                        "label": "Sign in",
-                        "href": "/login"
-                    },
-                    {
-                        "label": "Chat with us",
-                        "href": "/join"
-                    }
-                ]
             }
         ]
     },

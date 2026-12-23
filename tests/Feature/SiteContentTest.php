@@ -143,7 +143,7 @@ class SiteContentTest extends TestCase
         auth()->logout();
 
         $this->get('/membership')->assertInertia(fn (Assert $page) => $page
-            ->where('site.global.navigation.links.5.label', 'Careers'));
+            ->where('site.global.navigation.links.8.label', 'Careers'));
     }
 
     public function test_join_opens_whatsapp_with_the_chat_number(): void

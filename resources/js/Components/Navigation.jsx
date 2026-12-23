@@ -4,6 +4,7 @@ import { ArrowRight, ChevronRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import RAVULogo from "./RAVULogo";
 import LanguagePicker from "./LanguagePicker";
+import { useUiText } from "../content/uiText";
 import { keyFor, useSiteContent } from "../content";
 
 export default function Navigation({
@@ -11,7 +12,8 @@ export default function Navigation({
     onDark = false,
 }) {
     const { url } = usePage();
-    const { navigation } = useSiteContent("global");
+    const { navigation, chat } = useSiteContent("global");
+    const t = useUiText();
     const reduceMotion = useReducedMotion();
     const [isOpen, setIsOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
@@ -110,68 +112,17 @@ export default function Navigation({
                     <RAVULogo variant={overMedia ? "light" : "dark"} />
                 </Link>
 
-                {/* Desktop Center Links */}
-                <div className="hidden md:flex items-center gap-7 lg:gap-9">
-                    {navigation.links.map((link, linkIndex) => {
-                        const active = isActive(link.href);
-                        return (
-                            <Link
-                                key={keyFor(link, linkIndex)}
-                                href={link.href}
-                                prefetch="click"
-                                className={`relative py-1 text-sm font-semibold transition-colors ${
-                                    active
-                                        ? "text-[#040D35] font-bold"
-                                        : overMedia
-                                          ? "text-white/80 hover:text-white"
-                                          : "text-slate-600 hover:text-slate-950"
-                                }`}
-                            >
-                                {link.label}
-                                {active && (
-                                    <span
-                                        className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#040D35]"
-                                        aria-hidden="true"
-                                    />
-                                )}
-                            </Link>
-                        );
-                    })}
-                </div>
-
-                {/* Right Action Buttons */}
-                <div className="flex items-center gap-2 sm:gap-3">
-                    <div className="hidden sm:block">
-                        <LanguagePicker onDark={overMedia} />
-                    </div>
-
-                    <Link
-                        href="/login"
-                        prefetch="click"
-                        className={`hidden lg:inline-flex py-1.5 px-3 text-xs font-semibold rounded-full transition-colors ${
-                            overMedia
-                                ? "text-white/90 hover:text-white hover:bg-white/10"
-                                : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
-                        }`}
-                    >
-                        {navigation.signInLabel}
-                    </Link>
-
-                    <Link
-                        href={navigation.primaryCta.href}
-                        prefetch="click"
-                        className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#040D35] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#1A2563] active:scale-[0.98] transition-all"
-                    >
-                        <span>{navigation.primaryCta.label}</span>
-                        <ArrowRight size={13} />
-                    </Link>
+                {/* Right: language, Become a partner, menu. Every page link lives in the menu. */}
+                <div className="flex items-center gap-1.5 sm:gap-3">
+                    <LanguagePicker onDark={overMedia} />
 
                     <Link
                         href={navigation.secondaryCta.href}
                         prefetch="click"
-                        className="hidden xl:inline-flex items-center rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:text-slate-950 transition-colors"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#040D35] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1A2563] active:scale-[0.98] sm:px-4"
                     >
-                        {navigation.secondaryCta.label}
+                        <span>{navigation.secondaryCta.label}</span>
+                        <ArrowRight size={13} className="hidden sm:block" aria-hidden="true" />
                     </Link>
 
                     {toggleButton}
@@ -217,77 +168,51 @@ export default function Navigation({
                     >
                         <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto px-5 pb-8 pt-6 sm:px-8">
                             <div className="mx-auto max-w-7xl">
-                                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                                    {navigation.menuGroups.map((group, groupIndex) => (
-                                        <div key={keyFor(group, groupIndex)}>
-                                            <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                                                {group.title}
-                                            </p>
-                                            <ul className="space-y-0.5">
-                                                {group.items.map((item) => {
-                                                    const active = isActive(
-                                                        item.href,
-                                                    );
-                                                    return (
-                                                        <li key={`${item.label}-${item.href}`}>
-                                                            <Link
-                                                                href={item.href}
-                                                                prefetch="click"
-                                                                aria-current={
-                                                                    active
-                                                                        ? "page"
-                                                                        : undefined
-                                                                }
-                                                                onClick={() =>
-                                                                    setIsOpen(
-                                                                        false,
-                                                                    )
-                                                                }
-                                                                className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
-                                                                    active
-                                                                        ? "bg-slate-100 text-[#040D35] font-bold"
-                                                                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
-                                                                }`}
-                                                            >
-                                                                {item.label}
-                                                                {active ? (
-                                                                    <span
-                                                                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#040D35]"
-                                                                        aria-hidden="true"
-                                                                    />
-                                                                ) : (
-                                                                    <ChevronRight
-                                                                        size={14}
-                                                                        className="text-slate-300"
-                                                                    />
-                                                                )}
-                                                            </Link>
-                                                        </li>
-                                                    );
-                                                })}
-                                            </ul>
-                                        </div>
-                                    ))}
-                                </div>
+                                <ul className="grid gap-0.5 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
+                                    {[...navigation.links, { label: navigation.signInLabel, href: "/login" }].map((item, itemIndex) => {
+                                        const active = item.href !== "/login" && isActive(item.href);
+                                        return (
+                                            <li key={keyFor(item, itemIndex)}>
+                                                <Link
+                                                    href={item.href}
+                                                    prefetch="click"
+                                                    aria-current={active ? "page" : undefined}
+                                                    onClick={() => setIsOpen(false)}
+                                                    className={`flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 py-2 text-[15px] font-semibold transition-colors ${
+                                                        active
+                                                            ? "bg-slate-100 text-[#040D35] font-bold"
+                                                            : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                                                    }`}
+                                                >
+                                                    {item.label}
+                                                    {active ? (
+                                                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#040D35]" aria-hidden="true" />
+                                                    ) : (
+                                                        <ChevronRight size={14} className="text-slate-300" aria-hidden="true" />
+                                                    )}
+                                                </Link>
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
 
-                                {/* Mobile action buttons in drawer */}
-                                <div className="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:hidden">
-                                    <LanguagePicker variant="menu" onPicked={() => setIsOpen(false)} />
+                                {/* App and chat buttons */}
+                                <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row">
                                     <Link
                                         href={navigation.primaryCta.href}
                                         onClick={() => setIsOpen(false)}
-                                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#040D35] px-4 text-sm font-bold text-white shadow-xs hover:bg-[#1A2563]"
+                                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#040D35] px-5 text-sm font-bold text-white shadow-xs hover:bg-[#1A2563]"
                                     >
                                         <span>{navigation.primaryCta.label}</span>
-                                        <ArrowRight size={15} />
+                                        <ArrowRight size={15} aria-hidden="true" />
                                     </Link>
-                                    <Link
-                                        href={navigation.secondaryCta.href}
+                                    <a
+                                        href="/join"
                                         onClick={() => setIsOpen(false)}
-                                        className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-900 hover:bg-slate-50"
+                                        className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-900 hover:bg-slate-50"
                                     >
-                                        {navigation.mobileSecondaryLabel}
-                                    </Link>
+                                        {chat.label || t.chatWithUs}
+                                    </a>
                                 </div>
                             </div>
                         </div>
