@@ -147,7 +147,7 @@ export default function Home() {
                     <div className="mx-auto max-w-6xl text-center">
                         <h2
                             id="ecosystem-title"
-                            className="font-serif text-3xl leading-tight font-semibold text-slate-950 text-balance sm:text-4xl"
+                            className="text-3xl leading-tight font-semibold tracking-tight text-slate-950 text-balance sm:text-4xl"
                         >
                             <Headline
                                 title={ecosystem.title}
@@ -155,7 +155,7 @@ export default function Home() {
                                 highlightClassName="text-slate-950"
                             />
                         </h2>
-                        <p className="mx-auto mt-8 max-w-[68ch] font-serif text-xl leading-[1.55] text-slate-700 text-pretty sm:mt-12 sm:text-2xl lg:mt-16 lg:text-[2rem]">
+                        <p className="mx-auto mt-8 max-w-[68ch] text-xl leading-[1.55] text-slate-700 text-pretty sm:mt-12 sm:text-2xl lg:mt-16 lg:text-[2rem]">
                             {ecosystem.text}
                         </p>
                         {ecosystem.ctaLabel && ecosystem.ctaHref && (
