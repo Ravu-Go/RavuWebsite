@@ -232,7 +232,7 @@ function MembershipHero({ hero }) {
                 height="990"
                 fetchPriority="high"
                 decoding="async"
-                className="ravu-badge-sway pointer-events-none mt-10 ml-auto block h-[620px] w-auto select-none sm:h-[700px] lg:absolute lg:top-0 lg:right-0 lg:mt-0 lg:h-[820px]"
+                className="ravu-badge-sway pointer-events-none mt-10 ml-auto block h-[620px] w-auto select-none sm:h-[700px] lg:absolute lg:-top-20 lg:right-4 xl:right-20 2xl:right-28 lg:mt-0 lg:h-[820px]"
             />
         </section>
     );
