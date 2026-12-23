@@ -77,7 +77,7 @@ export default function LanguagePicker({ variant = "bar", onDark = false, onPick
                 }`}
             >
                 <CurrentFlag className="h-3.5 w-5 rounded-[3px]" />
-                {locale.toUpperCase()}
+                <span className="hidden min-[400px]:inline">{locale.toUpperCase()}</span>
             </button>
         );
 

@@ -60,6 +60,8 @@ export default function Navigation({
 
     useEffect(() => setIsOpen(false), [currentPath]);
 
+    const ecosystemLink = navigation.links.find((link) => link.href === "/");
+
     const isActive = (href) =>
         href === "/" ? currentPath === "/" : currentPath.startsWith(href);
 
@@ -98,7 +100,7 @@ export default function Navigation({
             className={`sticky top-0 z-50 border-b transition-colors duration-150 ${headerClass}`}
         >
             <nav
-                className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8 lg:h-18 lg:px-10"
+                className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-8 lg:h-18 lg:px-10"
                 aria-label="Primary navigation"
             >
                 {/* Brand Logo */}
@@ -109,8 +111,33 @@ export default function Navigation({
                     onClick={() => setIsOpen(false)}
                     className="shrink-0 rounded-md transition-opacity hover:opacity-90"
                 >
-                    <RAVULogo variant={overMedia ? "light" : "dark"} />
+                    {/* On phones the emblem alone, so Ecosystem fits beside it */}
+                    <RAVULogo variant={overMedia ? "light" : "dark"} wordmarkClassName="hidden min-[400px]:inline" />
                 </Link>
+
+                {/* The landing page, right after the logo */}
+                {ecosystemLink && (
+                    <Link
+                        href={ecosystemLink.href}
+                        prefetch="click"
+                        aria-current={isActive(ecosystemLink.href) ? "page" : undefined}
+                        className={`relative mr-auto whitespace-nowrap py-1 text-sm font-semibold transition-colors ${
+                            isActive(ecosystemLink.href)
+                                ? overMedia ? "text-white font-bold" : "text-[#040D35] font-bold"
+                                : overMedia
+                                  ? "text-white/80 hover:text-white"
+                                  : "text-slate-600 hover:text-slate-950"
+                        }`}
+                    >
+                        {ecosystemLink.label}
+                        {isActive(ecosystemLink.href) && (
+                            <span
+                                className={`absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full ${overMedia ? "bg-white" : "bg-[#040D35]"}`}
+                                aria-hidden="true"
+                            />
+                        )}
+                    </Link>
+                )}
 
                 {/* Right: language, Become a partner, menu. Every page link lives in the menu. */}
                 <div className="flex items-center gap-1.5 sm:gap-3">

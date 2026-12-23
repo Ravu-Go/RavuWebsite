@@ -9,6 +9,7 @@ export default function RAVULogo({
     className = "",
     markSize = "md",
     showWordmark = true,
+    wordmarkClassName = "",
 }) {
     const isLight = variant === "light";
 
@@ -30,7 +31,7 @@ export default function RAVULogo({
             />
             {showWordmark && (
                 <span
-                    className={`font-bold tracking-tight leading-none ${sizes.word} ${
+                    className={`font-bold tracking-tight leading-none ${sizes.word} ${wordmarkClassName} ${
                         isLight ? "text-white" : "text-ink-950"
                     }`}
                 >
