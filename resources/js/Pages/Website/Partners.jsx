@@ -447,7 +447,7 @@ export default function Partners() {
                                 {operations.eyebrow}
                             </p>
                         )}
-                        <h2 className="mt-3 text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem]">
+                        <h2 className="mt-3 text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.375rem]">
                             <Headline title={operations.title} highlight={operations.highlight} />
                         </h2>
                         <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">

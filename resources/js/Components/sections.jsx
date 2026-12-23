@@ -138,7 +138,7 @@ export function Hero({
                         {eyebrow}
                     </p>
                 )}
-                <h1 className="mx-auto mt-5 max-w-4xl text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[4.5rem]">
+                <h1 className="mx-auto mt-5 max-w-4xl text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[3.875rem]">
                     <Headline title={title} highlight={highlight} />
                 </h1>
                 {text && (
@@ -271,7 +271,7 @@ export function EcosystemSection() {
                             {ecosystem.eyebrow}
                         </p>
                     )}
-                    <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06]">
+                    <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.375rem] lg:leading-[1.06]">
                         <Headline title={ecosystem.title} highlight={ecosystem.highlight} />
                     </h2>
                     {ecosystem.text && (
@@ -342,10 +342,10 @@ export function MemberNetworkSection({ network }) {
     const activeIndex = network.items.findIndex((item) => item.id === activeItem.id);
 
     return (
-        <section className="border-t border-slate-100 bg-[#F6F8FB] py-16 sm:py-24">
+        <section className="overflow-x-clip border-t border-slate-100 bg-[#F6F8FB] py-16 sm:py-24">
             <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:px-10">
                 <div>
-                    <h2 className="max-w-xl text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem]">
+                    <h2 className="max-w-xl text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.375rem]">
                         {network.title}
                     </h2>
                     <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
@@ -652,7 +652,7 @@ export function StepsSection({ eyebrow, title, items = [] }) {
 
 /** "Who is RAVU for?": one card for members and one for businesses, each with a link. */
 /** One endless, slowly moving row of icon + label chips. Pauses on hover; stands still with reduced motion. */
-function MarqueeRow({ label, items = [], reverse = false }) {
+export function MarqueeRow({ label, items = [], reverse = false }) {
     if (!items.length) return null;
     const chips = (hidden) =>
         items.map((item, index) => {
@@ -671,7 +671,7 @@ function MarqueeRow({ label, items = [], reverse = false }) {
     return (
         <div>
             {label && <p className="text-sm font-semibold text-slate-950">{label}</p>}
-            <div className="ravu-marquee relative mt-3 overflow-hidden">
+            <div className={`ravu-marquee relative overflow-hidden${label ? " mt-3" : ""}`}>
                 {/* Edge fades drawn on top (cheaper to scroll than a CSS mask over moving content) */}
                 <span aria-hidden="true" className="ravu-marquee-fade pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#F6F8FB] to-transparent sm:w-16" />
                 <span aria-hidden="true" className="ravu-marquee-fade pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#F6F8FB] to-transparent sm:w-16" />

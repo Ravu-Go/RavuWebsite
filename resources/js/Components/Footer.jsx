@@ -274,27 +274,8 @@ export default function Footer() {
                         </div>
                     </div>
 
-                    {/* App and interest buttons, legal links, copyright */}
-                    <div className="flex flex-col gap-6 lg:items-end">
-                        <div className="flex flex-wrap gap-3">
-                            {navigation.primaryCta?.label && (
-                                <Link
-                                    href={navigation.primaryCta.href}
-                                    prefetch="click"
-                                    className={`inline-flex min-h-11 items-center rounded-full bg-white/[0.08] px-6 text-[15px] font-semibold text-white ring-1 ring-white/10 transition-colors hover:bg-white/[0.14] ${FOCUS}`}
-                                >
-                                    {navigation.primaryCta.label}
-                                </Link>
-                            )}
-                            {close?.primaryCta?.label && (
-                                <a
-                                    href={close.primaryCta.href}
-                                    className={`inline-flex min-h-11 items-center rounded-full bg-white/[0.08] px-6 text-[15px] font-semibold text-white ring-1 ring-white/10 transition-colors hover:bg-white/[0.14] ${FOCUS}`}
-                                >
-                                    {close.primaryCta.label}
-                                </a>
-                            )}
-                        </div>
+                    {/* Legal links, copyright */}
+                    <div className="flex flex-col gap-4 lg:items-end">
                         {footer.legalLinks.length > 0 && (
                             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300 lg:justify-end">
                                 {footer.legalLinks.map((link, index) => (

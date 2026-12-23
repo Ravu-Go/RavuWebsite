@@ -5,7 +5,7 @@
     },
     "hero": {
         "eyebrow": "RAVU MEMBERSHIP",
-        "title": "One Member ID.",
+        "title": "One Member ID.\n",
         "highlight": "Recognised by RAVU partners.",
         "text": "RAVU membership gives riders, drivers and vehicle owners a verified Member ID. Use it with trusted RAVU partners across the world.",
         "primaryCta": { "label": "Register interest", "href": "/join" },
@@ -18,76 +18,58 @@
         { "icon": "BadgeCheck", "title": "Partner offers", "text": "Member offers on insurance, spare parts and garage work, added as partners confirm them." },
         { "icon": "UsersRound", "title": "Any vehicle", "text": "Serving motorcycles, Bajaj, private cars, taxis, trucks, buses and commercial fleets." }
     ],
-    "slideshow": {
+    "community": {
         "eyebrow": "WHAT'S INCLUDED",
-        "title": "Built for riders, vehicle owners,",
-        "highlight": "families and fleets.",
-        "description": "Who can join, and what we are building for members.",
-        "slides": [
-            {
-                "tabLabel": "6 Mobility Categories",
-                "badge": "Riders • Bajaj • Cars • Trucks • Buses • Fleets",
-                "caption": "All six categories",
-                "eyebrow": "WHO CAN BECOME A MEMBER",
-                "title": "One membership built for every vehicle owner and operator.",
-                "description": "Six member categories, from motorcycles to buses and truck fleets.",
-                "bullets": [
-                    "Categories A & B: Boda boda, delivery riders, Bajaj & taxi drivers",
-                    "Category C: Private sedans, SUVs, pickups & household vehicles",
-                    "Categories D, E & F: Trucks, logistics, buses & commercial fleets"
-                ],
-                "ctaLabel": "Register interest",
-                "ctaHref": "/join",
-                "image": "ravu_fleet_multi_vehicle.jpg",
-                "imageAlt": "RAVU multi-vehicle categories in Dar es Salaam"
-            },
-            {
-                "tabLabel": "Insurance",
-                "badge": "Member Insurance",
-                "caption": "For you and your vehicle",
-                "eyebrow": "INSURANCE",
-                "title": "Insurance for you and your vehicle.",
-                "description": "We are working with insurers on offers for RAVU members.",
-                "bullets": [
-                    "For motorcycles, Bajaj, cars, trucks and buses",
-                    "Offers shared with members as insurers join"
-                ],
-                "ctaLabel": "Register interest",
-                "ctaHref": "/join",
-                "image": "dar_es_salaam_community_mobility.jpg",
-                "imageAlt": "Riders, Bajaj and cars on a city road at dusk"
-            },
-            {
-                "tabLabel": "Parts & Garages",
-                "badge": "Parts & Garages",
-                "caption": "Trusted garages and parts shops",
-                "eyebrow": "PARTS & GARAGES",
-                "title": "Spare parts and repairs from trusted partners.",
-                "description": "We are bringing garages and parts shops into RAVU. Show your Member ID when you visit a partner.",
-                "bullets": [
-                    "Genuine parts, tires, batteries, lubricants & filters",
-                    "Routine servicing, engine, brake & electrical repairs"
-                ],
-                "ctaLabel": "Register interest",
-                "ctaHref": "/join",
-                "image": "ravu_spare_parts_garage.jpg",
-                "imageAlt": "A vehicle being serviced at a garage"
-            }
-        ]
+        "title": "Built for riders, vehicle owners, families and fleets.",
+        "items": [
+            { "icon": "Motorbike", "label": "Boda boda riders" },
+            { "icon": "CarFront", "label": "Bajaj drivers" },
+            { "icon": "CarTaxiFront", "label": "Taxi and ride-hailing drivers" },
+            { "icon": "Package", "label": "Delivery riders" },
+            { "icon": "Car", "label": "Private car owners" },
+            { "icon": "Bus", "label": "Truck and bus drivers" },
+            { "icon": "Truck", "label": "Fleet owners" }
+        ],
+        "images": [
+            { "image": "RAVU Riders Lively Street Conversation.jpg", "imageAlt": "RAVU riders in RAVU vests and caps laughing together beside their motorcycles" },
+            { "image": "Ravu Rider at the Bustling Market.jpg", "imageAlt": "A smiling RAVU delivery rider on his motorcycle with a delivery box at a busy market" },
+            { "image": "Friendly Taxi Driver by Sunny Street.jpg", "imageAlt": "A smiling taxi driver in a RAVU cap beside his taxi on a sunny street" },
+            { "image": "Smiling Ravu Truck Driver in Blue Yard.jpg", "imageAlt": "A smiling truck driver in a RAVU vest and cap in front of his blue truck" },
+            { "image": "Joyful Family Portrait by the SUV.jpg", "imageAlt": "A happy family with their car, the father in a RAVU cap" }
+        ],
+        "heading": "What membership does for you?",
+        "text": "With RAVU, you're never on the road alone. You become part of a growing community of riders, drivers and trusted partners who look out for one another. Show your Member ID at partners as they join, and get support wherever the journey takes you."
     },
     "categories": {
         "eyebrow": "WHO RAVU SERVES",
-        "title": "Six",
-        "highlight": "member categories.",
-        "text": "Six member categories, from motorcycles to buses and truck fleets.",
-        "items": [
-            { "icon": "Users", "title": "Motorcycle & Boda Boda Riders", "text": "Boda boda operators, delivery riders, commercial motorcycle operators and private motorcycle owners." },
-            { "icon": "Car", "title": "Bajaj & Commercial Vehicle Drivers", "text": "Commercial & private Bajaj (three-wheeler) operators, taxi drivers, ride-hailing drivers and service vehicles." },
-            { "icon": "ShieldCheck", "title": "Private Vehicle Owners & Families", "text": "Individual members and households owning sedans, SUVs, pickups and personal family vehicles." },
-            { "icon": "Truck", "title": "Truck Owners & Logistics Operators", "text": "Cargo transport operators, long-haul trucking businesses, construction transport and distribution companies." },
-            { "icon": "Building2", "title": "Bus Owners & Passenger Transit", "text": "Urban bus operators, intercity bus companies, school transport providers and staff shuttle services." },
-            { "icon": "Layers", "title": "Fleet Owners & SMEs", "text": "Commercial, corporate, delivery, rental, logistics and motorcycle fleets." }
-        ]
+        "title": "The people who move,",
+        "highlight": "and the businesses who keep them moving.",
+        "text": "RAVU sits in the middle and brings both sides together.",
+        "groups": [
+            {
+                "title": "Members",
+                "items": [
+                    { "icon": "Motorbike", "label": "Boda boda riders" },
+                    { "icon": "CarTaxiFront", "label": "Bajaj & taxi drivers" },
+                    { "icon": "Package", "label": "Delivery riders" },
+                    { "icon": "Car", "label": "Families & car owners" },
+                    { "icon": "Bus", "label": "Truck & bus drivers" },
+                    { "icon": "Truck", "label": "Fleet owners" }
+                ]
+            },
+            {
+                "title": "Partners",
+                "items": [
+                    { "icon": "ShieldCheck", "label": "Insurers" },
+                    { "icon": "Wrench", "label": "Garages" },
+                    { "icon": "Cog", "label": "Spare parts shops" },
+                    { "icon": "Fuel", "label": "Fuel stations" },
+                    { "icon": "Landmark", "label": "Banks & mobile money" },
+                    { "icon": "HeartPulse", "label": "Health & training" }
+                ]
+            }
+        ],
+        "together": "Members get one trusted ID. Partners get to know who they are serving."
     },
     "meaning": {
         "eyebrow": "WHY JOIN",

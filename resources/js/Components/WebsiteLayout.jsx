@@ -17,7 +17,7 @@ export default function WebsiteLayout({
     const previewing = usePage().props.site?.preview === true;
 
     return (
-        <div className="flex min-h-screen flex-col bg-white text-ink-700">
+        <div className="ravu-site flex min-h-screen flex-col bg-white text-ink-700">
             {seo?.title && (
                 <Head>
                     <title>{seo.title}</title>
