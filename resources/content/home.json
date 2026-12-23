@@ -8,7 +8,7 @@
         "title": "One membership endless\n",
         "highlight": "opportunity",
         "text": "Earn, Save And Stay Protected.",
-        "socialProof": "Riders, drivers and vehicle owners can join the waitlist on WhatsApp."
+        "socialProof": "Riders, drivers and vehicle owners can chat with us on WhatsApp."
     },
     "ecosystem": {
         "eyebrow": "THE RAVU ECOSYSTEM",
@@ -130,19 +130,19 @@
         "items": [
             {
                 "title": "Download the app",
-                "text": "Get the RAVU app from Google Play. Until it opens, join the waitlist on WhatsApp and we will tell you."
+                "text": "Get the RAVU app from Google Play."
             },
             {
-                "title": "Register as a member",
-                "text": "Sign up in the app as a rider, driver or vehicle owner."
+                "title": "Register and get checked",
+                "text": "Sign up as a rider, driver or vehicle owner. We check your details."
             },
             {
                 "title": "Get your Member ID",
-                "text": "Once your details are checked, your RAVU Member ID appears in the app."
+                "text": "Once you are approved, your RAVU Member ID appears in the app."
             },
             {
-                "title": "Show your ID to partners",
-                "text": "They will know you are a member."
+                "title": "Show your ID at partners",
+                "text": "Insurers, garages and parts shops agree a member offer with RAVU. Show your ID to get it."
             }
         ]
     },

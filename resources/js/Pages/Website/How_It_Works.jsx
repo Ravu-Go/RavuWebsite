@@ -8,10 +8,12 @@ import {
 } from "../../Components/sections";
 
 import { resolveMedia, useSiteContent } from "../../content";
+import { useUiText } from "../../content/uiText";
 
 export default function HowItWorks() {
     const { seo, hero, features, sides } = useSiteContent("howItWorks");
     const { memberNetwork } = useSiteContent("global");
+    const t = useUiText();
 
     return (
         <WebsiteLayout seo={seo}>
@@ -27,7 +29,7 @@ export default function HowItWorks() {
                 mediaAlt={hero.imageAlt}
             />
 
-            <StepsSection items={features} />
+            <StepsSection eyebrow={t.howItWorks} items={features} />
 
             <MemberNetworkSection network={memberNetwork} />
 

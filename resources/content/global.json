@@ -107,7 +107,7 @@
                         "href": "/login"
                     },
                     {
-                        "label": "Join the waitlist",
+                        "label": "Chat with us",
                         "href": "/join"
                     }
                 ]
@@ -119,7 +119,7 @@
             "title": "Register.",
             "text": "Register now, or download the RAVU app from Google Play.",
             "primaryCta": {
-                "label": "Join the waitlist",
+                "label": "Chat with us",
                 "href": "/join"
             },
             "secondaryCta": {

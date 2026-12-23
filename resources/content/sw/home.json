@@ -8,7 +8,7 @@
         "title": "Uanachama mmoja, fursa\n",
         "highlight": "zisizo na kikomo",
         "text": "Pata Kipato, Okoa na Uwe Salama.",
-        "socialProof": "Waendeshaji, madereva na wamiliki wa vyombo vya moto wanaweza kujiunga na orodha ya kusubiri kupitia WhatsApp."
+        "socialProof": "Waendeshaji, madereva na wamiliki wa vyombo vya moto wanaweza kuongea nasi kupitia WhatsApp."
     },
     "ecosystem": {
         "eyebrow": "MFUMO WA RAVU",
@@ -130,19 +130,19 @@
         "items": [
             {
                 "title": "Pakua app",
-                "text": "Pata app ya RAVU kutoka Google Play. Hadi itakapofunguliwa, jiunge na orodha ya kusubiri kupitia WhatsApp na tutakujulisha."
+                "text": "Pata app ya RAVU kutoka Google Play."
             },
             {
-                "title": "Jisajili kama mwanachama",
-                "text": "Jisajili kwenye app kama mwendeshaji, dereva au mmiliki wa chombo cha moto."
+                "title": "Jisajili na uhakikiwe",
+                "text": "Jisajili kama mwendeshaji, dereva au mmiliki wa chombo cha moto. Tunahakiki taarifa zako."
             },
             {
                 "title": "Pata kitambulisho chako",
-                "text": "Taarifa zako zikishahakikiwa, kitambulisho chako cha RAVU kinaonekana kwenye app."
+                "text": "Ukishaidhinishwa, kitambulisho chako cha RAVU kinaonekana kwenye app."
             },
             {
                 "title": "Onyesha kitambulisho kwa washirika",
-                "text": "Watajua kuwa wewe ni mwanachama."
+                "text": "Kampuni za bima, gereji na maduka ya vipuri wanakubaliana na RAVU ofa kwa wanachama. Onyesha kitambulisho chako uipate."
             }
         ]
     },

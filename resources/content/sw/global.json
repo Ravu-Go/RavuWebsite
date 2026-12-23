@@ -107,7 +107,7 @@
                         "href": "/login"
                     },
                     {
-                        "label": "Jiunge na orodha ya kusubiri",
+                        "label": "Ongea nasi",
                         "href": "/join"
                     }
                 ]
@@ -119,7 +119,7 @@
             "title": "Jisajili.",
             "text": "Jisajili sasa, au pakua app ya RAVU kutoka Google Play.",
             "primaryCta": {
-                "label": "Jiunge na orodha ya kusubiri",
+                "label": "Ongea nasi",
                 "href": "/join"
             },
             "secondaryCta": {

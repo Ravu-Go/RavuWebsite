@@ -22,6 +22,8 @@ const TEXT = {
         appliesSelected: "Selected products and services",
         minPurchase: "On purchases from",
         until: "Until",
+        fourSteps: "Four simple steps.",
+        howItWorks: "How it works",
     },
     sw: {
         getItOn: "Ipate kwenye",
@@ -40,6 +42,8 @@ const TEXT = {
         appliesSelected: "Bidhaa na huduma zilizochaguliwa",
         minPurchase: "Kwa manunuzi kuanzia",
         until: "Hadi",
+        fourSteps: "Hatua nne rahisi.",
+        howItWorks: "Jinsi inavyofanya kazi",
     },
 };
 

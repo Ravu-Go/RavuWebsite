@@ -48,7 +48,7 @@ Route::get('/partners', $contentPage('Website/Partners', 'partners'))->name('par
 Route::get('/how-it-works', $contentPage('Website/How_It_Works', 'howItWorks'))->name('how-it-works');
 Route::get('/support', $contentPage('Website/Support', 'support'))->name('support');
 
-// Riders join the waitlist on WhatsApp until the RAVU app opens. The number is the
+// Riders chat with RAVU on WhatsApp about membership. The number is the
 // one set for the chat button (global.chat); without one, send them to Support.
 Route::get('/join', function (SiteContentService $content) {
     $number = preg_replace('/\D+/', '', (string) ($content->published('global')['chat']['whatsappNumber'] ?? ''));
@@ -57,7 +57,7 @@ Route::get('/join', function (SiteContentService $content) {
         return redirect()->route('support');
     }
 
-    return Inertia::location('https://wa.me/'.$number.'?text='.rawurlencode('Hello RAVU, I would like to join the waitlist.'));
+    return Inertia::location('https://wa.me/'.$number.'?text='.rawurlencode('Hello RAVU, I would like to know more about RAVU membership.'));
 })->name('join');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
