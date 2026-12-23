@@ -117,7 +117,7 @@
     "footer": {
         "close": {
             "title": "Register.",
-            "text": "Register now, or download the RAVU app from the App Store or Google Play.",
+            "text": "Register now, or download the RAVU app from Google Play.",
             "primaryCta": {
                 "label": "Join the waitlist",
                 "href": "/join"
