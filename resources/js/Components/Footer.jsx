@@ -56,6 +56,8 @@ function SocialIcon({ platform }) {
     }
 }
 
+const FOOTER_NETWORKS = ["Facebook", "X", "Instagram", "LinkedIn", "TikTok"];
+
 const FOCUS =
     "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400";
 
@@ -97,7 +99,16 @@ export default function Footer() {
     const year = new Date().getFullYear();
     const { brand, footer, navigation } = useSiteContent("global");
     const close = footer.close;
-    const socials = footer.socials.filter(isProfileUrl);
+    // Always show the main networks; one becomes a link once a real RAVU
+    // profile URL is saved for it (Super Admin: Footer, Socials).
+    const realSocials = footer.socials.filter(isProfileUrl);
+    const socials = [
+        ...FOOTER_NETWORKS.map((platform) => ({
+            platform,
+            url: realSocials.find((social) => String(social.platform).toLowerCase() === platform.toLowerCase())?.url,
+        })),
+        ...realSocials.filter((social) => !FOOTER_NETWORKS.some((platform) => platform.toLowerCase() === String(social.platform).toLowerCase())),
+    ];
 
     return (
         <footer className="bg-[#050B17] text-slate-400">
@@ -241,15 +252,21 @@ export default function Footer() {
                                 <ul className="flex items-center gap-6">
                                     {socials.map((social, index) => (
                                         <li key={keyFor(social.platform, index)}>
-                                            <a
-                                                href={social.url}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                                aria-label={social.platform}
-                                                className={`text-slate-300 transition-colors hover:text-white ${FOCUS}`}
-                                            >
-                                                <SocialIcon platform={social.platform} />
-                                            </a>
+                                            {social.url ? (
+                                                <a
+                                                    href={social.url}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    aria-label={social.platform}
+                                                    className={`text-slate-300 transition-colors hover:text-white ${FOCUS}`}
+                                                >
+                                                    <SocialIcon platform={social.platform} />
+                                                </a>
+                                            ) : (
+                                                <span className="text-slate-300" aria-hidden="true">
+                                                    <SocialIcon platform={social.platform} />
+                                                </span>
+                                            )}
                                         </li>
                                     ))}
                                 </ul>
