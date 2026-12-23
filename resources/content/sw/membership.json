@@ -5,7 +5,7 @@
     },
     "hero": {
         "eyebrow": "UANACHAMA WA RAVU",
-        "title": "Kitambulisho kimoja cha Mwanachama.",
+        "title": "Kitambulisho kimoja cha Mwanachama.\n",
         "highlight": "Kinatambuliwa na washirika wa RAVU.",
         "text": "Uanachama wa RAVU unawapa waendesha bodaboda, madereva na wamiliki wa vyombo vya moto Kitambulisho cha Mwanachama kilichothibitishwa. Kitumie kwa washirika wa RAVU wanaoaminika duniani kote.",
         "primaryCta": {
@@ -55,7 +55,7 @@
             { "image": "Smiling Ravu Truck Driver in Blue Yard.jpg", "imageAlt": "Dereva wa lori mwenye vesti na kofia ya RAVU akitabasamu mbele ya lori lake la bluu" },
             { "image": "Joyful Family Portrait by the SUV.jpg", "imageAlt": "Familia yenye furaha kando ya gari lao, baba akiwa na kofia ya RAVU" }
         ],
-        "heading": "Uanachama unakufanyia nini",
+        "heading": "Uanachama unakufanyia nini?",
         "text": "Ukiwa na RAVU, hauko peke yako barabarani. Unakuwa sehemu ya jamii inayokua ya waendesha bodaboda, madereva na washirika wanaoaminika wanaojaliana. Onyesha Kitambulisho chako cha Mwanachama kwa washirika kadri wanavyojiunga, na upate msaada popote safari inapokupeleka."
     },
     "categories": {

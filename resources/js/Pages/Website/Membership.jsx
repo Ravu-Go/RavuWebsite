@@ -86,22 +86,22 @@ export default function Membership() {
             {/* -------------------------------------------------- WHO RAVU SERVES (tree) */}
             <section className="border-t border-slate-100 bg-[#F8FAFC] py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-                    <div className="mx-auto max-w-3xl text-center">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                    <div className="max-w-3xl">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
                             {categories.eyebrow}
                         </p>
-                        <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]">
+                        <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.06]">
                             <Headline title={categories.title} highlight={categories.highlight} />
                         </h2>
                         {categories.text && (
-                            <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
+                            <p className="mt-3 text-[15px] leading-relaxed text-slate-600 text-pretty sm:text-base">
                                 {categories.text}
                             </p>
                         )}
                     </div>
                     {categories.groups?.length === 2 && <RavuTree groups={categories.groups} />}
                     {categories.together && (
-                        <p className="mx-auto mt-10 max-w-2xl text-center text-base text-slate-600 text-pretty">
+                        <p className="mx-auto mt-10 max-w-2xl text-center text-[15px] text-slate-600 text-pretty">
                             {categories.together}
                         </p>
                     )}
@@ -227,8 +227,12 @@ function MembershipHero({ hero }) {
                             {hero.eyebrow}
                         </p>
                     )}
-                    <h1 className="mt-5 text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[4.25rem]">
-                        <Headline title={hero.title} highlight={hero.highlight} />
+                    <h1 className="mt-5 text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[2.625rem] xl:text-[3rem]">
+                        <Headline title={hero.title} highlight={hero.highlight} highlightClassName={
+                                // Keep a short second line on one line on computers; longer (e.g. Kiswahili) wraps.
+                                String(hero.highlight || "").length <= 30 ? "lg:whitespace-nowrap" : undefined
+                            }
+                        />
                     </h1>
                     {hero.text && (
                         <p className="mt-6 text-lg leading-relaxed text-slate-600 text-pretty sm:text-xl">
@@ -282,11 +286,11 @@ function TreeNode({ item, dark }) {
     return (
         <li
             data-tree-node
-            className={`flex items-center gap-2.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] font-medium shadow-[0_6px_18px_-14px_rgb(4_16_53/0.4)] transition-transform hover:-translate-y-0.5 lg:px-[18px] lg:py-[11px] lg:text-[15px] ${
+            className={`flex items-center gap-2.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium shadow-[0_6px_18px_-14px_rgb(4_16_53/0.4)] transition-transform hover:-translate-y-0.5 lg:px-4 lg:py-2.5 lg:text-sm ${
                 dark ? "border-[#040D35] bg-[#040D35] text-white" : "border-slate-200 bg-white text-slate-900 hover:border-[#040D35]"
             }`}
         >
-            <Icon size={18} className="shrink-0" aria-hidden="true" />
+            <Icon size={16} className="shrink-0" aria-hidden="true" />
             {item.label}
         </li>
     );
@@ -357,7 +361,7 @@ function RavuTree({ groups }) {
     }, [groups]);
 
     const Tag = ({ children, dark }) => (
-        <span className={`inline-flex rounded-full px-3 py-1.5 text-[13px] font-semibold ${dark ? "bg-[#040D35] text-white" : "bg-[#EEF2FF] text-[#040D35]"}`}>
+        <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${dark ? "bg-[#040D35] text-white" : "bg-[#EEF2FF] text-[#040D35]"}`}>
             {children}
         </span>
     );
@@ -365,7 +369,7 @@ function RavuTree({ groups }) {
     return (
         <div
             ref={treeRef}
-            className="relative mt-12 grid justify-items-center gap-7 lg:mt-14 lg:grid-cols-[1fr_240px_1fr] lg:items-center lg:gap-10"
+            className="relative mt-12 grid justify-items-center gap-7 lg:mt-14 lg:grid-cols-[1fr_210px_1fr] lg:items-center lg:gap-10"
         >
             <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
                 {wires.map((w) => (
@@ -392,14 +396,14 @@ function RavuTree({ groups }) {
                 </ul>
             </div>
 
-            <div className="relative z-[1] grid h-[190px] w-[190px] place-items-center lg:h-[240px] lg:w-[240px]">
+            <div className="relative z-[1] grid h-[190px] w-[190px] place-items-center lg:h-[210px] lg:w-[210px]">
                 <span aria-hidden="true" className="ravu-hub-ring absolute inset-0 rounded-full border-[1.5px] border-[#040D35]/15" />
                 <span aria-hidden="true" className="ravu-hub-ring ravu-hub-ring-late absolute inset-0 rounded-full border-[1.5px] border-[#040D35]/15" />
                 <div
                     ref={coreRef}
-                    className="flex h-[140px] w-[140px] flex-col items-center justify-center gap-2.5 rounded-full bg-[#040D35] shadow-[0_24px_60px_-24px_rgb(4_13_53/0.67)] lg:h-[170px] lg:w-[170px]"
+                    className="flex h-[140px] w-[140px] flex-col items-center justify-center gap-2.5 rounded-full bg-[#040D35] shadow-[0_24px_60px_-24px_rgb(4_13_53/0.67)] lg:h-[150px] lg:w-[150px]"
                 >
-                    <img src={ravuMarkWhite} alt="" className="h-11 w-auto lg:h-14" />
+                    <img src={ravuMarkWhite} alt="" className="h-10 w-auto lg:h-12" />
                     <img src={ravuWordWhite} alt="RAVU" className="h-4 w-auto lg:h-5" />
                 </div>
             </div>
