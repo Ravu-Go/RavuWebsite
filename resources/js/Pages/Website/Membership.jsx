@@ -1,11 +1,13 @@
 import { Check } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import StickyShowcase from "../../Components/StickyShowcase";
-import { AppPromo, FeatureStrip, Hero } from "../../Components/sections";
+import { Link } from "@inertiajs/react";
+import { ArrowRight } from "lucide-react";
+import { AppPromo, FeatureStrip } from "../../Components/sections";
+import memberBadge from "../../../imgs/ravuMemberBadge.png";
 import {
     Headline,
     keyFor,
-    resolveMedia,
     toSlides,
     useSiteContent,
 } from "../../content";
@@ -14,21 +16,11 @@ import { iconFor } from "../../content/icons";
 export default function Membership() {
     const { seo, hero, features, slideshow, categories, meaning, journey } =
         useSiteContent("membership");
-    const heroImage = resolveMedia(hero.image);
 
     return (
         <WebsiteLayout seo={seo}>
             {/* ---------------------------------------------------------- HERO */}
-            <Hero
-                eyebrow={hero.eyebrow}
-                title={hero.title}
-                highlight={hero.highlight}
-                text={hero.text}
-                primary={hero.primaryCta}
-                secondary={hero.secondaryCta}
-                media={heroImage}
-                mediaAlt={hero.imageAlt}
-            />
+            <MembershipHero hero={hero} />
 
             {/* ------------------------------------------- 3 PILLARS STRIP */}
             <FeatureStrip items={features} />
@@ -183,5 +175,65 @@ export default function Membership() {
             <AppPromo />
 
         </WebsiteLayout>
+    );
+}
+
+/**
+ * Membership top section: the words on the left, and the real Member ID
+ * (card, clear holder, clip and lanyard tab) hanging from a hook just out of
+ * view at the top-right edge, swaying slightly. On phones the card hangs
+ * below the words so it never covers them.
+ */
+function MembershipHero({ hero }) {
+    return (
+        <section className="relative overflow-hidden bg-white">
+            <div className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20 lg:min-h-[860px] lg:px-10 lg:pt-28">
+                <div className="max-w-xl lg:max-w-[540px] xl:max-w-[620px]">
+                    {hero.eyebrow && (
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                            {hero.eyebrow}
+                        </p>
+                    )}
+                    <h1 className="mt-5 text-[2.6rem] font-bold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[4.25rem]">
+                        <Headline title={hero.title} highlight={hero.highlight} />
+                    </h1>
+                    {hero.text && (
+                        <p className="mt-6 text-lg leading-relaxed text-slate-600 text-pretty sm:text-xl">
+                            {hero.text}
+                        </p>
+                    )}
+                    <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
+                        {hero.primaryCta?.label && (
+                            <a
+                                href={hero.primaryCta.href}
+                                className="inline-flex items-center gap-2 rounded-full bg-[#040D35] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
+                            >
+                                {hero.primaryCta.label}
+                                <ArrowRight size={18} aria-hidden="true" />
+                            </a>
+                        )}
+                        {hero.secondaryCta?.label && (
+                            <Link
+                                href={hero.secondaryCta.href}
+                                prefetch
+                                className="rounded-sm text-base font-semibold text-slate-800 underline decoration-slate-300 underline-offset-[6px] transition-colors hover:text-[#040D35] hover:decoration-[#040D35] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
+                            >
+                                {hero.secondaryCta.label}
+                            </Link>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            <img
+                src={memberBadge}
+                alt="RAVU Member ID card hanging from a RAVU lanyard"
+                width="447"
+                height="990"
+                fetchPriority="high"
+                decoding="async"
+                className="ravu-badge-sway pointer-events-none mt-10 ml-auto block h-[620px] w-auto select-none sm:h-[700px] lg:absolute lg:top-0 lg:right-0 lg:mt-0 lg:h-[820px]"
+            />
+        </section>
     );
 }
