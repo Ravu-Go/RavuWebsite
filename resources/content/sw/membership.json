@@ -1,6 +1,6 @@
 {
     "seo": {
-        "title": "Uanachama wa RAVU — Ofa za bima, vipuri na gereji",
+        "title": "Uanachama wa RAVU — Kitambulisho kimoja kwa waendeshaji, madereva na wamiliki wa vyombo",
         "description": "Uanachama wa RAVU unajumuisha nini, nani anaweza kujiunga, na jinsi ya kujiunga."
     },
     "hero": {
@@ -97,7 +97,7 @@
         "eyebrow": "RAVU INAMHUDUMIA NANI",
         "title": "Makundi",
         "highlight": "sita ya wanachama.",
-        "text": "RAVU inaanza na waendesha bodaboda na madereva wa Bajaji, kisha inahusisha makundi mengine manne ya vyombo na makundi ya magari.",
+        "text": "Makundi sita ya wanachama, kuanzia pikipiki hadi mabasi na makundi ya malori.",
         "items": [
             {
                 "icon": "Users",
@@ -127,39 +127,39 @@
             {
                 "icon": "Layers",
                 "title": "Wamiliki wa Makundi ya Magari na Biashara Ndogo",
-                "text": "Makundi ya magari ya biashara, kampuni, usafirishaji, ukodishaji na pikipiki yanayopata vipuri kwa jumla na bima ya makundi ya magari."
+                "text": "Makundi ya magari ya biashara, kampuni, usafirishaji, ukodishaji na pikipiki."
             }
         ]
     },
     "meaning": {
         "eyebrow": "KWA NINI UJIUNGE",
-        "title": "Bei za kundi,",
-        "highlight": "si bei ya mteja mmoja.",
-        "text": "Peke yako unalipa bei ya kawaida ya mteja mmoja. Ukiwa mwanachama wa RAVU unapata bei ya kundi kwenye bima, vipuri, matairi, betri, vilainishi na matengenezo.",
+        "title": "Kitambulisho kimoja,",
+        "highlight": "kinachojulikana na washirika wetu.",
+        "text": "Onyesha kitambulisho chako cha RAVU kwa kampuni za bima, maduka ya vipuri na gereji washirika, nao watajua wewe ni mwanachama aliyethibitishwa.",
         "items": [
-            "Bei za wanachama kwenye bima ya pikipiki, Bajaji, gari binafsi, makundi ya magari, afya na familia.",
-            "Vipuri halisi, matairi, betri, vilainishi na filters kwa wauzaji washirika.",
-            "Matengenezo ya kawaida, huduma ya injini, breki na uchunguzi wa hitilafu kwenye gereji washirika.",
-            "Mpango wa ofa kulingana na wingi kwa wasafirishaji wa abiria, mizigo na usambazaji."
+            "Bima ya pikipiki, Bajaji, magari binafsi na makundi ya magari, kadri kampuni za bima zinavyojiunga na RAVU.",
+            "Vipuri halisi, matairi, betri, vilainishi na filters kwenye maduka washirika.",
+            "Huduma ya gari, breki na uchunguzi wa hitilafu kwenye gereji washirika.",
+            "Akaunti moja ya makundi ya magari kwa wasafirishaji wa abiria, mizigo na usambazaji."
         ],
         "cards": [
             {
                 "icon": "CreditCard",
                 "title": "Uanachama wako, unathibitishwa papo hapo.",
-                "text": "Onyesha kitambulisho chako cha RAVU kwa kampuni za bima, maduka ya vipuri, maduka ya matairi na gereji zinazoshiriki ili uthibitishwe papo hapo na upate bei za wanachama zilizo wazi."
+                "text": "Onyesha kitambulisho chako cha RAVU kwa kampuni za bima, maduka ya vipuri, maduka ya matairi na gereji washirika ili wakithibitishe papo hapo."
             },
             {
                 "icon": "ShieldCheck",
-                "title": "Ulinzi kwako na kwa familia yako.",
-                "text": "Zaidi ya bima ya chombo na ofa za gereji, uanachama wa RAVU unahusisha bima ya ajali binafsi, matibabu ya familia, bima ya elimu na zawadi kwa wasio na madai."
+                "title": "Washirika zaidi kadri tunavyokua.",
+                "text": "Tunaongeza washirika na huduma kwa wanachama hatua kwa hatua, na tutakujulisha kila moja likithibitishwa."
             }
         ]
     },
     "journey": {
         "eyebrow": "JINSI YA KUJIUNGA",
         "title": "Kutoka usajili",
-        "highlight": "hadi akiba.",
-        "text": "Hatua sita kutoka usajili hadi ofa yako ya kwanza.",
+        "highlight": "hadi Kitambulisho chako.",
+        "text": "Hatua sita kutoka usajili hadi kutumia Kitambulisho chako cha Mwanachama.",
         "steps": [
             {
                 "title": "Jisajili",
@@ -174,16 +174,16 @@
                 "text": "Pokea kitambulisho chako cha RAVU kilichothibitishwa ili utambulike papo hapo kwenye matawi ya washirika."
             },
             {
-                "title": "Linda na Kata Bima",
-                "text": "Pata viwango vya bima vya wanachama na malipo kwa awamu kadri kampuni za bima zinavyojiunga."
+                "title": "Bima",
+                "text": "Tumia ofa za wanachama kutoka kampuni za bima kadri zinavyojiunga na RAVU."
             },
             {
-                "title": "Okoa kwenye Matengenezo",
+                "title": "Vipuri na matengenezo",
                 "text": "Tumia ofa za wanachama kwenye maduka ya vipuri na gereji washirika."
             },
             {
-                "title": "Endelea kuokoa",
-                "text": "Tumia kidogo kuendesha chombo chako na upoteze siku chache kwa matengenezo."
+                "title": "Endelea kukitumia",
+                "text": "Onyesha Kitambulisho chako kila unapomtembelea mshirika."
             }
         ]
     }
