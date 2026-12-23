@@ -8,6 +8,7 @@ import {
     Youtube,
 } from "lucide-react";
 import { keyFor, useSiteContent } from "../content";
+import { SHOW_APP_STORE } from "./sections";
 import logoImg from "../../imgs/Logo.png";
 
 /** Only real profile links: a bare "https://instagram.com" is a placeholder, not a page. */
@@ -131,7 +132,10 @@ export default function Footer() {
                             {close.appLinks?.length > 0 && (
                                 <div className="flex flex-wrap items-center gap-3">
                                     {close.appLinks.map((app, appIndex) =>
-                                        app.label && app.href ? (
+                                        app.label &&
+                                        app.href &&
+                                        (SHOW_APP_STORE ||
+                                            app.platform !== "appstore") ? (
                                             <a
                                                 key={keyFor(app, appIndex)}
                                                 href={app.href}

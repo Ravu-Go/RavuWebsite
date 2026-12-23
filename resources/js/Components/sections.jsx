@@ -9,6 +9,12 @@ import { iconFor } from "../content/icons";
    RAVU SHARED PAGE SECTIONS (Aligned with Home.jsx design language)
    ========================================================================== */
 
+/**
+ * The iPhone app comes later: flip this to true to bring the App Store badge
+ * back (the footer reads it too).
+ */
+export const SHOW_APP_STORE = false;
+
 /** A store link is live once it is a real URL, not a "#app-store" placeholder. */
 function isLive(url) {
     return Boolean(url) && !url.startsWith("#");
@@ -37,16 +43,16 @@ function GooglePlayLogo() {
 /**
  * Store badge in the stores' own badge layout (black, thin grey border, mark
  * on the left, two lines of text). A link once the app is published; until
- * then a plain badge that says "Coming soon".
+ * then the same badge without a link.
  */
-function StoreBadge({ url, logo, smallLine, comingSoonLine, storeName }) {
+function StoreBadge({ url, logo, smallLine, storeName }) {
     const live = isLive(url);
     const body = (
         <>
             {logo}
             <span className="flex flex-col text-left leading-none">
                 <span className="text-[11px] font-medium tracking-[0.01em] text-white/85">
-                    {live ? smallLine : comingSoonLine}
+                    {smallLine}
                 </span>
                 <span className="mt-[3px] text-[17px] font-semibold tracking-[-0.01em] text-white">
                     {storeName}
@@ -58,7 +64,7 @@ function StoreBadge({ url, logo, smallLine, comingSoonLine, storeName }) {
         "inline-flex h-[46px] min-w-[150px] items-center gap-2.5 rounded-[10px] border border-[#A6A6A6] bg-black px-3.5 text-white";
     if (!live) {
         return (
-            <span className={base} aria-label={`${storeName}: coming soon`}>
+            <span className={base} aria-label={`${smallLine} ${storeName}`}>
                 {body}
             </span>
         );
@@ -77,24 +83,25 @@ function StoreBadge({ url, logo, smallLine, comingSoonLine, storeName }) {
 }
 
 /**
- * App Store and Google Play badges. Store URLs come from the CMS (global.appLinks).
+ * Store badges (Google Play; App Store when SHOW_APP_STORE). Store URLs come
+ * from the CMS (global.appLinks).
  */
 export function StoreButtons({ className = "" }) {
     const { appLinks } = useSiteContent("global");
     return (
         <div className={`flex flex-wrap items-center gap-3 ${className}`}>
-            <StoreBadge
-                url={appLinks.appStoreUrl}
-                logo={<AppleLogo />}
-                smallLine="Download on the"
-                comingSoonLine="Coming soon to the"
-                storeName="App Store"
-            />
+            {SHOW_APP_STORE && (
+                <StoreBadge
+                    url={appLinks.appStoreUrl}
+                    logo={<AppleLogo />}
+                    smallLine="Download on the"
+                    storeName="App Store"
+                />
+            )}
             <StoreBadge
                 url={appLinks.googlePlayUrl}
                 logo={<GooglePlayLogo />}
                 smallLine="GET IT ON"
-                comingSoonLine="Coming soon to"
                 storeName="Google Play"
             />
         </div>
