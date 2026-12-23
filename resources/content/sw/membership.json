@@ -36,8 +36,9 @@
             "text": "Tunahudumia pikipiki, Bajaji, magari binafsi, teksi, malori, mabasi na makundi ya magari ya biashara."
         }
     ],
-    "audience": {
-        "label": "",
+    "community": {
+        "eyebrow": "KINACHOJUMUISHWA",
+        "title": "Imejengwa kwa waendesha bodaboda, wamiliki wa vyombo, familia na makundi ya magari.",
         "items": [
             { "icon": "Motorbike", "label": "Waendesha bodaboda" },
             { "icon": "CarFront", "label": "Madereva wa Bajaji" },
@@ -46,64 +47,11 @@
             { "icon": "Car", "label": "Wamiliki wa magari binafsi" },
             { "icon": "Bus", "label": "Madereva wa malori na mabasi" },
             { "icon": "Truck", "label": "Wamiliki wa makundi ya magari" }
-        ]
-    },
-    "slideshow": {
-        "eyebrow": "KINACHOJUMUISHWA",
-        "title": "Imeandaliwa kwa waendeshaji, wamiliki wa vyombo,",
-        "highlight": "familia na makundi ya magari.",
-        "description": "Nani anaweza kujiunga, na tunachowajengea wanachama.",
-        "slides": [
-            {
-                "tabLabel": "Makundi 6 ya Vyombo",
-                "badge": "Pikipiki • Bajaji • Magari • Malori • Mabasi • Makundi ya magari",
-                "caption": "Makundi yote sita",
-                "eyebrow": "NANI ANAWEZA KUWA MWANACHAMA",
-                "title": "Uanachama mmoja kwa kila mmiliki na mwendeshaji wa chombo cha moto.",
-                "description": "Makundi sita ya wanachama, kuanzia pikipiki hadi mabasi na malori.",
-                "bullets": [
-                    "Makundi A na B: Bodaboda, wasafirishaji wa mizigo, madereva wa Bajaji na teksi",
-                    "Kundi C: Magari binafsi, SUV, pick-up na magari ya nyumbani",
-                    "Makundi D, E na F: Malori, usafirishaji wa mizigo, mabasi na makundi ya magari ya biashara"
-                ],
-                "ctaLabel": "Onyesha nia yako",
-                "ctaHref": "/join",
-                "image": "ravu_fleet_multi_vehicle.jpg",
-                "imageAlt": "Makundi mbalimbali ya vyombo vya RAVU Dar es Salaam"
-            },
-            {
-                "tabLabel": "Bima",
-                "badge": "Bima kwa Wanachama",
-                "caption": "Kwa ajili yako na chombo chako",
-                "eyebrow": "BIMA",
-                "title": "Bima kwa ajili yako na chombo chako.",
-                "description": "Tunafanya kazi na kampuni za bima kuandaa ofa kwa wanachama wa RAVU.",
-                "bullets": [
-                    "Kwa pikipiki, Bajaji, magari, malori na mabasi",
-                    "Ofa zitatangazwa kwa wanachama kadri kampuni za bima zinavyojiunga"
-                ],
-                "ctaLabel": "Onyesha nia yako",
-                "ctaHref": "/join",
-                "image": "dar_es_salaam_community_mobility.jpg",
-                "imageAlt": "Waendesha pikipiki, Bajaji na magari barabarani jioni"
-            },
-            {
-                "tabLabel": "Vipuri na Gereji",
-                "badge": "Vipuri na Gereji",
-                "caption": "Gereji na maduka ya vipuri yanayoaminika",
-                "eyebrow": "VIPURI NA GEREJI",
-                "title": "Vipuri na matengenezo kutoka kwa washirika wanaoaminika.",
-                "description": "Tunaleta gereji na maduka ya vipuri ndani ya RAVU. Onyesha Kitambulisho chako cha Mwanachama unapomtembelea mshirika.",
-                "bullets": [
-                    "Vipuri halisi, matairi, betri, vilainishi na filters",
-                    "Huduma ya kawaida, matengenezo ya injini, breki na umeme"
-                ],
-                "ctaLabel": "Onyesha nia yako",
-                "ctaHref": "/join",
-                "image": "ravu_spare_parts_garage.jpg",
-                "imageAlt": "Chombo kikitengenezwa kwenye gereji"
-            }
-        ]
+        ],
+        "image": "RAVU Riders Lively Street Conversation.jpg",
+        "imageAlt": "Waendesha bodaboda wa RAVU wakiwa na vesti na kofia za RAVU wakicheka pamoja kando ya pikipiki zao",
+        "heading": "Uanachama unakufanyia nini",
+        "text": "Ukiwa na RAVU, hauko peke yako barabarani. Unakuwa sehemu ya jamii inayokua ya waendesha bodaboda, madereva na washirika wanaoaminika wanaojaliana. Onyesha Kitambulisho chako cha Mwanachama kwa washirika kadri wanavyojiunga, na upate msaada popote safari inapokupeleka."
     },
     "categories": {
         "eyebrow": "RAVU INAMHUDUMIA NANI",

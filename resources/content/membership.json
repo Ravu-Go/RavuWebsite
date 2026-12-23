@@ -18,8 +18,9 @@
         { "icon": "BadgeCheck", "title": "Partner offers", "text": "Member offers on insurance, spare parts and garage work, added as partners confirm them." },
         { "icon": "UsersRound", "title": "Any vehicle", "text": "Serving motorcycles, Bajaj, private cars, taxis, trucks, buses and commercial fleets." }
     ],
-    "audience": {
-        "label": "",
+    "community": {
+        "eyebrow": "WHAT'S INCLUDED",
+        "title": "Built for riders, vehicle owners, families and fleets.",
         "items": [
             { "icon": "Motorbike", "label": "Boda boda riders" },
             { "icon": "CarFront", "label": "Bajaj drivers" },
@@ -28,64 +29,11 @@
             { "icon": "Car", "label": "Private car owners" },
             { "icon": "Bus", "label": "Truck and bus drivers" },
             { "icon": "Truck", "label": "Fleet owners" }
-        ]
-    },
-    "slideshow": {
-        "eyebrow": "WHAT'S INCLUDED",
-        "title": "Built for riders, vehicle owners,",
-        "highlight": "families and fleets.",
-        "description": "Who can join, and what we are building for members.",
-        "slides": [
-            {
-                "tabLabel": "6 Mobility Categories",
-                "badge": "Riders • Bajaj • Cars • Trucks • Buses • Fleets",
-                "caption": "All six categories",
-                "eyebrow": "WHO CAN BECOME A MEMBER",
-                "title": "One membership built for every vehicle owner and operator.",
-                "description": "Six member categories, from motorcycles to buses and truck fleets.",
-                "bullets": [
-                    "Categories A & B: Boda boda, delivery riders, Bajaj & taxi drivers",
-                    "Category C: Private sedans, SUVs, pickups & household vehicles",
-                    "Categories D, E & F: Trucks, logistics, buses & commercial fleets"
-                ],
-                "ctaLabel": "Register interest",
-                "ctaHref": "/join",
-                "image": "ravu_fleet_multi_vehicle.jpg",
-                "imageAlt": "RAVU multi-vehicle categories in Dar es Salaam"
-            },
-            {
-                "tabLabel": "Insurance",
-                "badge": "Member Insurance",
-                "caption": "For you and your vehicle",
-                "eyebrow": "INSURANCE",
-                "title": "Insurance for you and your vehicle.",
-                "description": "We are working with insurers on offers for RAVU members.",
-                "bullets": [
-                    "For motorcycles, Bajaj, cars, trucks and buses",
-                    "Offers shared with members as insurers join"
-                ],
-                "ctaLabel": "Register interest",
-                "ctaHref": "/join",
-                "image": "dar_es_salaam_community_mobility.jpg",
-                "imageAlt": "Riders, Bajaj and cars on a city road at dusk"
-            },
-            {
-                "tabLabel": "Parts & Garages",
-                "badge": "Parts & Garages",
-                "caption": "Trusted garages and parts shops",
-                "eyebrow": "PARTS & GARAGES",
-                "title": "Spare parts and repairs from trusted partners.",
-                "description": "We are bringing garages and parts shops into RAVU. Show your Member ID when you visit a partner.",
-                "bullets": [
-                    "Genuine parts, tires, batteries, lubricants & filters",
-                    "Routine servicing, engine, brake & electrical repairs"
-                ],
-                "ctaLabel": "Register interest",
-                "ctaHref": "/join",
-                "image": "ravu_spare_parts_garage.jpg",
-                "imageAlt": "A vehicle being serviced at a garage"
-            }
-        ]
+        ],
+        "image": "RAVU Riders Lively Street Conversation.jpg",
+        "imageAlt": "RAVU riders in RAVU vests and caps laughing together beside their motorcycles",
+        "heading": "What membership does for you",
+        "text": "With RAVU, you're never on the road alone. You become part of a growing community of riders, drivers and trusted partners who look out for one another. Show your Member ID at partners as they join, and get support wherever the journey takes you."
     },
     "categories": {
         "eyebrow": "WHO RAVU SERVES",

@@ -1,6 +1,5 @@
 import { Check } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
-import StickyShowcase from "../../Components/StickyShowcase";
 import { Link } from "@inertiajs/react";
 import { ArrowRight } from "lucide-react";
 import { AppPromo, FeatureStrip, MarqueeRow } from "../../Components/sections";
@@ -8,13 +7,13 @@ import memberBadge from "../../../imgs/ravuMemberBadge.png";
 import {
     Headline,
     keyFor,
-    toSlides,
+    resolveMedia,
     useSiteContent,
 } from "../../content";
 import { iconFor } from "../../content/icons";
 
 export default function Membership() {
-    const { seo, hero, features, audience, slideshow, categories, meaning, journey } =
+    const { seo, hero, features, community, categories, meaning, journey } =
         useSiteContent("membership");
 
     return (
@@ -25,22 +24,52 @@ export default function Membership() {
             {/* ------------------------------------------- 3 PILLARS STRIP */}
             <FeatureStrip items={features} />
 
-            {/* ------------------------------------------- WHO CAN JOIN (moving row) */}
-            {audience?.items?.length > 0 && (
-                <section className="bg-[#F6F8FB] pt-12 pb-10 sm:pt-16 sm:pb-12 lg:pt-20 lg:pb-0">
-                    <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-                        <MarqueeRow label={audience.label} items={audience.items} />
+            {/* ------------------------------------------- WHAT'S INCLUDED: who can join, community photo */}
+            <section aria-labelledby="community-title" className="bg-[#F6F8FB] py-16 sm:py-24">
+                <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                    <div className="max-w-3xl">
+                        {community.eyebrow && (
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                                {community.eyebrow}
+                            </p>
+                        )}
+                        <h2
+                            id="community-title"
+                            className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.06]"
+                        >
+                            {community.title}
+                        </h2>
                     </div>
-                </section>
-            )}
-
-            {/* -------------------------------------------------- MEMBERSHIP SLIDESHOW */}
-            <StickyShowcase
-                eyebrow={slideshow.eyebrow}
-                title={[slideshow.title, slideshow.highlight].filter(Boolean).join(" ")}
-                description={slideshow.description}
-                slides={toSlides(slideshow.slides, "mem-slide")}
-            />
+                    {community.items?.length > 0 && (
+                        <div className="mt-8 sm:mt-10">
+                            <MarqueeRow items={community.items} />
+                        </div>
+                    )}
+                    {community.image && (
+                        <img
+                            src={resolveMedia(community.image)}
+                            alt={community.imageAlt || ""}
+                            loading="lazy"
+                            decoding="async"
+                            className="mt-8 aspect-[4/3] w-full rounded-3xl object-cover sm:mt-10 sm:aspect-[16/9] lg:aspect-[21/9]"
+                        />
+                    )}
+                    {(community.heading || community.text) && (
+                        <div className="mt-10 max-w-3xl sm:mt-12">
+                            {community.heading && (
+                                <h3 className="text-2xl font-semibold tracking-[-0.02em] text-slate-950 sm:text-3xl">
+                                    {community.heading}
+                                </h3>
+                            )}
+                            {community.text && (
+                                <p className="mt-4 text-lg leading-relaxed text-slate-600 text-pretty sm:text-xl">
+                                    {community.text}
+                                </p>
+                            )}
+                        </div>
+                    )}
+                </div>
+            </section>
 
             {/* -------------------------------------------------- WHO CAN JOIN */}
             <section className="bg-white py-16 sm:py-24">
