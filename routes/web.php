@@ -57,7 +57,7 @@ Route::get('/join', function (SiteContentService $content) {
         return redirect()->route('support');
     }
 
-    return Inertia::location('https://wa.me/'.$number.'?text='.rawurlencode('Hello RAVU, I would like to know more about RAVU membership.'));
+    return Inertia::location('https://wa.me/'.$number.'?text='.rawurlencode('Hello RAVU, I would like to register my interest in RAVU membership.'));
 })->name('join');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

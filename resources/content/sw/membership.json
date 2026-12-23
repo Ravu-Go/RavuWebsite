@@ -9,7 +9,7 @@
         "highlight": "bima, vipuri na matengenezo.",
         "text": "Uanachama wa RAVU unawaunganisha waendesha pikipiki, madereva wa Bajaji, wamiliki wa magari binafsi, familia na makundi ya magari ya biashara na ofa maalum za bima, akiba kwenye vipuri halisi na huduma ya kipaumbele gereji kote Tanzania.",
         "primaryCta": {
-            "label": "Ongea nasi",
+            "label": "Onyesha nia yako",
             "href": "/join"
         },
         "secondaryCta": {
@@ -54,7 +54,7 @@
                     "Kundi C: Magari binafsi, SUV, pick-up na magari ya nyumbani",
                     "Makundi D, E na F: Malori, usafirishaji wa mizigo, mabasi na makundi ya magari ya biashara"
                 ],
-                "ctaLabel": "Ongea nasi",
+                "ctaLabel": "Onyesha nia yako",
                 "ctaHref": "/join",
                 "image": "ravu_fleet_multi_vehicle.jpg",
                 "imageAlt": "Makundi mbalimbali ya vyombo vya RAVU Dar es Salaam"

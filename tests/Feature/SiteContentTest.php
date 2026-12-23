@@ -148,12 +148,12 @@ class SiteContentTest extends TestCase
 
     public function test_join_opens_whatsapp_with_the_chat_number(): void
     {
-        $this->get('/join')->assertRedirect('https://wa.me/255779832301?text='.rawurlencode('Hello RAVU, I would like to know more about RAVU membership.'));
+        $this->get('/join')->assertRedirect('https://wa.me/255779832301?text='.rawurlencode('Hello RAVU, I would like to register my interest in RAVU membership.'));
 
         $version = app(\App\Http\Middleware\HandleInertiaRequests::class)->version(request());
         $this->get('/join', ['X-Inertia' => 'true', 'X-Inertia-Version' => (string) $version])
             ->assertStatus(409)
-            ->assertHeader('X-Inertia-Location', 'https://wa.me/255779832301?text='.rawurlencode('Hello RAVU, I would like to know more about RAVU membership.'));
+            ->assertHeader('X-Inertia-Location', 'https://wa.me/255779832301?text='.rawurlencode('Hello RAVU, I would like to register my interest in RAVU membership.'));
     }
 
     public function test_join_falls_back_to_support_without_a_whatsapp_number(): void

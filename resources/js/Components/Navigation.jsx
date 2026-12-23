@@ -27,7 +27,7 @@ export default function Navigation({
     onDark = false,
 }) {
     const { url } = usePage();
-    const { navigation, chat } = useSiteContent("global");
+    const { navigation } = useSiteContent("global");
     const t = useUiText();
     const reduceMotion = useReducedMotion();
     const [isOpen, setIsOpen] = useState(false);
@@ -303,7 +303,7 @@ export default function Navigation({
                                             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-900 transition-colors hover:border-slate-300 hover:bg-slate-50"
                                         >
                                             <WhatsAppMark className="h-[18px] w-[18px] text-[#128C4A]" />
-                                            {chat.label || t.chatWithUs}
+                                            {t.registerInterest}
                                         </a>
                                         <Link
                                             href={navigation.primaryCta.href}

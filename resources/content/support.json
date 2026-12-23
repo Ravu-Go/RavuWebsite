@@ -8,7 +8,7 @@
         "title": "Help with membership,",
         "highlight": "the app and partnerships.",
         "text": "Answers about RAVU membership, the app, member discounts and becoming a partner.",
-        "primaryCta": { "label": "Chat with us", "href": "/join" },
+        "primaryCta": { "label": "Register interest", "href": "/join" },
         "secondaryCta": { "label": "Partner Portal Sign In", "href": "/login" }
     },
     "features": [
@@ -47,7 +47,7 @@
     "assist": {
         "title": "Need direct assistance?",
         "text": "Whether you are registering interest as a member or onboarding as a business partner, our team is ready to guide you.",
-        "primaryCta": { "label": "Chat with us", "href": "/join" },
+        "primaryCta": { "label": "Register interest", "href": "/join" },
         "secondaryCta": { "label": "Explore Partnerships", "href": "/partners" }
     }
 }
