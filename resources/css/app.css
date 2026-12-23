@@ -675,3 +675,9 @@
         animation: none;
     }
 }
+
+/* Membership "Who RAVU serves" tree: two soft rings pulse out from the RAVU mark */
+.ravu-hub-ring { animation: ravu-hub-pulse 3.2s ease-out infinite; }
+.ravu-hub-ring-late { animation-delay: 1.6s; }
+@keyframes ravu-hub-pulse { 0% { transform: scale(0.7); opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ravu-hub-ring { animation: none; opacity: 0.4; } }

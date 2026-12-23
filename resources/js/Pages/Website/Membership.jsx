@@ -1,9 +1,12 @@
+import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import { Link } from "@inertiajs/react";
 import { ArrowRight } from "lucide-react";
 import { AppPromo, FeatureStrip, MarqueeRow } from "../../Components/sections";
 import memberBadge from "../../../imgs/ravuMemberBadge.png";
+import ravuMarkWhite from "../../../imgs/ravuMarkWhite.png";
+import ravuWordWhite from "../../../imgs/ravuWordWhite.png";
 import {
     Headline,
     keyFor,
@@ -80,45 +83,28 @@ export default function Membership() {
                 </div>
             </section>
 
-            {/* -------------------------------------------------- WHO CAN JOIN */}
-            <section className="bg-white py-16 sm:py-24">
+            {/* -------------------------------------------------- WHO RAVU SERVES (tree) */}
+            <section className="border-t border-slate-100 bg-[#F8FAFC] py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-                    <div className="max-w-2xl">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
+                    <div className="mx-auto max-w-3xl text-center">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
                             {categories.eyebrow}
                         </p>
-                        <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
-                            <Headline
-                                title={categories.title}
-                                highlight={categories.highlight}
-                            />
+                        <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]">
+                            <Headline title={categories.title} highlight={categories.highlight} />
                         </h2>
-                        <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
-                            {categories.text}
+                        {categories.text && (
+                            <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
+                                {categories.text}
+                            </p>
+                        )}
+                    </div>
+                    {categories.groups?.length === 2 && <RavuTree groups={categories.groups} />}
+                    {categories.together && (
+                        <p className="mx-auto mt-10 max-w-2xl text-center text-base text-slate-600 text-pretty">
+                            {categories.together}
                         </p>
-                    </div>
-
-                    <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {categories.items.map((cat, index) => {
-                            const Icon = iconFor(cat.icon);
-                            return (
-                                <div
-                                    key={keyFor(cat, index)}
-                                    className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs transition-all hover:border-slate-300 hover:shadow-md"
-                                >
-                                    <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#040D35]">
-                                        <Icon size={20} />
-                                    </div>
-                                    <h3 className="mt-5 text-base font-semibold text-slate-950">
-                                        {cat.title}
-                                    </h3>
-                                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                                        {cat.text}
-                                    </p>
-                                </div>
-                            );
-                        })}
-                    </div>
+                    )}
                 </div>
             </section>
 
@@ -282,5 +268,148 @@ function MembershipHero({ hero }) {
                 className="ravu-badge-sway pointer-events-none mt-10 ml-auto block h-[620px] w-auto select-none sm:h-[700px] lg:absolute lg:-top-20 lg:right-4 xl:right-20 2xl:right-28 lg:mt-0 lg:h-[820px]"
             />
         </section>
+    );
+}
+
+/* ------------------------------------------------------------------
+   "Who RAVU serves" tree: the RAVU mark in the middle, members on the
+   left, partners on the right, joined by curved lines drawn from the
+   real positions of each pill. Small dots travel members -> RAVU and
+   RAVU -> partners. Phone: members, RAVU, partners stacked.
+------------------------------------------------------------------- */
+function TreeNode({ item, dark }) {
+    const Icon = iconFor(item.icon);
+    return (
+        <li
+            data-tree-node
+            className={`flex items-center gap-2.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] font-medium shadow-[0_6px_18px_-14px_rgb(4_16_53/0.4)] transition-transform hover:-translate-y-0.5 lg:px-[18px] lg:py-[11px] lg:text-[15px] ${
+                dark ? "border-[#040D35] bg-[#040D35] text-white" : "border-slate-200 bg-white text-slate-900 hover:border-[#040D35]"
+            }`}
+        >
+            <Icon size={18} className="shrink-0" aria-hidden="true" />
+            {item.label}
+        </li>
+    );
+}
+
+function RavuTree({ groups }) {
+    const [members, partners] = groups;
+    const treeRef = useRef(null);
+    const coreRef = useRef(null);
+    const [wires, setWires] = useState([]);
+    const [reduced, setReduced] = useState(false);
+
+    useEffect(() => {
+        const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const syncMotion = () => setReduced(media.matches);
+        syncMotion();
+        media.addEventListener?.("change", syncMotion);
+
+        const draw = () => {
+            const tree = treeRef.current;
+            const core = coreRef.current;
+            if (!tree || !core) return;
+            const R = tree.getBoundingClientRect();
+            const h = core.getBoundingClientRect();
+            const cx = h.left + h.width / 2 - R.left;
+            const cy = h.top + h.height / 2 - R.top;
+            const rad = h.width / 2;
+            const stacked = window.innerWidth < 1024;
+            const next = [];
+            if (stacked) {
+                // Phone and tablet: one straight line in (members -> RAVU) and one out (RAVU -> partners)
+                const membersList = tree.querySelector("[data-side='members'] ul").getBoundingClientRect();
+                const partnersSide = tree.querySelector("[data-side='partners']").getBoundingClientRect();
+                const top = membersList.bottom - R.top + 6;
+                const bottom = partnersSide.top - R.top - 6;
+                next.push({ d: `M${cx},${top} L${cx},${cy - rad}`, fromMembers: true, index: 0 });
+                next.push({ d: `M${cx},${bottom} L${cx},${cy + rad}`, fromMembers: false, index: 1 });
+                setWires(next);
+                return;
+            }
+            tree.querySelectorAll("[data-tree-node]").forEach((node, index) => {
+                const b = node.getBoundingClientRect();
+                const fromMembers = Boolean(node.closest("[data-side='members']"));
+                const y = b.top + b.height / 2 - R.top;
+                const x = fromMembers ? b.right - R.left : b.left - R.left;
+                const ex = fromMembers ? cx - rad : cx + rad;
+                const ey = cy + (y - cy) * 0.25;
+                const mx = (x + ex) / 2;
+                next.push({ d: `M${x},${y} C${mx},${y} ${mx},${ey} ${ex},${ey}`, fromMembers, index });
+            });
+            setWires(next);
+        };
+
+        let frame = 0;
+        const schedule = () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(draw);
+        };
+        schedule();
+        const observer = new ResizeObserver(schedule);
+        if (treeRef.current) observer.observe(treeRef.current);
+        document.fonts?.ready.then(schedule);
+        return () => {
+            cancelAnimationFrame(frame);
+            observer.disconnect();
+            media.removeEventListener?.("change", syncMotion);
+        };
+    }, [groups]);
+
+    const Tag = ({ children, dark }) => (
+        <span className={`inline-flex rounded-full px-3 py-1.5 text-[13px] font-semibold ${dark ? "bg-[#040D35] text-white" : "bg-[#EEF2FF] text-[#040D35]"}`}>
+            {children}
+        </span>
+    );
+
+    return (
+        <div
+            ref={treeRef}
+            className="relative mt-12 grid justify-items-center gap-7 lg:mt-14 lg:grid-cols-[1fr_240px_1fr] lg:items-center lg:gap-10"
+        >
+            <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
+                {wires.map((w) => (
+                    <path key={`w${w.index}`} d={w.d} fill="none" stroke="#CBD5E1" strokeWidth="1.5" />
+                ))}
+                {!reduced &&
+                    wires.map((w) => (
+                        <circle key={`d${w.index}`} r="3.5" fill="#1D4ED8">
+                            <animateMotion
+                                dur={`${2.6 + (w.index % 4) * 0.35}s`}
+                                begin={`${w.index * 0.3}s`}
+                                repeatCount="indefinite"
+                                path={w.d}
+                                {...(w.fromMembers ? {} : { keyPoints: "1;0", keyTimes: "0;1", calcMode: "linear" })}
+                            />
+                        </circle>
+                    ))}
+            </svg>
+
+            <div data-side="members" className="relative z-[1] flex flex-col items-center gap-3.5 lg:items-end">
+                <Tag>{members.title}</Tag>
+                <ul className="flex flex-wrap justify-center gap-2 lg:flex-col lg:items-end lg:gap-3">
+                    {members.items.map((item, i) => <TreeNode key={keyFor(item, i)} item={item} />)}
+                </ul>
+            </div>
+
+            <div className="relative z-[1] grid h-[190px] w-[190px] place-items-center lg:h-[240px] lg:w-[240px]">
+                <span aria-hidden="true" className="ravu-hub-ring absolute inset-0 rounded-full border-[1.5px] border-[#040D35]/15" />
+                <span aria-hidden="true" className="ravu-hub-ring ravu-hub-ring-late absolute inset-0 rounded-full border-[1.5px] border-[#040D35]/15" />
+                <div
+                    ref={coreRef}
+                    className="flex h-[140px] w-[140px] flex-col items-center justify-center gap-2.5 rounded-full bg-[#040D35] shadow-[0_24px_60px_-24px_rgb(4_13_53/0.67)] lg:h-[170px] lg:w-[170px]"
+                >
+                    <img src={ravuMarkWhite} alt="" className="h-11 w-auto lg:h-14" />
+                    <img src={ravuWordWhite} alt="RAVU" className="h-4 w-auto lg:h-5" />
+                </div>
+            </div>
+
+            <div data-side="partners" className="relative z-[1] flex flex-col items-center gap-3.5 lg:items-start">
+                <Tag dark>{partners.title}</Tag>
+                <ul className="flex flex-wrap justify-center gap-2 lg:flex-col lg:items-start lg:gap-3">
+                    {partners.items.map((item, i) => <TreeNode key={keyFor(item, i)} item={item} dark />)}
+                </ul>
+            </div>
+        </div>
     );
 }

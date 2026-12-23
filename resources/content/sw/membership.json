@@ -60,41 +60,34 @@
     },
     "categories": {
         "eyebrow": "RAVU INAMHUDUMIA NANI",
-        "title": "Makundi",
-        "highlight": "sita ya wanachama.",
-        "text": "Makundi sita ya wanachama, kuanzia pikipiki hadi mabasi na makundi ya malori.",
-        "items": [
+        "title": "Watu wanaosafiri,",
+        "highlight": "na biashara zinazowawezesha kusonga.",
+        "text": "RAVU iko katikati na inaunganisha pande zote mbili.",
+        "groups": [
             {
-                "icon": "Users",
-                "title": "Waendesha Pikipiki na Bodaboda",
-                "text": "Waendesha bodaboda, wasafirishaji wa mizigo, waendesha pikipiki za biashara na wamiliki wa pikipiki binafsi."
+                "title": "Wanachama",
+                "items": [
+                    { "icon": "Motorbike", "label": "Waendesha bodaboda" },
+                    { "icon": "CarTaxiFront", "label": "Madereva wa Bajaji na teksi" },
+                    { "icon": "Package", "label": "Wasafirishaji" },
+                    { "icon": "Car", "label": "Familia na wamiliki wa magari" },
+                    { "icon": "Bus", "label": "Madereva wa malori na mabasi" },
+                    { "icon": "Truck", "label": "Wamiliki wa makundi ya magari" }
+                ]
             },
             {
-                "icon": "Car",
-                "title": "Madereva wa Bajaji na Vyombo vya Biashara",
-                "text": "Madereva wa Bajaji (magurudumu matatu) za biashara na binafsi, madereva wa teksi, madereva wa app na magari ya huduma."
-            },
-            {
-                "icon": "ShieldCheck",
-                "title": "Wamiliki wa Magari Binafsi na Familia",
-                "text": "Wanachama binafsi na familia wanaomiliki magari madogo, SUV, pick-up na magari ya familia."
-            },
-            {
-                "icon": "Truck",
-                "title": "Wamiliki wa Malori na Wasafirishaji wa Mizigo",
-                "text": "Wasafirishaji wa mizigo, biashara za malori ya safari ndefu, usafirishaji wa vifaa vya ujenzi na kampuni za usambazaji."
-            },
-            {
-                "icon": "Building2",
-                "title": "Wamiliki wa Mabasi na Usafiri wa Abiria",
-                "text": "Wamiliki wa mabasi ya mjini, kampuni za mabasi ya mikoani, usafiri wa wanafunzi na usafiri wa wafanyakazi."
-            },
-            {
-                "icon": "Layers",
-                "title": "Wamiliki wa Makundi ya Magari na Biashara Ndogo",
-                "text": "Makundi ya magari ya biashara, kampuni, usafirishaji, ukodishaji na pikipiki."
+                "title": "Washirika",
+                "items": [
+                    { "icon": "ShieldCheck", "label": "Kampuni za bima" },
+                    { "icon": "Wrench", "label": "Gereji" },
+                    { "icon": "Cog", "label": "Maduka ya vipuri" },
+                    { "icon": "Fuel", "label": "Vituo vya mafuta" },
+                    { "icon": "Landmark", "label": "Benki na pesa kwa simu" },
+                    { "icon": "HeartPulse", "label": "Afya na mafunzo" }
+                ]
             }
-        ]
+        ],
+        "together": "Wanachama wanapata Kitambulisho kimoja kinachoaminika. Washirika wanajua wanamhudumia nani."
     },
     "meaning": {
         "eyebrow": "KWA NINI UJIUNGE",
