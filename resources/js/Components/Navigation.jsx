@@ -137,7 +137,7 @@ export default function Navigation({
                         href={ecosystemLink.href}
                         prefetch="click"
                         aria-current={isActive(ecosystemLink.href) ? "page" : undefined}
-                        className={`relative mr-auto whitespace-nowrap py-1 text-sm font-semibold transition-colors ${
+                        className={`relative mr-auto whitespace-nowrap py-1 text-sm font-semibold transition-colors sm:ml-3 lg:ml-8 ${
                             isActive(ecosystemLink.href)
                                 ? overMedia ? "text-white font-bold" : "text-[#040D35] font-bold"
                                 : overMedia
