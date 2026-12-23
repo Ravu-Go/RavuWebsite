@@ -48,8 +48,13 @@
             { "icon": "Bus", "label": "Madereva wa malori na mabasi" },
             { "icon": "Truck", "label": "Wamiliki wa makundi ya magari" }
         ],
-        "image": "RAVU Riders Lively Street Conversation.jpg",
-        "imageAlt": "Waendesha bodaboda wa RAVU wakiwa na vesti na kofia za RAVU wakicheka pamoja kando ya pikipiki zao",
+        "images": [
+            { "image": "RAVU Riders Lively Street Conversation.jpg", "imageAlt": "Waendesha bodaboda wa RAVU wakiwa na vesti na kofia za RAVU wakicheka pamoja kando ya pikipiki zao" },
+            { "image": "RAVU Riders Sharing a Moment.jpg", "imageAlt": "Mwendesha bodaboda wa RAVU na rafiki yake wakitabasamu wakiangalia simu kando ya pikipiki" },
+            { "image": "dar_es_salaam_kivukoni_mobility.jpg", "imageAlt": "Waendesha pikipiki na Bajaji kwenye barabara ya pwani jioni" },
+            { "image": "ravu_spare_parts_garage.jpg", "imageAlt": "Mafundi wakitengeneza pikipiki na gari kwenye gereji ya vipuri" },
+            { "image": "ravu_fleet_multi_vehicle.jpg", "imageAlt": "Basi, lori, magari, Bajaji na pikipiki kwenye barabara ya pwani mjini" }
+        ],
         "heading": "Uanachama unakufanyia nini",
         "text": "Ukiwa na RAVU, hauko peke yako barabarani. Unakuwa sehemu ya jamii inayokua ya waendesha bodaboda, madereva na washirika wanaoaminika wanaojaliana. Onyesha Kitambulisho chako cha Mwanachama kwa washirika kadri wanavyojiunga, na upate msaada popote safari inapokupeleka."
     },

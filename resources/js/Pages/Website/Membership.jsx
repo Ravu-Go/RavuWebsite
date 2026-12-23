@@ -45,14 +45,23 @@ export default function Membership() {
                             <MarqueeRow items={community.items} />
                         </div>
                     )}
-                    {community.image && (
-                        <img
-                            src={resolveMedia(community.image)}
-                            alt={community.imageAlt || ""}
-                            loading="lazy"
-                            decoding="async"
-                            className="mt-8 aspect-[4/3] w-full rounded-3xl object-cover sm:mt-10 sm:aspect-[16/9] lg:aspect-[21/9]"
-                        />
+                    {community.images?.length > 0 && (
+                        <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4 lg:grid-rows-2">
+                            {community.images.map((photo, index) => (
+                                <img
+                                    key={keyFor(photo, index)}
+                                    src={resolveMedia(photo.image)}
+                                    alt={photo.imageAlt || ""}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className={`h-full w-full object-cover ${
+                                        index === 0
+                                            ? "col-span-2 aspect-[4/3] sm:aspect-[16/9] lg:row-span-2 lg:aspect-auto"
+                                            : "aspect-[4/3]"
+                                    }`}
+                                />
+                            ))}
+                        </div>
                     )}
                     {(community.heading || community.text) && (
                         <div className="mt-10 max-w-3xl sm:mt-12">

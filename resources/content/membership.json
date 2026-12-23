@@ -30,8 +30,13 @@
             { "icon": "Bus", "label": "Truck and bus drivers" },
             { "icon": "Truck", "label": "Fleet owners" }
         ],
-        "image": "RAVU Riders Lively Street Conversation.jpg",
-        "imageAlt": "RAVU riders in RAVU vests and caps laughing together beside their motorcycles",
+        "images": [
+            { "image": "RAVU Riders Lively Street Conversation.jpg", "imageAlt": "RAVU riders in RAVU vests and caps laughing together beside their motorcycles" },
+            { "image": "RAVU Riders Sharing a Moment.jpg", "imageAlt": "A RAVU rider and a friend smiling over a phone beside his motorcycle" },
+            { "image": "dar_es_salaam_kivukoni_mobility.jpg", "imageAlt": "Riders and a Bajaj on a seaside road in the evening sun" },
+            { "image": "ravu_spare_parts_garage.jpg", "imageAlt": "Mechanics servicing a motorcycle and a car in a spare parts garage" },
+            { "image": "ravu_fleet_multi_vehicle.jpg", "imageAlt": "A bus, a truck, cars, a Bajaj and motorcycles on a coastal city road" }
+        ],
         "heading": "What membership does for you",
         "text": "With RAVU, you're never on the road alone. You become part of a growing community of riders, drivers and trusted partners who look out for one another. Show your Member ID at partners as they join, and get support wherever the journey takes you."
     },
