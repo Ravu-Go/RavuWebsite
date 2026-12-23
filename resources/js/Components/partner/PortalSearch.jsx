@@ -114,7 +114,7 @@ export default function PortalSearch({ items, placeholder = "Search the portal" 
                                 const Icon = item.icon;
                                 return (
                                     <li key={item.key} role="presentation">
-                                        {heading && <p className="px-2.5 pb-1 pt-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-400">{heading}</p>}
+                                        {heading && <p className="px-2.5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-slate-400">{heading}</p>}
                                         <button
                                             id={`${listId}-${i}`}
                                             type="button"

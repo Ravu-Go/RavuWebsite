@@ -65,7 +65,7 @@ export default function Home() {
                     )}
 
                     {/* Centered Headline */}
-                    <h1 className="mx-auto mt-5 max-w-6xl text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em] text-slate-950 text-balance sm:text-[2.5rem] lg:text-[2.625rem] xl:text-5xl">
+                    <h1 className="mx-auto mt-5 max-w-6xl text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.02em] text-slate-950 text-balance sm:text-[2.5rem] lg:text-[2.625rem] xl:text-5xl">
                         <Headline title={hero.title} highlight={hero.highlight} />
                     </h1>
 
@@ -123,7 +123,7 @@ export default function Home() {
                                         />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-bold text-slate-900">
+                                        <p className="text-sm font-semibold text-slate-900">
                                             {feature.title}
                                         </p>
                                         <p className="mt-0.5 max-w-[210px] text-xs leading-relaxed text-slate-500">
@@ -147,7 +147,7 @@ export default function Home() {
                     <div className="mx-auto max-w-6xl text-center">
                         <h2
                             id="ecosystem-title"
-                            className="font-serif text-3xl leading-tight font-bold text-slate-950 text-balance sm:text-4xl"
+                            className="font-serif text-3xl leading-tight font-semibold text-slate-950 text-balance sm:text-4xl"
                         >
                             <Headline
                                 title={ecosystem.title}
@@ -302,7 +302,7 @@ export default function Home() {
                                     {appShowcase.eyebrow}
                                 </motion.p>
                             )}
-                            <motion.h2 {...rise(0.2)} className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.04]">
+                            <motion.h2 {...rise(0.2)} className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.04]">
                                 <Headline
                                     title={appShowcase.title}
                                     highlight={appShowcase.highlight}

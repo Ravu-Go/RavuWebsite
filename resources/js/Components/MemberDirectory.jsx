@@ -43,13 +43,13 @@ function OfferingCard({ item, noPriceNote }) {
                 </p>
                 {price ? (
                     <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm">
-                        <span className="font-bold text-[#040D35]">{tzs(price.member_price)}</span>
+                        <span className="font-semibold text-[#040D35]">{tzs(price.member_price)}</span>
                         <span className="text-xs text-slate-400 line-through">{tzs(price.original)}</span>
                         <span className="text-xs font-semibold text-slate-600">{t.save} {tzs(price.saved)}</span>
                     </p>
                 ) : item.discount ? (
                     <p className="mt-2 text-xs text-slate-600">
-                        <span className="font-bold text-[#040D35]">{item.discount}</span>
+                        <span className="font-semibold text-[#040D35]">{item.discount}</span>
                         {item.price_label ? ` · ${item.price_label}` : ""}
                         <span className="mt-0.5 block text-slate-500">{noPriceNote}</span>
                     </p>
@@ -76,7 +76,7 @@ function BusinessCard({ business, noPriceNote }) {
                     />
                 )}
                 <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                    <h3 className="text-lg font-bold tracking-tight text-slate-950">{business.name}</h3>
+                    <h3 className="text-lg font-semibold tracking-tight text-slate-950">{business.name}</h3>
                     {business.category && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{business.category}</p>}
                 </div>
             </header>
@@ -87,7 +87,7 @@ function BusinessCard({ business, noPriceNote }) {
                         <div className="flex min-w-0 items-start gap-2.5">
                             <Tag size={16} className="mt-0.5 shrink-0 text-[#040D35]" aria-hidden="true" />
                             <div className="min-w-0">
-                                <p className="text-sm font-bold text-slate-950">
+                                <p className="text-sm font-semibold text-slate-950">
                                     {d.label} <span className="font-medium text-slate-600">· {appliesTo(d, t)}</span>
                                 </p>
                                 {(d.title?.[locale] || d.title?.en) && <p className="text-xs text-slate-500">{d.title[locale] || d.title.en}</p>}
@@ -142,7 +142,7 @@ export default function MemberDirectory({ content, directory }) {
             <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                 <div className="max-w-2xl">
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">{content.eyebrow}</p>
-                    <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.06]">
+                    <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.06]">
                         <Headline title={content.title} highlight={content.highlight} />
                     </h2>
                     <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">{content.text}</p>

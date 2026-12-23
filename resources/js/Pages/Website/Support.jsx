@@ -37,7 +37,7 @@ export default function Support() {
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
                                 {faq.eyebrow}
                             </p>
-                            <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
+                            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
                                 <Headline
                                     title={faq.title}
                                     highlight={faq.highlight}
@@ -51,7 +51,7 @@ export default function Support() {
                                 <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#040D35]">
                                     <MessageSquare size={18} />
                                 </div>
-                                <h3 className="mt-4 text-base font-bold text-slate-950">
+                                <h3 className="mt-4 text-base font-semibold text-slate-950">
                                     {assist.title}
                                 </h3>
                                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
@@ -61,7 +61,7 @@ export default function Support() {
                                     <Link
                                         href={assist.primaryCta.href}
                                         prefetch
-                                        className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-xs font-bold text-white transition-all hover:bg-slate-800"
+                                        className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-slate-800"
                                     >
                                         <span>{assist.primaryCta.label}</span>
                                         <ArrowRight size={13} />

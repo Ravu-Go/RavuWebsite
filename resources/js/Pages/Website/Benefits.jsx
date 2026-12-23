@@ -50,7 +50,7 @@ export default function Benefits() {
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
                             {areas.eyebrow}
                         </p>
-                        <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.06]">
+                        <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.06]">
                             <Headline
                                 title={areas.title}
                                 highlight={areas.highlight}
@@ -74,11 +74,11 @@ export default function Benefits() {
                                             <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#040D35]">
                                                 <Icon size={20} />
                                             </div>
-                                            <span className="rounded-full bg-[#EBF3FE] px-3 py-1 text-xs font-bold text-[#040D35]">
+                                            <span className="rounded-full bg-[#EBF3FE] px-3 py-1 text-xs font-semibold text-[#040D35]">
                                                 {area.badge}
                                             </span>
                                         </div>
-                                        <h3 className="mt-5 text-lg font-bold text-slate-950">
+                                        <h3 className="mt-5 text-lg font-semibold text-slate-950">
                                             {area.title}
                                         </h3>
                                         <p className="mt-2.5 text-sm leading-relaxed text-slate-600">

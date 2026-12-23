@@ -529,8 +529,8 @@ export default function SuperAdminDashboard({
             >
                 <div className="flex items-center justify-between px-6 pb-5 pt-6">
                     <Link href="/" className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
-                        <span className="text-[30px] font-bold leading-none tracking-[-0.02em] text-white">Ravu</span>
-                        <span className="rounded-full bg-white px-3 py-1 text-[11px] font-bold tracking-wide text-[#040D35]">ADMIN</span>
+                        <span className="text-[30px] font-semibold leading-none tracking-[-0.02em] text-white">Ravu</span>
+                        <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold tracking-wide text-[#040D35]">ADMIN</span>
                     </Link>
                     <button type="button" onClick={() => setMobileNav(false)} className="rounded-lg p-1.5 text-white/70 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close menu">
                         <X size={18} />
@@ -554,7 +554,7 @@ export default function SuperAdminDashboard({
                 <nav className="flex-1 overflow-y-auto px-4 pb-4" aria-label="Admin">
                     {groups.map((group) => (
                         <div key={group.label} className="mt-5 first:mt-4">
-                            <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-[0.04em] text-[#5B8CFF]">{group.label}</p>
+                            <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B8CFF]">{group.label}</p>
                             <div className="space-y-1">
                                 {group.items.map((item) => {
                                     const Icon = item.icon;
@@ -572,7 +572,7 @@ export default function SuperAdminDashboard({
                                                     {item.label}
                                                 </span>
                                                 {item.badge && (
-                                                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#040D35] px-1.5 text-[12px] font-bold text-white" title="Pages with unpublished changes">
+                                                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#040D35] px-1.5 text-[12px] font-semibold text-white" title="Pages with unpublished changes">
                                                         {item.badge}
                                                     </span>
                                                 )}
@@ -608,7 +608,7 @@ export default function SuperAdminDashboard({
                         onClick={() => go("account")}
                         className="flex w-full items-center gap-3 rounded-2xl bg-white/[0.07] p-3 text-left transition hover:bg-white/[0.11]"
                     >
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[15px] font-bold text-[#040D35]">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[15px] font-semibold text-[#040D35]">
                             {(auth?.user?.name || "A").trim().charAt(0).toUpperCase()}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -625,7 +625,7 @@ export default function SuperAdminDashboard({
                     <Link href="/logout" method="post" as="button" className="flex w-full items-center gap-3.5 rounded-xl px-3.5 py-2 text-[14.5px] font-medium text-white/90 transition hover:bg-white/[0.07] hover:text-white">
                         <LogOut size={18} strokeWidth={1.8} className="text-white/85" /> Sign out
                     </Link>
-                    <p className="mt-3 px-3.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#5B8CFF]">RAVU website console</p>
+                    <p className="mt-3 px-3.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B8CFF]">RAVU website console</p>
                 </div>
             </aside>
 

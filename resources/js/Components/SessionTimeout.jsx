@@ -135,7 +135,7 @@ export default function SessionTimeout() {
         <dialog ref={dialog} onCancel={(event) => event.preventDefault()}
             aria-labelledby="session-warning-title" aria-describedby="session-warning-description"
             className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/50">
-            <h2 id="session-warning-title" className="text-lg font-bold">Stay signed in?</h2>
+            <h2 id="session-warning-title" className="text-lg font-semibold">Stay signed in?</h2>
             <p id="session-warning-description" className="mt-2 text-sm text-slate-600">
                 Your session is about to end due to inactivity. Stay signed in to continue working.
             </p>

@@ -81,7 +81,7 @@ export default function Customers() {
                         ].map(([label, value]) => (
                             <div key={label}>
                                 <dt className="text-xs text-slate-500">{label}</dt>
-                                <dd className="mt-0.5 text-xl font-bold tabular-nums text-slate-950">{value.toLocaleString("en-GB")}</dd>
+                                <dd className="mt-0.5 text-xl font-semibold tabular-nums text-slate-950">{value.toLocaleString("en-GB")}</dd>
                             </div>
                         ))}
                     </dl>

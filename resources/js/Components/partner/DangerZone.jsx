@@ -17,7 +17,7 @@ function DangerCard({ icon: Icon, title, info, action, onAction, disabled, note 
                     <Icon size={18} />
                 </span>
                 <div className="min-w-0">
-                    <h3 className="flex items-center gap-1.5 text-[15px] font-bold text-slate-950">
+                    <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-slate-950">
                         {title}
                         <InfoTip label={`About ${title.toLowerCase()}`}>{info}</InfoTip>
                     </h3>
@@ -62,7 +62,7 @@ function ConfirmByTyping({ title, info, consequences, expected, field, label, ur
         >
             <form id="confirm-delete" onSubmit={submit} noValidate className="space-y-4">
                 <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 text-[13px] leading-relaxed text-rose-900">
-                    <p className="font-bold">This can&apos;t be undone.</p>
+                    <p className="font-semibold">This can&apos;t be undone.</p>
                     <ul className="mt-1.5 list-disc space-y-0.5 pl-4">
                         {consequences.map((line) => (
                             <li key={line}>{line}</li>

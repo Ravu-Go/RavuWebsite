@@ -322,7 +322,7 @@ const Field = memo(function Field({ name, path, value, schema, hasHighlight = fa
                     <button
                         type="button"
                         onClick={() => openPicker(path)}
-                        className="mt-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                        className="mt-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                         Choose image
                     </button>
@@ -454,7 +454,7 @@ function ListField({ name, path, value, template, onChange, errors, openPicker, 
                                     aria-expanded={open}
                                 >
                                     {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
-                                    <span className="text-xs font-bold text-slate-400">{index + 1}.</span>
+                                    <span className="text-xs font-semibold text-slate-400">{index + 1}.</span>
                                     <span className="truncate">{itemTitle(item, index)}</span>
                                 </button>
                                 {controls(index)}
@@ -480,7 +480,7 @@ function ListField({ name, path, value, template, onChange, errors, openPicker, 
             <button
                 type="button"
                 onClick={add}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-blue-400 hover:text-blue-700"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-dashed border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-blue-400 hover:text-blue-700"
             >
                 <Plus size={14} /> Add {isObjectList ? "item" : "line"}
             </button>
@@ -541,7 +541,7 @@ export function MediaUploadButton({ mediaMaxKb = 5120, className = "" }) {
                 type="button"
                 onClick={() => input.current?.click()}
                 disabled={uploading}
-                className={`inline-flex items-center gap-2 rounded-lg bg-[#040D35] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0b1322] disabled:opacity-60 ${className}`}
+                className={`inline-flex items-center gap-2 rounded-lg bg-[#040D35] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0b1322] disabled:opacity-60 ${className}`}
             >
                 <Upload size={14} /> {uploading ? "Uploading…" : "Upload image"}
             </button>
@@ -562,7 +562,7 @@ function MediaPicker({ media, mediaMaxKb, onPick, onClose }) {
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4" role="dialog" aria-modal="true" aria-label="Choose an image">
             <div className="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
-                    <h2 className="text-base font-black">Choose an image</h2>
+                    <h2 className="text-base font-semibold">Choose an image</h2>
                     <div className="flex items-center gap-2">
                         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search images" className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
                         {mediaMaxKb > 0 && <MediaUploadButton mediaMaxKb={mediaMaxKb} />}
@@ -574,11 +574,11 @@ function MediaPicker({ media, mediaMaxKb, onPick, onClose }) {
                 <div className="overflow-y-auto p-5">
                     {uploaded.length > 0 && (
                         <>
-                            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Uploaded</p>
+                            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Uploaded</p>
                             <MediaGrid items={filter(uploaded)} onPick={onPick} />
                         </>
                     )}
-                    <p className="mb-2 mt-5 text-xs font-bold uppercase tracking-wider text-slate-500">Built-in site images</p>
+                    <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-wider text-slate-500">Built-in site images</p>
                     <MediaGrid items={filter(bundled)} onPick={onPick} />
                 </div>
             </div>

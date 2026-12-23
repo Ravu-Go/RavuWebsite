@@ -139,7 +139,7 @@ export default function Navigation({
                         aria-current={isActive(ecosystemLink.href) ? "page" : undefined}
                         className={`relative mr-auto whitespace-nowrap py-1 text-sm font-semibold transition-colors sm:ml-3 lg:ml-8 ${
                             isActive(ecosystemLink.href)
-                                ? overMedia ? "text-white font-bold" : "text-[#040D35] font-bold"
+                                ? overMedia ? "text-white font-semibold" : "text-[#040D35] font-semibold"
                                 : overMedia
                                   ? "text-white/80 hover:text-white"
                                   : "text-slate-600 hover:text-slate-950"
@@ -162,7 +162,7 @@ export default function Navigation({
                     <Link
                         href={navigation.secondaryCta.href}
                         prefetch="click"
-                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#040D35] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1A2563] active:scale-[0.98] sm:px-4"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#040D35] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#1A2563] active:scale-[0.98] sm:px-4"
                     >
                         <span>{navigation.secondaryCta.label}</span>
                         <ArrowRight size={13} className="hidden sm:block" aria-hidden="true" />
@@ -220,7 +220,7 @@ export default function Navigation({
                                                 animate={{ opacity: 1, transform: "translateY(0px)" }}
                                                 transition={{ duration: reduceMotion ? 0 : 0.22, delay: reduceMotion ? 0 : 0.03 * groupIndex, ease: [0.16, 1, 0.3, 1] }}
                                             >
-                                                <p className="px-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                                                <p className="px-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                                                     {group.title}
                                                 </p>
                                                 <ul className="mt-2.5 space-y-1">
@@ -270,14 +270,14 @@ export default function Navigation({
                                             <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10" aria-hidden="true">
                                                 <Handshake size={19} />
                                             </span>
-                                            <p className="mt-5 text-lg font-bold leading-snug tracking-[-0.01em] text-balance">
+                                            <p className="mt-5 text-lg font-semibold leading-snug tracking-[-0.01em] text-balance">
                                                 {t.partnerCardTitle}
                                             </p>
                                         </div>
                                         <Link
                                             href={navigation.secondaryCta.href}
                                             onClick={() => setIsOpen(false)}
-                                            className="relative mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#040D35] transition-colors hover:bg-[#EBF3FE]"
+                                            className="relative mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-[#040D35] transition-colors hover:bg-[#EBF3FE]"
                                         >
                                             {navigation.secondaryCta.label}
                                             <ArrowRight size={15} aria-hidden="true" />
@@ -291,7 +291,7 @@ export default function Navigation({
                                         href="/login"
                                         prefetch="click"
                                         onClick={() => setIsOpen(false)}
-                                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold text-slate-700 transition-colors hover:text-slate-950 sm:justify-start"
+                                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-700 transition-colors hover:text-slate-950 sm:justify-start"
                                     >
                                         <UserRound size={17} aria-hidden="true" />
                                         {navigation.signInLabel}
@@ -300,7 +300,7 @@ export default function Navigation({
                                         <a
                                             href="/join"
                                             onClick={() => setIsOpen(false)}
-                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-900 transition-colors hover:border-slate-300 hover:bg-slate-50"
+                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-900 transition-colors hover:border-slate-300 hover:bg-slate-50"
                                         >
                                             <WhatsAppMark className="h-[18px] w-[18px] text-[#128C4A]" />
                                             {t.registerInterest}
@@ -308,7 +308,7 @@ export default function Navigation({
                                         <Link
                                             href={navigation.primaryCta.href}
                                             onClick={() => setIsOpen(false)}
-                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#040D35] px-5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#1A2563]"
+                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#040D35] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1A2563]"
                                         >
                                             {navigation.primaryCta.label}
                                             <ArrowRight size={15} aria-hidden="true" />

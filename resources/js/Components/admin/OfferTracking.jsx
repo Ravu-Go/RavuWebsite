@@ -40,7 +40,7 @@ function StateBadge({ state }) {
 
 function Code({ value }) {
     return value ? (
-        <span className="rounded-md bg-[#040D35] px-2 py-0.5 text-[12.5px] font-bold tracking-wide text-white">{value}</span>
+        <span className="rounded-md bg-[#040D35] px-2 py-0.5 text-[12.5px] font-semibold tracking-wide text-white">{value}</span>
     ) : (
         <span className="text-slate-400">No code</span>
     );

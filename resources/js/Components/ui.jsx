@@ -52,7 +52,7 @@ export function Reveal({ children, delay = 0, className = "", as = "div" }) {
 
 /* --------------------------------------------------------------- Buttons */
 const BUTTON_BASE =
-    "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-bold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60";
+    "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60";
 
 const BUTTON_SIZES = {
     sm: "min-h-9 px-4",
@@ -593,7 +593,7 @@ export function Eyebrow({ children, tone = "dark", className = "" }) {
     };
     return (
         <p
-            className={`text-xs font-bold uppercase tracking-[0.18em] ${tones[tone]} ${className}`}
+            className={`text-xs font-semibold uppercase tracking-[0.18em] ${tones[tone]} ${className}`}
         >
             {children}
         </p>
@@ -615,7 +615,7 @@ export function SectionTitle({
         <div className={`${alignment} ${className}`}>
             {eyebrow && <Eyebrow tone={tone}>{eyebrow}</Eyebrow>}
             <h2
-                className={`mt-3 text-3xl font-black leading-[1.08] tracking-tight sm:text-[2.4rem] ${
+                className={`mt-3 text-3xl font-semibold leading-[1.08] tracking-tight sm:text-[2.4rem] ${
                     tone === "light" ? "text-white" : "text-ink-950"
                 }`}
             >
@@ -667,7 +667,7 @@ export function Card({
             )}
             {meta && (
                 <p
-                    className={`mb-2 text-xs font-bold uppercase tracking-[0.16em] ${
+                    className={`mb-2 text-xs font-semibold uppercase tracking-[0.16em] ${
                         isDark ? "text-ravu-400" : "text-ravu-700"
                     }`}
                 >
@@ -675,7 +675,7 @@ export function Card({
                 </p>
             )}
             <h3
-                className={`text-lg font-bold ${
+                className={`text-lg font-semibold ${
                     isDark ? "text-white" : "text-ink-950"
                 }`}
             >
@@ -719,7 +719,7 @@ export function CardGrid({ children, columns = 3, className = "" }) {
 export function StepCard({ index, title, children, meta }) {
     return (
         <div className="relative border-t-2 border-ink-200 pt-5 transition-colors duration-200 hover:border-ravu-500">
-            <span className="text-xs font-bold uppercase tracking-[0.16em] text-ravu-700">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-ravu-700">
                 {String(index + 1).padStart(2, "0")}
             </span>
             {meta && (
@@ -727,7 +727,7 @@ export function StepCard({ index, title, children, meta }) {
                     {meta}
                 </span>
             )}
-            <h3 className="mt-2.5 text-lg font-bold text-ink-950">{title}</h3>
+            <h3 className="mt-2.5 text-lg font-semibold text-ink-950">{title}</h3>
             {children && (
                 <p className="mt-2 text-sm leading-6 text-ink-600">
                     {children}
@@ -746,7 +746,7 @@ export function TrustPoint({ icon: Icon, title, children }) {
                 <Icon size={19} aria-hidden="true" />
             </span>
             <div>
-                <p className="text-sm font-bold text-ink-950">{title}</p>
+                <p className="text-sm font-semibold text-ink-950">{title}</p>
                 <p className="mt-0.5 text-sm leading-5 text-ink-500">
                     {children}
                 </p>
