@@ -24,6 +24,11 @@ const TEXT = {
         until: "Until",
         fourSteps: "Four simple steps.",
         howItWorks: "How it works",
+        menuExplore: "Explore",
+        menuMembers: "For members",
+        menuBusiness: "For business",
+        menuCompany: "Company",
+        partnerCardTitle: "Reach verified riders, drivers and vehicle owners.",
     },
     sw: {
         getItOn: "Ipate kwenye",
@@ -44,6 +49,11 @@ const TEXT = {
         until: "Hadi",
         fourSteps: "Hatua nne rahisi.",
         howItWorks: "Jinsi inavyofanya kazi",
+        menuExplore: "Gundua",
+        menuMembers: "Kwa wanachama",
+        menuBusiness: "Kwa biashara",
+        menuCompany: "Kampuni",
+        partnerCardTitle: "Wafikie waendeshaji, madereva na wamiliki wa vyombo waliothibitishwa.",
     },
 };
 

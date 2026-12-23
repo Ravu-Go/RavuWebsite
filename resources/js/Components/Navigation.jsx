@@ -1,8 +1,23 @@
 import { Link, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronRight, Menu, X } from "lucide-react";
+import {
+    ArrowRight,
+    BadgeCheck,
+    Bike,
+    Building2,
+    Handshake,
+    IdCard,
+    Info,
+    LifeBuoy,
+    ListChecks,
+    Menu,
+    Network,
+    UserRound,
+    X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import RAVULogo from "./RAVULogo";
+import { WhatsAppMark } from "./FloatingActions";
 import LanguagePicker from "./LanguagePicker";
 import { useUiText } from "../content/uiText";
 import { keyFor, useSiteContent } from "../content";
@@ -61,6 +76,7 @@ export default function Navigation({
     useEffect(() => setIsOpen(false), [currentPath]);
 
     const ecosystemLink = navigation.links.find((link) => link.href === "/");
+    const menuGroups = buildMenuGroups(navigation, t);
 
     const isActive = (href) =>
         href === "/" ? currentPath === "/" : currentPath.startsWith(href);
@@ -193,53 +209,111 @@ export default function Navigation({
                         }}
                         className="absolute top-full left-0 right-0 z-50 w-full border-b border-slate-200 bg-white shadow-[0_12px_24px_rgba(15,23,42,0.08)] will-change-transform"
                     >
-                        <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto px-5 pb-8 pt-6 sm:px-8">
+                        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain px-5 pb-6 pt-6 sm:px-8 sm:pb-8 lg:max-h-[calc(100dvh-4.5rem)] lg:pt-8">
                             <div className="mx-auto max-w-7xl">
-                                <ul className="grid gap-0.5 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
-                                    {[...navigation.links, { label: navigation.signInLabel, href: "/login" }].map((item, itemIndex) => {
-                                        const active = item.href !== "/login" && isActive(item.href);
-                                        return (
-                                            <li key={keyFor(item, itemIndex)}>
-                                                <Link
-                                                    href={item.href}
-                                                    prefetch="click"
-                                                    aria-current={active ? "page" : undefined}
-                                                    onClick={() => setIsOpen(false)}
-                                                    className={`flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 py-2 text-[15px] font-semibold transition-colors ${
-                                                        active
-                                                            ? "bg-slate-100 text-[#040D35] font-bold"
-                                                            : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
-                                                    }`}
-                                                >
-                                                    {item.label}
-                                                    {active ? (
-                                                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#040D35]" aria-hidden="true" />
-                                                    ) : (
-                                                        <ChevronRight size={14} className="text-slate-300" aria-hidden="true" />
-                                                    )}
-                                                </Link>
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
+                                <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+                                    <div className="grid gap-7 sm:grid-cols-2 sm:gap-x-8 lg:col-span-9 lg:grid-cols-4">
+                                        {menuGroups.map((group, groupIndex) => (
+                                            <motion.div
+                                                key={group.id}
+                                                initial={reduceMotion ? false : { opacity: 0, transform: "translateY(6px)" }}
+                                                animate={{ opacity: 1, transform: "translateY(0px)" }}
+                                                transition={{ duration: reduceMotion ? 0 : 0.22, delay: reduceMotion ? 0 : 0.03 * groupIndex, ease: [0.16, 1, 0.3, 1] }}
+                                            >
+                                                <p className="px-2 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                                                    {group.title}
+                                                </p>
+                                                <ul className="mt-2.5 space-y-1">
+                                                    {group.items.map((item) => {
+                                                        const active = isActive(item.href);
+                                                        const Icon = item.icon;
+                                                        return (
+                                                            <li key={`${group.id}-${item.href}`}>
+                                                                <Link
+                                                                    href={item.href}
+                                                                    prefetch="click"
+                                                                    aria-current={active ? "page" : undefined}
+                                                                    onClick={() => setIsOpen(false)}
+                                                                    className={`group flex min-h-12 items-center gap-3 rounded-xl px-2 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] ${
+                                                                        active ? "bg-[#EBF3FE]" : "hover:bg-slate-50"
+                                                                    }`}
+                                                                >
+                                                                    <span
+                                                                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors ${
+                                                                            active
+                                                                                ? "bg-[#040D35] text-white"
+                                                                                : "bg-[#EBF3FE] text-[#040D35] group-hover:bg-[#040D35] group-hover:text-white"
+                                                                        }`}
+                                                                        aria-hidden="true"
+                                                                    >
+                                                                        <Icon size={17} strokeWidth={2} />
+                                                                    </span>
+                                                                    <span className={`flex-1 text-[15px] font-semibold ${active ? "text-[#040D35]" : "text-slate-800 group-hover:text-slate-950"}`}>
+                                                                        {item.label}
+                                                                    </span>
+                                                                    {active && (
+                                                                        <span className="mr-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#040D35]" aria-hidden="true" />
+                                                                    )}
+                                                                </Link>
+                                                            </li>
+                                                        );
+                                                    })}
+                                                </ul>
+                                            </motion.div>
+                                        ))}
+                                    </div>
 
-                                {/* App and chat buttons */}
-                                <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row">
+                                    {/* Partner card (computer only, the button is already in the bar on phones) */}
+                                    <div className="relative hidden overflow-hidden rounded-2xl bg-[#040D35] p-6 text-white lg:col-span-3 lg:flex lg:flex-col lg:justify-between">
+                                        <span className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#1864E8]/25 blur-2xl" aria-hidden="true" />
+                                        <div className="relative">
+                                            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10" aria-hidden="true">
+                                                <Handshake size={19} />
+                                            </span>
+                                            <p className="mt-5 text-lg font-bold leading-snug tracking-[-0.01em] text-balance">
+                                                {t.partnerCardTitle}
+                                            </p>
+                                        </div>
+                                        <Link
+                                            href={navigation.secondaryCta.href}
+                                            onClick={() => setIsOpen(false)}
+                                            className="relative mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-[#040D35] transition-colors hover:bg-[#EBF3FE]"
+                                        >
+                                            {navigation.secondaryCta.label}
+                                            <ArrowRight size={15} aria-hidden="true" />
+                                        </Link>
+                                    </div>
+                                </div>
+
+                                {/* Sign in, app and chat */}
+                                <div className="mt-8 flex flex-col-reverse gap-4 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
                                     <Link
-                                        href={navigation.primaryCta.href}
+                                        href="/login"
+                                        prefetch="click"
                                         onClick={() => setIsOpen(false)}
-                                        className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#040D35] px-5 text-sm font-bold text-white shadow-xs hover:bg-[#1A2563]"
+                                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold text-slate-700 transition-colors hover:text-slate-950 sm:justify-start"
                                     >
-                                        <span>{navigation.primaryCta.label}</span>
-                                        <ArrowRight size={15} aria-hidden="true" />
+                                        <UserRound size={17} aria-hidden="true" />
+                                        {navigation.signInLabel}
                                     </Link>
-                                    <a
-                                        href="/join"
-                                        onClick={() => setIsOpen(false)}
-                                        className="flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-900 hover:bg-slate-50"
-                                    >
-                                        {chat.label || t.chatWithUs}
-                                    </a>
+                                    <div className="flex flex-col-reverse gap-3 sm:flex-row">
+                                        <a
+                                            href="/join"
+                                            onClick={() => setIsOpen(false)}
+                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-900 transition-colors hover:border-slate-300 hover:bg-slate-50"
+                                        >
+                                            <WhatsAppMark className="h-[18px] w-[18px] text-[#128C4A]" />
+                                            {chat.label || t.chatWithUs}
+                                        </a>
+                                        <Link
+                                            href={navigation.primaryCta.href}
+                                            onClick={() => setIsOpen(false)}
+                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#040D35] px-5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-[#1A2563]"
+                                        >
+                                            {navigation.primaryCta.label}
+                                            <ArrowRight size={15} aria-hidden="true" />
+                                        </Link>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -248,4 +322,47 @@ export default function Navigation({
             </AnimatePresence>
         </header>
     );
+}
+
+/** Icons for the menu, by page. */
+const MENU_ICONS = {
+    "/": Network,
+    "/how-it-works": ListChecks,
+    "/for-riders": Bike,
+    "/membership": IdCard,
+    "/benefits": BadgeCheck,
+    "/partners": Building2,
+    "/about-ravu": Info,
+    "/support": LifeBuoy,
+};
+
+/**
+ * The menu's four groups. Labels come from the editable links (global.navigation.links);
+ * a link added in the editor that no group names is shown under Company.
+ */
+function buildMenuGroups(navigation, t) {
+    const links = navigation.links;
+    const pick = (href) => links.find((link) => link.href === href);
+    const groups = [
+        { id: "explore", title: t.menuExplore, hrefs: ["/", "/how-it-works"] },
+        { id: "members", title: t.menuMembers, hrefs: ["/for-riders", "/membership", "/benefits"] },
+        { id: "business", title: t.menuBusiness, hrefs: ["/partners"] },
+        { id: "company", title: t.menuCompany, hrefs: ["/about-ravu", "/support"] },
+    ];
+    const used = new Set(groups.flatMap((group) => group.hrefs));
+    const extra = links.filter((link) => !used.has(link.href));
+
+    return groups.map((group) => {
+        const items = group.hrefs
+            .map(pick)
+            .filter(Boolean)
+            .map((link) => ({ ...link, icon: MENU_ICONS[link.href] || ArrowRight }));
+        if (group.id === "business" && navigation.secondaryCta?.label) {
+            items.push({ label: navigation.secondaryCta.label, href: "/register", icon: Handshake });
+        }
+        if (group.id === "company") {
+            items.push(...extra.map((link) => ({ ...link, icon: ArrowRight })));
+        }
+        return { ...group, items };
+    });
 }
