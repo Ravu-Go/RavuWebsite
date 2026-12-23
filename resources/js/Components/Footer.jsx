@@ -117,7 +117,7 @@ export default function Footer() {
                 {close?.title && (
                     <div className="flex flex-col gap-8 border-b border-white/10 py-14 sm:py-16 lg:flex-row lg:items-end lg:justify-between lg:py-20">
                         <div className="max-w-2xl">
-                            <h2 className="text-3xl font-bold leading-[1.05] tracking-[-0.03em] text-white text-balance sm:text-4xl lg:text-5xl">
+                            <h2 className="text-3xl font-semibold leading-[1.05] tracking-[-0.03em] text-white text-balance sm:text-4xl lg:text-5xl">
                                 {close.title}
                             </h2>
                             {close.text && (
@@ -244,7 +244,7 @@ export default function Footer() {
                                     decoding="async"
                                     className="h-9 w-9 rounded-full object-cover"
                                 />
-                                <span className="text-3xl font-bold tracking-[-0.03em] text-white">
+                                <span className="text-3xl font-semibold tracking-[-0.03em] text-white">
                                     {brand.siteName}
                                 </span>
                             </Link>

@@ -114,7 +114,7 @@ export function Dialog({ title, description, info, onClose, children, footer, si
                 <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
                     <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                            <h2 id={titleId} className="text-base font-bold tracking-tight text-slate-950">{title}</h2>
+                            <h2 id={titleId} className="text-base font-semibold tracking-tight text-slate-950">{title}</h2>
                             {info && <InfoTip label={`About ${title}`}>{info}</InfoTip>}
                         </div>
                         {description && <p className="mt-0.5 text-[13px] leading-relaxed text-slate-500">{description}</p>}

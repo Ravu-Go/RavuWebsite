@@ -55,7 +55,7 @@ export default function AboutRavu() {
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
                                 {vision.eyebrow}
                             </p>
-                            <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
+                            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
                                 <Headline
                                     title={vision.title}
                                     highlight={vision.highlight}
@@ -94,7 +94,7 @@ export default function AboutRavu() {
                                             key={keyFor(quote, index)}
                                             className={
                                                 index === 0
-                                                    ? "text-lg font-bold leading-snug text-white sm:text-xl"
+                                                    ? "text-lg font-semibold leading-snug text-white sm:text-xl"
                                                     : "text-sm leading-relaxed text-slate-300"
                                             }
                                         >
@@ -105,7 +105,7 @@ export default function AboutRavu() {
 
                                 <div className="mt-7 border-t border-white/10 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                     <div>
-                                        <p className="text-base font-bold text-white">
+                                        <p className="text-base font-semibold text-white">
                                             {leadership.name}
                                         </p>
                                         <p className="text-xs font-semibold text-sky-300">
@@ -131,7 +131,7 @@ export default function AboutRavu() {
                                     <Link
                                         href={leadership.cta.href}
                                         prefetch
-                                        className="inline-flex items-center gap-2 rounded-xl bg-[#040D35] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1A2563] self-start sm:self-auto"
+                                        className="inline-flex items-center gap-2 rounded-xl bg-[#040D35] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#1A2563] self-start sm:self-auto"
                                     >
                                         <span>{leadership.cta.label}</span>
                                         <ArrowRight size={14} />

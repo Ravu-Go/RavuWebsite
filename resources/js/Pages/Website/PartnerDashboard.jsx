@@ -444,7 +444,7 @@ export default function PartnerDashboard({
                 <div className="flex h-16 shrink-0 items-center justify-between px-5">
                     <div className="flex items-center gap-2.5">
                         <img src={logoImg} alt="" className="h-8 w-8 rounded-lg object-cover" />
-                        <span className="text-[15px] font-bold tracking-tight text-white">
+                        <span className="text-[15px] font-semibold tracking-tight text-white">
                             RAVU <span className="font-medium text-slate-400">Partner</span>
                         </span>
                     </div>
@@ -499,7 +499,7 @@ export default function PartnerDashboard({
                                 <Icon size={17} className={`shrink-0 ${active ? "text-[#040D35]" : "text-white/70"}`} aria-hidden="true" />
                                 <span className="flex-1 truncate text-left">{item.label}</span>
                                 {item.alert && (
-                                    <span className="shrink-0 rounded-full bg-rose-500 px-1.5 py-px text-[10.5px] font-bold text-white tabular-nums">
+                                    <span className="shrink-0 rounded-full bg-rose-500 px-1.5 py-px text-[10.5px] font-semibold text-white tabular-nums">
                                         {item.alert}
                                     </span>
                                 )}
@@ -519,7 +519,7 @@ export default function PartnerDashboard({
                             onClick={() => go("settings")}
                             className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-white/[0.06]"
                         >
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold text-white">
                                 {getInitials(account.name)}
                             </span>
                             <span className="min-w-0">
@@ -733,11 +733,11 @@ export default function PartnerDashboard({
                             <form onSubmit={saveAccount} noValidate className={`${cardClass} min-w-0 space-y-6 p-5 sm:p-8 xl:col-span-7`}>
                                 <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
                                     <div className="flex items-center gap-3.5">
-                                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#040D35] text-sm font-bold text-white">
+                                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#040D35] text-sm font-semibold text-white">
                                             {getInitials(account.name)}
                                         </span>
                                         <div>
-                                            <h2 className="flex items-center gap-1.5 text-lg font-bold tracking-tight text-slate-950">
+                                            <h2 className="flex items-center gap-1.5 text-lg font-semibold tracking-tight text-slate-950">
                                                 Partner Profile
                                                 <InfoTip label="About the partner profile">How RAVU reaches you about your partner account.</InfoTip>
                                             </h2>
@@ -754,7 +754,7 @@ export default function PartnerDashboard({
                                     <StatusTile label="Phone" value={account.phone || "Not set"} ok={account.phone_verified} />
                                     <div className="rounded-lg border border-slate-200 bg-white p-3.5">
                                         <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Account status</dt>
-                                        <dd className="mt-1 flex items-center gap-1.5 text-xs font-bold capitalize text-slate-900">
+                                        <dd className="mt-1 flex items-center gap-1.5 text-xs font-semibold capitalize text-slate-900">
                                             <span className="h-2 w-2 rounded-full bg-emerald-500" />
                                             {account.status}
                                         </dd>
@@ -771,7 +771,7 @@ export default function PartnerDashboard({
                                             as="button"
                                             method="post"
                                             href="/email/verification-notification"
-                                            className="cursor-pointer font-bold text-[#040D35] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]"
+                                            className="cursor-pointer font-semibold text-[#040D35] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]"
                                         >
                                             Send verification link →
                                         </Link>
@@ -808,7 +808,7 @@ export default function PartnerDashboard({
                                 </div>
 
                                 <fieldset>
-                                    <legend className="text-xs font-bold text-slate-700">Preferred contact channel</legend>
+                                    <legend className="text-xs font-semibold text-slate-700">Preferred contact channel</legend>
                                     <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
                                         {[
                                             { value: "whatsapp", label: "WhatsApp", desc: "Fast updates & partner support", icon: Phone },
@@ -834,7 +834,7 @@ export default function PartnerDashboard({
                                                         className="mt-1 h-4 w-4 accent-[#040D35]"
                                                     />
                                                     <div className="min-w-0">
-                                                        <p className="flex items-center gap-1.5 text-xs font-bold text-slate-900">
+                                                        <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
                                                             <ChannelIcon size={13} className={selected ? "text-[#040D35]" : "text-slate-400"} />
                                                             {label}
                                                             <InfoTip label={`About ${label}`}>{desc}.</InfoTip>
@@ -849,12 +849,12 @@ export default function PartnerDashboard({
 
                             <aside className={`${cardClass} h-fit min-w-0 p-5 sm:p-7 xl:col-span-5`}>
                                 <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                                    <h3 className="flex items-center gap-2 text-[15px] font-bold text-slate-950">
+                                    <h3 className="flex items-center gap-2 text-[15px] font-semibold text-slate-950">
                                         <Bell size={17} className="text-[#040D35]" />
                                         Updates
                                     </h3>
                                     {unread > 0 && (
-                                        <span className="rounded-full bg-[#040D35] px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
+                                        <span className="rounded-full bg-[#040D35] px-2.5 py-0.5 text-[11px] font-semibold text-white tabular-nums">
                                             {unread} new
                                         </span>
                                     )}
@@ -873,7 +873,7 @@ export default function PartnerDashboard({
                                         {notifications.map((n) => (
                                             <li key={n.id} className="py-3.5">
                                                 <div className="flex items-start justify-between gap-3">
-                                                    <p className={`flex items-center gap-2 text-sm ${n.read_at ? "font-medium text-slate-700" : "font-bold text-slate-950"}`}>
+                                                    <p className={`flex items-center gap-2 text-sm ${n.read_at ? "font-medium text-slate-700" : "font-semibold text-slate-950"}`}>
                                                         {!n.read_at && <span className="h-2 w-2 shrink-0 rounded-full bg-[#040D35]" />}
                                                         <span>{n.data.subject}</span>
                                                     </p>
@@ -997,7 +997,7 @@ function MemberResult({ result, onReset }) {
                     <Icon size={22} />
                 </span>
                 <div className="min-w-0 flex-1">
-                    <p className={`flex items-center gap-1.5 text-xl font-bold tracking-tight sm:text-2xl ${tone.verdict}`}>
+                    <p className={`flex items-center gap-1.5 text-xl font-semibold tracking-tight sm:text-2xl ${tone.verdict}`}>
                         {meta.verdict}
                         <InfoTip label={`About “${meta.label}”`}>{meta.advice}</InfoTip>
                     </p>
@@ -1136,7 +1136,7 @@ function StatusTile({ label, value, ok }) {
     return (
         <div className="min-w-0 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5">
             <dt className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">{label}</dt>
-            <dd className="mt-1 truncate text-xs font-bold text-slate-900">{value}</dd>
+            <dd className="mt-1 truncate text-xs font-semibold text-slate-900">{value}</dd>
             <p className={`mt-1 inline-flex items-center gap-1 text-[11px] font-semibold ${ok ? "text-emerald-700" : "text-amber-700"}`}>
                 {ok ? <CheckCircle2 size={12} /> : <CircleAlert size={12} />}
                 {ok ? "Confirmed" : "Not confirmed"}
@@ -1148,7 +1148,7 @@ function StatusTile({ label, value, ok }) {
 function Field({ id, label, error, children }) {
     return (
         <div>
-            <label htmlFor={id} className="mb-1.5 block text-xs font-bold text-slate-700">
+            <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-slate-700">
                 {label}
             </label>
             {children}

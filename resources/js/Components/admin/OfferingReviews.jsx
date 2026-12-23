@@ -237,7 +237,7 @@ function ReviewDialog({ item, onClose }) {
                 <div className="flex flex-wrap items-center gap-2">
                     <StatusPill status={statusOf(item)} />
                     {item.business && (
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">{BUSINESS_STATUS[item.business.status] || item.business.status}</span>
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">{BUSINESS_STATUS[item.business.status] || item.business.status}</span>
                     )}
                 </div>
 

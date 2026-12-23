@@ -38,7 +38,7 @@ export default function Register({ policyLinks = {}, channels = ["email"], signu
                 <p className="text-sm font-medium text-[#040D35]">
                     Partner sign-up, step {STEPS[step] ?? 1} of 2
                 </p>
-                <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-slate-950 text-balance sm:text-5xl">
+                <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-slate-950 text-balance sm:text-5xl">
                     {title}
                 </h1>
 

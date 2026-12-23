@@ -164,7 +164,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
                                 }`}
                             >
                                 <span
-                                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
+                                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-semibold ${
                                         step.done
                                             ? "bg-emerald-600 text-white"
                                             : isCurrent
@@ -175,7 +175,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
                                     {step.done ? <CheckCircle2 size={16} /> : i + 1}
                                 </span>
                                 <div className="min-w-0">
-                                    <p className="truncate text-xs font-bold text-slate-950">{step.label}</p>
+                                    <p className="truncate text-xs font-semibold text-slate-950">{step.label}</p>
                                     <p className="truncate text-[11px] font-medium text-slate-500">{step.note}</p>
                                 </div>
                             </li>
@@ -186,7 +186,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
 
             {/* Status banner */}
             <div className={`flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-start sm:gap-4 sm:p-5 ${status.box}`}>
-                <span className={`inline-flex shrink-0 items-center gap-1.5 self-start rounded-full px-3 py-1 text-[11px] font-bold ring-1 ring-inset ${status.pill}`}>
+                <span className={`inline-flex shrink-0 items-center gap-1.5 self-start rounded-full px-3 py-1 text-[11px] font-semibold ring-1 ring-inset ${status.pill}`}>
                     {locked ? <Lock size={12} /> : <Building2 size={12} />}
                     {status.label}
                 </span>
@@ -194,7 +194,7 @@ export function BusinessPanel({ business, documents, categories, areas, document
                     <p className="font-medium">{status.text}</p>
                     {business?.review_reason && (
                         <div className="mt-2.5 rounded-xl border border-slate-200/80 bg-white/90 p-3.5 text-slate-800 shadow-2xs">
-                            <span className="font-bold text-slate-950">RAVU&apos;s note: </span>
+                            <span className="font-semibold text-slate-950">RAVU&apos;s note: </span>
                             {business.review_reason}
                         </div>
                     )}
@@ -233,7 +233,7 @@ function OnboardingHero({ documents }) {
                     <span className="inline-flex items-center rounded-full bg-[#EBF3FE] px-3 py-1.5 text-xs font-semibold text-[#040D35]">
                         Step 1 of 4 · about 5 minutes
                     </span>
-                    <h2 className="mt-4 flex items-center gap-2 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
+                    <h2 className="mt-4 flex items-center gap-2 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">
                         Add your business details
                         <InfoTip label="About adding your business details">
                             Fill in the form below with the details exactly as registered with TRA and your licensing authority. Once saved, you upload your documents and RAVU starts the review.
@@ -395,12 +395,12 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
             <div className="sticky top-16 z-10 -mx-5 flex flex-col justify-between gap-3 rounded-t-2xl border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur-md sm:-mx-7 sm:flex-row sm:items-center sm:px-7">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h2 className="text-lg font-bold tracking-tight text-slate-950">Business details</h2>
+                        <h2 className="text-lg font-semibold tracking-tight text-slate-950">Business details</h2>
                         <InfoTip label="About business details">
                             Enter them as registered with TRA and your licensing authority. Use the details shown on your official registration and licensing documents.
                         </InfoTip>
                         {business && form.isDirty && (
-                            <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-amber-800 ring-1 ring-inset ring-amber-600/20">
+                            <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wider text-amber-800 ring-1 ring-inset ring-amber-600/20">
                                 Unsaved
                             </span>
                         )}
@@ -468,7 +468,7 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                         />
                     </Field>
                     <fieldset className="sm:col-span-2" aria-describedby={offerTypesError ? "biz-offer-types-error" : undefined}>
-                        <legend className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                        <legend className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                             What does your business offer?
                             <InfoTip label="About what your business offers">Tick both if you do both. You add the actual products and services under Products &amp; Services.</InfoTip>
                         </legend>
@@ -610,7 +610,7 @@ function BusinessDetailsForm({ business, categories, areas, locked, goToOffering
                     <OperatingHoursField form={form} />
                     <div className="sm:col-span-2">
                         <div className="mb-1.5 flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-slate-700">Branch registration</span>
+                            <span className="text-xs font-semibold text-slate-700">Branch registration</span>
                             <InfoTip label="About branch registration">Register every other place members can use your offers, each with its own address and, where it has one, its own licence.</InfoTip>
                         </div>
                         <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 sm:flex-row sm:items-center sm:justify-between">
@@ -728,7 +728,7 @@ function LogoField({ business, locked }) {
 
     return (
         <div className="sm:col-span-2">
-            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-slate-700">
+            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                 Business logo <span className="font-normal text-slate-400">optional</span>
                 <InfoTip label="About the business logo">Shown to RAVU members next to your discounts. A square JPG, PNG or WebP works best, up to 2 MB.</InfoTip>
             </p>
@@ -776,7 +776,7 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
             <div>
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                        <h2 id="business-documents-title" tabIndex={-1} className="text-lg font-bold tracking-tight text-slate-950">Documents</h2>
+                        <h2 id="business-documents-title" tabIndex={-1} className="text-lg font-semibold tracking-tight text-slate-950">Documents</h2>
                         <InfoTip label="About document uploads">
                             PDF or a clear photo (JPG, PNG, WebP), up to {formatSize(limitKb * 1024)} each. Large photos are resized automatically. Only you and RAVU can view them.
                         </InfoTip>
@@ -806,7 +806,7 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
                 <div className="space-y-6">
                     <section aria-labelledby="required-documents-title">
                         <div className="mb-3 flex items-center gap-1.5">
-                            <h3 id="required-documents-title" className="text-sm font-bold text-slate-950">Required for initial verification</h3>
+                            <h3 id="required-documents-title" className="text-sm font-semibold text-slate-950">Required for initial verification</h3>
                             <InfoTip label="About required documents">
                                 Upload your TIN certificate first, then your business licence. Our system reads the licence, matches its TIN to the one you entered, and fills in your licence number and expiry date automatically. RAVU reviews anything that needs a closer look.
                             </InfoTip>
@@ -818,7 +818,7 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
                     {supporting.length > 0 && (
                         <section aria-labelledby="supporting-documents-title" className="border-t border-slate-200 pt-5">
                             <div className="mb-3 flex items-center gap-1.5">
-                                <h3 id="supporting-documents-title" className="text-sm font-bold text-slate-950">Other documents — upload within 7 days</h3>
+                                <h3 id="supporting-documents-title" className="text-sm font-semibold text-slate-950">Other documents — upload within 7 days</h3>
                                 <InfoTip label="About other documents">
                                     Optional for initial verification. You can continue with the required documents now, then add these within one week of registering your business.
                                 </InfoTip>
@@ -842,7 +842,7 @@ function DocumentsCard({ business, documents, available, locked, progress, limit
                     onClick={goToBranches}
                     className="w-full cursor-pointer rounded-xl border border-sky-200/80 bg-sky-50/70 p-3.5 text-left text-xs text-slate-700 transition hover:bg-sky-50"
                 >
-                    <span className="font-bold text-slate-900">More than one branch or station?</span>{" "}
+                    <span className="font-semibold text-slate-900">More than one branch or station?</span>{" "}
                     <span className="font-semibold text-[#040D35]">Add them under Branches &amp; Stations →</span>
                 </button>
             )}
@@ -916,10 +916,10 @@ function DocumentRow({ doc, locked, limitKb }) {
                     {doc.file ? <CheckCircle2 size={18} /> : <FileText size={18} />}
                 </span>
                 <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-950 sm:text-sm">
+                    <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-950 sm:text-sm">
                         <span>{doc.label}</span>
                         {doc.hint && <InfoTip label={`About ${doc.label}`}>{doc.hint}</InfoTip>}
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${doc.required ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${doc.required ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
                             {doc.required ? "Required" : "Optional now"}
                         </span>
                     </p>
@@ -976,7 +976,7 @@ export function BranchesPanel({ business, areas, documentLimitKb = 5120, goToBus
                 <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#EBF3FE] text-[#040D35]">
                     <MapPin size={26} />
                 </span>
-                <h2 className="mt-4 text-lg font-bold tracking-tight text-slate-950">Register your business first</h2>
+                <h2 className="mt-4 text-lg font-semibold tracking-tight text-slate-950">Register your business first</h2>
                 <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-500">
                     Branches belong to your registered business. Add your business details and documents, then list every branch or station where members can visit.
                 </p>
@@ -1052,9 +1052,9 @@ function BranchesForm({ business, areas, limitKb }) {
             <div className={`${card} flex flex-col justify-between gap-4 sm:flex-row sm:items-center`}>
                 <div>
                     <div className="flex items-center gap-2.5">
-                        <h2 className="text-lg font-bold tracking-tight text-slate-950">Branches &amp; Stations</h2>
+                        <h2 className="text-lg font-semibold tracking-tight text-slate-950">Branches &amp; Stations</h2>
                         <InfoTip label="About branches and stations">Every place where RAVU members can use your offers, such as each restaurant, shop or station.</InfoTip>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 tabular-nums">
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 tabular-nums">
                             {form.data.locations.length} {form.data.locations.length === 1 ? "location" : "locations"}
                         </span>
                     </div>
@@ -1092,10 +1092,10 @@ function BranchesForm({ business, areas, limitKb }) {
                     <div key={i} className={`${card} min-w-0 space-y-4 ${branch.is_primary ? "ring-1 ring-[#040D35]/20" : ""}`}>
                         <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
                             <div className="flex items-center gap-2.5">
-                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-700 tabular-nums">
+                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-semibold text-slate-700 tabular-nums">
                                     {i + 1}
                                 </span>
-                                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-700">
+                                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-700">
                                     <input
                                         type="radio"
                                         name="primary-branch"
@@ -1208,7 +1208,7 @@ function LicenceQuestion({ business, mode, onChange, locked, dropping = 0 }) {
     return (
         <fieldset disabled={locked} className={card}>
             <legend className="sr-only">Business licence for your locations</legend>
-            <p className="flex items-center gap-1.5 text-sm font-bold text-slate-950">
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-950">
                 Do all your locations use the same business licence?
                 <InfoTip label="About location licences">RAVU checks the licence of every place members visit.</InfoTip>
             </p>
@@ -1224,7 +1224,7 @@ function LicenceQuestion({ business, mode, onChange, locked, dropping = 0 }) {
                         >
                             <input type="radio" name="licence-mode" aria-label={option.title} value={option.value} checked={active} onChange={() => onChange(option.value)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#040D35]" />
                             <span className="flex min-w-0 items-start gap-1.5">
-                                <span className="text-xs font-bold text-slate-900 sm:text-[13px]">{option.title}</span>
+                                <span className="text-xs font-semibold text-slate-900 sm:text-[13px]">{option.title}</span>
                                 <InfoTip label="More about this option" className="mt-px">{option.text}</InfoTip>
                             </span>
                         </label>
@@ -1254,7 +1254,7 @@ function BranchLicence({ index: i, branch, saved, business, locked, limitKb, onC
     return (
         <div className="space-y-3">
             <div>
-                <p className="mb-1.5 text-xs font-bold text-slate-700">Licence for this location</p>
+                <p className="mb-1.5 text-xs font-semibold text-slate-700">Licence for this location</p>
                 <div role="radiogroup" aria-label={`Licence for ${branch.label || `branch ${i + 1}`}`} className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5">
                     {choices.map((choice) => (
                         <button
@@ -1376,7 +1376,7 @@ function LicenceCheck({ check }) {
         <div className={`mt-3 flex items-start gap-2 rounded-lg border px-3 py-2 text-[11.5px] leading-relaxed ${view.tone}`} role="status">
             {view.icon}
             <p className="min-w-0">
-                <span className="font-bold">{view.title}</span>
+                <span className="font-semibold">{view.title}</span>
                 {view.text && <span className="block opacity-90">{view.text}</span>}
             </p>
         </div>
@@ -1392,7 +1392,7 @@ function LicenceHold() {
         <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs leading-relaxed text-rose-900">
             <Lock size={15} className="mt-0.5 shrink-0 text-rose-600" />
             <p>
-                <span className="font-bold">Licence checks on hold.</span> Your licence failed the automatic check too many times. A RAVU reviewer will look at it and contact you. You can still upload a corrected licence for them.
+                <span className="font-semibold">Licence checks on hold.</span> Your licence failed the automatic check too many times. A RAVU reviewer will look at it and contact you. You can still upload a corrected licence for them.
             </p>
         </div>
     );
@@ -1422,9 +1422,9 @@ function BranchLicenceFile({ branch, saved, locked, limitKb }) {
                     {file ? <CheckCircle2 size={16} /> : <FileText size={16} />}
                 </span>
                 <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-950">
+                    <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-950">
                         Licence document
-                        {!file && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">Required</span>}
+                        {!file && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-800">Required</span>}
                     </p>
                     <p className="mt-0.5 truncate text-[11.5px] text-slate-600">
                         {file ? `${file.name} · ${formatSize(file.size)} · ${formatDate(file.uploaded_at)}` : "A PDF or a clear photo of this location's licence."}
@@ -1545,7 +1545,7 @@ function GpsField({ id, latitude, longitude, onChange, error, disabled, name = "
     return (
         <div className="sm:col-span-2">
             <div className="mb-1.5 flex items-center gap-1.5">
-                <span id={`${id}-label`} className="text-xs font-bold text-slate-700">
+                <span id={`${id}-label`} className="text-xs font-semibold text-slate-700">
                     GPS location<span className="ml-1.5 font-normal text-slate-400">optional</span>
                 </span>
                 <InfoTip label="About GPS location">
@@ -1647,7 +1647,7 @@ function CoverageField({ form, regionNames }) {
             </Field>
             {form.data.coverage === "regions" && (
                 <fieldset className="sm:col-span-2" aria-describedby={regionsError ? "biz-coverage-regions-error" : undefined}>
-                    <legend className="mb-1.5 text-xs font-bold text-slate-700">
+                    <legend className="mb-1.5 text-xs font-semibold text-slate-700">
                         Regions you serve <span className="ml-1 font-normal text-slate-400">{chosen.length} chosen</span>
                     </legend>
                     <div className={`grid max-h-56 grid-cols-2 gap-x-3 gap-y-1 overflow-y-auto rounded-xl border p-3 sm:grid-cols-3 ${regionsError ? "border-rose-300" : "border-slate-200"}`}>
@@ -1682,7 +1682,7 @@ function OperatingHoursField({ form }) {
         <div className="sm:col-span-2">
             <div className="mb-1.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                    <span className="whitespace-nowrap text-xs font-bold text-slate-700">
+                    <span className="whitespace-nowrap text-xs font-semibold text-slate-700">
                         Operating hours<span className="ml-1.5 font-normal text-slate-400">optional</span>
                     </span>
                     <InfoTip label="About operating hours">Shown to members so they know when to visit. A day you leave as Not set isn&apos;t shown.</InfoTip>
@@ -1759,7 +1759,7 @@ function AreaField({ id, areas, value, onChange, error }) {
 function FormSection({ title, children }) {
     return (
         <div className="border-b border-slate-100 pb-6 last:border-0 last:pb-0">
-            <h3 className="mb-4 text-sm font-bold tracking-tight text-slate-900">{title}</h3>
+            <h3 className="mb-4 text-sm font-semibold tracking-tight text-slate-900">{title}</h3>
             <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">{children}</div>
         </div>
     );
@@ -1793,7 +1793,7 @@ function DetailSteps({ current, reached, errorsIn, onSelect }) {
                                 />
                                 <span className="flex min-w-0 items-center gap-1.5">
                                     <span
-                                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10.5px] font-bold ${
+                                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10.5px] font-semibold ${
                                             errors
                                                 ? "bg-rose-100 text-rose-700"
                                                 : isCurrent
@@ -1816,7 +1816,7 @@ function DetailSteps({ current, reached, errorsIn, onSelect }) {
                     );
                 })}
             </ol>
-            <p className="mt-3 text-sm font-bold tracking-tight text-slate-900 sm:hidden">
+            <p className="mt-3 text-sm font-semibold tracking-tight text-slate-900 sm:hidden">
                 <span className="font-semibold text-slate-500">
                     Step {current + 1} of {DETAIL_STEPS.length}:{" "}
                 </span>
@@ -1887,7 +1887,7 @@ function DetailsSummary({ data, areas, onEdit }) {
             {groups.map((rows, i) => (
                 <section key={DETAIL_STEPS[i].key} className="rounded-xl border border-slate-200 p-4">
                     <div className="mb-3 flex items-center justify-between gap-3">
-                        <h3 className="text-sm font-bold tracking-tight text-slate-900">{DETAIL_STEPS[i].title}</h3>
+                        <h3 className="text-sm font-semibold tracking-tight text-slate-900">{DETAIL_STEPS[i].title}</h3>
                         <button type="button" onClick={() => onEdit(i)} className="rounded-md px-1.5 py-0.5 text-xs font-semibold text-[#040D35] underline-offset-2 hover:underline">
                             Edit
                         </button>

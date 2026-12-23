@@ -65,7 +65,7 @@ export default function StickyShowcase({ eyebrow, title, description, slides = [
                             )}
                             <h2
                                 id="showcase-title"
-                                className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.6rem] lg:leading-[1.06]"
+                                className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.6rem] lg:leading-[1.06]"
                             >
                                 {title}
                             </h2>
@@ -149,7 +149,7 @@ export default function StickyShowcase({ eyebrow, title, description, slides = [
                                             )}
                                         </div>
 
-                                        <h3 className="mt-4 max-w-xl text-2xl font-bold tracking-[-0.025em] text-slate-950 text-balance sm:text-3xl xl:text-[2.4rem] xl:leading-[1.1]">
+                                        <h3 className="mt-4 max-w-xl text-2xl font-semibold tracking-[-0.025em] text-slate-950 text-balance sm:text-3xl xl:text-[2.4rem] xl:leading-[1.1]">
                                             {slide.title}
                                         </h3>
                                         <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 text-pretty lg:text-lg">

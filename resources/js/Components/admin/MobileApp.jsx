@@ -194,7 +194,7 @@ function PhonePreview({ revision, platform, setPlatform, version, setVersion }) 
                     )}
                     {screen === "home" && (
                         <div className="h-full overflow-y-auto px-3 pb-4 pt-8">
-                            <p className="px-1 text-[15px] font-bold text-slate-900">Habari 👋</p>
+                            <p className="px-1 text-[15px] font-semibold text-slate-900">Habari 👋</p>
                             {update?.status === "recommended" && (
                                 <div className="mt-2 rounded-xl bg-white p-2.5 text-[11px] text-slate-700 shadow-sm ring-1 ring-slate-200">
                                     <span className="font-semibold text-slate-900">New version {update.latest_version}</span> · {update.message}

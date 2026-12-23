@@ -40,7 +40,7 @@ export default function Membership() {
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
                             {categories.eyebrow}
                         </p>
-                        <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
+                        <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
                             <Headline
                                 title={categories.title}
                                 highlight={categories.highlight}
@@ -62,7 +62,7 @@ export default function Membership() {
                                     <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#040D35]">
                                         <Icon size={20} />
                                     </div>
-                                    <h3 className="mt-5 text-base font-bold text-slate-950">
+                                    <h3 className="mt-5 text-base font-semibold text-slate-950">
                                         {cat.title}
                                     </h3>
                                     <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -83,7 +83,7 @@ export default function Membership() {
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
                                 {meaning.eyebrow}
                             </p>
-                            <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
+                            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
                                 <Headline
                                     title={meaning.title}
                                     highlight={meaning.highlight}
@@ -119,7 +119,7 @@ export default function Membership() {
                                         <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#040D35]">
                                             <Icon size={20} />
                                         </div>
-                                        <h3 className="mt-5 text-lg font-bold text-slate-950">
+                                        <h3 className="mt-5 text-lg font-semibold text-slate-950">
                                             {card.title}
                                         </h3>
                                         <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -140,7 +140,7 @@ export default function Membership() {
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
                             {journey.eyebrow}
                         </p>
-                        <h2 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
+                        <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
                             <Headline
                                 title={journey.title}
                                 highlight={journey.highlight}
@@ -160,7 +160,7 @@ export default function Membership() {
                                 <span className="inline-flex text-sm font-semibold tabular-nums text-[#040D35]">
                                     {String(index + 1).padStart(2, "0")}
                                 </span>
-                                <h3 className="mt-5 text-base font-bold text-slate-950">
+                                <h3 className="mt-5 text-base font-semibold text-slate-950">
                                     {step.title}
                                 </h3>
                                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -194,7 +194,7 @@ function MembershipHero({ hero }) {
                             {hero.eyebrow}
                         </p>
                     )}
-                    <h1 className="mt-5 text-[2.6rem] font-bold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[4.25rem]">
+                    <h1 className="mt-5 text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[4.25rem]">
                         <Headline title={hero.title} highlight={hero.highlight} />
                     </h1>
                     {hero.text && (

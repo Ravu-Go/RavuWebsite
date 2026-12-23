@@ -64,7 +64,7 @@ export default function Partners() {
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
                             {segments.eyebrow}
                         </p>
-                        <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.06]">
+                        <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:text-5xl lg:leading-[1.06]">
                             <Headline
                                 title={segments.title}
                                 highlight={segments.highlight}
@@ -88,11 +88,11 @@ export default function Partners() {
                                             <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#040D35]">
                                                 <Icon size={20} />
                                             </div>
-                                            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+                                            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
                                                 Category {seg.code}
                                             </span>
                                         </div>
-                                        <h3 className="mt-5 text-base font-bold text-slate-950">
+                                        <h3 className="mt-5 text-base font-semibold text-slate-950">
                                             {seg.title}
                                         </h3>
                                         <p className="mt-0.5 text-xs font-semibold text-[#040D35]">
@@ -132,7 +132,7 @@ export default function Partners() {
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
                                 {programs.eyebrow}
                             </p>
-                            <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
+                            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
                                 <Headline
                                     title={programs.title}
                                     highlight={programs.highlight}
@@ -148,7 +148,7 @@ export default function Partners() {
                             <button
                                 type="button"
                                 onClick={() => setActiveProgram("insurance")}
-                                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer sm:text-sm ${
+                                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer sm:text-sm ${
                                     activeProgram === "insurance"
                                         ? "bg-[#040D35] text-white shadow-xs"
                                         : "text-slate-600 hover:text-slate-950"
@@ -160,7 +160,7 @@ export default function Partners() {
                             <button
                                 type="button"
                                 onClick={() => setActiveProgram("maintenance")}
-                                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer sm:text-sm ${
+                                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer sm:text-sm ${
                                     activeProgram === "maintenance"
                                         ? "bg-[#040D35] text-white shadow-xs"
                                         : "text-slate-600 hover:text-slate-950"
@@ -183,7 +183,7 @@ export default function Partners() {
                                             <ShieldCheck size={13} />
                                             <span>{insurance.badge}</span>
                                         </span>
-                                        <h3 className="mt-4 text-2xl font-bold tracking-[-0.03em] text-white sm:text-3xl">
+                                        <h3 className="mt-4 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-3xl">
                                             {insurance.title}
                                         </h3>
                                         <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300">
@@ -193,10 +193,10 @@ export default function Partners() {
 
                                     <div className="lg:col-span-5">
                                         <div className="border-t border-white/15 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-                                            <p className="text-xs font-bold uppercase tracking-wider text-sky-300">
+                                            <p className="text-xs font-semibold uppercase tracking-wider text-sky-300">
                                                 {insurance.discountLabel}
                                             </p>
-                                            <p className="mt-2 text-3xl font-bold text-white sm:text-4xl">
+                                            <p className="mt-2 text-3xl font-semibold text-white sm:text-4xl">
                                                 {insurance.discountValue}
                                             </p>
                                             <p className="mt-1 text-xs text-slate-300">
@@ -219,7 +219,7 @@ export default function Partners() {
                             <div>
                                 <div className="flex flex-col gap-5 border-b border-slate-200 pb-7 sm:flex-row sm:items-end sm:justify-between">
                                     <div className="max-w-xl">
-                                        <h3 className="text-2xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-3xl">
+                                        <h3 className="text-2xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-3xl">
                                             {insurance.productsTitle}
                                         </h3>
                                         <p className="mt-2 text-base leading-relaxed text-slate-600 text-pretty">
@@ -245,7 +245,7 @@ export default function Partners() {
                                                 {prod.code}
                                             </span>
                                             <div>
-                                                <h4 className="text-lg font-bold tracking-[-0.01em] text-slate-950">
+                                                <h4 className="text-lg font-semibold tracking-[-0.01em] text-slate-950">
                                                     {prod.title}
                                                 </h4>
                                                 <p className="mt-1 text-[15px] text-slate-600">
@@ -285,7 +285,7 @@ export default function Partners() {
                                             <Wrench size={13} />
                                             <span>{maintenance.badge}</span>
                                         </span>
-                                        <h3 className="mt-4 text-2xl font-bold tracking-[-0.03em] text-white sm:text-3xl">
+                                        <h3 className="mt-4 text-2xl font-semibold tracking-[-0.03em] text-white sm:text-3xl">
                                             {maintenance.title}
                                         </h3>
                                         <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300">
@@ -295,10 +295,10 @@ export default function Partners() {
 
                                     <div className="lg:col-span-6 grid gap-4 sm:grid-cols-2">
                                         <div className="border-t border-white/15 pt-5">
-                                            <p className="text-xs font-bold uppercase tracking-wider text-sky-300">
+                                            <p className="text-xs font-semibold uppercase tracking-wider text-sky-300">
                                                 {maintenance.partsLabel}
                                             </p>
-                                            <p className="mt-2 text-2xl font-bold text-white sm:text-3xl">
+                                            <p className="mt-2 text-2xl font-semibold text-white sm:text-3xl">
                                                 {maintenance.partsValue}
                                             </p>
                                             <p className="mt-1.5 text-xs text-slate-300">
@@ -307,10 +307,10 @@ export default function Partners() {
                                         </div>
 
                                         <div className="border-t border-white/15 pt-5">
-                                            <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                                            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
                                                 {maintenance.garageLabel}
                                             </p>
-                                            <p className="mt-2 text-2xl font-bold text-white sm:text-3xl">
+                                            <p className="mt-2 text-2xl font-semibold text-white sm:text-3xl">
                                                 {maintenance.garageValue}
                                             </p>
                                             <p className="mt-1.5 text-xs text-slate-300">
@@ -326,7 +326,7 @@ export default function Partners() {
                                 {/* Col 1: Spare Parts */}
                                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
                                     <div className="flex items-center justify-between">
-                                        <span className="rounded-full bg-[#EBF3FE] px-3 py-1 text-xs font-bold text-[#040D35]">
+                                        <span className="rounded-full bg-[#EBF3FE] px-3 py-1 text-xs font-semibold text-[#040D35]">
                                             {maintenance.partsList.badge}
                                         </span>
                                         <Store
@@ -334,7 +334,7 @@ export default function Partners() {
                                             className="text-slate-400"
                                         />
                                     </div>
-                                    <h4 className="mt-4 text-base font-bold text-slate-950">
+                                    <h4 className="mt-4 text-base font-semibold text-slate-950">
                                         {maintenance.partsList.title}
                                     </h4>
                                     <p className="mt-1 text-xs text-slate-500">
@@ -360,7 +360,7 @@ export default function Partners() {
                                 {/* Col 2: Garage & Mechanical Services */}
                                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
                                     <div className="flex items-center justify-between">
-                                        <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
+                                        <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-700">
                                             {maintenance.garageList.badge}
                                         </span>
                                         <Wrench
@@ -368,7 +368,7 @@ export default function Partners() {
                                             className="text-slate-400"
                                         />
                                     </div>
-                                    <h4 className="mt-4 text-base font-bold text-slate-950">
+                                    <h4 className="mt-4 text-base font-semibold text-slate-950">
                                         {maintenance.garageList.title}
                                     </h4>
                                     <p className="mt-1 text-xs text-slate-500">
@@ -395,7 +395,7 @@ export default function Partners() {
                                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs flex flex-col justify-between">
                                     <div>
                                         <div className="flex items-center justify-between">
-                                            <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-800">
+                                            <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-semibold text-amber-800">
                                                 {maintenance.fleetList.badge}
                                             </span>
                                             <Truck
@@ -403,7 +403,7 @@ export default function Partners() {
                                                 className="text-slate-400"
                                             />
                                         </div>
-                                        <h4 className="mt-4 text-base font-bold text-slate-950">
+                                        <h4 className="mt-4 text-base font-semibold text-slate-950">
                                             {maintenance.fleetList.title}
                                         </h4>
                                         <p className="mt-1 text-xs text-slate-500">
@@ -447,7 +447,7 @@ export default function Partners() {
                                 {operations.eyebrow}
                             </p>
                         )}
-                        <h2 className="mt-3 text-3xl font-bold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem]">
+                        <h2 className="mt-3 text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem]">
                             <Headline title={operations.title} highlight={operations.highlight} />
                         </h2>
                         <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
@@ -506,7 +506,7 @@ export default function Partners() {
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
                                 {responsibility.eyebrow}
                             </p>
-                            <h2 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-slate-950 sm:text-4xl">
+                            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl">
                                 <Headline
                                     title={responsibility.title}
                                     highlight={responsibility.highlight}
@@ -521,7 +521,7 @@ export default function Partners() {
                                         <Handshake size={18} />
                                     </div>
                                     <div>
-                                        <h3 className="text-base font-bold text-slate-950">
+                                        <h3 className="text-base font-semibold text-slate-950">
                                             {responsibility.partnerTitle}
                                         </h3>
                                         <p className="text-xs text-slate-500">
@@ -552,7 +552,7 @@ export default function Partners() {
                                         <BadgeCheck size={18} />
                                     </div>
                                     <div>
-                                        <h3 className="text-base font-bold text-slate-950">
+                                        <h3 className="text-base font-semibold text-slate-950">
                                             {responsibility.ravuTitle}
                                         </h3>
                                         <p className="text-xs text-slate-500">
@@ -585,7 +585,7 @@ export default function Partners() {
                             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
                                 {roadmap.eyebrow}
                             </p>
-                            <h3 className="mt-2 text-2xl font-bold text-slate-950">
+                            <h3 className="mt-2 text-2xl font-semibold text-slate-950">
                                 <Lines text={roadmap.title} />
                             </h3>
                             <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -594,7 +594,7 @@ export default function Partners() {
                                         key={keyFor(item, index)}
                                         className="border-t border-slate-200 pt-4"
                                     >
-                                        <h4 className="text-sm font-bold text-slate-950">
+                                        <h4 className="text-sm font-semibold text-slate-950">
                                             {item.title}
                                         </h4>
                                         <p className="mt-1 text-xs leading-relaxed text-slate-600">
@@ -607,11 +607,11 @@ export default function Partners() {
 
                         <div className="lg:col-span-5 rounded-2xl border border-slate-200/90 bg-slate-50/80 p-7 flex flex-col justify-between">
                             <div>
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF3FE] px-3 py-1 text-xs font-bold text-[#040D35]">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF3FE] px-3 py-1 text-xs font-semibold text-[#040D35]">
                                     <Award size={13} />
                                     <span>{contact.badge}</span>
                                 </span>
-                                <h3 className="mt-4 text-xl font-bold text-slate-950">
+                                <h3 className="mt-4 text-xl font-semibold text-slate-950">
                                     {contact.title}
                                 </h3>
                                 <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
@@ -619,7 +619,7 @@ export default function Partners() {
                                 </p>
 
                                 <div className="mt-5 space-y-2.5 border-t border-slate-200/80 pt-4 text-xs text-slate-700">
-                                    <p className="font-bold text-slate-950">
+                                    <p className="font-semibold text-slate-950">
                                         {contact.person}
                                     </p>
                                     <p className="flex items-center gap-2 text-slate-600">
@@ -648,14 +648,14 @@ export default function Partners() {
                                 <Link
                                     href={contact.primaryCta.href}
                                     prefetch
-                                    className="inline-flex items-center gap-2 rounded-xl bg-[#040D35] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1A2563]"
+                                    className="inline-flex items-center gap-2 rounded-xl bg-[#040D35] px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#1A2563]"
                                 >
                                     <span>{contact.primaryCta.label}</span>
                                     <ArrowRight size={14} />
                                 </Link>
                                 <a
                                     href={`mailto:${contact.email}?subject=${encodeURIComponent(contact.emailSubject)}`}
-                                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 hover:bg-slate-50"
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
                                 >
                                     <Mail size={13} />
                                     <span>{contact.emailLabel}</span>
