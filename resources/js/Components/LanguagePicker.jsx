@@ -39,7 +39,7 @@ function chooseLocale(code) {
  * Flag + language code button that opens a small window to pick the language.
  * `variant="menu"` is the full-width row used in the phone menu.
  */
-export default function LanguagePicker({ variant = "bar", onDark = false, onPicked }) {
+export default function LanguagePicker({ variant = "bar", onDark = false, onPicked, alwaysShowCode = false }) {
     const locale = useLocale();
     const t = TEXT[locale];
     const [open, setOpen] = useState(false);
@@ -77,7 +77,7 @@ export default function LanguagePicker({ variant = "bar", onDark = false, onPick
                 }`}
             >
                 <CurrentFlag className="h-3.5 w-5 rounded-[3px]" />
-                <span className="hidden min-[400px]:inline">{locale.toUpperCase()}</span>
+                <span className={alwaysShowCode ? "" : "hidden min-[400px]:inline"}>{locale.toUpperCase()}</span>
             </button>
         );
 

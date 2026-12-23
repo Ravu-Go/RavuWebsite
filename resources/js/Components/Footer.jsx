@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { keyFor, useSiteContent } from "../content";
 import { useUiText } from "../content/uiText";
+import LanguagePicker from "./LanguagePicker";
 import { SHOW_APP_STORE } from "./sections";
 import logoImg from "../../imgs/Logo.png";
 
@@ -31,6 +32,12 @@ function SocialIcon({ platform }) {
             return <Linkedin size={18} />;
         case "youtube":
             return <Youtube size={19} />;
+        case "tiktok":
+            return (
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+                    <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.59c.27 0 .53.04.77.12V9.77a5.7 5.7 0 0 0-.77-.05 5.68 5.68 0 1 0 5.68 5.68V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48Z" />
+                </svg>
+            );
         case "x":
         case "x (twitter)":
         case "twitter":
@@ -88,7 +95,7 @@ function PlayStoreIcon() {
 export default function Footer() {
     const t = useUiText();
     const year = new Date().getFullYear();
-    const { brand, footer } = useSiteContent("global");
+    const { brand, footer, navigation } = useSiteContent("global");
     const close = footer.close;
     const socials = footer.socials.filter(isProfileUrl);
 
@@ -171,47 +178,10 @@ export default function Footer() {
                 {/* ------------------------------------------ DIRECTORY */}
                 <div className="grid gap-12 py-14 sm:py-16 lg:grid-cols-12 lg:gap-10">
                     <div className="lg:col-span-5">
-                        <Link
-                            href="/"
-                            prefetch="click"
-                            aria-label={`${brand.siteName} home`}
-                            className={`inline-flex items-center gap-3 ${FOCUS}`}
-                        >
-                            <img
-                                src={logoImg}
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                                className="h-11 w-11 rounded-full object-cover"
-                            />
-                            <span className="text-4xl font-bold tracking-[-0.03em] text-white">
-                                {brand.siteName}
-                            </span>
-                        </Link>
-
                         {brand.footerQuote && (
-                            <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-slate-400">
+                            <p className="max-w-sm text-xl font-semibold leading-snug tracking-[-0.01em] text-white text-balance sm:text-2xl">
                                 {brand.footerQuote}
                             </p>
-                        )}
-
-                        {socials.length > 0 && (
-                            <div className="mt-6 flex items-center gap-4">
-                                {socials.map((social, index) => (
-                                    <a
-                                        key={keyFor(social.platform, index)}
-                                        href={social.url}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        aria-label={social.platform}
-                                        className={`transition-colors hover:text-white ${FOCUS}`}
-                                    >
-                                        <SocialIcon
-                                            platform={social.platform}
-                                        />
-                                    </a>
-                                ))}
-                            </div>
                         )}
                     </div>
 
@@ -242,23 +212,90 @@ export default function Footer() {
                     </nav>
                 </div>
 
-                {/* ------------------------------------------ LEGAL ROW */}
-                <div className="flex flex-col gap-4 border-t border-white/10 py-7 text-sm text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-                    <p>
-                        &copy; {year} {brand.copyright}
-                    </p>
-                    <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                        {footer.legalLinks.map((link, index) => (
-                            <li key={keyFor(link, index)}>
+                {/* ------------------------------------------ BOTTOM */}
+                <div className="grid gap-8 border-t border-white/10 py-10 sm:py-12 lg:grid-cols-2 lg:items-end">
+                    {/* Language, then the name and social profiles */}
+                    <div className="flex flex-col items-start gap-6">
+                        <div className="-ml-2.5">
+                            <LanguagePicker onDark alwaysShowCode />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+                            <Link
+                                href="/"
+                                prefetch="click"
+                                aria-label={`${brand.siteName} home`}
+                                className={`inline-flex items-center gap-2.5 ${FOCUS}`}
+                            >
+                                <img
+                                    src={logoImg}
+                                    alt=""
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="h-9 w-9 rounded-full object-cover"
+                                />
+                                <span className="text-3xl font-bold tracking-[-0.03em] text-white">
+                                    {brand.siteName}
+                                </span>
+                            </Link>
+                            {socials.length > 0 && (
+                                <ul className="flex items-center gap-6">
+                                    {socials.map((social, index) => (
+                                        <li key={keyFor(social.platform, index)}>
+                                            <a
+                                                href={social.url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                aria-label={social.platform}
+                                                className={`text-slate-300 transition-colors hover:text-white ${FOCUS}`}
+                                            >
+                                                <SocialIcon platform={social.platform} />
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* App and interest buttons, legal links, copyright */}
+                    <div className="flex flex-col gap-6 lg:items-end">
+                        <div className="flex flex-wrap gap-3">
+                            {navigation.primaryCta?.label && (
                                 <Link
-                                    href={link.href}
-                                    className={`transition-colors hover:text-slate-200 ${FOCUS}`}
+                                    href={navigation.primaryCta.href}
+                                    prefetch="click"
+                                    className={`inline-flex min-h-11 items-center rounded-full bg-white/[0.08] px-6 text-[15px] font-semibold text-white ring-1 ring-white/10 transition-colors hover:bg-white/[0.14] ${FOCUS}`}
                                 >
-                                    {link.label}
+                                    {navigation.primaryCta.label}
                                 </Link>
-                            </li>
-                        ))}
-                    </ul>
+                            )}
+                            {close?.primaryCta?.label && (
+                                <a
+                                    href={close.primaryCta.href}
+                                    className={`inline-flex min-h-11 items-center rounded-full bg-white/[0.08] px-6 text-[15px] font-semibold text-white ring-1 ring-white/10 transition-colors hover:bg-white/[0.14] ${FOCUS}`}
+                                >
+                                    {close.primaryCta.label}
+                                </a>
+                            )}
+                        </div>
+                        {footer.legalLinks.length > 0 && (
+                            <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300 lg:justify-end">
+                                {footer.legalLinks.map((link, index) => (
+                                    <li key={keyFor(link, index)}>
+                                        <Link
+                                            href={link.href}
+                                            className={`transition-colors hover:text-white ${FOCUS}`}
+                                        >
+                                            {link.label}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <p className="text-sm text-slate-500">
+                            &copy; {year} {brand.copyright}
+                        </p>
+                    </div>
                 </div>
             </div>
         </footer>

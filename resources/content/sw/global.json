@@ -173,6 +173,10 @@
             {
                 "platform": "YouTube",
                 "url": "https://youtube.com"
+            },
+            {
+                "platform": "TikTok",
+                "url": ""
             }
         ],
         "legalLinks": [
