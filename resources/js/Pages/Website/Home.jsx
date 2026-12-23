@@ -155,7 +155,7 @@ export default function Home() {
                                 highlightClassName="text-slate-950"
                             />
                         </h2>
-                        <p className="mx-auto mt-8 max-w-[68ch] text-xl leading-[1.55] text-slate-700 text-pretty sm:mt-12 sm:text-2xl lg:mt-16 lg:text-[2rem]">
+                        <p className="mx-auto mt-8 max-w-[60ch] text-lg leading-[1.6] text-slate-700 text-pretty sm:mt-12 sm:text-xl lg:mt-16 lg:text-[1.625rem]">
                             {ecosystem.text}
                         </p>
                         {ecosystem.ctaLabel && ecosystem.ctaHref && (
