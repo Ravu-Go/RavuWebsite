@@ -198,7 +198,7 @@
         "eyebrow": "WANAOHUSIKA",
         "title": "Wanaoletwa pamoja",
         "highlight": "na RAVU.",
-        "text": "Wanachama wanapata bei nafuu. Washirika wanapata wateja waliothibitishwa kila mara. Hiyo ndiyo dhana nzima.",
+        "text": "Wanachama wanapata Kitambulisho kimoja kilichothibitishwa. Washirika wanajua wanamhudumia nani. RAVU inawaleta pamoja.",
         "items": [
             {
                 "title": "Wanachama",
@@ -218,7 +218,7 @@
             },
             {
                 "title": "Huduma",
-                "text": "Msaada wa vitendo, ulinzi na akiba vilivyoandaliwa kwa ajili ya safari za kila siku."
+                "text": "Msaada wa vitendo na ulinzi vilivyoandaliwa kwa ajili ya safari za kila siku."
             },
             {
                 "title": "Jumuiya",
@@ -274,7 +274,7 @@
         "eyebrow": "APP YA RAVU",
         "title": "Jiunge na utumie RAVU\n",
         "highlight": "kwenye simu yako.",
-        "text": "Waendeshaji na madereva wanajiunga na kutumia RAVU moja kwa moja kupitia app: usajili, kitambulisho cha kidijitali, ofa za washirika na zana za kila siku sehemu moja.",
+        "text": "Waendeshaji na madereva wanajiunga na kutumia RAVU moja kwa moja kupitia app: usajili, Kitambulisho cha Mwanachama cha kidijitali, ofa za washirika kadri wanavyojiunga, na zana za kila siku sehemu moja.",
         "image": "welcom.png",
         "imageAlt": "Muonekano wa app ya RAVU"
     }

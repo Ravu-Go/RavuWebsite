@@ -198,7 +198,7 @@
         "eyebrow": "WHO'S INVOLVED",
         "title": "Who RAVU",
         "highlight": "brings together.",
-        "text": "Members get lower prices. Partners get a steady flow of verified customers. That trade is the whole model.",
+        "text": "Members get one verified Member ID. Partners get to know who they are serving. RAVU brings the two together.",
         "items": [
             {
                 "title": "Members",
@@ -218,7 +218,7 @@
             },
             {
                 "title": "Services",
-                "text": "Practical support, protection, and savings tailored around daily mobility."
+                "text": "Practical support and protection built around daily mobility."
             },
             {
                 "title": "Community",
@@ -274,7 +274,7 @@
         "eyebrow": "THE RAVU MOBILE APP",
         "title": "Join and use RAVU\n",
         "highlight": "from your phone.",
-        "text": "Riders and drivers join and use RAVU directly through the mobile app: registration, digital member ID, partner discounts, and daily tools in one place.",
+        "text": "Riders and drivers join and use RAVU directly through the mobile app: registration, digital Member ID, partner offers as partners join, and daily tools in one place.",
         "image": "welcom.png",
         "imageAlt": "RAVU mobile app interface"
     }
