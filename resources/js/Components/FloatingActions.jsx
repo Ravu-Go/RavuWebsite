@@ -1,6 +1,7 @@
 import { ArrowUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSiteContent } from "../content";
+import { useUiText } from "../content/uiText";
 
 /** WhatsApp's speech-bubble mark, drawn as one path so it inherits the button colour. */
 function WhatsAppMark() {
@@ -21,6 +22,7 @@ const digitsOnly = (value = "") => String(value).replace(/\D/g, "");
  * Content: global.chat.
  */
 export default function FloatingActions() {
+    const t = useUiText();
     const { chat } = useSiteContent("global");
     const [showTop, setShowTop] = useState(false);
 
@@ -35,7 +37,7 @@ export default function FloatingActions() {
     const chatHref = number
         ? `https://wa.me/${number}${chat?.message ? `?text=${encodeURIComponent(chat.message)}` : ""}`
         : "/support";
-    const label = chat?.label || "Chat with us";
+    const label = chat?.label || t.chatWithUs;
 
     const scrollTop = () => {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -47,7 +49,7 @@ export default function FloatingActions() {
             <button
                 type="button"
                 onClick={scrollTop}
-                aria-label="Back to top"
+                aria-label={t.backToTop}
                 tabIndex={showTop ? 0 : -1}
                 aria-hidden={showTop ? undefined : "true"}
                 className={`pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 shadow-[0_6px_20px_rgba(15,23,42,0.12)] transition-[opacity,transform] duration-200 hover:text-[#040D35] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] motion-reduce:transition-none ${

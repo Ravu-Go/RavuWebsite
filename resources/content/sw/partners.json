@@ -1,0 +1,415 @@
+{
+    "seo": {
+        "title": "Shirikiana na RAVU — Wafikie waendeshaji, madereva na makundi ya magari waliothibitishwa",
+        "description": "Kampuni za bima, wauzaji wa vipuri, gereji, vituo vya mafuta na wakopeshaji: toa ofa kwa wanachama na upate wateja waliothibitishwa kila mara."
+    },
+    "hero": {
+        "eyebrow": "KWA WASHIRIKA",
+        "title": "Wafikie waendeshaji, madereva na makundi ya magari kama",
+        "highlight": "kundi moja la wateja.",
+        "text": "Kuuza kwa mwendeshaji mmoja mmoja ni polepole na ghali. RAVU inakuletea kundi lililothibitishwa la waendesha bodaboda, wamiliki wa magari, familia, wamiliki wa malori na mabasi na makundi ya magari ya biashara. Wewe unatoa ofa kwa wanachama; sisi tunakuletea wateja.",
+        "primaryCta": {
+            "label": "Kuwa mshirika",
+            "href": "/register"
+        },
+        "secondaryCta": {
+            "label": "Ingia kwenye Lango la Washirika",
+            "href": "/login"
+        },
+        "image": "memberPlusPartners.jpg",
+        "imageAlt": "Waendeshaji wa RAVU, washirika wa mafuta, washirika wa huduma na biashara wakiungana"
+    },
+    "features": [
+        {
+            "icon": "Users",
+            "title": "Wateja waliothibitishwa",
+            "text": "Kila mwanachama anahakikiwa kitambulisho kabla ya kutumia ofa yako."
+        },
+        {
+            "icon": "Percent",
+            "title": "Gharama ndogo za kupata wateja",
+            "text": "Makubaliano mamoja yanawafikia waendeshaji, wamiliki wa magari, familia, biashara ndogo na makundi ya magari."
+        },
+        {
+            "icon": "TrendingUp",
+            "title": "Wateja wanaorudi",
+            "text": "Wanachama wanarudi kwa huduma na kuhuisha bima zao kupitia RAVU."
+        }
+    ],
+    "slideshow": {
+        "eyebrow": "MIPANGO YA WASHIRIKA",
+        "title": "Jinsi washirika",
+        "highlight": "wanavyofanya kazi na RAVU.",
+        "description": "Mipango kwa kampuni za bima, wasambazaji wa vipuri, gereji na watoa huduma kwa makundi ya magari.",
+        "slides": [
+            {
+                "tabLabel": "1. Njia ya Washirika wa Bima",
+                "badge": "Bima kwa Wanachama",
+                "caption": "Aina 8 za Bima (A–H)",
+                "eyebrow": "KAMPUNI ZA BIMA",
+                "title": "Kuwa mshirika mkuu wa bima wa RAVU.",
+                "description": "Pata njia ya moja kwa moja kwa mtandao uliopangwa na kuthibitishwa wa waendesha pikipiki, madereva wa Bajaji, wamiliki wa magari binafsi, familia, biashara ndogo na makundi ya magari ya biashara, kwa gharama ndogo za kupata wateja na wateja wengi wanaohuisha bima.",
+                "bullets": [
+                    "Toa bima kwa pikipiki, Bajaji, magari binafsi, makundi ya magari ya biashara na biashara ndogo",
+                    "Ongeza bima ya ajali binafsi, afya na matibabu, na maisha ya familia",
+                    "Kubali ofa kwa wanachama, au faida za ziada kama kiasi kidogo cha kuchangia na msaada barabarani"
+                ],
+                "ctaLabel": "Jisajili kama Mshirika wa Bima",
+                "ctaHref": "/register",
+                "image": "ravu_insurance_protection.jpg",
+                "imageAlt": "Mshauri wa bima akiwaonyesha mwendesha pikipiki na mmiliki wa gari bima ya kidijitali ya RAVU Dar es Salaam"
+            },
+            {
+                "tabLabel": "2. Vipuri na Gereji",
+                "badge": "Vipuri na Gereji",
+                "caption": "Mtandao Rasmi wa Huduma na Vipuri",
+                "eyebrow": "PENDEKEZO LA VIPURI, MATENGENEZO NA GEREJI",
+                "title": "Pata mauzo mengi na ya kudumu ya gereji na vipuri.",
+                "description": "Limeandaliwa kwa wauzaji wa vipuri, vituo vya huduma za vyombo, gereji, maduka ya matairi na wauzaji wa bidhaa za magari wanaotaka wateja wa kudumu kwenye makundi yote ya vyombo.",
+                "bullets": [
+                    "Punguzo kwa wanachama unaloweka wewe kwenye vipuri, matairi, betri, vilainishi na filters",
+                    "Punguzo kwa wanachama unaloweka wewe kwenye huduma ya kawaida, injini, breki na alignment",
+                    "Mpango wa makundi ya magari wenye bei za jumla za vipuri na nafasi za kipaumbele gereji"
+                ],
+                "ctaLabel": "Sajili Gereji au Duka la Vipuri",
+                "ctaHref": "/register",
+                "image": "ravu_spare_parts_garage.jpg",
+                "imageAlt": "Mafundi wa Kitanzania wakitengeneza pikipiki na SUV kwenye kituo cha kisasa cha vipuri na gereji"
+            },
+            {
+                "tabLabel": "3. Vyombo Vingi na Makundi ya Magari",
+                "badge": "Makundi 6 Yenye Mahitaji Makubwa",
+                "caption": "Zaidi ya Mwendeshaji Mmoja",
+                "eyebrow": "WATEJA WAPYA",
+                "title": "Ushirikiano mmoja unawafikia waendeshaji, familia, malori, mabasi na makundi ya magari.",
+                "description": "Wanachama wa RAVU wanaendesha pikipiki, Bajaji, magari binafsi ya familia, malori ya mizigo, mabasi na magari ya kampuni.",
+                "bullets": [
+                    "Makundi A–C: Pikipiki, madereva wa Bajaji na magari binafsi ya familia",
+                    "Makundi D–F: Malori ya mizigo, mabasi ya mjini na mikoani, na makundi ya magari ya biashara",
+                    "Uthibitisho mmoja wa kidijitali kwenye Lango la Washirika la RAVU"
+                ],
+                "ctaLabel": "Fungua Lango la Washirika",
+                "ctaHref": "/login",
+                "image": "ravu_fleet_multi_vehicle.jpg",
+                "imageAlt": "Kundi la pikipiki, Bajaji, SUV, lori na basi Dar es Salaam"
+            }
+        ]
+    },
+    "segments": {
+        "eyebrow": "UTAWAFIKIA NANI",
+        "title": "Ushirikiano mmoja.",
+        "highlight": "Makundi sita ya wateja.",
+        "text": "RAVU si waendesha bodaboda peke yao. Ushirikiano mmoja unawafikia waendeshaji waliothibitishwa, familia, biashara ndogo, wasafirishaji wa mizigo na wamiliki wa vyombo vingi.",
+        "items": [
+            {
+                "code": "A",
+                "icon": "Users",
+                "title": "Waendesha Pikipiki na Bodaboda",
+                "subtitle": "Wataalamu wa Usafiri wa Pikipiki",
+                "items": [
+                    "Waendesha bodaboda wa abiria",
+                    "Wasafirishaji wa mizigo mitaani",
+                    "Waendesha pikipiki za biashara",
+                    "Wamiliki wa pikipiki binafsi"
+                ]
+            },
+            {
+                "code": "B",
+                "icon": "Car",
+                "title": "Bajaji na Waendeshaji wa Biashara",
+                "subtitle": "Bajaji na Usafiri wa Abiria Mjini",
+                "items": [
+                    "Madereva wa Bajaji (magurudumu matatu) za biashara na binafsi",
+                    "Madereva wa teksi na wa app",
+                    "Madereva wa magari ya huduma ya kampuni",
+                    "Wasafirishaji wa abiria mjini"
+                ]
+            },
+            {
+                "code": "C",
+                "icon": "ShieldCheck",
+                "title": "Wamiliki wa Magari Binafsi na Familia",
+                "subtitle": "Familia za Wanachama na Magari Binafsi",
+                "items": [
+                    "Magari madogo, SUV na pick-up",
+                    "Magari ya familia na nyumbani",
+                    "Magari binafsi ya kwenda kazini",
+                    "Wategemezi wa wanachama na mipango ya familia"
+                ]
+            },
+            {
+                "code": "D",
+                "icon": "Truck",
+                "title": "Wamiliki wa Malori na Kampuni za Usafirishaji",
+                "subtitle": "Mitandao ya Mizigo na Usambazaji",
+                "items": [
+                    "Wasafirishaji wa mizigo",
+                    "Biashara za malori ya safari ndefu",
+                    "Wasafirishaji wa vifaa vya ujenzi",
+                    "Kampuni za usambazaji mikoani"
+                ]
+            },
+            {
+                "code": "E",
+                "icon": "Building2",
+                "title": "Wamiliki wa Mabasi na Kampuni za Usafiri",
+                "subtitle": "Usafiri wa Umma na wa Taasisi",
+                "items": [
+                    "Kampuni za mabasi ya mjini na mikoani",
+                    "Watoa huduma za usafiri wa wanafunzi",
+                    "Huduma za usafiri wa wafanyakazi",
+                    "Waendeshaji wa magari ya abiria"
+                ]
+            },
+            {
+                "code": "F",
+                "icon": "Layers",
+                "title": "Wamiliki wa Makundi ya Magari ya Biashara na Kampuni",
+                "subtitle": "Vyombo Vingi na Biashara Ndogo",
+                "items": [
+                    "Makundi ya magari ya biashara na kampuni",
+                    "Makundi ya magari ya usafirishaji wa mizigo",
+                    "Makundi ya magari ya kukodisha na ya app",
+                    "Makundi ya pikipiki yanayosimamiwa"
+                ]
+            }
+        ]
+    },
+    "programs": {
+        "eyebrow": "MIPANGO YA USHIRIKIANO",
+        "title": "Mipango iliyopangwa yenye",
+        "highlight": "ofa za wanachama zilizo wazi.",
+        "text": "Mipango miwili: ofa kwa wanachama unayokubaliana na RAVU, na unachopata kwa kurudisha.",
+        "insuranceTab": "1. Mpango wa Faida za Bima",
+        "maintenanceTab": "2. Mpango wa Vipuri na Gereji",
+        "insurance": {
+            "badge": "Njia ya Mshirika Mkuu wa Bima",
+            "title": "Mpango wa Faida za Bima",
+            "text": "Licha ya mchango mkubwa wa waendeshaji na madereva katika uchumi wa Tanzania, wengi bado hawana bima kwa sababu ya gharama zinazoonekana kubwa, usajili mgumu na ukosefu wa bidhaa zinazowafaa. RAVU inaziba pengo hili kwa kuwapa watoa bima jukwaa moja lililopangwa la kuwafikia wateja.",
+            "discountLabel": "Ofa kwa wanachama",
+            "discountValue": "Tunakubaliana nawe",
+            "discountText": "Kwenye ada za kawaida za bima kwa kila mwanachama wa RAVU aliyethibitishwa.",
+            "valueAddedIntro": "Pale ambapo kanuni za bima haziruhusu, faida za ziada zenye thamani sawa ni pamoja na:",
+            "valueAddedText": "Kiasi kidogo cha kuchangia • Bima ya ajali binafsi ya ziada • Msaada wa dharura barabarani • Malipo kwa awamu • Madai kushughulikiwa kwanza • Nyongeza kwa abiria na familia • Zawadi kwa wasio na madai.",
+            "productsTitle": "Aina 8 za bima zinazopendekezwa",
+            "productsText": "Zinahusu waendeshaji binafsi, Bajaji, familia za wanachama, biashara ndogo na makundi ya magari ya biashara.",
+            "productBadge": "Viwango vya wanachama",
+            "products": [
+                {
+                    "code": "A",
+                    "title": "Bima ya Pikipiki",
+                    "target": "Waendesha bodaboda na wamiliki wa pikipiki",
+                    "coverage": [
+                        "Bima kubwa (comprehensive) na bima ya mtu wa tatu",
+                        "Bima ya wizi, moto na uharibifu wa chombo chako",
+                        "Dhima kwa abiria na faida za ajali binafsi"
+                    ]
+                },
+                {
+                    "code": "B",
+                    "title": "Bima ya Bajaji (Magurudumu Matatu)",
+                    "target": "Madereva wa Bajaji za biashara na binafsi",
+                    "coverage": [
+                        "Bima kubwa (comprehensive) na ya mtu wa tatu",
+                        "Ulinzi wa abiria na bima ya uharibifu wa chombo",
+                        "Bima ya wizi na moto"
+                    ]
+                },
+                {
+                    "code": "C",
+                    "title": "Bima ya Gari Binafsi",
+                    "target": "Wanachama wa RAVU, familia na wamiliki wa magari binafsi",
+                    "coverage": [
+                        "Bima kubwa (comprehensive) na ya mtu wa tatu kwa gari binafsi",
+                        "Bima ya wizi, moto na kioo cha mbele",
+                        "Msaada barabarani na huduma ya kuvuta gari"
+                    ]
+                },
+                {
+                    "code": "D",
+                    "title": "Bima ya Makundi ya Magari ya Biashara",
+                    "target": "Makundi ya magari ya usafiri, mizigo, usambazaji, kampuni na ya app",
+                    "coverage": [
+                        "Bima kubwa (comprehensive) na ya mtu wa tatu kwa makundi ya magari",
+                        "Bima ya ajali binafsi ya dereva na ulinzi wa mali",
+                        "Huduma za wizi na urejeshaji, na usimamizi wa hatari kwa makundi ya magari"
+                    ]
+                },
+                {
+                    "code": "E",
+                    "title": "Bima ya Ajali Binafsi",
+                    "target": "Waendeshaji, madereva na wataalamu wa usafiri",
+                    "coverage": [
+                        "Faida za gharama za matibabu",
+                        "Faida za ulemavu wa muda na wa kudumu",
+                        "Bima ya kifo kwa ajali"
+                    ]
+                },
+                {
+                    "code": "F",
+                    "title": "Bima ya Afya na Matibabu",
+                    "target": "Wanachama wa RAVU na wategemezi wao",
+                    "coverage": [
+                        "Matibabu ya nje, ya kulazwa na ya dharura",
+                        "Mipango ya matibabu kwa familia",
+                        "Faida za uzazi"
+                    ]
+                },
+                {
+                    "code": "G",
+                    "title": "Bima ya Maisha na Ulinzi wa Familia",
+                    "target": "Wanachama, wenzi na watoto",
+                    "coverage": [
+                        "Mipango ya bima ya maisha kwa mtu binafsi na familia",
+                        "Bima za elimu",
+                        "Bima ya mazishi na bima inayohusiana na akiba"
+                    ]
+                },
+                {
+                    "code": "H",
+                    "title": "Bima za Biashara",
+                    "target": "Wajasiriamali na biashara ndogo miongoni mwa wanachama wa RAVU",
+                    "coverage": [
+                        "Bima ya kusimama kwa biashara na bima ya mali",
+                        "Ulinzi wa mali na bima ya dhima kwa umma",
+                        "Mipango ya bima kwa wafanyakazi"
+                    ]
+                }
+            ]
+        },
+        "maintenance": {
+            "badge": "Njia Rasmi ya Huduma na Vipuri",
+            "title": "Mpango wa Vipuri, Matengenezo na Gereji",
+            "text": "Umeandaliwa kwa wauzaji wa vipuri, vituo vya huduma za vyombo, gereji, maduka ya matairi, mitandao ya huduma za magari na wauzaji wa bidhaa za magari. RAVU inawaleta wanachama waliothibitishwa na makundi makubwa ya magari kwenye matawi yako huku ikipunguza gharama zao za kila siku.",
+            "partsLabel": "Vipuri na Matairi",
+            "partsValue": "Unaliweka wewe",
+            "partsText": "Punguzo kwa wanachama kwenye vipuri halisi vya pikipiki, gari, lori na basi, matairi, betri, vilainishi na filters.",
+            "garageLabel": "Gereji na Ufundi",
+            "garageValue": "Unaliweka wewe",
+            "garageText": "Punguzo kwa wanachama kwenye huduma ya kawaida, injini, suspension, breki, umeme, bodi na alignment.",
+            "partsList": {
+                "badge": "Ofa kwa wanachama",
+                "title": "Vipuri, Matairi na Vilainishi",
+                "text": "Aina za bidhaa zinazohusika kwa wanachama wa RAVU waliothibitishwa:",
+                "items": [
+                    "Vipuri vya pikipiki",
+                    "Vipuri vya magari binafsi",
+                    "Vipuri vya malori na mitambo mizito",
+                    "Vipuri vya mabasi na magari ya abiria",
+                    "Matairi na mipira",
+                    "Betri na vifaa vya umeme",
+                    "Vilainishi na vimiminika vya injini",
+                    "Filters na vifaa halisi"
+                ]
+            },
+            "garageList": {
+                "badge": "Ofa kwa wanachama",
+                "title": "Huduma za Gereji na Ufundi",
+                "text": "Huduma za kipaumbele gereji ili chombo kisikae muda mrefu:",
+                "items": [
+                    "Matengenezo ya kawaida ya kinga",
+                    "Huduma ya injini na tuning",
+                    "Matengenezo ya suspension na shock",
+                    "Huduma na ubadilishaji wa breki",
+                    "Uchunguzi wa hitilafu za umeme na nyaya",
+                    "Matengenezo ya bodi",
+                    "Kufunga matairi na balancing",
+                    "Wheel alignment na ukaguzi wa vyombo"
+                ]
+            },
+            "fleetList": {
+                "badge": "Biashara Kubwa kwa Biashara",
+                "title": "Mpango wa Ofa kwa Makundi ya Magari ya Biashara",
+                "text": "Masharti maalum kwa wamiliki wa makundi ya magari, usafirishaji, mabasi na malori:",
+                "items": [
+                    "Bei maalum kulingana na wingi",
+                    "Nafasi za kipaumbele gereji",
+                    "Msimamizi maalum wa akaunti ya mshirika",
+                    "Vifurushi maalum vya matengenezo ya kinga",
+                    "Bei za jumla za vipuri na vilainishi"
+                ],
+                "footnote": "Inaleta mikataba ya muda mrefu na ya kudumu kwa gereji na wasambazaji wa vipuri wanaoshiriki."
+            }
+        }
+    },
+    "operations": {
+        "eyebrow": "IMEANDALIWA KWA KAZI HALISI",
+        "title": "Zana za vitendo kwa\nkila eneo la",
+        "highlight": "mshirika.",
+        "text": "Iwe una dawati la bima, ghala la vipuri au mtandao wa gereji na vituo vya mafuta, wafanyakazi wako wanahakiki kitambulisho cha mwanachama kwenye Lango la Washirika na kutoa punguzo kaunta.",
+        "points": [
+            "Uthibitisho wa papo hapo wa kitambulisho cha mwanachama kwenye Lango la Washirika la RAVU.",
+            "Ngazi za ofa na vigezo vilivyo wazi kwa wafanyakazi wako wa mbele.",
+            "Wateja wanaoletwa moja kwa moja na kuonekana kwenye mtandao wote wa RAVU."
+        ],
+        "primaryCta": {
+            "label": "Fungua Lango la Washirika",
+            "href": "/login"
+        },
+        "secondaryCta": {
+            "label": "Sajili Akaunti ya Mshirika",
+            "href": "/register"
+        },
+        "image": "fundRepairShop-.jpg",
+        "imageAlt": "Mafundi wa gereji ya RAVU wakitengeneza pikipiki ya mwanachama"
+    },
+    "responsibility": {
+        "eyebrow": "WAJIBU WA PAMOJA",
+        "title": "Kila upande",
+        "highlight": "unaahidi nini.",
+        "partnerTitle": "Ahadi za Mshirika",
+        "partnerSubtitle": "Washirika rasmi wa RAVU wanawapa wanachama nini",
+        "partnerItems": [
+            "Kutoa ofa za wanachama unazokubaliana na RAVU kwenye bima, vipuri au kazi za gereji",
+            "Kuuza vipuri halisi vya ubora wa juu na kutoa huduma ya kitaalamu",
+            "Kutambua vitambulisho vya RAVU vilivyothibitishwa kwenye matawi yote yanayoshiriki",
+            "Kuwa na bei zilizo wazi na bidhaa na huduma zinazopatikana kila wakati",
+            "Kushughulikia madai kwa kipaumbele, kutoa huduma kwa wakati na msaada wa dhamana"
+        ],
+        "ravuTitle": "Ahadi za RAVU Ltd",
+        "ravuSubtitle": "Jinsi RAVU inavyoleta wateja wengi na wanaorudi kwenye matawi yako",
+        "ravuItems": [
+            "Kutangaza bidhaa na maeneo ya huduma ya washirika kwenye mtandao wote wa RAVU",
+            "Kuendesha kampeni za uelimishaji, matukio na matangazo kwa wanachama",
+            "Kusaidia kuwasajili waendeshaji, kuwaunganisha na bima na kuleta wateja",
+            "Kuthibitisha wanachama papo hapo kupitia Lango la Washirika la RAVU",
+            "Kuhamasisha kuhuisha bima kwa wakati, kurudi gereji na kutoa maoni kuhusu huduma"
+        ]
+    },
+    "roadmap": {
+        "eyebrow": "KINACHOFUATA",
+        "title": "Tunakua kutoka Dar es Salaam hadi Tanzania nzima.",
+        "items": [
+            {
+                "title": "Bima ya Kidijitali Ndani ya App",
+                "text": "Kujiunga na bima ndani ya app, kusimamia bima kidijitali na ulinzi kwa ngazi za wanachama."
+            },
+            {
+                "title": "Vituo Rasmi vya Huduma vya RAVU",
+                "text": "Mitandao ya huduma iliyoidhinishwa nchi nzima na wauzaji rasmi wa vipuri wa RAVU."
+            },
+            {
+                "title": "Mipango ya Msaada Barabarani na Ukaguzi",
+                "text": "Msaada wa dharura saa 24 chombo kinapoharibika, ukaguzi wa vyombo na mipango ya matairi na betri."
+            },
+            {
+                "title": "Vifurushi vya Matengenezo na Ustawi",
+                "text": "Vifurushi vya matengenezo vya kulipia kwa mpangilio, mipango ya zawadi na ustawi wa kifedha wa familia."
+            }
+        ]
+    },
+    "contact": {
+        "badge": "Dawati la Ushirikiano",
+        "title": "Ongea nasi kuhusu ushirikiano",
+        "quote": "Tunasukuma Usafiri Mbele Kupitia Ushirikiano, Akiba na Fursa.",
+        "person": "Saleh Nyindo, Mwanzilishi na Mkurugenzi Mtendaji, RAVU Ltd",
+        "location": "Dar es Salaam, Tanzania",
+        "email": "nyindo@posteo.de",
+        "emailSubject": "Ombi la ushirikiano na RAVU",
+        "emailLabel": "Mtumie Mwanzilishi Barua Pepe",
+        "primaryCta": {
+            "label": "Jisajili kama Mshirika",
+            "href": "/register"
+        }
+    }
+}

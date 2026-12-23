@@ -1,0 +1,77 @@
+{
+    "seo": {
+        "title": "Msaada — RAVU",
+        "description": "Majibu ya maswali ya kawaida kuhusu uanachama wa RAVU, app na kushirikiana na RAVU."
+    },
+    "hero": {
+        "eyebrow": "MSAADA",
+        "title": "Msaada wa uanachama,",
+        "highlight": "app na ushirikiano.",
+        "text": "Majibu kuhusu uanachama wa RAVU, app, ofa za wanachama na kuwa mshirika.",
+        "primaryCta": {
+            "label": "Jiunge na orodha ya kusubiri",
+            "href": "/join"
+        },
+        "secondaryCta": {
+            "label": "Ingia kwenye Lango la Washirika",
+            "href": "/login"
+        }
+    },
+    "features": [
+        {
+            "icon": "Smartphone",
+            "title": "Waendeshaji na Madereva",
+            "text": "Mwongozo ndani ya app kwa usajili, kitambulisho cha mwanachama na shughuli za kila siku."
+        },
+        {
+            "icon": "Building2",
+            "title": "Msaada kwa Washirika",
+            "text": "Msaada maalum wa kujiunga na kutumia Lango la Washirika kwa biashara."
+        },
+        {
+            "icon": "ShieldCheck",
+            "title": "Akaunti na Uthibitisho",
+            "text": "Msaada kuhusu hali ya uanachama, kubadilisha taarifa zako na usalama."
+        }
+    ],
+    "faq": {
+        "eyebrow": "MASWALI YA MARA KWA MARA",
+        "title": "Maswali",
+        "highlight": "ya kawaida.",
+        "text": "Majibu ya haraka kuhusu uanachama, ofa na ushirikiano.",
+        "items": [
+            {
+                "question": "RAVU Ltd ni nini?",
+                "answer": "RAVU Ltd ni kampuni ya Dar es Salaam inayojenga uanachama kwa waendesha pikipiki (bodaboda), madereva wa Bajaji, wamiliki wa magari binafsi, madereva wa biashara, wamiliki wa malori na mabasi, na wamiliki wa makundi ya magari. Wanachama wanapata ofa za bima, vipuri na huduma za gereji kutoka kwa washirika wa RAVU."
+            },
+            {
+                "question": "Nani anaweza kuwa mwanachama wa RAVU?",
+                "answer": "RAVU inahudumia makundi sita makuu: (A) Waendesha pikipiki na bodaboda, (B) Madereva wa Bajaji (magurudumu matatu) na vyombo vya biashara, (C) Wamiliki wa magari binafsi na familia zao, (D) Wamiliki wa malori na kampuni za usafirishaji wa mizigo, (E) Wamiliki wa mabasi na kampuni za usafiri wa abiria, na (F) Wamiliki wa makundi ya magari ya biashara na kampuni."
+            },
+            {
+                "question": "Wanachama wanapata ofa gani kwenye bima?",
+                "answer": "RAVU inakubaliana na kampuni za bima viwango vya wanachama kwenye aina 8 za bima (pikipiki, Bajaji, gari binafsi, magari ya biashara, ajali binafsi, afya na matibabu, maisha na ulinzi wa familia, na biashara ndogo na za kati), pamoja na kiasi kidogo cha kuchangia, madai kushughulikiwa kwanza, malipo kwa awamu na msaada barabarani pale kampuni ya bima inapotoa huduma hizo."
+            },
+            {
+                "question": "Wanachama wanapata ofa gani kwenye vipuri na huduma za gereji?",
+                "answer": "Wanachama wa RAVU waliothibitishwa wanapata ofa ambazo washirika wanazithibitisha kwenye vipuri halisi, matairi, betri, vilainishi, filters na vifaa vingine, na kwenye matengenezo ya kawaida, huduma ya injini, suspension, breki, ukaguzi wa umeme na wheel alignment kwenye gereji zinazoshiriki. Unaweza kuona ofa ya kila mshirika kwenye ukurasa wa Faida. Makundi ya magari ya biashara pia yanastahili Mpango wa Makundi ya Magari wa RAVU, wenye bei za jumla na nafasi za kipaumbele gereji."
+            },
+            {
+                "question": "Taasisi inawezaje kushirikiana na RAVU?",
+                "answer": "Kampuni za bima, wauzaji wa vipuri, gereji, maduka ya matairi na betri, vituo vya mafuta na taasisi za fedha zinaweza kujisajili moja kwa moja kupitia ukurasa wa Usajili wa Washirika au kuwasiliana na Saleh Nyindo (Mwanzilishi na Mkurugenzi Mtendaji, RAVU Ltd, Dar es Salaam) kupitia nyindo@posteo.de."
+            }
+        ]
+    },
+    "assist": {
+        "title": "Unahitaji msaada wa moja kwa moja?",
+        "text": "Iwe unajiandikisha kama mwanachama au unajiunga kama mshirika wa biashara, timu yetu iko tayari kukuongoza.",
+        "primaryCta": {
+            "label": "Jiunge na orodha ya kusubiri",
+            "href": "/join"
+        },
+        "secondaryCta": {
+            "label": "Angalia Ushirikiano",
+            "href": "/partners"
+        }
+    }
+}

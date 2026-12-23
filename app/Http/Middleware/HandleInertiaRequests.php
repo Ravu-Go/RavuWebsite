@@ -61,6 +61,7 @@ class HandleInertiaRequests extends Middleware
             'site' => fn () => [
                 'global' => app(SiteContentService::class)->forRequest('global', $request),
                 'preview' => app(SiteContentService::class)->previewing($request),
+                'locale' => app(SiteContentService::class)->locale($request),
             ],
             'flash' => [
                 'success' => fn () => $request->hasSession() ? $request->session()->get('success') : null,

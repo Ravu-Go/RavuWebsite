@@ -24,6 +24,12 @@ class SiteContentService
 {
     public const PREVIEW_SESSION_KEY = 'site_content_preview';
 
+    /** Cookie set by the website's language picker (plain text, not encrypted). */
+    public const LOCALE_COOKIE = 'ravu_lang';
+
+    /** Languages the public pages can be read in; the first is the default. */
+    public const LOCALES = ['en', 'sw'];
+
     private const MAX_STRING = 5000;
 
     private const MAX_LIST_ITEMS = 60;
@@ -73,10 +79,49 @@ class SiteContentService
         return $this->conform($record?->draft ?? $record?->published, $this->defaults($key));
     }
 
-    /** Content for the current request: drafts while a super admin is previewing. */
+    /**
+     * Content for the current request: drafts while a super admin is previewing,
+     * otherwise the published copy in the visitor's language.
+     */
     public function forRequest(string $key, Request $request): array
     {
-        return $this->previewing($request) ? $this->draft($key) : $this->published($key);
+        if ($this->previewing($request)) {
+            return $this->draft($key);
+        }
+
+        $locale = $this->locale($request);
+
+        return $locale === self::LOCALES[0] ? $this->published($key) : $this->translated($key, $locale);
+    }
+
+    /** The visitor's chosen language, from the picker's cookie. */
+    public function locale(Request $request): string
+    {
+        $value = (string) $request->cookie(self::LOCALE_COOKIE, '');
+
+        return in_array($value, self::LOCALES, true) ? $value : self::LOCALES[0];
+    }
+
+    /**
+     * A translation from resources/content/{locale}/{key}.json, laid over the English
+     * defaults so every field the page expects is there. Not edited in Super Admin yet:
+     * when a page has no translation file the visitor sees the published English copy.
+     */
+    public function translated(string $key, string $locale): array
+    {
+        $this->assertKey($key);
+        $path = resource_path("content/{$locale}/{$key}.json");
+        if (! in_array($locale, self::LOCALES, true) || ! is_file($path)) {
+            return $this->published($key);
+        }
+
+        $translation = $this->defaultsCache["{$locale}:{$key}"] ??= json_decode(
+            file_get_contents($path),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+
+        return $this->conform($translation, $this->defaults($key));
     }
 
     public function previewing(Request $request): bool

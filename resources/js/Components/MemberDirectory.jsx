@@ -1,6 +1,7 @@
 import { MapPin, Package, Search, Tag } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Headline } from "../content";
+import { useLocale, useUiText } from "../content/uiText";
 
 /* ==========================================================================
    Member directory (Benefits page): approved partners with a discount live
@@ -16,13 +17,14 @@ const until = (value) => {
         : null;
 };
 
-function appliesTo(discount) {
-    if (discount.applies_to === "all") return "Everything at this business";
-    if (discount.applies_to === "selected") return "Selected products and services";
+function appliesTo(discount, t) {
+    if (discount.applies_to === "all") return t.appliesAll;
+    if (discount.applies_to === "selected") return t.appliesSelected;
     return discount.applies_to;
 }
 
 function OfferingCard({ item, noPriceNote }) {
+    const t = useUiText();
     const price = item.member_price;
     return (
         <li className="flex gap-3.5 rounded-xl border border-slate-200/80 bg-white p-3.5">
@@ -36,14 +38,14 @@ function OfferingCard({ item, noPriceNote }) {
             <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-slate-950">{item.name}</p>
                 <p className="mt-0.5 text-xs text-slate-500">
-                    {item.kind === "product" ? "Product" : "Service"} · {item.category}
-                    {item.availability === "limited" ? " · Limited availability" : ""}
+                    {item.kind === "product" ? t.product : t.service} · {item.category}
+                    {item.availability === "limited" ? ` · ${t.limited}` : ""}
                 </p>
                 {price ? (
                     <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm">
                         <span className="font-bold text-[#040D35]">{tzs(price.member_price)}</span>
                         <span className="text-xs text-slate-400 line-through">{tzs(price.original)}</span>
-                        <span className="text-xs font-semibold text-slate-600">Save {tzs(price.saved)}</span>
+                        <span className="text-xs font-semibold text-slate-600">{t.save} {tzs(price.saved)}</span>
                     </p>
                 ) : item.discount ? (
                     <p className="mt-2 text-xs text-slate-600">
@@ -60,6 +62,8 @@ function OfferingCard({ item, noPriceNote }) {
 }
 
 function BusinessCard({ business, noPriceNote }) {
+    const t = useUiText();
+    const locale = useLocale();
     return (
         <article className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-5 sm:p-7">
             <header className="flex items-center gap-3.5">
@@ -84,9 +88,9 @@ function BusinessCard({ business, noPriceNote }) {
                             <Tag size={16} className="mt-0.5 shrink-0 text-[#040D35]" aria-hidden="true" />
                             <div className="min-w-0">
                                 <p className="text-sm font-bold text-slate-950">
-                                    {d.label} <span className="font-medium text-slate-600">· {appliesTo(d)}</span>
+                                    {d.label} <span className="font-medium text-slate-600">· {appliesTo(d, t)}</span>
                                 </p>
-                                {d.title?.en && <p className="text-xs text-slate-500">{d.title.en}</p>}
+                                {(d.title?.[locale] || d.title?.en) && <p className="text-xs text-slate-500">{d.title[locale] || d.title.en}</p>}
                                 {d.branches.length > 0 && (
                                     <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
                                         <MapPin size={12} aria-hidden="true" /> {d.branches.join(", ")}
@@ -95,10 +99,10 @@ function BusinessCard({ business, noPriceNote }) {
                             </div>
                         </div>
                         <p className="shrink-0 text-xs text-slate-500 sm:text-right">
-                            {d.min_purchase_tzs ? `On purchases from ${tzs(d.min_purchase_tzs)}` : null}
+                            {d.min_purchase_tzs ? `${t.minPurchase} ${tzs(d.min_purchase_tzs)}` : null}
                             {d.min_purchase_tzs && until(d.ends_at) ? <br className="hidden sm:block" /> : null}
                             {d.min_purchase_tzs && until(d.ends_at) ? <span className="sm:hidden"> · </span> : null}
-                            {until(d.ends_at) ? `Until ${until(d.ends_at)}` : null}
+                            {until(d.ends_at) ? `${t.until} ${until(d.ends_at)}` : null}
                         </p>
                     </li>
                 ))}
@@ -116,6 +120,7 @@ function BusinessCard({ business, noPriceNote }) {
 }
 
 export default function MemberDirectory({ content, directory }) {
+    const t = useUiText();
     const [query, setQuery] = useState("");
     const [category, setCategory] = useState("all");
     const businesses = directory?.businesses || [];
@@ -160,7 +165,7 @@ export default function MemberDirectory({ content, directory }) {
                                 />
                             </div>
                             {categories.length > 1 && (
-                                <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Business type">
+                                <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={t.businessType}>
                                     {["all", ...categories].map((c) => (
                                         <button
                                             key={c}
@@ -171,7 +176,7 @@ export default function MemberDirectory({ content, directory }) {
                                                 category === c ? "bg-[#040D35] text-white" : "bg-[#EBF3FE] text-[#040D35] hover:bg-[#dbe9fd]"
                                             }`}
                                         >
-                                            {c === "all" ? "All" : c}
+                                            {c === "all" ? t.all : c}
                                         </button>
                                     ))}
                                 </div>

@@ -26,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(ResolveClientIp::class);
         // After trusted-proxy handling, before the session starts: localhost keeps its session cookie.
         $middleware->append(LocalSessionCookies::class);
+        // The language picker writes this cookie in the browser, so it is plain text.
+        $middleware->encryptCookies(except: [\App\Services\SiteContentService::LOCALE_COOKIE]);
 
         $middleware->web(append: [
             // Before Inertia shares the signed-in user with the page.

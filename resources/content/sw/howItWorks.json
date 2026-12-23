@@ -1,0 +1,60 @@
+{
+    "seo": {
+        "title": "Jinsi RAVU Inavyofanya Kazi — Hatua kwa Hatua",
+        "description": "Jinsi waendeshaji wanavyojiunga na RAVU, kuthibitishwa na kutumia ofa za wanachama, na jinsi washirika wanavyoshiriki."
+    },
+    "hero": {
+        "eyebrow": "JINSI INAVYOFANYA KAZI",
+        "title": "Jinsi RAVU",
+        "highlight": "inavyofanya kazi.",
+        "text": "Waendeshaji na madereva wanajiunga kwenye app na kuthibitishwa. Washirika wanakubali ofa za wanachama. Wanachama wanaonyesha kitambulisho na kulipa kidogo.",
+        "primaryCta": {
+            "label": "Angalia Uanachama",
+            "href": "/membership"
+        },
+        "secondaryCta": {
+            "label": "Shirikiana na RAVU",
+            "href": "/partners"
+        },
+        "image": "RAVU Mobility Hub in Tanzania.jpg",
+        "imageAlt": "Waendeshaji wa RAVU na wafanyakazi wa mshirika kwenye kituo cha usafiri Dar es Salaam"
+    },
+    "features": [
+        {
+            "title": "Pakua app",
+            "text": "Pata app ya RAVU kutoka Google Play. Hadi itakapofunguliwa, jiunge na orodha ya kusubiri kupitia WhatsApp na tutakujulisha."
+        },
+        {
+            "title": "Jisajili kama mwanachama",
+            "text": "Jisajili kwenye app kama mwendeshaji, dereva au mmiliki wa chombo cha moto."
+        },
+        {
+            "title": "Pata kitambulisho chako",
+            "text": "Taarifa zako zikishahakikiwa, kitambulisho chako cha RAVU kinaonekana kwenye app."
+        },
+        {
+            "title": "Onyesha kitambulisho kwa washirika",
+            "text": "Watajua kuwa wewe ni mwanachama."
+        }
+    ],
+    "sides": {
+        "title": "RAVU ni kwa ajili ya nani?",
+        "highlight": "",
+        "cards": [
+            {
+                "icon": "UsersRound",
+                "title": "Waendeshaji na madereva",
+                "text": "Uanachama mmoja wa kukusaidia kupata kipato, kuokoa na kuwa salama.",
+                "ctaLabel": "Angalia uanachama",
+                "ctaHref": "/membership"
+            },
+            {
+                "icon": "Building2",
+                "title": "Biashara",
+                "text": "Ushirikiano mmoja wa kuwafikia waendeshaji na madereva.",
+                "ctaLabel": "Angalia washirika",
+                "ctaHref": "/partners"
+            }
+        ]
+    }
+}

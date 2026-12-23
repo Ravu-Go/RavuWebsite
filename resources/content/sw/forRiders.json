@@ -1,0 +1,159 @@
+{
+    "seo": {
+        "title": "Kwa Waendeshaji na Madereva — App ya RAVU na Uanachama",
+        "description": "App ya RAVU ndiyo mwanzo kwa waendeshaji na madereva kupata uanachama, msaada na faida za washirika."
+    },
+    "hero": {
+        "eyebrow": "KWA WAENDESHAJI NA MADEREVA",
+        "title": "Bima na matengenezo nafuu",
+        "highlight": "kwa bodaboda na Bajaji.",
+        "text": "RAVU inaanza na waendesha bodaboda na Bajaji. Jiunge kwenye app, thibitishwa, na ulipe bei za wanachama kwa bima, vipuri na kazi za gereji.",
+        "primaryCta": {
+            "label": "Pata App ya RAVU",
+            "href": "/for-riders#app"
+        },
+        "secondaryCta": {
+            "label": "Angalia Faida za Wanachama",
+            "href": "/benefits"
+        },
+        "image": "RAVU Riders Lively Street Conversation.jpg",
+        "imageAlt": "Waendeshaji wa RAVU wakiwa na vesti zenye nembo wakizungumza barabarani"
+    },
+    "features": [
+        {
+            "icon": "ShieldCheck",
+            "title": "Bima",
+            "text": "Viwango vya wanachama vinakubaliwa kwa bima ya pikipiki, Bajaji, gari, ajali binafsi na familia."
+        },
+        {
+            "icon": "Wrench",
+            "title": "Vipuri na Gereji",
+            "text": "Maduka na gereji washirika kwa vipuri halisi, matairi, betri, vilainishi na matengenezo."
+        },
+        {
+            "icon": "Handshake",
+            "title": "Makundi Yote ya Vyombo",
+            "text": "Tunahudumia waendesha bodaboda, madereva wa Bajaji, madereva wa teksi, malori, mabasi na makundi ya magari."
+        }
+    ],
+    "slideshow": {
+        "eyebrow": "KWA WAENDESHAJI NA MADEREVA",
+        "title": "Uanachama",
+        "highlight": "unakufanyia nini.",
+        "description": "Ona jinsi RAVU inavyowasaidia waendesha bodaboda, madereva wa Bajaji, madereva wa teksi na wamiliki wa makundi ya magari kila siku.",
+        "slides": [
+            {
+                "tabLabel": "Waendeshaji",
+                "badge": "Jumuiya ya Waendeshaji Waliothibitishwa",
+                "caption": "Bodaboda • Bajaji • Teksi",
+                "eyebrow": "UANACHAMA",
+                "title": "Acha kulipa bei kamili peke yako.",
+                "description": "Ukiwa mwanachama wa RAVU unapata kitambulisho kilichothibitishwa, punguzo la kundi na mafunzo ya usalama pamoja na waendeshaji wengine.",
+                "bullets": [
+                    "Kitambulisho cha kidijitali cha RAVU ndani ya app",
+                    "Mafunzo ya usalama na mikutano ya waendeshaji",
+                    "Kufikia washirika wa akiba na mikopo ya vyombo"
+                ],
+                "ctaLabel": "Angalia Uanachama",
+                "ctaHref": "/membership",
+                "image": "RAVU Riders Sharing a Moment.jpg",
+                "imageAlt": "Waendeshaji wa RAVU wakiwa pamoja Dar es Salaam"
+            },
+            {
+                "tabLabel": "Bima",
+                "badge": "Bima kwa Wanachama",
+                "caption": "Ulinzi wa Mwendeshaji, Abiria na Familia",
+                "eyebrow": "BIMA",
+                "title": "Jilinde wewe, pikipiki au Bajaji yako, na familia yako.",
+                "description": "Viwango vya wanachama vinakubaliwa kwa bima kubwa (comprehensive) na ya mtu wa tatu, ajali binafsi, dhima kwa abiria na matibabu ya familia.",
+                "bullets": [
+                    "Usajili rahisi wa bima na malipo kwa awamu",
+                    "Kiasi kidogo cha kuchangia na madai kushughulikiwa kwanza",
+                    "Msaada wa dharura barabarani na zawadi kwa wasio na madai"
+                ],
+                "ctaLabel": "Angalia Faida za Bima",
+                "ctaHref": "/benefits",
+                "image": "ravu_insurance_protection.jpg",
+                "imageAlt": "Mwendeshaji wa RAVU akipitia bima yake"
+            },
+            {
+                "tabLabel": "Vipuri na Gereji",
+                "badge": "Vipuri na Gereji",
+                "caption": "Muda Mchache Nje ya Barabara, Kipato Zaidi",
+                "eyebrow": "VIPURI NA GEREJI",
+                "title": "Vipuri halisi, matairi, betri na mafundi wa kuaminika.",
+                "description": "Kila shilingi inayookolewa kwenye matengenezo ni pesa inayobaki mfukoni. Onyesha kitambulisho chako kwenye gereji na maduka ya vipuri washirika ili upate bei ya mwanachama.",
+                "bullets": [
+                    "Vipuri halisi, matairi, betri na vilainishi",
+                    "Huduma ya kawaida, kazi za injini, breki na suspension",
+                    "Huduma ya kipaumbele ili urudi barabarani haraka"
+                ],
+                "ctaLabel": "Angalia Mtandao wa Washirika",
+                "ctaHref": "/partners",
+                "image": "ravu_spare_parts_garage.jpg",
+                "imageAlt": "Mafundi wa RAVU wakitengeneza pikipiki na gari la mwanachama"
+            },
+            {
+                "tabLabel": "Kua Hadi Kundi la Vyombo",
+                "badge": "Kutoka Mwendeshaji Mmoja Hadi Mmiliki wa Vyombo Vingi",
+                "caption": "Kukua Kikazi na Kibiashara",
+                "eyebrow": "KUKUZA BIASHARA YAKO",
+                "title": "Kua kutoka pikipiki au Bajaji moja hadi kuwa na vyombo vingi.",
+                "description": "Iwe unaendesha bodaboda moja au una kundi la pikipiki za mizigo, Bajaji au mabasi, uanachama huo huo unahusu kila chombo.",
+                "bullets": [
+                    "Mpango wa ofa kwa wamiliki wa vyombo vingi",
+                    "Vifurushi vya bima ya biashara ndogo na mali",
+                    "Huduma nchi nzima imepangwa kadri RAVU inavyokua"
+                ],
+                "ctaLabel": "Jiunge na orodha ya kusubiri",
+                "ctaHref": "/join",
+                "image": "ravu_fleet_multi_vehicle.jpg",
+                "imageAlt": "Kundi la vyombo mbalimbali vya usafiri Dar es Salaam"
+            }
+        ]
+    },
+    "app": {
+        "eyebrow": "JIUNGE KWENYE APP",
+        "title": "Uanachama wako",
+        "highlight": "uko kwenye app.",
+        "text": "Unajisajili, unapata kitambulisho chako, unatafuta gereji washirika na kupata ofa ndani ya app ya RAVU. Tovuti hii inaeleza jinsi inavyofanya kazi.",
+        "primaryCta": {
+            "label": "Angalia Uanachama",
+            "href": "/membership"
+        },
+        "secondaryCta": {
+            "label": "Angalia Faida za Wanachama",
+            "href": "/benefits"
+        },
+        "listTitle": "Utakachokipata ndani ya app",
+        "items": [
+            "Kitambulisho cha kidijitali cha RAVU kilichothibitishwa ndani ya app ili washirika wakutambue papo hapo.",
+            "Viwango vya bima kwa wanachama vinakubaliwa kwa pikipiki, Bajaji, gari na ajali binafsi.",
+            "Ofa za wanachama kwenye maduka ya vipuri na gereji washirika, kadri washirika wanavyozithibitisha.",
+            "Madai kushughulikiwa kwanza, msaada wa dharura barabarani na zawadi kwa wasio na madai."
+        ]
+    },
+    "journey": {
+        "eyebrow": "JINSI YA KUJIUNGA",
+        "title": "Hatua nne",
+        "highlight": "hadi ofa yako ya kwanza.",
+        "steps": [
+            {
+                "title": "Pakua app",
+                "text": "App ya RAVU ndiyo mwanzo kwa kila mwendeshaji na dereva."
+            },
+            {
+                "title": "Jisajili kwenye app",
+                "text": "Jaza taarifa zako na pakia nyaraka zako."
+            },
+            {
+                "title": "Fikia uanachama wako",
+                "text": "Pata kitambulisho chako cha kidijitali cha RAVU na anza kutumia ofa za washirika."
+            },
+            {
+                "title": "Anza kuokoa",
+                "text": "Onyesha kitambulisho chako kwenye maduka na gereji washirika."
+            }
+        ]
+    }
+}

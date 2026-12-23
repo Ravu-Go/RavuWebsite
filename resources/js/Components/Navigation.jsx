@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import RAVULogo from "./RAVULogo";
+import LanguagePicker from "./LanguagePicker";
 import { keyFor, useSiteContent } from "../content";
 
 export default function Navigation({
@@ -140,6 +141,10 @@ export default function Navigation({
 
                 {/* Right Action Buttons */}
                 <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="hidden sm:block">
+                        <LanguagePicker onDark={overMedia} />
+                    </div>
+
                     <Link
                         href="/login"
                         prefetch="click"
@@ -267,6 +272,7 @@ export default function Navigation({
 
                                 {/* Mobile action buttons in drawer */}
                                 <div className="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:hidden">
+                                    <LanguagePicker variant="menu" onPicked={() => setIsOpen(false)} />
                                     <Link
                                         href={navigation.primaryCta.href}
                                         onClick={() => setIsOpen(false)}

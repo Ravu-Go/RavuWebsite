@@ -43,6 +43,38 @@ class SiteContentTest extends TestCase
         }
     }
 
+    public function test_visitors_can_read_the_public_pages_in_kiswahili(): void
+    {
+        $this->withUnencryptedCookie(SiteContentService::LOCALE_COOKIE, 'sw')
+            ->get('/')
+            ->assertOk()
+            ->assertSee('<html lang="sw">', false)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('site.locale', 'sw')
+                ->where('content.seo.title', 'Uanachama Mmoja, Fursa Zisizo na Kikomo')
+                ->where('site.global.navigation.signInLabel', 'Ingia')
+                // Links stay as they are.
+                ->where('content.ecosystem.ctaHref', '/about-ravu'));
+
+        // Every page has a translation file that matches its English shape.
+        $content = app(SiteContentService::class);
+        foreach (array_keys($content->pages()) as $key) {
+            $this->assertFileExists(resource_path("content/sw/{$key}.json"));
+            $this->assertNotSame($content->defaults($key), $content->translated($key, 'sw'), $key);
+        }
+    }
+
+    public function test_unknown_languages_fall_back_to_english(): void
+    {
+        $this->withUnencryptedCookie(SiteContentService::LOCALE_COOKIE, 'fr')
+            ->get('/')
+            ->assertOk()
+            ->assertSee('<html lang="en">', false)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('site.locale', 'en')
+                ->where('site.global.navigation.signInLabel', 'Sign in'));
+    }
+
     public function test_draft_is_private_until_published(): void
     {
         $admin = $this->superAdmin();

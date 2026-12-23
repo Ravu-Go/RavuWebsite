@@ -8,6 +8,7 @@ import {
     Youtube,
 } from "lucide-react";
 import { keyFor, useSiteContent } from "../content";
+import { useUiText } from "../content/uiText";
 import { SHOW_APP_STORE } from "./sections";
 import logoImg from "../../imgs/Logo.png";
 
@@ -85,6 +86,7 @@ function PlayStoreIcon() {
  * the right) and the legal row. Same dark navy ground as before.
  */
 export default function Footer() {
+    const t = useUiText();
     const year = new Date().getFullYear();
     const { brand, footer } = useSiteContent("global");
     const close = footer.close;
@@ -152,8 +154,8 @@ export default function Footer() {
                                                     <span className="block text-[10px] uppercase tracking-wide text-slate-400">
                                                         {app.platform ===
                                                         "appstore"
-                                                            ? "Download on the"
-                                                            : "Get it on"}
+                                                            ? t.downloadOn
+                                                            : t.getItOn}
                                                     </span>
                                                     {app.label}
                                                 </span>

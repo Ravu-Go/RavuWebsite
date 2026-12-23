@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { Headline, keyFor, resolveMedia, useSiteContent } from "../content";
 import { iconFor } from "../content/icons";
+import { useUiText } from "../content/uiText";
 
 /* ==========================================================================
    RAVU SHARED PAGE SECTIONS (Aligned with Home.jsx design language)
@@ -87,6 +88,7 @@ function StoreBadge({ url, logo, smallLine, storeName }) {
  * from the CMS (global.appLinks).
  */
 export function StoreButtons({ className = "" }) {
+    const t = useUiText();
     const { appLinks } = useSiteContent("global");
     return (
         <div className={`flex flex-wrap items-center gap-3 ${className}`}>
@@ -94,14 +96,14 @@ export function StoreButtons({ className = "" }) {
                 <StoreBadge
                     url={appLinks.appStoreUrl}
                     logo={<AppleLogo />}
-                    smallLine="Download on the"
+                    smallLine={t.downloadOn}
                     storeName="App Store"
                 />
             )}
             <StoreBadge
                 url={appLinks.googlePlayUrl}
                 logo={<GooglePlayLogo />}
-                smallLine="GET IT ON"
+                smallLine={t.getItOn.toUpperCase()}
                 storeName="Google Play"
             />
         </div>
@@ -313,6 +315,7 @@ const MEMBER_NETWORK_POINTS = [
 const MEMBER_NETWORK_STEP_MS = 4000;
 
 export function MemberNetworkSection({ network }) {
+    const t = useUiText();
     const [activeItemId, setActiveItemId] = useState(network.items[0]?.id);
     // Moves on by itself while the circle is on screen; stops for good once someone picks a word,
     // pauses while the pointer or keyboard focus is on it, and never runs with reduced motion.
@@ -375,7 +378,7 @@ export function MemberNetworkSection({ network }) {
                         </p>
                         <p className="mt-4 text-sm leading-relaxed text-slate-600">
                             <strong className="font-semibold text-slate-900">
-                                Who helps:
+                                {t.whoHelps}
                             </strong>{" "}
                             {activeItem.helpers}
                         </p>
@@ -398,7 +401,7 @@ export function MemberNetworkSection({ network }) {
                 <div
                     ref={circleRef}
                     role="group"
-                    aria-label="Explore the ways RAVU supports its members"
+                    aria-label={t.exploreWays}
                     onPointerEnter={() => setPaused(true)}
                     onPointerLeave={() => setPaused(false)}
                     onFocus={() => setPaused(true)}
