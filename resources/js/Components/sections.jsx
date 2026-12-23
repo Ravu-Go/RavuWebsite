@@ -628,25 +628,20 @@ export function InlineLink({ href, children }) {
     );
 }
 
-/**
- * "How it works": numbered steps on a light blue band, each with a navy number
- * circle, in three or four columns, with an optional eyebrow above the heading.
- */
+/** "How it works": numbered steps in three or four columns, with an optional eyebrow above the heading. */
 export function StepsSection({ eyebrow, title, items = [] }) {
     const t = useUiText();
     return (
-        <section className="bg-[#E6EDFD] py-16 sm:py-20">
+        <section className="border-t border-slate-100 bg-white py-16 sm:py-20">
             <div className="mx-auto max-w-6xl px-5 sm:px-8">
                 {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">{eyebrow}</p>}
                 <h2 className={`${eyebrow ? "mt-3 " : ""}text-3xl font-bold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl`}>{title || t.fourSteps}</h2>
-                <ol className={`mt-10 grid gap-10 ${items.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4 lg:gap-8" : "sm:grid-cols-3"}`}>
+                <ol className={`mt-10 grid gap-8 sm:gap-10 ${items.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
                     {items.map((item, index) => (
                         <li key={keyFor(item, index)}>
-                            <span className="grid h-11 w-11 place-items-center rounded-full bg-[#0A1F8F] text-base font-bold tabular-nums text-white" aria-hidden="true">
-                                {index + 1}
-                            </span>
-                            <h3 className="mt-5 text-lg font-bold tracking-[-0.01em] text-[#040D35]">{item.title}</h3>
-                            <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{item.text}</p>
+                            <span className="text-sm font-bold tabular-nums text-[#1864E8]">{index + 1}</span>
+                            <h3 className="mt-3 text-lg font-bold text-slate-950">{item.title}</h3>
+                            <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.text}</p>
                         </li>
                     ))}
                 </ol>
