@@ -22,7 +22,7 @@
         "eyebrow": "WHAT'S INCLUDED",
         "title": "Built for riders, vehicle owners,",
         "highlight": "families and fleets.",
-        "description": "What a member gets, by category.",
+        "description": "Who can join, and what we are building for members.",
         "slides": [
             {
                 "tabLabel": "6 Mobility Categories",
@@ -30,7 +30,7 @@
                 "caption": "All six categories",
                 "eyebrow": "WHO CAN BECOME A MEMBER",
                 "title": "One membership built for every vehicle owner and operator.",
-                "description": "Six member categories, from boda boda riders to bus and truck fleets.",
+                "description": "Six member categories, from motorcycles to buses and truck fleets.",
                 "bullets": [
                     "Categories A & B: Boda boda, delivery riders, Bajaj & taxi drivers",
                     "Category C: Private sedans, SUVs, pickups & household vehicles",
@@ -42,38 +42,36 @@
                 "imageAlt": "RAVU multi-vehicle categories in Dar es Salaam"
             },
             {
-                "tabLabel": "Insurance Protection",
+                "tabLabel": "Insurance",
                 "badge": "Member Insurance",
-                "caption": "Vehicle, Health & Family Cover",
+                "caption": "For you and your vehicle",
                 "eyebrow": "INSURANCE",
-                "title": "Discounted insurance for your vehicle, health and loved ones.",
-                "description": "Use your RAVU membership to access preferred rates across comprehensive vehicle insurance, personal accident cover, family medical plans and education protection.",
+                "title": "Insurance for you and your vehicle.",
+                "description": "We are working with insurers on offers for RAVU members.",
                 "bullets": [
-                    "Group rates for verified members",
-                    "Flexible payment plans, reduced excess & priority claims",
-                    "Coverage options for spouses, dependents & SME businesses"
+                    "For motorcycles, Bajaj, cars, trucks and buses",
+                    "Offers shared with members as insurers join"
                 ],
-                "ctaLabel": "See All Insurance Benefits",
-                "ctaHref": "/benefits",
-                "image": "ravu_insurance_protection.jpg",
-                "imageAlt": "RAVU member reviewing insurance benefits with advisor"
+                "ctaLabel": "Register interest",
+                "ctaHref": "/join",
+                "image": "dar_es_salaam_community_mobility.jpg",
+                "imageAlt": "Riders, Bajaj and cars on a city road at dusk"
             },
             {
-                "tabLabel": "Parts & Garage Savings",
+                "tabLabel": "Parts & Garages",
                 "badge": "Parts & Garages",
-                "caption": "Reduced Operating Costs",
+                "caption": "Trusted garages and parts shops",
                 "eyebrow": "PARTS & GARAGES",
-                "title": "Save on every spare part, tire change, battery and service visit.",
-                "description": "Maintenance is one of the biggest costs of running a vehicle. Members get discounts and priority bays at partner garages.",
+                "title": "Spare parts and repairs from trusted partners.",
+                "description": "We are bringing garages and parts shops into RAVU. Show your Member ID when you visit a partner.",
                 "bullets": [
                     "Genuine parts, tires, batteries, lubricants & filters",
-                    "Routine servicing, engine, brake & electrical repairs",
-                    "Reduced vehicle downtime and higher daily net earnings"
+                    "Routine servicing, engine, brake & electrical repairs"
                 ],
-                "ctaLabel": "Explore Partner Garages",
-                "ctaHref": "/partners",
+                "ctaLabel": "Register interest",
+                "ctaHref": "/join",
                 "image": "ravu_spare_parts_garage.jpg",
-                "imageAlt": "RAVU member vehicle being serviced at official partner garage"
+                "imageAlt": "A vehicle being serviced at a garage"
             }
         ]
     },
