@@ -652,7 +652,7 @@ export function StepsSection({ eyebrow, title, items = [] }) {
 
 /** "Who is RAVU for?": one card for members and one for businesses, each with a link. */
 /** One endless, slowly moving row of icon + label chips. Pauses on hover; stands still with reduced motion. */
-function MarqueeRow({ label, items = [], reverse = false }) {
+export function MarqueeRow({ label, items = [], reverse = false }) {
     if (!items.length) return null;
     const chips = (hidden) =>
         items.map((item, index) => {
@@ -671,7 +671,7 @@ function MarqueeRow({ label, items = [], reverse = false }) {
     return (
         <div>
             {label && <p className="text-sm font-semibold text-slate-950">{label}</p>}
-            <div className="ravu-marquee relative mt-3 overflow-hidden">
+            <div className={`ravu-marquee relative overflow-hidden${label ? " mt-3" : ""}`}>
                 {/* Edge fades drawn on top (cheaper to scroll than a CSS mask over moving content) */}
                 <span aria-hidden="true" className="ravu-marquee-fade pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#F6F8FB] to-transparent sm:w-16" />
                 <span aria-hidden="true" className="ravu-marquee-fade pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#F6F8FB] to-transparent sm:w-16" />

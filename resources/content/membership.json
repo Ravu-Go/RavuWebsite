@@ -18,6 +18,18 @@
         { "icon": "BadgeCheck", "title": "Partner offers", "text": "Member offers on insurance, spare parts and garage work, added as partners confirm them." },
         { "icon": "UsersRound", "title": "Any vehicle", "text": "Serving motorcycles, Bajaj, private cars, taxis, trucks, buses and commercial fleets." }
     ],
+    "audience": {
+        "label": "",
+        "items": [
+            { "icon": "Motorbike", "label": "Boda boda riders" },
+            { "icon": "CarFront", "label": "Bajaj drivers" },
+            { "icon": "CarTaxiFront", "label": "Taxi and ride-hailing drivers" },
+            { "icon": "Package", "label": "Delivery riders" },
+            { "icon": "Car", "label": "Private car owners" },
+            { "icon": "Bus", "label": "Truck and bus drivers" },
+            { "icon": "Truck", "label": "Fleet owners" }
+        ]
+    },
     "slideshow": {
         "eyebrow": "WHAT'S INCLUDED",
         "title": "Built for riders, vehicle owners,",

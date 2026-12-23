@@ -36,6 +36,18 @@
             "text": "Tunahudumia pikipiki, Bajaji, magari binafsi, teksi, malori, mabasi na makundi ya magari ya biashara."
         }
     ],
+    "audience": {
+        "label": "",
+        "items": [
+            { "icon": "Motorbike", "label": "Waendesha bodaboda" },
+            { "icon": "CarFront", "label": "Madereva wa Bajaji" },
+            { "icon": "CarTaxiFront", "label": "Madereva wa teksi na wa app" },
+            { "icon": "Package", "label": "Wasafirishaji wa mizigo" },
+            { "icon": "Car", "label": "Wamiliki wa magari binafsi" },
+            { "icon": "Bus", "label": "Madereva wa malori na mabasi" },
+            { "icon": "Truck", "label": "Wamiliki wa makundi ya magari" }
+        ]
+    },
     "slideshow": {
         "eyebrow": "KINACHOJUMUISHWA",
         "title": "Imeandaliwa kwa waendeshaji, wamiliki wa vyombo,",

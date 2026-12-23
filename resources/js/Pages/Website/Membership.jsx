@@ -3,7 +3,7 @@ import WebsiteLayout from "../../Components/WebsiteLayout";
 import StickyShowcase from "../../Components/StickyShowcase";
 import { Link } from "@inertiajs/react";
 import { ArrowRight } from "lucide-react";
-import { AppPromo, FeatureStrip } from "../../Components/sections";
+import { AppPromo, FeatureStrip, MarqueeRow } from "../../Components/sections";
 import memberBadge from "../../../imgs/ravuMemberBadge.png";
 import {
     Headline,
@@ -14,7 +14,7 @@ import {
 import { iconFor } from "../../content/icons";
 
 export default function Membership() {
-    const { seo, hero, features, slideshow, categories, meaning, journey } =
+    const { seo, hero, features, audience, slideshow, categories, meaning, journey } =
         useSiteContent("membership");
 
     return (
@@ -24,6 +24,15 @@ export default function Membership() {
 
             {/* ------------------------------------------- 3 PILLARS STRIP */}
             <FeatureStrip items={features} />
+
+            {/* ------------------------------------------- WHO CAN JOIN (moving row) */}
+            {audience?.items?.length > 0 && (
+                <section className="bg-[#F6F8FB] pt-12 pb-10 sm:pt-16 sm:pb-12 lg:pt-20 lg:pb-0">
+                    <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                        <MarqueeRow label={audience.label} items={audience.items} />
+                    </div>
+                </section>
+            )}
 
             {/* -------------------------------------------------- MEMBERSHIP SLIDESHOW */}
             <StickyShowcase
