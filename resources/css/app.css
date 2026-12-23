@@ -652,3 +652,26 @@
         text-wrap: pretty;
     }
 }
+
+/* Membership: the Member ID hangs from a hook just out of view and sways slightly. */
+.ravu-badge-sway {
+    transform-origin: 100% 4%;
+    animation: ravu-badge-sway 7s ease-in-out infinite;
+    filter: drop-shadow(0 28px 30px rgb(4 13 53 / 0.22)) drop-shadow(0 4px 8px rgb(4 13 53 / 0.12));
+}
+
+@keyframes ravu-badge-sway {
+    0%,
+    100% {
+        transform: rotate(1.2deg);
+    }
+    50% {
+        transform: rotate(-1.2deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ravu-badge-sway {
+        animation: none;
+    }
+}
