@@ -3,7 +3,7 @@ import { Award, BadgeCheck, BadgePercent, Check, Handshake, Mail, MapPin, Shield
 import { useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import StickyShowcase from "../../Components/StickyShowcase";
-import { FeatureStrip, FloatingSymbols, Hero, MarqueeRow } from "../../Components/sections";
+import { FeatureStrip, Hero, MarqueeRow, PartnerHoneycomb } from "../../Components/sections";
 import {
     Headline,
     keyFor,
@@ -41,7 +41,7 @@ export default function Partners() {
                 text={hero.text}
                 primary={hero.primaryCta}
                 secondary={hero.secondaryCta}
-                visual={<FloatingSymbols />}
+                visual={hero.symbols?.length > 0 ? <PartnerHoneycomb items={hero.symbols} /> : null}
                 oneLine
                 belowButtons={
                     hero.partnerTypes?.length > 0 && (

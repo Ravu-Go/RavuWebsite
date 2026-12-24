@@ -41,6 +41,17 @@ import {
     UsersRound,
     Wrench,
     Zap,
+    BedDouble,
+    Droplets,
+    HandCoins,
+    LifeBuoy,
+    Pill,
+    UtensilsCrossed,
+    Wifi,
+    Calculator,
+    Droplet,
+    Monitor,
+    SquareParking,
 } from "lucide-react";
 
 /**
@@ -90,6 +101,17 @@ export const CONTENT_ICONS = {
     UsersRound,
     Wrench,
     Zap,
+    BedDouble,
+    Droplets,
+    HandCoins,
+    LifeBuoy,
+    Pill,
+    UtensilsCrossed,
+    Wifi,
+    Calculator,
+    Droplet,
+    Monitor,
+    SquareParking,
 };
 
 export const ICON_NAMES = Object.keys(CONTENT_ICONS);
