@@ -127,8 +127,8 @@ export default function Navigation({
                     onClick={() => setIsOpen(false)}
                     className="shrink-0 rounded-md transition-opacity hover:opacity-90"
                 >
-                    {/* On phones the emblem alone, so Ecosystem fits beside it */}
-                    <RAVULogo variant={overMedia ? "light" : "dark"} wordmarkClassName="hidden min-[400px]:inline" />
+                    {/* On phones the emblem alone, so Ecosystem and the menu button fit beside it */}
+                    <RAVULogo variant={overMedia ? "light" : "dark"} wordmarkClassName="hidden sm:inline" />
                 </Link>
 
                 {/* The landing page, right after the logo. Below 390px it stays in the menu
