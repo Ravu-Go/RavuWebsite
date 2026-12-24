@@ -85,17 +85,17 @@
         }
     },
     "journey": {
-        "eyebrow": "HOW TO JOIN",
-        "title": "From sign-up",
-        "highlight": "to your Member ID.",
-        "text": "Six steps from sign-up to using your Member ID.",
+        "eyebrow": "GET STARTED",
+        "title": "How to Get Your RAVU Member ID",
+        "highlight": "",
+        "text": "Six simple steps, from signing up to using it at RAVU partners.",
         "steps": [
-            { "title": "Register", "text": "Share your interest online or sign up directly in the RAVU mobile app." },
-            { "title": "Apply", "text": "Select your mobility category: rider, driver, private vehicle owner or fleet operator." },
-            { "title": "Verification", "text": "Receive your verified RAVU Member ID for instant recognition at partner branches." },
-            { "title": "Insurance", "text": "Use member offers from insurers as they join RAVU." },
-            { "title": "Parts and repairs", "text": "Use member offers at partner parts shops and garages." },
-            { "title": "Keep using it", "text": "Show your Member ID each time you visit a partner." }
+            { "title": "Download the RAVU app", "text": "Get the RAVU app from Google Play." },
+            { "title": "Register and get checked", "text": "Sign up as a rider, driver, vehicle owner or fleet operator. We check your details." },
+            { "title": "Get your Member ID", "text": "Once you are approved, your RAVU Member ID appears in the app." },
+            { "title": "Visit a RAVU partner", "text": "Go to any RAVU partner, as more partners join." },
+            { "title": "Show your Member ID", "text": "The partner checks it and gives you the member offer." },
+            { "title": "Both sides gain", "text": "You get the member offer, and the partner serves a verified RAVU member." }
         ]
     }
 }

@@ -173,10 +173,12 @@ export default function Membership() {
             <section className="overflow-hidden border-t border-slate-100 bg-slate-50/50 py-16 [contain:layout_paint] sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="mx-auto max-w-2xl text-center">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
-                            {journey.eyebrow}
-                        </p>
-                        <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
+                        {journey.eyebrow && (
+                            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                                {journey.eyebrow}
+                            </p>
+                        )}
+                        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
                             <Headline
                                 title={journey.title}
                                 highlight={journey.highlight}

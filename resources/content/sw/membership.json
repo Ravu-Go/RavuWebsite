@@ -103,34 +103,34 @@
         }
     },
     "journey": {
-        "eyebrow": "JINSI YA KUJIUNGA",
-        "title": "Kutoka usajili",
-        "highlight": "hadi Kitambulisho chako.",
-        "text": "Hatua sita kutoka usajili hadi kutumia Kitambulisho chako cha Mwanachama.",
+        "eyebrow": "ANZA SASA",
+        "title": "Jinsi ya Kupata Kitambulisho chako cha Mwanachama wa RAVU",
+        "highlight": "",
+        "text": "Hatua sita rahisi, kuanzia kujisajili hadi kukitumia kwa washirika wa RAVU.",
         "steps": [
             {
-                "title": "Jisajili",
-                "text": "Onyesha nia yako mtandaoni au jisajili moja kwa moja kwenye app ya RAVU."
+                "title": "Pakua app ya RAVU",
+                "text": "Pata app ya RAVU kutoka Google Play."
             },
             {
-                "title": "Omba",
-                "text": "Chagua kundi lako: mwendeshaji, dereva, mmiliki wa gari binafsi au mmiliki wa makundi ya magari."
+                "title": "Jisajili na uhakikiwe",
+                "text": "Jisajili kama mwendeshaji, dereva, mmiliki wa chombo au wa makundi ya magari. Tunahakiki taarifa zako."
             },
             {
-                "title": "Uthibitisho",
-                "text": "Pokea kitambulisho chako cha RAVU kilichothibitishwa ili utambulike papo hapo kwenye matawi ya washirika."
+                "title": "Pata Kitambulisho",
+                "text": "Ukishaidhinishwa, Kitambulisho chako cha RAVU kinaonekana kwenye app."
             },
             {
-                "title": "Bima",
-                "text": "Tumia ofa za wanachama kutoka kampuni za bima kadri zinavyojiunga na RAVU."
+                "title": "Tembelea mshirika wa RAVU",
+                "text": "Nenda kwa mshirika yeyote wa RAVU, kadri washirika wanavyoongezeka."
             },
             {
-                "title": "Vipuri na matengenezo",
-                "text": "Tumia ofa za wanachama kwenye maduka ya vipuri na gereji washirika."
+                "title": "Onyesha Kitambulisho",
+                "text": "Mshirika anakihakiki na kukupa ofa ya mwanachama."
             },
             {
-                "title": "Endelea kukitumia",
-                "text": "Onyesha Kitambulisho chako kila unapomtembelea mshirika."
+                "title": "Wote wananufaika",
+                "text": "Unapata ofa ya mwanachama, na mshirika anamhudumia mwanachama aliyethibitishwa."
             }
         ]
     }
