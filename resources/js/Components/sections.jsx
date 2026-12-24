@@ -1037,7 +1037,7 @@ export function PartnerHoneycomb({ items = [] }) {
                     );
                 })}
             </div>
-            <div className="relative z-10 -mt-12 flex justify-center sm:-mt-16">
+            <div className="relative z-10 -mt-2 flex justify-center sm:-mt-4">
                 <p aria-live="polite" className="inline-flex items-center gap-2 rounded-full bg-[#0b1029] px-5 py-2.5 text-[15px] font-medium text-white shadow-[0_14px_30px_-14px_#0b1029aa]">
                     <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#60a5fa]" />
                     {items[selected]?.label}
