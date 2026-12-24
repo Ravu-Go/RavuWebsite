@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import { Link } from "@inertiajs/react";
 import { ArrowRight } from "lucide-react";
@@ -7,6 +6,9 @@ import { AppPromo, FeatureStrip, MarqueeRow } from "../../Components/sections";
 import memberBadge from "../../../imgs/ravuMemberBadge.png";
 import ravuMarkWhite from "../../../imgs/ravuMarkWhite.png";
 import ravuWordWhite from "../../../imgs/ravuWordWhite.png";
+import phoneFlat from "../../../imgs/ravuPhoneFlat.png";
+import phoneGlow from "../../../imgs/ravuPhoneGlow.png";
+import memberFace from "../../../imgs/ravuMemberFace.jpg";
 import {
     Headline,
     keyFor,
@@ -108,61 +110,57 @@ export default function Membership() {
                 </div>
             </section>
 
-            {/* -------------------------------------------------- WHAT IT MEANS */}
+            {/* -------------------------------------------------- WHY JOIN: paragraph lit by a phone */}
             <section className="border-t border-slate-100 bg-white py-16 sm:py-24">
-                <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-                    <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-                        <div className="lg:col-span-6">
-                            {meaning.eyebrow && (
-                                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
-                                    {meaning.eyebrow}
-                                </p>
-                            )}
-                            <h2 className="text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
-                                <Headline
-                                    title={meaning.title}
-                                    highlight={meaning.highlight}
-                                />
-                            </h2>
-                            <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
-                                {meaning.text}
+                <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1.25fr] lg:gap-16 lg:px-10">
+                    <div>
+                        {meaning.eyebrow && (
+                            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                                {meaning.eyebrow}
                             </p>
+                        )}
+                        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:leading-[1.06]">
+                            <Headline title={meaning.title} highlight={meaning.highlight} />
+                        </h2>
+                        {meaning.intro && (
+                            <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
+                                {meaning.intro}
+                            </p>
+                        )}
+                    </div>
 
-                            <ul className="mt-6 space-y-3.5">
-                                {meaning.items.map((item, index) => (
-                                    <li
-                                        key={keyFor(item, index)}
-                                        className="flex items-start gap-3 text-sm text-slate-700"
-                                    >
-                                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center text-[#040D35]">
-                                            <Check size={12} strokeWidth={3} />
-                                        </span>
-                                        <span>{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        <div className="grid gap-5 lg:col-span-6">
-                            {meaning.cards.map((card, index) => {
-                                const Icon = iconFor(card.icon);
-                                return (
-                                    <div
-                                        key={keyFor(card, index)}
-                                        className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs sm:p-7"
-                                    >
-                                        <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#040D35]">
-                                            <Icon size={20} />
-                                        </div>
-                                        <h3 className="mt-5 text-lg font-semibold text-slate-950">
-                                            {card.title}
-                                        </h3>
-                                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                                            {card.text}
-                                        </p>
+                    <div className="ravu-why-stage relative">
+                        {meaning.text && (
+                            <p className="ravu-why-note relative z-[3] mx-[2%] rounded-[18px] border border-[#dbe4f3] bg-white p-5 text-[15px] leading-[1.7] text-slate-700 sm:mx-[9%] sm:px-7 sm:py-[26px] sm:text-base">
+                                <StrongText text={meaning.text} />
+                            </p>
+                        )}
+                        <div aria-hidden="true" className="ravu-why-beam relative z-[2] mx-[12%] -mt-1 -mb-1.5 h-[190px]" />
+                        {meaning.idCard && (
+                            <div
+                                aria-hidden="true"
+                                className="ravu-why-id relative z-[3] mx-auto -mt-[150px] mb-[18px] grid w-max min-w-[250px] max-w-[92%] grid-cols-[46px_1fr] items-center gap-3 rounded-[14px] px-3.5 py-3 text-white"
+                            >
+                                <img src={memberFace} alt="" className="h-[46px] w-[46px] rounded-[10px] object-cover" />
+                                <div>
+                                    <div className="text-sm font-semibold leading-tight">{meaning.idCard.name}</div>
+                                    <div className="mt-0.5 text-[11px] tracking-[0.06em] text-blue-200">
+                                        {meaning.idCard.label} · {meaning.idCard.number}
                                     </div>
-                                );
-                            })}
+                                    <div className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] text-blue-100">
+                                        <i className="block h-[7px] w-[7px] rounded-full bg-green-400 shadow-[0_0_8px_#4ade80]" />
+                                        {meaning.idCard.status}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        <div aria-hidden="true" className="relative z-[1] w-full">
+                            <div className="ravu-why-halo absolute inset-x-[6%] -top-[30%] h-[60%]" />
+                            <div className="relative">
+                                <img src={phoneFlat} alt="" className="block w-full" />
+                                <img src={phoneGlow} alt="" className="ravu-why-glass absolute inset-0 w-full" />
+                            </div>
+                            <img src={phoneFlat} alt="" className="ravu-why-reflect mt-0.5 block w-full" />
                         </div>
                     </div>
                 </div>
@@ -418,4 +416,19 @@ function RavuTree({ groups }) {
             </div>
         </div>
     );
+}
+
+/** Renders text with **bold** parts (used for the one sentence that matters most). */
+function StrongText({ text }) {
+    return String(text)
+        .split(/(\*\*[^*]+\*\*)/)
+        .map((part, index) =>
+            part.startsWith("**") && part.endsWith("**") ? (
+                <strong key={index} className="font-semibold text-[#040D35]">
+                    {part.slice(2, -2)}
+                </strong>
+            ) : (
+                part
+            ),
+        );
 }
