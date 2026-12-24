@@ -86,8 +86,8 @@
     },
     "journey": {
         "eyebrow": "HOW TO JOIN",
-        "title": "From sign-up",
-        "highlight": "to your Member ID.",
+        "title": "How to Get Your RAVU Member ID",
+        "highlight": "",
         "text": "Six steps from sign-up to using your Member ID.",
         "steps": [
             { "title": "Register", "text": "Share your interest online or sign up directly in the RAVU mobile app." },
