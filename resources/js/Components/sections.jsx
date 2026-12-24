@@ -997,6 +997,8 @@ export function PartnerHoneycomb({ items = [] }) {
                 if (still) kick();
             },
         };
+        // Lay the tiles out once straight away, so they are in place even before the loop runs.
+        draw(performance.now());
         kick();
 
         return () => {
