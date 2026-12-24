@@ -129,7 +129,13 @@ export function Hero({
     poster,
     stores = false,
     note,
+    oneLine = false,
 }) {
+    // oneLine: keep the heading on a single line from tablets up (smaller type
+    // there); phones still wrap.
+    const headingSize = oneLine
+        ? "max-w-4xl sm:max-w-none sm:whitespace-nowrap sm:text-[2.15rem] md:text-[2.5rem] lg:text-[3.5rem] xl:text-[3.875rem]"
+        : "max-w-4xl sm:text-6xl lg:text-[3.875rem]";
     return (
         <section className="relative overflow-hidden bg-white pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16">
             <div className="mx-auto max-w-7xl px-5 text-center sm:px-8">
@@ -138,7 +144,7 @@ export function Hero({
                         {eyebrow}
                     </p>
                 )}
-                <h1 className="mx-auto mt-5 max-w-4xl text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[3.875rem]">
+                <h1 className={`mx-auto mt-5 text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance ${headingSize}`}>
                     <Headline title={title} highlight={highlight} />
                 </h1>
                 {text && (

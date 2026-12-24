@@ -8,8 +8,7 @@
         "title": "Become part of a",
         "highlight": "growing network.",
         "text": "Connect your products and services with a growing community of RAVU members. Build visibility, attract new customers and create lasting business opportunities through a partnership with us.",
-        "primaryCta": { "label": "Become a partner", "href": "/register" },
-        "secondaryCta": { "label": "Partner Portal Sign In", "href": "/login" },
+        "primaryCta": { "label": "Partner Portal Sign In", "href": "/login" },
         "image": "memberPlusPartners.jpg",
         "imageAlt": "RAVU riders, fuel partners, service partners and businesses connecting"
     },

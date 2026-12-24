@@ -44,6 +44,7 @@ export default function Partners() {
                 secondary={hero.secondaryCta}
                 media={heroImage}
                 mediaAlt={hero.imageAlt}
+                oneLine
             />
 
             {/* ------------------------------------------- 3 PILLARS STRIP */}
