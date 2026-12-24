@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partners hero: watch-style symbols</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(img/inter-latin-400-normal.woff2)}@font-face{font-family:Inter;font-weight:500;src:url(img/inter-latin-500-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(img/inter-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+.hero{padding:56px 0}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center}
+.eb{font-size:12px;font-weight:600;letter-spacing:.2em;color:#64748b}
+h1{font-size:clamp(32px,3.6vw,52px);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin-top:14px}h1 span{color:#1d4ed8}
+.lead{font-size:18px;line-height:1.6;color:#475569;margin-top:18px;max-width:540px}
+.btn{display:inline-flex;align-items:center;height:52px;padding:0 30px;border-radius:999px;background:#0b1029;color:#fff;font:600 16px Inter,sans-serif;text-decoration:none;margin-top:28px}
+.pills{margin-top:28px;max-width:100%;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.track{display:flex;gap:10px;width:max-content;animation:slide 40s linear infinite}
+.pill{padding:9px 16px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;font-size:14px;font-weight:500;color:#1e293b;white-space:nowrap}
+@keyframes slide{to{transform:translateX(-50%)}}
+.watch{position:relative;height:540px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.watch.drag{cursor:grabbing}
+.watch::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(closest-side,#dbe7ff 0,#eef3ff 50%,transparent 80%);filter:blur(12px);pointer-events:none}
+.t{position:absolute;left:0;top:0;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;display:grid;place-items:center;border:1px solid #e4eaf5;
+ background:linear-gradient(160deg,#fff 0%,#f2f6fd 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -6px 12px -8px #1e3a8a22,0 18px 30px -18px #1e3a8a66,0 3px 8px -3px #0f172a1f;
+ will-change:transform,opacity;padding:0;cursor:pointer;transition:background .25s,border-color .25s,box-shadow .25s}
+.t svg{width:42%;height:42%;fill:none;stroke:#1d4ed8;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
+.t:hover{border-color:#bcd0f5}
+.t.on{background:linear-gradient(160deg,#2563eb,#1d4ed8);border-color:#1d4ed8;box-shadow:0 0 0 6px #1d4ed81f,0 20px 34px -16px #1d4ed8aa}
+.t.on svg{stroke:#fff}
+.t:focus-visible{outline:2px solid #1d4ed8;outline-offset:4px}
+.tag{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:#0b1029;color:#fff;font-size:15px;font-weight:500;white-space:nowrap;box-shadow:0 14px 30px -14px #0b1029aa;transition:opacity .25s}
+.tag i{width:8px;height:8px;border-radius:50%;background:#60a5fa;font-style:normal}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.watch{height:460px}}
+@media (max-width:560px){.hero{padding:36px 0}.btn{width:100%;justify-content:center}.watch{height:380px}.t{width:66px;height:66px;margin:-33px 0 0 -33px}}
+@media (prefers-reduced-motion:reduce){.track{animation:none}}
+</style></head><body>
+<header class="hero"><div class="w"><div class="grid">
+ <div><p class="eb">FOR PARTNERS</p><h1>Become part of a <span>growing network.</span></h1>
+  <p class="lead">Connect your products and services with a growing community of RAVU members. Build visibility, attract new customers and create lasting business opportunities through a partnership with us.</p>
+  <a class="btn" href="#">Sign in</a>
+  <div class="pills"><div class="track" id="track"></div></div></div>
+ <div class="watch" id="watch" role="listbox" aria-label="Partner types"><div class="tag" id="tag"><i></i><span id="tagt">Fuel stations</span></div></div>
+</div></div></header>
+<script>
+const D=[["Fuel stations", "<path d=\"M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 8h6M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3\"/>"], ["Garages and mechanics", "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z\"/>"], ["Insurers", "<path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>"], ["Banks", "<path d=\"M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18\"/>"], ["Health clinics", "<path d=\"M19.5 12.6 12 20l-7.5-7.4A5 5 0 0 1 12 6a5 5 0 0 1 7.5 6.6z\"/><path d=\"M8 12h2l1.5-2.5 2 4 1.2-1.5H16\"/>"], ["Mobile money", "<rect x=\"6\" y=\"2.5\" width=\"12\" height=\"19\" rx=\"2.5\"/><path d=\"M10 18.5h4M12 7v6M10.2 8.4c.3-.6 1-.9 1.8-.9 1 0 1.8.5 1.8 1.3 0 1.8-3.6 1-3.6 2.8 0 .8.8 1.3 1.8 1.3.8 0 1.5-.3 1.8-.9\"/>"], ["Tyre shops", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"3.5\"/><path d=\"M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21\"/>"], ["Legal advisers", "<path d=\"M12 3v18M7 21h10M4 7h16M6 7l-3 6a3 3 0 0 0 6 0zM18 7l-3 6a3 3 0 0 0 6 0z\"/>"], ["Spare parts shops", "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1\"/>"], ["Training centres", "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c2 2 10 2 12 0v-5M22 9v6\"/>"], ["Battery shops", "<rect x=\"2\" y=\"7\" width=\"18\" height=\"11\" rx=\"2\"/><path d=\"M22 11v3M7 12.5h4M9 10.5v4M14 12.5h3\"/>"], ["Microfinance", "<circle cx=\"9\" cy=\"9\" r=\"6\"/><path d=\"M15.5 9.5a6 6 0 1 1-6 6\"/><path d=\"M9 6v6M7.5 7.5h2.2a1.2 1.2 0 0 1 0 2.4H8.3a1.2 1.2 0 0 0 0 2.4h2.2\"/>"], ["Pharmacies", "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M12 8v8M8 12h8\"/>"], ["Car wash", "<path d=\"M5 17h14l-1.5-5h-11z\"/><path d=\"M7 17v2M17 17v2M8 12l1.5-3h5L16 12\"/><path d=\"M8 4.5c0 1-1 1.5-1 2.5a1 1 0 0 0 2 0c0-1-1-1.5-1-2.5zM16 4.5c0 1-1 1.5-1 2.5a1 1 0 0 0 2 0c0-1-1-1.5-1-2.5z\"/>"], ["Shops", "<path d=\"M6 7h12l-1 13H7z\"/><path d=\"M9 7a3 3 0 0 1 6 0\"/>"], ["Restaurants", "<path d=\"M7 3v8a2 2 0 0 0 2 2v8M7 3v5M11 3v8a2 2 0 0 1-2 2M17 21V3c-2 1-3 4-3 8h3\"/>"], ["Hotels", "<path d=\"M3 20V6M3 14h18v6M21 14v-2a3 3 0 0 0-3-3h-7v5\"/><circle cx=\"7\" cy=\"11\" r=\"2\"/>"], ["Telecoms", "<path d=\"M12 20v-8\"/><circle cx=\"12\" cy=\"10\" r=\"1.6\"/><path d=\"M8.5 6.5a5 5 0 0 0 0 7M15.5 6.5a5 5 0 0 1 0 7M5.6 3.6a9 9 0 0 0 0 12.8M18.4 3.6a9 9 0 0 1 0 12.8\"/>"], ["Technology", "<rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M8 20h8M12 16v4\"/>"], ["Driving schools", "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M12 14v7M10 12H3.5M14 12h6.5\"/>"], ["Parking", "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M9 17V7h4a3 3 0 0 1 0 6H9\"/>"], ["Logistics", "<path d=\"M2 6h11v10H2zM13 9h4l3 3v4h-7\"/><circle cx=\"6\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/>"], ["Oil and lubricants", "<path d=\"M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z\"/>"], ["Accountants", "<rect x=\"5\" y=\"2.5\" width=\"14\" height=\"19\" rx=\"2\"/><path d=\"M8 6h8v3H8zM8 13h1M11.5 13h1M15 13h1M8 17h1M11.5 17h1M15 17h1\"/>"]];
+const W=document.getElementById('watch'),tag=document.getElementById('tagt');
+document.getElementById('track').innerHTML=(D.map(d=>'<span class="pill">'+d[0]+'</span>').join('')).repeat(2);
+// hex spiral positions
+const pos=[[0,0]];const dirs=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
+for(let r=1;pos.length<D.length;r++){let q=-r,s=r;let x=r,y=-r;let cq=r*dirs[4][0],cr=r*dirs[4][1];for(let k=0;k<6;k++)for(let j=0;j<r;j++){if(pos.length<D.length)pos.push([cq,cr]);cq+=dirs[k][0];cr+=dirs[k][1];}}
+const tiles=D.map((d,i)=>{const b=document.createElement('button');b.className='t';b.setAttribute('role','option');b.setAttribute('aria-label',d[0]);b.innerHTML='<svg viewBox="0 0 24 24">'+d[1]+'</svg>';W.appendChild(b);
+ const [q,r]=pos[i];return{b,name:d[0],hx:q+r/2,hy:r*Math.sqrt(3)/2};});
+let gap=104,px=0,py=0,tx=0,ty=0,sel=0,t0=performance.now(),idle=true,vis=true;
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function choose(i,center){sel=i;tiles.forEach((t,k)=>{t.b.classList.toggle('on',k===i);t.b.setAttribute('aria-selected',k===i)});tag.textContent=tiles[i].name;if(center){tx=-tiles[i].hx*gap;ty=-tiles[i].hy*gap;}}
+tiles.forEach((t,i)=>t.b.addEventListener('click',e=>{if(moved)return;choose(i,true);idle=false;clearTimeout(it);it=setTimeout(()=>idle=true,6000)}));
+let drag=null,moved=false,it;
+W.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,tx,ty};moved=false;W.classList.add('drag');idle=false;clearTimeout(it)});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;tx=drag.tx+dx;ty=drag.ty+dy;const L=gap*2.6;tx=Math.max(-L,Math.min(L,tx));ty=Math.max(-L,Math.min(L,ty))});
+addEventListener('pointerup',()=>{if(!drag)return;drag=null;W.classList.remove('drag');
+ // snap: select the tile nearest the centre
+ let best=0,bd=1e9;tiles.forEach((t,i)=>{const d=Math.hypot(t.hx*gap+tx,t.hy*gap+ty);if(d<bd){bd=d;best=i}});if(moved)choose(best,true);it=setTimeout(()=>idle=true,6000)});
+new IntersectionObserver(es=>vis=es[0].isIntersecting).observe(W);
+function frame(now){requestAnimationFrame(frame);if(!vis)return;
+ const w=W.clientWidth,h=W.clientHeight,cx=w/2,cy=h/2-20;gap=w<500?76:104;const R=Math.min(w,h)*.5;
+ if(idle&&!rm){const a=(now-t0)/9000;tx+= (Math.cos(a)*gap*.9-tx)*.01;ty+=(Math.sin(a*1.3)*gap*.6-ty)*.01;
+  let best=0,bd=1e9;tiles.forEach((t,i)=>{const d=Math.hypot(t.hx*gap+tx,t.hy*gap+ty);if(d<bd){bd=d;best=i}});if(best!==sel)choose(best,false);}
+ px+=(tx-px)*(drag?.5:.09);py+=(ty-py)*(drag?.5:.09);
+ tiles.forEach((t,i)=>{let x=t.hx*gap+px,y=t.hy*gap+py;const d=Math.hypot(x,y),k=Math.min(d/R,1.4);
+  const s=Math.max(.25,1.08-k*k*.62);const pull=1-k*.16;x*=pull;y*=pull;
+  t.b.style.transform='translate('+(cx+x)+'px,'+(cy+y)+'px) scale('+s.toFixed(3)+')';t.b.style.opacity=Math.max(0,1.25-k*.9).toFixed(2);t.b.style.zIndex=100-Math.round(d/10);t.b.tabIndex=k<1?0:-1;});
+}
+choose(0,false);requestAnimationFrame(frame);
+</script>
+</body></html>
