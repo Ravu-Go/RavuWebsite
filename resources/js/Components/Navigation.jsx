@@ -127,17 +127,18 @@ export default function Navigation({
                     onClick={() => setIsOpen(false)}
                     className="shrink-0 rounded-md transition-opacity hover:opacity-90"
                 >
-                    {/* On phones the emblem alone, so Ecosystem fits beside it */}
-                    <RAVULogo variant={overMedia ? "light" : "dark"} wordmarkClassName="hidden min-[400px]:inline" />
+                    {/* On phones the emblem alone, so Ecosystem and the menu button fit beside it */}
+                    <RAVULogo variant={overMedia ? "light" : "dark"} wordmarkClassName="hidden sm:inline" />
                 </Link>
 
-                {/* The landing page, right after the logo */}
+                {/* The landing page, right after the logo. Below 390px it stays in the menu
+                    (and the logo goes home), so the menu button always fits on screen. */}
                 {ecosystemLink && (
                     <Link
                         href={ecosystemLink.href}
                         prefetch="click"
                         aria-current={isActive(ecosystemLink.href) ? "page" : undefined}
-                        className={`relative mr-auto whitespace-nowrap py-1 text-sm font-semibold transition-colors sm:ml-3 lg:ml-8 ${
+                        className={`relative mr-auto hidden whitespace-nowrap py-1 text-sm font-semibold transition-colors min-[390px]:inline-block sm:ml-3 lg:ml-8 ${
                             isActive(ecosystemLink.href)
                                 ? overMedia ? "text-white font-semibold" : "text-[#040D35] font-semibold"
                                 : overMedia
@@ -156,7 +157,7 @@ export default function Navigation({
                 )}
 
                 {/* Right: language, Become a partner, menu. Every page link lives in the menu. */}
-                <div className="flex items-center gap-1.5 sm:gap-3">
+                <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
                     <LanguagePicker onDark={overMedia} />
 
                     <Link

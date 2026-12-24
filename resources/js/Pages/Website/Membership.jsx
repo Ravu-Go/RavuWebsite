@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import { Link } from "@inertiajs/react";
 import { ArrowRight } from "lucide-react";
@@ -52,22 +52,7 @@ export default function Membership() {
                         </div>
                     )}
                     {community.images?.length > 0 && (
-                        <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4 lg:grid-rows-2">
-                            {community.images.map((photo, index) => (
-                                <img
-                                    key={keyFor(photo, index)}
-                                    src={resolveMedia(photo.image)}
-                                    alt={photo.imageAlt || ""}
-                                    loading="lazy"
-                                    decoding="async"
-                                    className={`h-full w-full object-cover ${
-                                        index === 0
-                                            ? "col-span-2 aspect-[4/3] sm:aspect-[16/9] lg:row-span-2 lg:aspect-auto"
-                                            : "aspect-[4/3]"
-                                    }`}
-                                />
-                            ))}
-                        </div>
+                        <CommunityGallery photos={community.images} />
                     )}
                     {(community.heading || community.text) && (
                         <div className="mt-10 max-w-3xl sm:mt-12 lg:ml-auto lg:w-1/2 lg:max-w-none lg:pl-2">
@@ -205,6 +190,164 @@ export default function Membership() {
  * view at the top-right edge, swaying slightly. On phones the card hangs
  * below the words so it never covers them.
  */
+/* ------------------------------------------------------------------ COMMUNITY GALLERY
+ * One big photo and four small ones. Every few seconds the photos shuffle:
+ * each moves one slot along, so a different photo takes the big slot. The
+ * slots never change shape, so the layout height stays put. The move is a
+ * FLIP animation on transforms only: the frame slides and resizes from its
+ * old slot to its new one while the photo inside is counter-scaled, so it
+ * never stretches. Pauses while hovered, while the tab is hidden and while
+ * the gallery is off-screen; with reduced motion the photos stay still.
+ */
+const SHUFFLE_EVERY = 4000;
+const SHUFFLE_MOVE = 900;
+const SLOT_CLASSES = [
+    "col-span-2 aspect-[4/3] sm:aspect-[16/9] lg:row-span-2 lg:aspect-auto",
+    "aspect-[4/3]",
+];
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+function CommunityGallery({ photos }) {
+    const count = photos.length;
+    // slotOf[photoIndex] = the slot that photo sits in now (0 is the big one).
+    const [slotOf, setSlotOf] = useState(() => photos.map((_, index) => index));
+    const frames = useRef([]);
+    const pictures = useRef([]);
+    const before = useRef(null);
+    const animation = useRef(0);
+    const gridRef = useRef(null);
+
+    useEffect(() => {
+        setSlotOf(photos.map((_, index) => index));
+    }, [count]);
+
+    // The timer: runs only while the gallery is on screen, the tab is
+    // visible and nobody is hovering it.
+    useEffect(() => {
+        const grid = gridRef.current;
+        if (!grid || count < 2) return undefined;
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+        let onScreen = false;
+        let hovered = false;
+        let timer = 0;
+        const shuffle = () => {
+            before.current = frames.current.map((el) => el?.getBoundingClientRect() ?? null);
+            setSlotOf((current) => current.map((slot) => (slot - 1 + count) % count));
+        };
+        const sync = () => {
+            const run = onScreen && !hovered && !document.hidden;
+            if (run && !timer) timer = window.setInterval(shuffle, SHUFFLE_EVERY);
+            if (!run && timer) {
+                window.clearInterval(timer);
+                timer = 0;
+            }
+        };
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                onScreen = entry.isIntersecting;
+                sync();
+            },
+            { threshold: 0.25 },
+        );
+        observer.observe(grid);
+        const enter = () => {
+            hovered = true;
+            sync();
+        };
+        const leave = () => {
+            hovered = false;
+            sync();
+        };
+        grid.addEventListener("pointerenter", enter);
+        grid.addEventListener("pointerleave", leave);
+        document.addEventListener("visibilitychange", sync);
+        return () => {
+            observer.disconnect();
+            grid.removeEventListener("pointerenter", enter);
+            grid.removeEventListener("pointerleave", leave);
+            document.removeEventListener("visibilitychange", sync);
+            window.clearInterval(timer);
+        };
+    }, [count]);
+
+    // FLIP: after the photos change slots, slide each one from where it was.
+    useLayoutEffect(() => {
+        const from = before.current;
+        before.current = null;
+        if (!from) return undefined;
+        window.cancelAnimationFrame(animation.current);
+
+        const moves = frames.current.map((frame, index) => {
+            const picture = pictures.current[index];
+            if (!frame || !picture || !from[index]) return null;
+            frame.style.transform = "";
+            picture.style.transform = "";
+            const to = frame.getBoundingClientRect();
+            if (!to.width || !to.height) return null;
+            return { frame, picture, from: from[index], to, big: slotOf[index] === 0 };
+        });
+
+        const step = (now, start) => {
+            const t = Math.min(1, (now - start) / SHUFFLE_MOVE);
+            const e = easeInOut(t);
+            for (const move of moves) {
+                if (!move) continue;
+                const { frame, picture, from: a, to: b } = move;
+                const x = a.left + (b.left - a.left) * e;
+                const y = a.top + (b.top - a.top) * e;
+                const w = a.width + (b.width - a.width) * e;
+                const h = a.height + (b.height - a.height) * e;
+                const sx = w / b.width;
+                const sy = h / b.height;
+                const k = Math.max(sx, sy);
+                frame.style.zIndex = t < 1 && move.big ? "1" : "";
+                frame.style.transform =
+                    t < 1 ? `translate(${x - b.left}px, ${y - b.top}px) scale(${sx}, ${sy})` : "";
+                picture.style.transform = t < 1 ? `scale(${k / sx}, ${k / sy})` : "";
+            }
+            if (t < 1) animation.current = window.requestAnimationFrame((next) => step(next, start));
+        };
+        const start = performance.now();
+        step(start, start);
+        return () => window.cancelAnimationFrame(animation.current);
+    }, [slotOf]);
+
+    return (
+        <div
+            ref={gridRef}
+            className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4 lg:grid-rows-2"
+        >
+            {photos.map((photo, index) => {
+                const slot = slotOf[index] ?? index;
+                return (
+                    <div
+                        key={keyFor(photo, index)}
+                        ref={(el) => {
+                            frames.current[index] = el;
+                        }}
+                        style={{ order: slot }}
+                        className={`relative h-full w-full origin-top-left overflow-hidden bg-slate-100 will-change-transform ${
+                            SLOT_CLASSES[slot === 0 ? 0 : 1]
+                        }`}
+                    >
+                        <img
+                            ref={(el) => {
+                                pictures.current[index] = el;
+                            }}
+                            src={resolveMedia(photo.image)}
+                            alt={photo.imageAlt || ""}
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 h-full w-full object-cover"
+                        />
+                    </div>
+                );
+            })}
+        </div>
+    );
+}
+
 function MembershipHero({ hero }) {
     return (
         <section className="relative overflow-hidden bg-white">
