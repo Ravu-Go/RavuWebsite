@@ -73,19 +73,16 @@
     },
     "meaning": {
         "eyebrow": "WHY JOIN",
-        "title": "One ID,",
-        "highlight": "known by our partners.",
-        "text": "Show your RAVU Member ID at partner insurers, spare-parts shops and garages, and they know you are a verified member.",
-        "items": [
-            "Insurance for motorcycles, Bajaj, private cars and fleets, as insurers join RAVU.",
-            "Genuine spare parts, tyres, batteries, lubricants and filters at partner shops.",
-            "Servicing, brakes and diagnostics at partner garages.",
-            "One fleet account for transport, delivery and logistics operators."
-        ],
-        "cards": [
-            { "icon": "CreditCard", "title": "Your membership, verified instantly.", "text": "Show your RAVU Member ID at partner insurers, spare-parts shops, tyre centres and garages so they can check it on the spot." },
-            { "icon": "ShieldCheck", "title": "More partners over time.", "text": "We are adding partners and services for members step by step, and we will tell you about each one when it is confirmed." }
-        ]
+        "title": "Why join RAVU?",
+        "highlight": "",
+        "intro": "One membership that opens a growing network of people, partners and services.",
+        "text": "RAVU brings people, businesses and essential services together through one connected membership platform. Whether you're a vehicle owner, a rider, a driver, a passenger or simply someone looking for more value in everyday life, RAVU gives you access to a growing network of products, services and opportunities. **You don't need to own or operate a vehicle to become a member.** RAVU is built for individuals, families and communities.",
+        "idCard": {
+            "name": "John M. Mwita",
+            "label": "MEMBER ID",
+            "number": "RVU1004587",
+            "status": "Active Member"
+        }
     },
     "journey": {
         "eyebrow": "HOW TO JOIN",

@@ -91,27 +91,16 @@
     },
     "meaning": {
         "eyebrow": "KWA NINI UJIUNGE",
-        "title": "Kitambulisho kimoja,",
-        "highlight": "kinachojulikana na washirika wetu.",
-        "text": "Onyesha kitambulisho chako cha RAVU kwa kampuni za bima, maduka ya vipuri na gereji washirika, nao watajua wewe ni mwanachama aliyethibitishwa.",
-        "items": [
-            "Bima ya pikipiki, Bajaji, magari binafsi na makundi ya magari, kadri kampuni za bima zinavyojiunga na RAVU.",
-            "Vipuri halisi, matairi, betri, vilainishi na filters kwenye maduka washirika.",
-            "Huduma ya gari, breki na uchunguzi wa hitilafu kwenye gereji washirika.",
-            "Akaunti moja ya makundi ya magari kwa wasafirishaji wa abiria, mizigo na usambazaji."
-        ],
-        "cards": [
-            {
-                "icon": "CreditCard",
-                "title": "Uanachama wako, unathibitishwa papo hapo.",
-                "text": "Onyesha kitambulisho chako cha RAVU kwa kampuni za bima, maduka ya vipuri, maduka ya matairi na gereji washirika ili wakithibitishe papo hapo."
-            },
-            {
-                "icon": "ShieldCheck",
-                "title": "Washirika zaidi kadri tunavyokua.",
-                "text": "Tunaongeza washirika na huduma kwa wanachama hatua kwa hatua, na tutakujulisha kila moja likithibitishwa."
-            }
-        ]
+        "title": "Kwa nini ujiunge na RAVU?",
+        "highlight": "",
+        "intro": "Uanachama mmoja unaofungua mtandao unaokua wa watu, washirika na huduma.",
+        "text": "RAVU inaunganisha watu, biashara na huduma muhimu kupitia jukwaa moja la uanachama. Iwe wewe ni mmiliki wa chombo cha moto, mwendesha bodaboda, dereva, abiria au mtu anayetafuta thamani zaidi katika maisha ya kila siku, RAVU inakupa nafasi ya kufikia mtandao unaokua wa bidhaa, huduma na fursa. **Huhitaji kumiliki au kuendesha chombo cha moto ili kuwa mwanachama.** RAVU imejengwa kwa ajili ya watu binafsi, familia na jamii.",
+        "idCard": {
+            "name": "John M. Mwita",
+            "label": "KITAMBULISHO",
+            "number": "RVU1004587",
+            "status": "Mwanachama hai"
+        }
     },
     "journey": {
         "eyebrow": "JINSI YA KUJIUNGA",
