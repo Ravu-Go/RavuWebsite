@@ -1,6 +1,5 @@
 import { Link } from "@inertiajs/react";
 import {
-    ArrowRight,
     Facebook,
     Globe,
     Instagram,
@@ -134,10 +133,6 @@ export default function Footer() {
                                         className="inline-flex items-center gap-2 rounded-full bg-[#040D35] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-400"
                                     >
                                         {close.primaryCta.label}
-                                        <ArrowRight
-                                            size={18}
-                                            aria-hidden="true"
-                                        />
                                     </Link>
                                 )}
                                 {close.secondaryCta?.label && (

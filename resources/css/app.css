@@ -756,3 +756,26 @@
     .ravu-card-middle h3 { margin-top: 8px; font-size: 14px; }
     .ravu-card-middle p { margin-top: 5px; font-size: 11.5px; line-height: 1.45; }
 }
+
+/* Partners hero: partner symbols in a loose cluster, like app icons on a
+   watch (PartnerHoneycomb). JS sets each tile's transform and opacity. */
+.ravu-watch { position: relative; height: 380px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.ravu-watch.is-dragging { cursor: grabbing; }
+@media (min-width: 640px) { .ravu-watch { height: 460px; } }
+@media (min-width: 1024px) { .ravu-watch { height: 540px; } }
+.ravu-watch::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(closest-side, #dbe7ff 0, #eef3ff 50%, transparent 80%); pointer-events: none; }
+.ravu-watch-tile {
+    position: absolute; left: 0; top: 0; width: 88px; height: 88px; padding: 0;
+    border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    border: 1px solid #e4eaf5; color: #1d4ed8;
+    background-color: #fff;
+    box-shadow: 0 14px 24px -16px #1e3a8a66;
+    will-change: transform, opacity; transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+}
+@media (max-width: 559px) { .ravu-watch-tile { width: 66px; height: 66px; } }
+.ravu-watch-tile:hover { border-color: #bcd0f5; }
+.ravu-watch-tile::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 6px solid #1d4ed81f; opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.ravu-watch-tile.is-active::after { opacity: 1; }
+.ravu-watch-tile svg { width: 44%; height: 44%; pointer-events: none; }
+.ravu-watch-tile.is-active { background-color: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.ravu-watch-tile:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 4px; }

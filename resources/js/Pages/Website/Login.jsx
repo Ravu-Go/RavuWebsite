@@ -1,5 +1,5 @@
 import { Link, router, useForm } from "@inertiajs/react";
-import { AlertCircle, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, Eye, EyeOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import WebsiteLayout from "../../Components/WebsiteLayout";
@@ -271,7 +271,6 @@ export default function Login({ flash, auth, status, notice }) {
                         className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#040D35] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35] disabled:cursor-wait disabled:opacity-70"
                     >
                         {processing ? "Signing in…" : "Sign in"}
-                        {!processing && <ArrowRight size={18} aria-hidden="true" />}
                     </button>
                 </form>
 

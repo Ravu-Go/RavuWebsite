@@ -1,9 +1,9 @@
 import { Link } from "@inertiajs/react";
-import { ArrowRight, Award, BadgeCheck, BadgePercent, Check, Handshake, Mail, MapPin, ShieldCheck, Store, Truck, Wrench } from "lucide-react";
+import { Award, BadgeCheck, BadgePercent, Check, Handshake, Mail, MapPin, ShieldCheck, Store, Truck, Wrench } from "lucide-react";
 import { useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import StickyShowcase from "../../Components/StickyShowcase";
-import { FeatureStrip, Hero } from "../../Components/sections";
+import { FeatureStrip, Hero, MarqueeRow, PartnerHoneycomb } from "../../Components/sections";
 import {
     Headline,
     keyFor,
@@ -29,7 +29,6 @@ export default function Partners() {
         contact,
     } = useSiteContent("partners");
     const { insurance, maintenance } = programs;
-    const heroImage = resolveMedia(hero.image);
     const operationsImage = resolveMedia(operations.image);
 
     return (
@@ -42,8 +41,13 @@ export default function Partners() {
                 text={hero.text}
                 primary={hero.primaryCta}
                 secondary={hero.secondaryCta}
-                media={heroImage}
-                mediaAlt={hero.imageAlt}
+                visual={hero.symbols?.length > 0 ? <PartnerHoneycomb items={hero.symbols} /> : null}
+                oneLine
+                belowButtons={
+                    hero.partnerTypes?.length > 0 && (
+                        <MarqueeRow items={hero.partnerTypes} onWhite />
+                    )
+                }
             />
 
             {/* ------------------------------------------- 3 PILLARS STRIP */}
@@ -473,7 +477,6 @@ export default function Partners() {
                                 className="inline-flex items-center gap-2 rounded-full bg-[#040D35] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
                             >
                                 {operations.primaryCta.label}
-                                <ArrowRight size={18} aria-hidden="true" />
                             </Link>
                             <Link
                                 href={operations.secondaryCta.href}
@@ -651,7 +654,6 @@ export default function Partners() {
                                     className="inline-flex items-center gap-2 rounded-xl bg-[#040D35] px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#1A2563]"
                                 >
                                     <span>{contact.primaryCta.label}</span>
-                                    <ArrowRight size={14} />
                                 </Link>
                                 <a
                                     href={`mailto:${contact.email}?subject=${encodeURIComponent(contact.emailSubject)}`}

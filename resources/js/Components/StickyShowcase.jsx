@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/react";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
@@ -179,7 +179,6 @@ export default function StickyShowcase({ eyebrow, title, description, slides = [
                                                 className="mt-8 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#040D35] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]"
                                             >
                                                 {slide.ctaLabel}
-                                                <ArrowRight size={16} aria-hidden="true" />
                                             </Link>
                                         )}
                                     </div>

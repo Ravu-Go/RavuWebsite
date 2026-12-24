@@ -1,5 +1,10 @@
 import { Link } from "@inertiajs/react";
-import { ArrowRight, Check, Minus, Plus, Smartphone } from "lucide-react";
+import {
+    Check,
+    Minus,
+    Plus,
+    Smartphone,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { Headline, keyFor, resolveMedia, useSiteContent } from "../content";
@@ -129,7 +134,15 @@ export function Hero({
     poster,
     stores = false,
     note,
+    oneLine = false,
+    belowButtons = null,
+    visual = null,
 }) {
+    // oneLine: keep the heading on a single line from tablets up (smaller type
+    // there); phones still wrap.
+    const headingSize = oneLine
+        ? "max-w-4xl sm:max-w-none sm:whitespace-nowrap sm:text-[2.15rem] md:text-[2.5rem] lg:text-[3.5rem] xl:text-[3.875rem]"
+        : "max-w-4xl sm:text-6xl lg:text-[3.875rem]";
     return (
         <section className="relative overflow-hidden bg-white pt-14 pb-10 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16">
             <div className="mx-auto max-w-7xl px-5 text-center sm:px-8">
@@ -138,7 +151,7 @@ export function Hero({
                         {eyebrow}
                     </p>
                 )}
-                <h1 className="mx-auto mt-5 max-w-4xl text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance sm:text-6xl lg:text-[3.875rem]">
+                <h1 className={`mx-auto mt-5 text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.035em] text-slate-950 text-balance ${headingSize}`}>
                     <Headline title={title} highlight={highlight} />
                 </h1>
                 {text && (
@@ -161,7 +174,6 @@ export function Hero({
                                     className="inline-flex items-center gap-2 rounded-full bg-[#040D35] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
                                 >
                                     {primary.label}
-                                    <ArrowRight size={18} aria-hidden="true" />
                                 </Link>
                             )}
                             {secondary?.label && (
@@ -182,9 +194,12 @@ export function Hero({
                         {note}
                     </p>
                 )}
+                {belowButtons && <div className="mt-10 text-left sm:mt-12">{belowButtons}</div>}
             </div>
 
-            {(media || video) && (
+            {visual && <div className="relative mt-8 w-full sm:mt-10">{visual}</div>}
+
+            {!visual && (media || video) && (
                 <div className="relative mt-12 w-full sm:mt-16">
                     {video ? (
                         <video
@@ -652,7 +667,8 @@ export function StepsSection({ eyebrow, title, items = [] }) {
 
 /** "Who is RAVU for?": one card for members and one for businesses, each with a link. */
 /** One endless, slowly moving row of icon + label chips. Pauses on hover; stands still with reduced motion. */
-export function MarqueeRow({ label, items = [], reverse = false }) {
+export function MarqueeRow({ label, items = [], reverse = false, onWhite = false }) {
+    const fadeFrom = onWhite ? "from-white" : "from-[#F6F8FB]";
     if (!items.length) return null;
     const chips = (hidden) =>
         items.map((item, index) => {
@@ -673,8 +689,8 @@ export function MarqueeRow({ label, items = [], reverse = false }) {
             {label && <p className="text-sm font-semibold text-slate-950">{label}</p>}
             <div className={`ravu-marquee relative overflow-hidden${label ? " mt-3" : ""}`}>
                 {/* Edge fades drawn on top (cheaper to scroll than a CSS mask over moving content) */}
-                <span aria-hidden="true" className="ravu-marquee-fade pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#F6F8FB] to-transparent sm:w-16" />
-                <span aria-hidden="true" className="ravu-marquee-fade pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#F6F8FB] to-transparent sm:w-16" />
+                <span aria-hidden="true" className={`ravu-marquee-fade pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r ${fadeFrom} to-transparent sm:w-16`} />
+                <span aria-hidden="true" className={`ravu-marquee-fade pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l ${fadeFrom} to-transparent sm:w-16`} />
                 <ul
                     aria-label={label}
                     className={`ravu-marquee-track flex w-max gap-3 ${reverse ? "ravu-marquee-reverse" : ""}`}
@@ -720,7 +736,6 @@ export function AudienceSection({ eyebrow, title, highlight, rows = [], cards = 
                                     className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#00289A] underline decoration-transparent underline-offset-4 transition-colors hover:text-[#1864E8] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8] motion-reduce:transition-none"
                                 >
                                     {card.ctaLabel}
-                                    <ArrowRight size={16} aria-hidden="true" />
                                 </Link>
                             </div>
                         );
@@ -728,5 +743,308 @@ export function AudienceSection({ eyebrow, title, highlight, rows = [], cards = 
                 </div>
             </div>
         </section>
+    );
+}
+
+/* ------------------------------------------------------------------ PARTNER SYMBOLS (WATCH STYLE)
+ * What partners do, as round symbols in a loose cluster, like app icons on a
+ * watch: the ones near the middle are full size and shrink and fade toward
+ * the edges. Drag to look around, tap a symbol to bring it to the middle;
+ * the one in the middle is selected and its name shows below. Left alone,
+ * the cluster drifts slowly and the selection follows. Only transform and
+ * opacity change; the loop stops off-screen; with reduced motion nothing
+ * drifts or bobs.
+ */
+function seeded(n) {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+}
+
+// Hex spiral, centre first, then each tile nudged off the grid by a fixed
+// amount (the same on every visit) and pushed apart so none overlap.
+function scatteredCells(count) {
+    const hex = [[0, 0]];
+    const dirs = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+    for (let ring = 1; hex.length < count; ring += 1) {
+        let q = 0;
+        let r = -ring;
+        for (let side = 0; side < 6; side += 1) {
+            for (let step = 0; step < ring; step += 1) {
+                if (hex.length < count) hex.push([q, r]);
+                q += dirs[side][0];
+                r += dirs[side][1];
+            }
+        }
+    }
+    const pts = hex.map(([q, r], i) => {
+        const jx = i === 0 ? 0 : (seeded(i) - 0.5) * 0.46;
+        const jy = i === 0 ? 0 : (seeded(i + 97) - 0.5) * 0.46;
+        return [q + r / 2 + jx, (r * Math.sqrt(3)) / 2 + jy];
+    });
+    for (let pass = 0; pass < 8; pass += 1) {
+        for (let a = 0; a < pts.length; a += 1) {
+            for (let b = a + 1; b < pts.length; b += 1) {
+                const dx = pts[b][0] - pts[a][0];
+                const dy = pts[b][1] - pts[a][1];
+                const d = Math.hypot(dx, dy) || 0.001;
+                if (d < 0.92) {
+                    const push = (0.92 - d) / 2;
+                    pts[a][0] -= (dx / d) * push;
+                    pts[a][1] -= (dy / d) * push;
+                    pts[b][0] += (dx / d) * push;
+                    pts[b][1] += (dy / d) * push;
+                }
+            }
+        }
+    }
+    return pts.map(([x, y], i) => ({
+        x,
+        y,
+        size: 0.92 + seeded(i + 211) * 0.16,
+        bobPhase: seeded(i + 389) * Math.PI * 2,
+        bobPeriod: 2600 + seeded(i + 503) * 1800,
+    }));
+}
+
+export function PartnerHoneycomb({ items = [] }) {
+    const fieldRef = useRef(null);
+    const tileRefs = useRef([]);
+    const [selected, setSelected] = useState(0);
+    const selectedRef = useRef(0);
+    const cellsRef = useRef([]);
+    const control = useRef({});
+    if (cellsRef.current.length !== items.length) cellsRef.current = scatteredCells(items.length);
+
+    useEffect(() => {
+        const field = fieldRef.current;
+        const cells = cellsRef.current;
+        if (!field || !cells.length) return undefined;
+        const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        let gap = 116;
+        let px = 0;
+        let py = 0;
+        let tx = 0;
+        let ty = 0;
+        let idle = true;
+        let visible = true;
+        let frame = 0;
+        let resume = 0;
+        let last = 0;
+        let w = field.clientWidth;
+        let h = field.clientHeight;
+        let base = 88;
+        let R = 1;
+        const shown = cells.map(() => ({ z: "", tab: null }));
+        const measure = () => {
+            w = field.clientWidth;
+            h = field.clientHeight;
+            const small = w < 560;
+            gap = small ? 85 : 116;
+            base = small ? 66 : 88;
+            R = Math.min(w, h) * 0.5;
+        };
+        measure();
+        let drag = null;
+        let moved = false;
+        const t0 = performance.now();
+
+        const select = (index, centre) => {
+            if (index !== selectedRef.current) {
+                selectedRef.current = index;
+                setSelected(index);
+            }
+            if (centre) {
+                tx = -cells[index].x * gap;
+                ty = -cells[index].y * gap;
+            }
+        };
+        const distanceTo = (i) => Math.hypot(cells[i].x * gap + tx, cells[i].y * gap + ty);
+        const nearest = () => {
+            let best = 0;
+            let bestD = Infinity;
+            cells.forEach((c, i) => {
+                const d = Math.hypot(c.x * gap + tx, c.y * gap + ty);
+                if (d < bestD) {
+                    bestD = d;
+                    best = i;
+                }
+            });
+            return best;
+        };
+        const pause = () => {
+            idle = false;
+            clearTimeout(resume);
+            resume = setTimeout(() => {
+                idle = true;
+            }, 6000);
+        };
+
+        const draw = (now) => {
+            // Frame-rate independent easing: the same feel at 60 Hz, 120 Hz or a slow phone.
+            const dt = last ? Math.min(64, now - last) : 16;
+            last = now;
+            if (idle && !still && !drag) {
+                const a = (now - t0) / 9000;
+                const drift = 1 - Math.exp(-dt / 1600);
+                tx += (Math.cos(a) * gap * 0.9 - tx) * drift;
+                ty += (Math.sin(a * 1.3) * gap * 0.6 - ty) * drift;
+                // Hand over to a new tile only once it is clearly nearer the middle, so the
+                // selection never flickers between two tiles.
+                const best = nearest();
+                if (best !== selectedRef.current && distanceTo(best) < distanceTo(selectedRef.current) - gap * 0.18) {
+                    select(best, false);
+                }
+            }
+            const ease = still ? 1 : 1 - Math.exp(-dt / (drag ? 40 : 170));
+            px += (tx - px) * ease;
+            py += (ty - py) * ease;
+            cells.forEach((c, i) => {
+                const el = tileRefs.current[i];
+                if (!el) return;
+                let x = c.x * gap + px;
+                let y = c.y * gap + py;
+                const d = Math.hypot(x, y);
+                const k = Math.min(d / R, 1.4);
+                const scale = Math.max(0.25, 1.08 - k * k * 0.62) * c.size;
+                const pull = 1 - k * 0.16;
+                x *= pull;
+                y *= pull;
+                if (!still) {
+                    const t = (now / c.bobPeriod) * Math.PI * 2 + c.bobPhase;
+                    x += Math.cos(t * 0.7) * 2.5;
+                    y += Math.sin(t) * 4;
+                }
+                el.style.transform = `translate(${(w / 2 + x - base / 2).toFixed(1)}px, ${(h / 2 + y - base / 2).toFixed(1)}px) scale(${scale.toFixed(3)})`;
+                el.style.opacity = Math.max(0, 1.25 - k * 0.9).toFixed(2);
+                const z = String(100 - Math.round(d / 40));
+                if (shown[i].z !== z) {
+                    shown[i].z = z;
+                    el.style.zIndex = z;
+                }
+                const tab = k < 1 ? 0 : -1;
+                if (shown[i].tab !== tab) {
+                    shown[i].tab = tab;
+                    el.tabIndex = tab;
+                }
+            });
+        };
+        const loop = (now) => {
+            draw(now);
+            if (visible && !still && !document.hidden) frame = requestAnimationFrame(loop);
+        };
+        const kick = () => {
+            cancelAnimationFrame(frame);
+            last = 0;
+            if (!visible || document.hidden) return;
+            if (still) draw(performance.now());
+            else frame = requestAnimationFrame(loop);
+        };
+
+        const observer = new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            if (visible) kick();
+            else cancelAnimationFrame(frame);
+        });
+        observer.observe(field);
+
+        const down = (event) => {
+            drag = { x: event.clientX, y: event.clientY, tx, ty };
+            moved = false;
+            field.classList.add("is-dragging");
+            pause();
+        };
+        const move = (event) => {
+            if (!drag) return;
+            const dx = event.clientX - drag.x;
+            const dy = event.clientY - drag.y;
+            if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+            const limit = gap * 2.6;
+            tx = Math.max(-limit, Math.min(limit, drag.tx + dx));
+            ty = Math.max(-limit, Math.min(limit, drag.ty + dy));
+            if (still) kick();
+        };
+        const up = () => {
+            if (!drag) return;
+            drag = null;
+            field.classList.remove("is-dragging");
+            if (moved) select(nearest(), true);
+            pause();
+            if (still) kick();
+        };
+        const resizer = new ResizeObserver(() => {
+            measure();
+            kick();
+        });
+        resizer.observe(field);
+        const onVisibility = () => {
+            if (document.hidden) cancelAnimationFrame(frame);
+            else kick();
+        };
+        document.addEventListener("visibilitychange", onVisibility);
+        field.addEventListener("pointerdown", down);
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+        window.addEventListener("pointercancel", up);
+
+        control.current = {
+            choose: (index) => {
+                if (moved) {
+                    moved = false;
+                    return;
+                }
+                select(index, true);
+                pause();
+                if (still) kick();
+            },
+        };
+        // Lay the tiles out once straight away, so they are in place even before the loop runs.
+        draw(performance.now());
+        kick();
+
+        return () => {
+            cancelAnimationFrame(frame);
+            clearTimeout(resume);
+            observer.disconnect();
+            field.removeEventListener("pointerdown", down);
+            window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerup", up);
+            window.removeEventListener("pointercancel", up);
+            resizer.disconnect();
+            document.removeEventListener("visibilitychange", onVisibility);
+        };
+    }, [items.length]);
+
+    if (!items.length) return null;
+    return (
+        <div className="mx-auto max-w-5xl">
+            <div ref={fieldRef} className="ravu-watch" role="listbox" aria-label={items.map((item) => item.label).join(", ")}>
+                {items.map((item, index) => {
+                    const Icon = iconFor(item.icon);
+                    const active = index === selected;
+                    return (
+                        <button
+                            key={keyFor(item, index)}
+                            type="button"
+                            role="option"
+                            ref={(el) => {
+                                tileRefs.current[index] = el;
+                            }}
+                            aria-selected={active}
+                            aria-label={item.label}
+                            onClick={() => control.current.choose?.(index)}
+                            className={`ravu-watch-tile${active ? " is-active" : ""}`}
+                        >
+                            <Icon strokeWidth={1.6} aria-hidden="true" />
+                        </button>
+                    );
+                })}
+            </div>
+            <div className="relative z-10 mt-6 flex justify-center sm:mt-6">
+                <p aria-live="polite" className="inline-flex items-center gap-2 rounded-full bg-[#0b1029] px-5 py-2.5 text-[15px] font-medium text-white shadow-[0_14px_30px_-14px_#0b1029aa]">
+                    <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#60a5fa]" />
+                    {items[selected]?.label}
+                </p>
+            </div>
+        </div>
     );
 }

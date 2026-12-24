@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/react";
-import { ArrowRight, Award, Check, Mail, MapPin } from "lucide-react";
+import { Award, Check, Mail, MapPin } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import StickyShowcase from "../../Components/StickyShowcase";
 import { AppPromo, EcosystemSection, FeatureStrip, Hero } from "../../Components/sections";
@@ -134,7 +134,6 @@ export default function AboutRavu() {
                                         className="inline-flex items-center gap-2 rounded-xl bg-[#040D35] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#1A2563] self-start sm:self-auto"
                                     >
                                         <span>{leadership.cta.label}</span>
-                                        <ArrowRight size={14} />
                                     </Link>
                                 </div>
                             </div>
