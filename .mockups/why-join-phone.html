@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Why join RAVU: paragraph on a glowing phone</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(img/inter-latin-400-normal.woff2)}@font-face{font-family:Inter;font-weight:500;src:url(img/inter-latin-500-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(img/inter-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#fff;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:96px 24px;display:grid;grid-template-columns:1fr 1.25fr;gap:64px;align-items:center}
+.eb{font-size:12px;font-weight:600;letter-spacing:.2em;color:#64748b}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:600;letter-spacing:-.02em;margin-top:12px}
+.intro{margin-top:16px;font-size:17px;line-height:1.6;color:#475569;max-width:420px}
+.stage{position:relative;perspective:1400px;padding-top:10px}
+/* paragraph card, lit from below */
+.note{position:relative;z-index:3;margin:0 9%;background:#fff;border:1px solid #dbe4f3;border-radius:18px;padding:26px 28px;font-size:16px;line-height:1.7;color:#334155;
+ box-shadow:0 40px 60px -28px #1d4ed870,0 0 0 1px #ffffff inset;animation:lit 4s ease-in-out infinite}
+.note::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;border-radius:0 0 18px 18px;background:linear-gradient(to top,#3b82f622,#3b82f600);pointer-events:none}
+.note b{color:#040D35;font-weight:600}
+@keyframes lit{0%,100%{box-shadow:0 40px 60px -28px #1d4ed860}50%{box-shadow:0 44px 70px -26px #2563ebaa}}
+/* light rising from the screen */
+.beam{position:relative;z-index:2;margin:-4px 12% -6px;height:190px;background:linear-gradient(to top,#93c5fd88,#93c5fd00);clip-path:polygon(0 100%,100% 100%,94% 0,6% 0);filter:blur(12px);-webkit-mask:linear-gradient(#000 70%,#0000);mask:linear-gradient(#000 70%,#0000);animation:beam 4s ease-in-out infinite}
+.beam{display:grid;place-items:center}
+.idc{position:relative;z-index:3;margin:-150px auto 18px;width:250px;display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#0b1a4a,#1e3a8a);color:#fff;box-shadow:0 0 0 1px #93c5fd66,0 0 30px #60a5fa99,0 0 70px #3b82f655;animation:float 4s ease-in-out infinite}
+.idc img{width:46px;height:46px;border-radius:10px;object-fit:cover}
+.idc .n{font-size:14px;font-weight:600;line-height:1.2}
+.idc .k{font-size:11px;color:#bfdbfe;letter-spacing:.06em;margin-top:2px}
+.idc .a{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:11px;color:#dbeafe}
+.idc .a i{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes beam{0%,100%{opacity:.7}50%{opacity:1}}
+.phone{position:relative;z-index:1;width:100%}
+.phone img{display:block;width:100%}.body{position:relative}
+/* the screen glass, switched on */
+.glass{position:absolute;inset:0;width:100%;opacity:.75;filter:drop-shadow(0 -6px 14px #60a5fa);animation:beam 4s ease-in-out infinite}
+
+.halo{position:absolute;left:6%;right:6%;top:-30%;height:60%;background:radial-gradient(closest-side,#60a5fa66,#0000);filter:blur(10px);animation:beam 4s ease-in-out infinite}
+.reflect{display:block;width:100%;transform:scaleY(-1);opacity:.1;margin-top:2px;-webkit-mask:linear-gradient(#0000 40%,#000);mask:linear-gradient(#0000 40%,#000)}
+.floor{display:none;height:60px;background:radial-gradient(closest-side,#3b82f633,#0000);filter:blur(8px)}
+@media (max-width:860px){.wrap{grid-template-columns:1fr;padding:64px 20px;gap:36px}.note{margin:0 2%;padding:20px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){.note,.beam,.glass,.halo,.idc{animation:none}}
+</style></head><body>
+<div class="wrap">
+<div><p class="eb">WHY JOIN</p><h2>Why join RAVU?</h2><p class="intro">One membership that opens a growing network of people, partners and services.</p></div>
+<div class="stage">
+<p class="note">RAVU brings people, businesses and essential services together through one connected membership platform. Whether you're a vehicle owner, a rider, a driver, a passenger or simply someone looking for more value in everyday life, RAVU gives you access to a growing network of products, services and opportunities. <b>You don't need to own or operate a vehicle to become a member.</b> RAVU is built for individuals, families and communities.</p>
+<div class="beam"></div>
+<div class="idc"><img src="img/face.jpg" alt=""><div><div class="n">John M. Mwita</div><div class="k">MEMBER ID · RVU1004587</div><div class="a"><i></i>Active Member</div></div></div>
+<div class="phone"><div class="halo"></div><div class="body"><img src="img/phone.png" alt=""><img class="glass" src="img/phone-glow.png" alt=""></div><img class="reflect" src="img/phone.png" alt=""></div>
+<div class="floor"></div>
+</div></div></body></html>
