@@ -67,7 +67,7 @@ export default function Membership() {
                         </div>
                     )}
                     {(community.heading || community.text) && (
-                        <div className="mt-10 max-w-3xl sm:mt-12">
+                        <div className="mt-10 max-w-3xl sm:mt-12 lg:ml-auto lg:w-1/2 lg:max-w-none lg:pl-2">
                             {community.heading && (
                                 <h3 className="text-2xl font-semibold tracking-[-0.02em] text-slate-950 sm:text-3xl">
                                     {community.heading}
