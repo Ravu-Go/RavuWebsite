@@ -113,10 +113,12 @@ export default function Membership() {
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
                         <div className="lg:col-span-6">
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
-                                {meaning.eyebrow}
-                            </p>
-                            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
+                            {meaning.eyebrow && (
+                                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                                    {meaning.eyebrow}
+                                </p>
+                            )}
+                            <h2 className="text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
                                 <Headline
                                     title={meaning.title}
                                     highlight={meaning.highlight}
