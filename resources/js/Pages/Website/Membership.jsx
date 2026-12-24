@@ -86,7 +86,7 @@ export default function Membership() {
             </section>
 
             {/* -------------------------------------------------- WHO RAVU SERVES (tree) */}
-            <section className="border-t border-slate-100 bg-[#F8FAFC] py-16 sm:py-24">
+            <section className="border-t border-slate-100 bg-[#F8FAFC] py-16 [contain:layout_paint] sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="max-w-3xl">
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
@@ -111,7 +111,7 @@ export default function Membership() {
             </section>
 
             {/* -------------------------------------------------- WHY JOIN: paragraph lit by a phone */}
-            <section className="border-t border-slate-100 bg-white py-16 sm:py-24">
+            <section className="ravu-why-section border-t border-slate-100 bg-white py-16 sm:py-24">
                 <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1.25fr] lg:gap-16 lg:px-10">
                     <div>
                         {meaning.eyebrow && (
@@ -158,7 +158,9 @@ export default function Membership() {
                             <div className="ravu-why-halo absolute inset-x-[6%] -top-[30%] h-[60%]" />
                             <div className="relative">
                                 <img src={phoneFlat} alt="" className="block w-full" />
-                                <img src={phoneGlow} alt="" className="ravu-why-glass absolute inset-0 w-full" />
+                                <span className="ravu-why-glass-wrap absolute inset-0">
+                                    <img src={phoneGlow} alt="" className="ravu-why-glass w-full" />
+                                </span>
                             </div>
                             <img src={phoneFlat} alt="" className="ravu-why-reflect mt-0.5 block w-full" />
                         </div>
@@ -353,9 +355,18 @@ function RavuTree({ groups }) {
         const observer = new ResizeObserver(schedule);
         if (treeRef.current) observer.observe(treeRef.current);
         document.fonts?.ready.then(schedule);
+        // The moving dots are SVG animations: pause them while the tree is off-screen.
+        const visibility = new IntersectionObserver(([entry]) => {
+            const svg = treeRef.current?.querySelector("svg");
+            if (!svg?.pauseAnimations) return;
+            if (entry.isIntersecting) svg.unpauseAnimations();
+            else svg.pauseAnimations();
+        });
+        if (treeRef.current) visibility.observe(treeRef.current);
         return () => {
             cancelAnimationFrame(frame);
             observer.disconnect();
+            visibility.disconnect();
             media.removeEventListener?.("change", syncMotion);
         };
     }, [groups]);

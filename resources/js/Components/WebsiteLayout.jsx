@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Head, usePage } from "@inertiajs/react";
 import Navigation from "./Navigation";
 import Footer from "./Footer";
@@ -15,6 +16,21 @@ export default function WebsiteLayout({
     seo,
 }) {
     const previewing = usePage().props.site?.preview === true;
+    const mainRef = useRef(null);
+
+    // Pause looping animations in sections that are off-screen, so scrolling stays smooth.
+    useEffect(() => {
+        const main = mainRef.current;
+        if (!main || typeof IntersectionObserver === "undefined") return;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => entry.target.classList.toggle("ravu-offscreen", !entry.isIntersecting));
+            },
+            { rootMargin: "100px 0px" },
+        );
+        main.querySelectorAll("section").forEach((section) => observer.observe(section));
+        return () => observer.disconnect();
+    }, [children]);
 
     return (
         <div className="ravu-site flex min-h-screen flex-col bg-white text-ink-700">
@@ -48,7 +64,7 @@ export default function WebsiteLayout({
                 </div>
             )}
             <Navigation transparent={transparentNav} onDark={onDarkNav} />
-            <main id="main-content" className="flex-1 flex flex-col">
+            <main ref={mainRef} id="main-content" className="flex-1 flex flex-col">
                 {children}
             </main>
             {!hideFooter && <Footer />}
