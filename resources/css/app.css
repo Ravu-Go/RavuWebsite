@@ -657,6 +657,7 @@
 .ravu-badge-sway {
     transform-origin: 100% 4%;
     animation: ravu-badge-sway 7s ease-in-out infinite;
+    will-change: transform;
     filter: drop-shadow(0 28px 30px rgb(4 13 53 / 0.22)) drop-shadow(0 4px 8px rgb(4 13 53 / 0.12));
 }
 
@@ -677,7 +678,7 @@
 }
 
 /* Membership "Who RAVU serves" tree: two soft rings pulse out from the RAVU mark */
-.ravu-hub-ring { animation: ravu-hub-pulse 3.2s ease-out infinite; }
+.ravu-hub-ring { will-change: transform, opacity; animation: ravu-hub-pulse 3.2s ease-out infinite; }
 .ravu-hub-ring-late { animation-delay: 1.6s; }
 @keyframes ravu-hub-pulse { 0% { transform: scale(0.7); opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ravu-hub-ring { animation: none; opacity: 0.4; } }
@@ -704,15 +705,22 @@
     --text-7xl--line-height: 1.05;
 }
 
-/* Membership "Why join RAVU?": paragraph card lit by a phone lying flat */
-.ravu-why-note { box-shadow: 0 40px 60px -28px rgb(29 78 216 / 0.44), inset 0 0 0 1px #fff; animation: ravu-why-lit 4s ease-in-out infinite; }
+/* Membership "Why join RAVU?": paragraph card lit by a phone lying flat.
+   Smooth scrolling: only opacity and transform are animated, glows are their
+   own layers, nothing animated carries a filter, and loops pause off-screen. */
+.ravu-why-section { contain: layout paint; }
+.ravu-why-note { box-shadow: 0 30px 50px -30px rgb(29 78 216 / 0.35), inset 0 0 0 1px #fff; }
+.ravu-why-note::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: 0 44px 70px -26px rgb(37 99 235 / 0.6); opacity: 0.5; will-change: opacity; animation: ravu-why-breathe 4s ease-in-out infinite; pointer-events: none; }
 .ravu-why-note::after { content: ""; position: absolute; inset: auto 0 0 0; height: 55%; border-radius: 0 0 18px 18px; background: linear-gradient(to top, rgb(59 130 246 / 0.13), rgb(59 130 246 / 0)); pointer-events: none; }
-.ravu-why-beam { background: linear-gradient(to top, rgb(147 197 253 / 0.53), rgb(147 197 253 / 0)); clip-path: polygon(0 100%, 100% 100%, 94% 0, 6% 0); filter: blur(12px); -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); animation: ravu-why-breathe 4s ease-in-out infinite; }
-.ravu-why-id { background: linear-gradient(135deg, #0b1a4a, #1e3a8a); box-shadow: 0 0 0 1px rgb(147 197 253 / 0.4), 0 0 30px rgb(96 165 250 / 0.6), 0 0 70px rgb(59 130 246 / 0.33); animation: ravu-why-float 4s ease-in-out infinite; }
-.ravu-why-glass { opacity: 0.75; filter: drop-shadow(0 -6px 14px #60a5fa); animation: ravu-why-breathe 4s ease-in-out infinite; }
-.ravu-why-halo { background: radial-gradient(closest-side, rgb(96 165 250 / 0.4), transparent); filter: blur(10px); animation: ravu-why-breathe 4s ease-in-out infinite; }
+.ravu-why-beam { background: radial-gradient(62% 100% at 50% 100%, rgb(147 197 253 / 0.8) 0%, rgb(147 197 253 / 0.4) 45%, rgb(147 197 253 / 0) 75%); will-change: opacity; animation: ravu-why-breathe 4s ease-in-out infinite; }
+.ravu-why-id { background: linear-gradient(135deg, #0b1a4a, #1e3a8a); box-shadow: 0 0 0 1px rgb(147 197 253 / 0.4), 0 0 30px rgb(96 165 250 / 0.6), 0 0 70px rgb(59 130 246 / 0.33); will-change: transform; animation: ravu-why-float 4s ease-in-out infinite; }
+.ravu-why-glass-wrap { will-change: opacity; animation: ravu-why-breathe 4s ease-in-out infinite; }
+.ravu-why-glass { opacity: 0.75; filter: drop-shadow(0 -6px 14px #60a5fa); }
+.ravu-why-halo { background: radial-gradient(closest-side, rgb(96 165 250 / 0.4), rgb(96 165 250 / 0.12) 60%, transparent); will-change: opacity; animation: ravu-why-breathe 4s ease-in-out infinite; }
 .ravu-why-reflect { transform: scaleY(-1); opacity: 0.1; -webkit-mask: linear-gradient(transparent 40%, #000); mask: linear-gradient(transparent 40%, #000); }
-@keyframes ravu-why-lit { 0%, 100% { box-shadow: 0 40px 60px -28px rgb(29 78 216 / 0.38); } 50% { box-shadow: 0 44px 70px -26px rgb(37 99 235 / 0.67); } }
 @keyframes ravu-why-breathe { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 @keyframes ravu-why-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-@media (prefers-reduced-motion: reduce) { .ravu-why-note, .ravu-why-beam, .ravu-why-glass, .ravu-why-halo, .ravu-why-id { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ravu-why-note::before, .ravu-why-beam, .ravu-why-glass-wrap, .ravu-why-halo, .ravu-why-id { animation: none; } }
+
+/* Any looping animation inside a section that is off-screen is paused (set by WebsiteLayout). */
+.ravu-offscreen, .ravu-offscreen *, .ravu-offscreen *::before, .ravu-offscreen *::after { animation-play-state: paused !important; }
