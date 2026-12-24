@@ -130,6 +130,7 @@ export function Hero({
     stores = false,
     note,
     oneLine = false,
+    belowButtons = null,
 }) {
     // oneLine: keep the heading on a single line from tablets up (smaller type
     // there); phones still wrap.
@@ -187,6 +188,7 @@ export function Hero({
                         {note}
                     </p>
                 )}
+                {belowButtons && <div className="mt-10 text-left sm:mt-12">{belowButtons}</div>}
             </div>
 
             {(media || video) && (
@@ -657,7 +659,8 @@ export function StepsSection({ eyebrow, title, items = [] }) {
 
 /** "Who is RAVU for?": one card for members and one for businesses, each with a link. */
 /** One endless, slowly moving row of icon + label chips. Pauses on hover; stands still with reduced motion. */
-export function MarqueeRow({ label, items = [], reverse = false }) {
+export function MarqueeRow({ label, items = [], reverse = false, onWhite = false }) {
+    const fadeFrom = onWhite ? "from-white" : "from-[#F6F8FB]";
     if (!items.length) return null;
     const chips = (hidden) =>
         items.map((item, index) => {
@@ -678,8 +681,8 @@ export function MarqueeRow({ label, items = [], reverse = false }) {
             {label && <p className="text-sm font-semibold text-slate-950">{label}</p>}
             <div className={`ravu-marquee relative overflow-hidden${label ? " mt-3" : ""}`}>
                 {/* Edge fades drawn on top (cheaper to scroll than a CSS mask over moving content) */}
-                <span aria-hidden="true" className="ravu-marquee-fade pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#F6F8FB] to-transparent sm:w-16" />
-                <span aria-hidden="true" className="ravu-marquee-fade pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#F6F8FB] to-transparent sm:w-16" />
+                <span aria-hidden="true" className={`ravu-marquee-fade pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r ${fadeFrom} to-transparent sm:w-16`} />
+                <span aria-hidden="true" className={`ravu-marquee-fade pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l ${fadeFrom} to-transparent sm:w-16`} />
                 <ul
                     aria-label={label}
                     className={`ravu-marquee-track flex w-max gap-3 ${reverse ? "ravu-marquee-reverse" : ""}`}

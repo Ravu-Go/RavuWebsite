@@ -12,6 +12,18 @@
             "label": "Ingia",
             "href": "/login"
         },
+        "partnerTypes": [
+            { "icon": "ShieldCheck", "label": "Kampuni za bima" },
+            { "icon": "Wrench", "label": "Gereji na mafundi" },
+            { "icon": "Cog", "label": "Maduka ya vipuri" },
+            { "icon": "BatteryCharging", "label": "Maduka ya matairi na betri" },
+            { "icon": "Fuel", "label": "Vituo vya mafuta" },
+            { "icon": "Landmark", "label": "Benki na taasisi za mikopo midogo" },
+            { "icon": "Smartphone", "label": "Pesa kwa simu" },
+            { "icon": "HeartPulse", "label": "Kliniki za afya" },
+            { "icon": "Scale", "label": "Washauri wa sheria" },
+            { "icon": "GraduationCap", "label": "Vituo vya mafunzo" }
+        ],
         "image": "memberPlusPartners.jpg",
         "imageAlt": "Waendeshaji wa RAVU, washirika wa mafuta, washirika wa huduma na biashara wakiungana"
     },

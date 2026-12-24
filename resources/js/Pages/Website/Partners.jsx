@@ -3,7 +3,7 @@ import { Award, BadgeCheck, BadgePercent, Check, Handshake, Mail, MapPin, Shield
 import { useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import StickyShowcase from "../../Components/StickyShowcase";
-import { FeatureStrip, Hero } from "../../Components/sections";
+import { FeatureStrip, Hero, MarqueeRow } from "../../Components/sections";
 import {
     Headline,
     keyFor,
@@ -45,6 +45,11 @@ export default function Partners() {
                 media={heroImage}
                 mediaAlt={hero.imageAlt}
                 oneLine
+                belowButtons={
+                    hero.partnerTypes?.length > 0 && (
+                        <MarqueeRow items={hero.partnerTypes} onWhite />
+                    )
+                }
             />
 
             {/* ------------------------------------------- 3 PILLARS STRIP */}
