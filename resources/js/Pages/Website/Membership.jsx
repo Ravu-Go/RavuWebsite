@@ -488,12 +488,15 @@ function JourneyDeck({ steps }) {
         // A real deal: each card slides off the top of the deck, is thrown in an
         // arc to its place (turning face up on the way), skids a little and
         // settles. The next card leaves before the last one lands.
-        const STAGGER = 210;
-        const FLIGHT = 780;
-        const total = (count - 1) * STAGGER + FLIGHT;
+        // Slow and smooth: the whole deck rests in view first, then the cards
+        // are dealt one by one, unhurried, so the stack is seen before it unfolds.
+        const HOLD = 1200;
+        const STAGGER = 480;
+        const FLIGHT = 1250;
+        const total = HOLD + (count - 1) * STAGGER + FLIGHT;
         const outCubic = (t) => 1 - Math.pow(1 - t, 3);
         const render = (elapsed) => {
-            const lastOut = clamp((elapsed - (count - 1) * STAGGER) / (FLIGHT * 0.3));
+            const lastOut = clamp((elapsed - HOLD - (count - 1) * STAGGER) / (FLIGHT * 0.3));
             extraRefs.current.forEach((el, j) => {
                 if (!el) return;
                 el.style.transform = deckTransform(count + j);
@@ -503,7 +506,7 @@ function JourneyDeck({ steps }) {
             cardRefs.current.forEach((el, i) => {
                 const shadow = shadowRefs.current[i];
                 if (!el || !geo[i]) return;
-                const t = clamp((elapsed - i * STAGGER) / FLIGHT);
+                const t = clamp((elapsed - HOLD - i * STAGGER) / FLIGHT);
                 const k = count - 1 - i;
                 const [tilt, nudge] = CARD_TILT[i % CARD_TILT.length];
                 const slide = outCubic(clamp(t / 0.16));
@@ -536,7 +539,7 @@ function JourneyDeck({ steps }) {
         const tick = (ts) => {
             const dt = last ? Math.min(ts - last, 50) : 16;
             last = ts;
-            cur = target > cur ? Math.min(target, cur + dt) : Math.max(target, cur - dt * (total / 1200));
+            cur = target > cur ? Math.min(target, cur + dt) : Math.max(target, cur - dt * (total / 1500));
             render(cur);
             if (cur !== target) frame = requestAnimationFrame(tick);
             else { frame = 0; last = 0; }
@@ -555,10 +558,10 @@ function JourneyDeck({ steps }) {
         sizes.observe(table);
         const view = new IntersectionObserver(
             ([entry]) => {
-                if (entry.intersectionRatio >= 0.35) go(1);
-                else if (entry.intersectionRatio < 0.12) go(0);
+                if (entry.intersectionRatio >= 0.6) go(1);
+                else if (!entry.isIntersecting) go(0);
             },
-            { threshold: [0, 0.12, 0.35, 0.6] },
+            { threshold: [0, 0.6, 0.8] },
         );
         view.observe(table);
         return () => {
