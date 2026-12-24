@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import { Link } from "@inertiajs/react";
-import { ArrowRight } from "lucide-react";
 import { AppPromo, FeatureStrip, MarqueeRow } from "../../Components/sections";
 import memberBadge from "../../../imgs/ravuMemberBadge.png";
 import ravuMarkWhite from "../../../imgs/ravuMarkWhite.png";
@@ -377,7 +376,6 @@ function MembershipHero({ hero }) {
                                 className="inline-flex items-center gap-2 rounded-full bg-[#040D35] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
                             >
                                 {hero.primaryCta.label}
-                                <ArrowRight size={18} aria-hidden="true" />
                             </a>
                         )}
                         {hero.secondaryCta?.label && (

@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/react";
-import { ArrowRight, Check, ShieldCheck } from "lucide-react";
+import { Check, ShieldCheck } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import StickyShowcase from "../../Components/StickyShowcase";
 import { AppPromo, FeatureStrip, Hero, StoreButtons } from "../../Components/sections";
@@ -65,7 +65,6 @@ export default function ForRiders() {
                                     className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-xs font-semibold text-white shadow-xs transition-all hover:bg-slate-800 sm:text-sm"
                                 >
                                     <span>{app.primaryCta.label}</span>
-                                    <ArrowRight size={15} />
                                 </Link>
                                 <Link
                                     href={app.secondaryCta.href}

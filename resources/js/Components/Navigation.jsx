@@ -166,7 +166,6 @@ export default function Navigation({
                         className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#040D35] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#1A2563] active:scale-[0.98] sm:px-4"
                     >
                         <span>{navigation.secondaryCta.label}</span>
-                        <ArrowRight size={13} className="hidden sm:block" aria-hidden="true" />
                     </Link>
 
                     {toggleButton}
@@ -281,7 +280,6 @@ export default function Navigation({
                                             className="relative mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-[#040D35] transition-colors hover:bg-[#EBF3FE]"
                                         >
                                             {navigation.secondaryCta.label}
-                                            <ArrowRight size={15} aria-hidden="true" />
                                         </Link>
                                     </div>
                                 </div>
@@ -312,7 +310,6 @@ export default function Navigation({
                                             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#040D35] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1A2563]"
                                         >
                                             {navigation.primaryCta.label}
-                                            <ArrowRight size={15} aria-hidden="true" />
                                         </Link>
                                     </div>
                                 </div>

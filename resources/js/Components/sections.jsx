@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/react";
-import { ArrowRight, Check, Minus, Plus, Smartphone } from "lucide-react";
+import { Check, Minus, Plus, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { Headline, keyFor, resolveMedia, useSiteContent } from "../content";
@@ -167,7 +167,6 @@ export function Hero({
                                     className="inline-flex items-center gap-2 rounded-full bg-[#040D35] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
                                 >
                                     {primary.label}
-                                    <ArrowRight size={18} aria-hidden="true" />
                                 </Link>
                             )}
                             {secondary?.label && (
@@ -726,7 +725,6 @@ export function AudienceSection({ eyebrow, title, highlight, rows = [], cards = 
                                     className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#00289A] underline decoration-transparent underline-offset-4 transition-colors hover:text-[#1864E8] hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8] motion-reduce:transition-none"
                                 >
                                     {card.ctaLabel}
-                                    <ArrowRight size={16} aria-hidden="true" />
                                 </Link>
                             </div>
                         );

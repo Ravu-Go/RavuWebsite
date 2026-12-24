@@ -20,7 +20,6 @@ import { Link } from "@inertiajs/react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import {
-    ArrowRight,
     Layers3,
     MapPin,
     Store,
@@ -165,7 +164,6 @@ export default function Home() {
                                 className="mt-5 inline-flex min-h-11 items-center gap-2 text-base font-semibold text-[#00289A] underline decoration-transparent underline-offset-4 transition-colors hover:text-[#1864E8] hover:decoration-current focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]"
                             >
                                 {ecosystem.ctaLabel}
-                                <ArrowRight size={18} aria-hidden="true" />
                             </Link>
                         )}
                     </div>

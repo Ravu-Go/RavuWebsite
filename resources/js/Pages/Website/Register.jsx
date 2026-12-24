@@ -1,5 +1,5 @@
 import { Link, router, useForm, usePage } from "@inertiajs/react";
-import { AlertCircle, ArrowRight, Eye, EyeOff, Mail, MessageCircle } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Mail, MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import WebsiteLayout from "../../Components/WebsiteLayout";
@@ -249,7 +249,6 @@ function AccountStep({ channels, policyLinks, notice }) {
 
                     <button type="submit" disabled={processing} className={primaryButton}>
                         {processing ? "Sending code…" : "Send verification code"}
-                        {!processing && <ArrowRight size={18} aria-hidden="true" />}
                     </button>
                     {googleEnabled && (
                         <button type="button" onClick={() => setShowForm(false)} className={`${textButton} mx-auto block`}>
@@ -328,7 +327,6 @@ function VerifyStep({ signup, channels }) {
 
                 <button type="submit" disabled={processing || data.code.length !== 6} className={primaryButton}>
                     {processing ? "Checking…" : "Verify and create account"}
-                    {!processing && <ArrowRight size={18} aria-hidden="true" />}
                 </button>
             </form>
 

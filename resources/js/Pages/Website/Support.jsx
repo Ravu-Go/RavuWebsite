@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/react";
-import { ArrowRight, MessageSquare } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import ViewportVideo from "../../Components/ViewportVideo";
 import { FAQAccordion, FeatureStrip, Hero } from "../../Components/sections";
@@ -64,7 +64,6 @@ export default function Support() {
                                         className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-slate-800"
                                     >
                                         <span>{assist.primaryCta.label}</span>
-                                        <ArrowRight size={13} />
                                     </Link>
                                     <Link
                                         href={assist.secondaryCta.href}
