@@ -23,9 +23,7 @@
             { "icon": "HeartPulse", "label": "Kliniki za afya" },
             { "icon": "Scale", "label": "Washauri wa sheria" },
             { "icon": "GraduationCap", "label": "Vituo vya mafunzo" }
-        ],
-        "image": "memberPlusPartners.jpg",
-        "imageAlt": "Waendeshaji wa RAVU, washirika wa mafuta, washirika wa huduma na biashara wakiungana"
+        ]
     },
     "features": [
         {

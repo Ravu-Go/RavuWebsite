@@ -3,7 +3,7 @@ import { Award, BadgeCheck, BadgePercent, Check, Handshake, Mail, MapPin, Shield
 import { useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import StickyShowcase from "../../Components/StickyShowcase";
-import { FeatureStrip, Hero, MarqueeRow } from "../../Components/sections";
+import { FeatureStrip, FloatingSymbols, Hero, MarqueeRow } from "../../Components/sections";
 import {
     Headline,
     keyFor,
@@ -29,7 +29,6 @@ export default function Partners() {
         contact,
     } = useSiteContent("partners");
     const { insurance, maintenance } = programs;
-    const heroImage = resolveMedia(hero.image);
     const operationsImage = resolveMedia(operations.image);
 
     return (
@@ -42,8 +41,7 @@ export default function Partners() {
                 text={hero.text}
                 primary={hero.primaryCta}
                 secondary={hero.secondaryCta}
-                media={heroImage}
-                mediaAlt={hero.imageAlt}
+                visual={<FloatingSymbols />}
                 oneLine
                 belowButtons={
                     hero.partnerTypes?.length > 0 && (

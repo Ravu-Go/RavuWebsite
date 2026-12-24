@@ -20,9 +20,7 @@
             { "icon": "HeartPulse", "label": "Health clinics" },
             { "icon": "Scale", "label": "Legal advisers" },
             { "icon": "GraduationCap", "label": "Training centres" }
-        ],
-        "image": "memberPlusPartners.jpg",
-        "imageAlt": "RAVU riders, fuel partners, service partners and businesses connecting"
+        ]
     },
     "features": [
         { "icon": "Users", "title": "Verified customers", "text": "Every member is ID-checked before they can use your discount." },

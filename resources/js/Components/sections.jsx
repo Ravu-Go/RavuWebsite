@@ -1,5 +1,20 @@
 import { Link } from "@inertiajs/react";
-import { Check, Minus, Plus, Smartphone } from "lucide-react";
+import {
+    BatteryCharging,
+    Check,
+    Cog,
+    Fuel,
+    GraduationCap,
+    HeartPulse,
+    Landmark,
+    LifeBuoy,
+    Minus,
+    Plus,
+    Scale,
+    ShieldCheck,
+    Smartphone,
+    Wrench,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { Headline, keyFor, resolveMedia, useSiteContent } from "../content";
@@ -131,6 +146,7 @@ export function Hero({
     note,
     oneLine = false,
     belowButtons = null,
+    visual = null,
 }) {
     // oneLine: keep the heading on a single line from tablets up (smaller type
     // there); phones still wrap.
@@ -191,7 +207,9 @@ export function Hero({
                 {belowButtons && <div className="mt-10 text-left sm:mt-12">{belowButtons}</div>}
             </div>
 
-            {(media || video) && (
+            {visual && <div className="relative mt-10 w-full px-8 sm:mt-14 sm:px-12">{visual}</div>}
+
+            {!visual && (media || video) && (
                 <div className="relative mt-12 w-full sm:mt-16">
                     {video ? (
                         <video
@@ -735,5 +753,48 @@ export function AudienceSection({ eyebrow, title, highlight, rows = [], cards = 
                 </div>
             </div>
         </section>
+    );
+}
+
+/* ------------------------------------------------------------------ FLOATING SYMBOLS
+ * What partners do, as symbols floating in soft light: white rounded tiles
+ * with blue line icons at three depths (near: big and sharp; far: small,
+ * faded, a little blurred), each drifting on its own slow path. Transform
+ * only; pauses off-screen with the other loops; still with reduced motion.
+ * Purely decorative, so hidden from screen readers.
+ */
+const FLOATING_SYMBOLS = [
+    { icon: Wrench, x: 14, y: 16, size: 118, depth: 0, path: "a", duration: 13, delay: 0 },
+    { icon: Fuel, x: 62, y: 8, size: 92, depth: 1, path: "b", duration: 16, delay: 2.3 },
+    { icon: ShieldCheck, x: 86, y: 30, size: 128, depth: 0, path: "c", duration: 14, delay: 4.6 },
+    { icon: Landmark, x: 40, y: 40, size: 70, depth: 2, path: "b", duration: 19, delay: 6.9 },
+    { icon: LifeBuoy, x: 22, y: 58, size: 96, depth: 1, path: "c", duration: 17, delay: 9.2 },
+    { icon: HeartPulse, x: 70, y: 62, size: 104, depth: 0, path: "a", duration: 15, delay: 11.5 },
+    { icon: Smartphone, x: 92, y: 78, size: 74, depth: 2, path: "a", duration: 18, delay: 13.8 },
+    { icon: Scale, x: 46, y: 84, size: 84, depth: 1, path: "c", duration: 16, delay: 0.1 },
+    { icon: GraduationCap, x: 6, y: 88, size: 64, depth: 2, path: "b", duration: 20, delay: 18.4 },
+    { icon: BatteryCharging, x: 58, y: 36, size: 58, depth: 2, path: "a", duration: 21, delay: 20.7 },
+    { icon: Cog, x: 96, y: 6, size: 56, depth: 2, path: "c", duration: 22, delay: 1 },
+];
+
+export function FloatingSymbols() {
+    return (
+        <div aria-hidden="true" className="ravu-sky mx-auto max-w-5xl">
+            {FLOATING_SYMBOLS.map(({ icon: Icon, x, y, size, depth, path, duration, delay }, index) => (
+                <div
+                    key={index}
+                    className={`ravu-sky-tile ravu-sky-d${depth} ravu-sky-p${path}`}
+                    style={{
+                        "--x": `${x}%`,
+                        "--y": `${y}%`,
+                        "--s": `${size}px`,
+                        "--du": `${duration}s`,
+                        "--dl": `-${delay}s`,
+                    }}
+                >
+                    <Icon strokeWidth={1.6} />
+                </div>
+            ))}
+        </div>
     );
 }

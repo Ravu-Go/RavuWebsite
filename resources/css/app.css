@@ -756,3 +756,35 @@
     .ravu-card-middle h3 { margin-top: 8px; font-size: 14px; }
     .ravu-card-middle p { margin-top: 5px; font-size: 11.5px; line-height: 1.45; }
 }
+
+/* Partners hero: partner symbols floating in soft light (FloatingSymbols).
+   Only transform animates; the field keeps a fixed height. */
+.ravu-sky { position: relative; height: 340px; }
+@media (min-width: 640px) { .ravu-sky { height: 440px; } }
+@media (min-width: 1024px) { .ravu-sky { height: 520px; } }
+.ravu-sky::before { content: ""; position: absolute; inset: 6% 4%; border-radius: 50%; background: radial-gradient(closest-side, #dbe7ff 0, #eef3ff 45%, transparent 75%); }
+.ravu-sky-tile {
+    --size: var(--s);
+    position: absolute; left: var(--x); top: var(--y);
+    width: var(--size); height: var(--size);
+    margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+    border-radius: 28%; display: grid; place-items: center;
+    background: linear-gradient(160deg, #ffffff 0%, #f3f6fc 100%);
+    border: 1px solid #e4eaf5;
+    box-shadow: inset 0 1px 0 #fff, inset 0 -6px 12px -8px #1e3a8a22, 0 26px 40px -22px #1e3a8a66, 0 4px 10px -4px #0f172a1f;
+    color: #1d4ed8;
+    animation: var(--path) var(--du) ease-in-out var(--dl) infinite;
+    will-change: transform;
+}
+@media (max-width: 639px) { .ravu-sky-tile { --size: calc(var(--s) * 0.62); } }
+.ravu-sky-tile svg { width: 46%; height: 46%; }
+.ravu-sky-d0 { z-index: 3; }
+.ravu-sky-d1 { z-index: 2; opacity: 0.92; }
+.ravu-sky-d2 { z-index: 1; opacity: 0.55; filter: blur(1.2px); color: #5b7fd6; }
+.ravu-sky-pa { --path: ravu-sky-a; }
+.ravu-sky-pb { --path: ravu-sky-b; }
+.ravu-sky-pc { --path: ravu-sky-c; }
+@keyframes ravu-sky-a { 0%, 100% { transform: translate(0, 0) rotate(-6deg); } 25% { transform: translate(14px, -18px) rotate(-2deg); } 50% { transform: translate(4px, -30px) rotate(4deg); } 75% { transform: translate(-12px, -12px) rotate(-1deg); } }
+@keyframes ravu-sky-b { 0%, 100% { transform: translate(0, 0) rotate(5deg); } 30% { transform: translate(-16px, -12px) rotate(1deg); } 60% { transform: translate(-6px, -26px) rotate(-5deg); } 80% { transform: translate(10px, -10px) rotate(0); } }
+@keyframes ravu-sky-c { 0%, 100% { transform: translate(0, 0) rotate(-3deg); } 35% { transform: translate(10px, 16px) rotate(3deg); } 65% { transform: translate(-14px, 8px) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .ravu-sky-tile { animation: none; } }
