@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partners hero: floating symbols, design 2</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(img/inter-latin-400-normal.woff2)}@font-face{font-family:Inter;font-weight:500;src:url(img/inter-latin-500-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(img/inter-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+.hero{padding:64px 0 56px}.grid{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center}
+.eb{font-size:12px;font-weight:600;letter-spacing:.2em;color:#64748b}
+h1{font-size:clamp(32px,3.6vw,52px);font-weight:600;letter-spacing:-.025em;line-height:1.08;margin-top:14px}h1 span{color:#1d4ed8}
+.lead{font-size:18px;line-height:1.6;color:#475569;margin-top:18px;max-width:540px}
+.btn{display:inline-flex;align-items:center;height:52px;padding:0 30px;border-radius:999px;background:#0b1029;color:#fff;font:600 16px Inter,sans-serif;text-decoration:none;margin-top:28px}
+.sky{position:relative;height:520px}
+.sky::before{content:"";position:absolute;inset:6% 4%;border-radius:50%;background:radial-gradient(closest-side,#dbe7ff 0,#eef3ff 45%,transparent 75%);filter:blur(10px)}
+.s{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:28%;display:grid;place-items:center;
+ background:linear-gradient(160deg,#ffffff 0%,#f3f6fc 100%);border:1px solid #e4eaf5;
+ box-shadow:inset 0 1px 0 #fff,inset 0 -6px 12px -8px #1e3a8a22,0 26px 40px -22px #1e3a8a66,0 4px 10px -4px #0f172a1f;
+ animation:var(--path) var(--du) ease-in-out infinite;animation-delay:var(--dl);will-change:transform}
+.s svg{width:46%;height:46%;fill:none;stroke:#1d4ed8;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.d0{z-index:3}
+.d1{z-index:2;opacity:.92}
+.d2{z-index:1;opacity:.55;filter:blur(1.2px)}
+.d2 svg{stroke:#5b7fd6}
+.pa{--path:fa}.pb{--path:fb}.pc{--path:fc}
+@keyframes fa{0%,100%{transform:translate(0,0) rotate(-6deg)}25%{transform:translate(14px,-18px) rotate(-2deg)}50%{transform:translate(4px,-30px) rotate(4deg)}75%{transform:translate(-12px,-12px) rotate(-1deg)}}
+@keyframes fb{0%,100%{transform:translate(0,0) rotate(5deg)}30%{transform:translate(-16px,-12px) rotate(1deg)}60%{transform:translate(-6px,-26px) rotate(-5deg)}80%{transform:translate(10px,-10px) rotate(0)}}
+@keyframes fc{0%,100%{transform:translate(0,0) rotate(-3deg)}35%{transform:translate(10px,16px) rotate(3deg)}65%{transform:translate(-14px,8px) rotate(6deg)}}
+.pills{margin-top:44px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.track{display:flex;gap:12px;width:max-content;animation:slide 40s linear infinite}
+.pill{padding:10px 18px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;font-size:15px;font-weight:500;color:#1e293b;white-space:nowrap}
+@keyframes slide{to{transform:translateX(-50%)}}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.sky{height:440px}}
+@media (max-width:560px){.hero{padding:40px 0}.btn{width:100%;justify-content:center}.sky{height:340px}.s{width:calc(var(--s)*.62);height:calc(var(--s)*.62);margin:calc(var(--s)*-.31) 0 0 calc(var(--s)*-.31)}}
+@media (prefers-reduced-motion:reduce){.s,.track{animation:none}}
+</style></head><body>
+<header class="hero"><div class="w">
+ <div class="grid">
+  <div><p class="eb">FOR PARTNERS</p><h1>Become part of a <span>growing network.</span></h1>
+   <p class="lead">Connect your products and services with a growing community of RAVU members. Build visibility, attract new customers and create lasting business opportunities through a partnership with us.</p>
+   <a class="btn" href="#">Sign in</a></div>
+  <div class="sky" aria-hidden="true">
+<div class="s d0 pa" style="--x:14%;--y:16%;--s:118px;--du:13s;--dl:-0.0s"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div>
+<div class="s d1 pb" style="--x:62%;--y:8%;--s:92px;--du:16s;--dl:-2.3s"><svg viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 8h6M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></div>
+<div class="s d0 pc" style="--x:86%;--y:30%;--s:128px;--du:14s;--dl:-4.6s"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+<div class="s d2 pb" style="--x:40%;--y:40%;--s:70px;--du:19s;--dl:-6.9s"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg></div>
+<div class="s d1 pc" style="--x:22%;--y:58%;--s:96px;--du:17s;--dl:-9.2s"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21"/></svg></div>
+<div class="s d0 pa" style="--x:70%;--y:62%;--s:104px;--du:15s;--dl:-11.5s"><svg viewBox="0 0 24 24"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 0 1 12 6a5 5 0 0 1 7.5 6.6z"/><path d="M8 12h2l1.5-2.5 2 4 1.2-1.5H16"/></svg></div>
+<div class="s d2 pa" style="--x:92%;--y:78%;--s:74px;--du:18s;--dl:-13.8s"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/></svg></div>
+<div class="s d1 pc" style="--x:46%;--y:84%;--s:84px;--du:16s;--dl:-0.1s"><svg viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M4 7h16M6 7l-3 6a3 3 0 0 0 6 0zM18 7l-3 6a3 3 0 0 0 6 0z"/></svg></div>
+<div class="s d2 pb" style="--x:6%;--y:88%;--s:64px;--du:20s;--dl:-18.4s"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/></svg></div>
+<div class="s d2 pa" style="--x:58%;--y:36%;--s:58px;--du:21s;--dl:-20.7s"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="11" rx="2"/><path d="M22 11v3M7 12.5h4M9 10.5v4M14 12.5h3"/></svg></div>
+<div class="s d2 pc" style="--x:96%;--y:6%;--s:56px;--du:22s;--dl:-1.0s"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></div>
+  </div>
+ </div>
+ <div class="pills"><div class="track"><span class="pill">Insurers</span><span class="pill">Garages and mechanics</span><span class="pill">Spare parts shops</span><span class="pill">Tyre and battery shops</span><span class="pill">Fuel stations</span><span class="pill">Banks and microfinance</span><span class="pill">Mobile money</span><span class="pill">Health clinics</span><span class="pill">Legal advisers</span><span class="pill">Training centres</span><span class="pill">Insurers</span><span class="pill">Garages and mechanics</span><span class="pill">Spare parts shops</span><span class="pill">Tyre and battery shops</span><span class="pill">Fuel stations</span><span class="pill">Banks and microfinance</span><span class="pill">Mobile money</span><span class="pill">Health clinics</span><span class="pill">Legal advisers</span><span class="pill">Training centres</span></div></div>
+</div></header>
+</body></html>
