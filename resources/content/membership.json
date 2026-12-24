@@ -85,10 +85,10 @@
         }
     },
     "journey": {
-        "eyebrow": "MEMBER ID",
+        "eyebrow": "SIX STEPS",
         "title": "How to Get Your RAVU Member ID",
         "highlight": "",
-        "text": "Six simple steps, from signing up to using it at RAVU partners.",
+        "text": "From signing up to using it at RAVU partners.",
         "steps": [
             { "title": "Register", "text": "Share your interest online or sign up directly in the RAVU mobile app." },
             { "title": "Apply", "text": "Select your mobility category: rider, driver, private vehicle owner or fleet operator." },
