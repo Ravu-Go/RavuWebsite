@@ -441,7 +441,11 @@ const CARD_SUITS = [
     ["\u2666", "text-[#c0262d]"],
 ];
 const CARD_TILT = [[-2.4, 4], [1.6, -3], [-1.1, 6], [2.1, -2], [-1.7, 3], [1.2, -4]];
-const DECK_EXTRA = 8;
+const DECK_EXTRA = 22;
+const DECK_TURN = -78;
+const DECK_STEP = 1.8;
+// Tiny fixed offsets so the edges look hand-stacked, not machine-perfect.
+const DECK_JITTER = [0.4, -0.6, 0.2, 0.7, -0.3, 0.5, -0.7, 0.1, 0.6, -0.4, 0.3, -0.5, 0.7, -0.2, 0.4, -0.6, 0.2, 0.5, -0.3, 0.6, -0.1, 0.3, -0.5, 0.4, -0.2, 0.6, -0.4, 0.2];
 
 function JourneyDeck({ steps }) {
     const tableRef = useRef(null);
@@ -449,6 +453,7 @@ function JourneyDeck({ steps }) {
     const cardRefs = useRef([]);
     const extraRefs = useRef([]);
     const shadowRefs = useRef([]);
+    const groundRef = useRef(null);
     const count = steps.length;
 
     useEffect(() => {
@@ -482,8 +487,9 @@ function JourneyDeck({ steps }) {
             table.style.setProperty("--card-h", `${geo[0].h}px`);
         };
 
-        const deckTransform = (k) =>
-            `translate(${deck.x}px, ${deck.y - k * 3}px) perspective(1200px) rotateX(58deg) rotateZ(${-16 + k * 0.35}deg) rotateY(180deg)`;
+        // depth 0 is the top card; deeper cards sit lower, so their edges show at the front.
+        const deckTransform = (depth) =>
+            `translate(${deck.x + DECK_JITTER[depth % DECK_JITTER.length]}px, ${deck.y + depth * DECK_STEP}px) perspective(1200px) rotateX(58deg) rotateZ(${DECK_TURN + DECK_JITTER[(depth + 3) % DECK_JITTER.length] * 0.4}deg) rotateY(180deg)`;
 
         // A real deal: each card slides off the top of the deck, is thrown in an
         // arc to its place (turning face up on the way), skids a little and
@@ -497,11 +503,15 @@ function JourneyDeck({ steps }) {
         const outCubic = (t) => 1 - Math.pow(1 - t, 3);
         const render = (elapsed) => {
             const lastOut = clamp((elapsed - HOLD - (count - 1) * STAGGER) / (FLIGHT * 0.3));
+            if (groundRef.current) {
+                groundRef.current.style.transform = `translate(${deck.x}px, ${deck.y + (count + DECK_EXTRA) * DECK_STEP + 6}px) perspective(1200px) rotateX(58deg) rotateZ(${DECK_TURN}deg) scale(1.08)`;
+                groundRef.current.style.opacity = 1 - lastOut;
+            }
             extraRefs.current.forEach((el, j) => {
                 if (!el) return;
                 el.style.transform = deckTransform(count + j);
                 el.style.opacity = 1 - lastOut;
-                el.style.zIndex = 20 - j;
+                el.style.zIndex = 50 - count - j;
             });
             cardRefs.current.forEach((el, i) => {
                 const shadow = shadowRefs.current[i];
@@ -512,8 +522,8 @@ function JourneyDeck({ steps }) {
                 const slide = outCubic(clamp(t / 0.16));
                 const u = clamp((t - 0.16) / 0.84);
                 const go = outCubic(u);
-                const startX = deck.x + slide * 22;
-                const startY = deck.y - k * 3 - slide * 4;
+                const startX = deck.x + DECK_JITTER[i % DECK_JITTER.length] + slide * 26;
+                const startY = deck.y + i * DECK_STEP - slide * 4;
                 const endX = geo[i].x;
                 const endY = geo[i].y + nudge;
                 const skidT = clamp((u - 0.8) / 0.2);
@@ -524,10 +534,10 @@ function JourneyDeck({ steps }) {
                 const y = lerp(startY, endY, go) + ((endY - startY) / dist) * skid - lift;
                 const rx = lerp(58, 0, ease(clamp(u / 0.85)));
                 const ry = lerp(180, 0, ease(clamp((u - 0.12) / 0.58)));
-                const rz = lerp(-16 + k * 0.35, tilt, go) + Math.sign(tilt) * skid * 0.5;
+                const rz = lerp(DECK_TURN, tilt, go) + Math.sign(tilt) * skid * 0.5;
                 const scale = 1 + (lift / 70) * 0.07;
                 el.style.transform = `translate(${x}px, ${y}px) perspective(1200px) rotateX(${rx}deg) rotateZ(${rz}deg) rotateY(${ry}deg) scale(${scale})`;
-                el.style.zIndex = t > 0 && t < 1 ? 100 : t >= 1 ? 1 : 30 + k;
+                el.style.zIndex = t > 0 && t < 1 ? 100 : t >= 1 ? 1 : 60 - i;
                 if (shadow) {
                     const air = lift / 70;
                     shadow.style.transform = `translate(${x + air * 10}px, ${y + lift + 8 + air * 18}px) rotate(${rz}deg) scale(${1 + air * 0.22})`;
@@ -582,11 +592,12 @@ function JourneyDeck({ steps }) {
                     </li>
                 ))}
             </ol>
+            <div ref={groundRef} className="ravu-card-ground" aria-hidden="true" />
             {steps.map((step, index) => (
                 <div key={`shadow-${keyFor(step, index)}`} ref={(el) => (shadowRefs.current[index] = el)} className="ravu-card-shadow" aria-hidden="true" />
             ))}
             {Array.from({ length: DECK_EXTRA }, (_, j) => (
-                <div key={`deck-${j}`} ref={(el) => (extraRefs.current[j] = el)} className="ravu-card" aria-hidden="true">
+                <div key={`deck-${j}`} ref={(el) => (extraRefs.current[j] = el)} className="ravu-card ravu-card-pile" style={{ "--edge": `${92 - Math.round((j / DECK_EXTRA) * 14)}%` }} aria-hidden="true">
                     {back}
                 </div>
             ))}
