@@ -52,6 +52,10 @@ import {
     Droplet,
     Monitor,
     SquareParking,
+    KeyRound,
+    PaintBucket,
+    HardHat,
+    ClipboardCheck,
 } from "lucide-react";
 
 /**
@@ -112,6 +116,10 @@ export const CONTENT_ICONS = {
     Droplet,
     Monitor,
     SquareParking,
+    KeyRound,
+    PaintBucket,
+    HardHat,
+    ClipboardCheck,
 };
 
 export const ICON_NAMES = Object.keys(CONTENT_ICONS);
