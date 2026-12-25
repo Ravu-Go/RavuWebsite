@@ -759,7 +759,7 @@
 
 /* Partners hero: partner symbols in a loose cluster, like app icons on a
    watch (PartnerHoneycomb). JS sets each tile's transform and opacity. */
-.ravu-watch { position: relative; height: 380px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.ravu-watch { position: relative; z-index: 0; isolation: isolate; height: 380px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .ravu-watch.is-dragging { cursor: grabbing; }
 @media (min-width: 640px) { .ravu-watch { height: 460px; } }
 @media (min-width: 1024px) { .ravu-watch { height: 540px; } }
