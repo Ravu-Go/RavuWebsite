@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Members in the centre: big words and arc</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(img/inter-latin-400-normal.woff2)}@font-face{font-family:Inter;font-weight:500;src:url(img/inter-latin-500-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(img/inter-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#f5f7fb;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}.sec{padding:90px 0;border-bottom:1px solid #e6ebf3}
+.opt{display:inline-block;padding:6px 14px;border-radius:999px;background:#fde68a;color:#78350f;font-size:13px;font-weight:600;margin-bottom:20px}
+h2{font-size:clamp(28px,3.2vw,44px);font-weight:600;letter-spacing:-.025em;line-height:1.08}
+.sub{font-size:17px;color:#475569;margin-top:12px}
+.note{font-size:14px;color:#64748b;margin-top:26px;line-height:1.55;max-width:720px}
+/* D big words */
+.bw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:36px}
+.words{list-style:none;padding:0}
+.wd{display:flex;align-items:center;gap:22px;width:100%;background:none;border:0;padding:6px 0;cursor:pointer;font:inherit;text-align:left;color:#cbd5e1;transition:color .35s}
+.wd .x{font-size:clamp(48px,7vw,104px);font-weight:600;letter-spacing:-.045em;line-height:1}
+.wd .ln{flex:1;height:2px;background:currentColor;opacity:.4;transform-origin:left;transform:scaleX(.15);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.wd .ic{width:52px;height:52px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;opacity:.6}.wd .ic svg{width:24px;height:24px}
+.wd.on{color:#0b1029}.wd.on .x{background:linear-gradient(90deg,#0b1029,#1d4ed8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wd.on .ln{transform:scaleX(1);opacity:1;background:#1d4ed8}.wd.on .ic{background:#1d4ed8;border-color:#1d4ed8;color:#fff;opacity:1}
+.wd:hover:not(.on){color:#94a3b8}
+.card{position:relative;border-radius:28px;overflow:hidden;background:#0b1029;color:#fff;min-height:440px;display:flex;flex-direction:column;justify-content:flex-end}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s,transform 1.2s}
+.card img.out{opacity:0;transform:scale(1.05)}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,#0b1029f2)}
+.card .in{position:relative;z-index:2;padding:30px}
+.card b{font-size:12px;letter-spacing:.18em;color:#93c5fd}.card h3{font-size:30px;font-weight:600;margin-top:8px}.card p{font-size:17px;color:#e2e8f0;line-height:1.55;margin-top:8px}
+.card .who{display:inline-block;margin-top:14px;padding:8px 14px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff2e;font-size:13.5px}
+/* E arc */
+.arcw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:center;margin-top:30px}
+.arc{position:relative;width:100%;max-width:640px;aspect-ratio:2/1.12;margin:0 auto}
+.arc svg.g{width:100%;height:100%;overflow:visible}
+.seg{cursor:pointer;transition:transform .45s cubic-bezier(.2,.8,.2,1),fill .3s;transform-origin:320px 330px}
+.seg path{transition:fill .3s;stroke:#fff;stroke-width:3}.seg text{stroke:none}.seg .si *{stroke:#1d4ed8;stroke-width:1.8;fill:none}.seg.on .si *{stroke:#fff}
+.seg.on{transform:scale(1.045)}
+.seg text{font:600 17px Inter,sans-serif;fill:#0f172a;pointer-events:none}
+.seg.on text{fill:#fff}
+.seg .si{stroke:#1d4ed8;stroke-width:1.8;fill:none}.seg.on .si{stroke:#fff}
+.mem{position:absolute;left:50%;bottom:0;width:196px;height:196px;margin-left:-98px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 10px #f5f7fb,0 0 0 11px #dbe5f6,0 24px 44px -22px #0b1029aa}
+.mem img{width:100%;height:100%;object-fit:cover}.mem span{position:absolute;left:0;right:0;bottom:0;padding:30px 0 14px;text-align:center;color:#fff;font-weight:600;background:linear-gradient(transparent,#0b1029dd)}
+.det{background:#fff;border:1px solid #e3e9f4;border-radius:24px;padding:28px;min-height:210px}
+.det .k{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:600}.det .k span{width:46px;height:46px;border-radius:14px;background:#1d4ed8;color:#fff;display:grid;place-items:center}.det .k svg{width:22px;height:22px}
+.det p{font-size:17px;color:#475569;line-height:1.55;margin-top:14px}.det .who{margin-top:14px;font-size:14.5px}.det .who b{font-weight:600}
+.dots{display:flex;gap:8px;margin-top:18px}.dots i{width:28px;height:4px;border-radius:4px;background:#e2e8f0}.dots i.f{background:#1d4ed8}
+.fade{animation:fd .45s ease}@keyframes fd{from{opacity:0;transform:translateY(8px)}}
+@media (max-width:900px){.bw,.arcw{grid-template-columns:1fr;gap:28px}.card{min-height:340px}.wd .ic{width:40px;height:40px}.wd .ic svg{width:18px;height:18px}.mem{width:120px;height:120px;margin-left:-60px}.mem span{font-size:13px;padding:20px 0 8px}.seg text{font-size:21px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+
+<section class="sec"><div class="w">
+ <span class="opt">Option D · Big words</span>
+ <h2>Members in the centre. Help all around.</h2><p class="sub">Choose a word to see what it means.</p>
+ <div class="bw"><ul class="words" id="words"></ul>
+  <div class="card" id="card"><img id="cimg" src="img/earn.jpg" alt=""><div class="in" id="cin"></div></div></div>
+ <p class="note">RAVU is being built now, and services will come in stages. We will announce partners and services once they are confirmed.</p>
+</div></section>
+
+<section class="sec"><div class="w">
+ <span class="opt">Option E · The member arc</span>
+ <div class="arcw">
+  <div><div class="arc"><svg class="g" viewBox="0 0 640 360" id="arcsvg"></svg><div class="mem"><img src="img/earn.jpg" alt=""><span>Members</span></div></div></div>
+  <div><h2>Members in the centre.<br>Help all around.</h2><p class="sub">Choose a part of the arc to see what it means.</p><div class="det" id="det" style="margin-top:24px"></div>
+   <p class="note">RAVU is being built now, and services will come in stages. We will announce partners and services once they are confirmed.</p></div>
+ </div>
+</div></section>
+
+<script>
+const I={earn:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',save:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',protect:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',grow:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',belong:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'};
+const D=[['earn','Earn','Find rides and jobs, and track what you earn.','The RAVU app'],['save','Save','Look for member prices on rides and vehicle services as partners join.','Confirmed RAVU partner businesses'],['protect','Protect','Show your verified Member ID when you use a partner offer.','Your RAVU Member ID'],['grow','Grow','Discover rides, work and services as RAVU expands.','The RAVU app and partner network'],['belong','Belong','Connect with riders, drivers and vehicle owners through RAVU.','The RAVU community']];
+const sv=k=>'<svg viewBox="0 0 24 24">'+I[k]+'</svg>';const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function cycler(el,n,set){let cur=0,vis=false,tm,hold=0;const go=i=>{cur=i;set(i)};
+ new IntersectionObserver(e=>vis=e[0].isIntersecting,{threshold:.3}).observe(el);
+ if(!rm)tm=setInterval(()=>{if(vis&&Date.now()>hold)go((cur+1)%n)},4200);
+ return i=>{hold=Date.now()+8000;go(i)}}
+/* D */
+const W=document.getElementById('words'),cin=document.getElementById('cin'),cimg=document.getElementById('cimg');
+W.innerHTML=D.map(d=>'<li><button class="wd"><span class="x">'+d[1]+'</span><span class="ln"></span><span class="ic">'+sv(d[0])+'</span></button></li>').join('');
+const wb=[...W.querySelectorAll('.wd')];
+function setD(i){wb.forEach((b,k)=>b.classList.toggle('on',k===i));const d=D[i];cimg.classList.add('out');setTimeout(()=>{cimg.src='img/'+d[0]+'.jpg';cimg.classList.remove('out')},250);
+ cin.innerHTML='<div class="fade"><b>'+d[1].toUpperCase()+'</b><h3>'+d[2]+'</h3><span class="who">Who helps: '+d[3]+'</span></div>'}
+const pickD=cycler(W,5,setD);wb.forEach((b,i)=>{b.addEventListener('click',()=>pickD(i));b.addEventListener('mouseenter',()=>{if(matchMedia('(hover:hover)').matches)pickD(i)})});setD(0);
+/* E */
+const S=document.getElementById('arcsvg'),det=document.getElementById('det');const cx=320,cy=330,r1=150,r2=310,gap=.025;
+const shades=['#eef3ff','#e3ebfd','#d8e3fb','#e3ebfd','#eef3ff'];
+function pt(r,a){return [cx+r*Math.cos(a),cy-r*Math.sin(a)]}
+S.innerHTML=D.map((d,i)=>{const a0=Math.PI-(i/5)*Math.PI-gap,a1=Math.PI-((i+1)/5)*Math.PI+gap;const [x0,y0]=pt(r2,a0),[x1,y1]=pt(r2,a1),[x2,y2]=pt(r1,a1),[x3,y3]=pt(r1,a0);const am=(a0+a1)/2;const [tx,ty]=pt((r1+r2)/2,am);
+ return '<g class="seg" data-i="'+i+'" role="button" tabindex="0" aria-label="'+d[1]+'"><path d="M'+x0+' '+y0+' A'+r2+' '+r2+' 0 0 1 '+x1+' '+y1+' L'+x2+' '+y2+' A'+r1+' '+r1+' 0 0 0 '+x3+' '+y3+' Z" fill="'+shades[i]+'"/><g transform="translate('+(tx-12)+','+(ty-28)+')"><g class="si">'+I[d[0]]+'</g></g><text x="'+tx+'" y="'+(ty+18)+'" text-anchor="middle">'+d[1]+'</text></g>'}).join('');
+const segs=[...S.querySelectorAll('.seg')];
+function setE(i){segs.forEach((g,k)=>{g.classList.toggle('on',k===i);g.querySelector('path').setAttribute('fill',k===i?(k%2?'#1d4ed8':'#0b1029'):shades[k])});const d=D[i];
+ det.innerHTML='<div class="fade"><div class="k"><span>'+sv(d[0])+'</span>'+d[1]+'</div><p>'+d[2]+'</p><div class="who"><b>Who helps:</b> '+d[3]+'</div><div class="dots">'+D.map((_,k)=>'<i class="'+(k<=i?'f':'')+'"></i>').join('')+'</div></div>'}
+const pickE=cycler(S,5,setE);segs.forEach((g,i)=>{g.addEventListener('click',()=>pickE(i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickE(i)}})});setE(0);
+</script>
+</body></html>
