@@ -105,7 +105,7 @@ function DrivesDeck({ cards }) {
     return (
         <div
             ref={ref}
-            className="mt-9 grid items-center gap-8 lg:mt-8 lg:grid-cols-[1.05fr_1fr] lg:gap-20"
+            className="mt-[4.75rem] grid items-center gap-8 sm:mt-20 lg:mt-24 lg:grid-cols-[1.05fr_1fr] lg:gap-20"
             onMouseEnter={() => setHeld(true)}
             onMouseLeave={() => setHeld(false)}
             onFocus={() => setHeld(true)}
