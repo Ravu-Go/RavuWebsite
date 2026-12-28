@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/react";
-import { Mail, MapPin, Quote, UsersRound } from "lucide-react";
+import { Mail, MapPin, Quote } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import ravuMark from "../../../imgs/ravuMarkWhite.png";
 import { keyFor, resolveMedia, useSiteContent } from "../../content";
@@ -103,8 +103,8 @@ export default function AboutRavu() {
                         />
                         {hero.tag && (
                             <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-2 text-sm font-semibold text-slate-900 shadow-lg shadow-slate-900/10 sm:bottom-6 sm:left-6">
-                                <span className="grid size-7 place-items-center rounded-full bg-[#1d4ed8] text-white">
-                                    <UsersRound size={15} aria-hidden="true" />
+                                <span className="grid size-7 place-items-center rounded-full bg-[#040D35]">
+                                    <img src={ravuMark} alt="" className="h-3.5 w-auto" />
                                 </span>
                                 {hero.tag}
                             </span>
