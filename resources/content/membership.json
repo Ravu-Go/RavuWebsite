@@ -86,9 +86,9 @@
     },
     "journey": {
         "eyebrow": "GET STARTED",
-        "title": "How to Get Your RAVU Member ID",
+        "title": "How to Become a RAVU Member",
         "highlight": "",
-        "text": "Six simple steps, from signing up to using it at RAVU partners.",
+        "text": "Six simple steps, from downloading the app to using your Member ID at RAVU partners.",
         "steps": [
             { "title": "Download the RAVU app", "text": "Get the RAVU app from Google Play." },
             { "title": "Register and get checked", "text": "Sign up as a rider, driver, vehicle owner or fleet operator. We check your details." },
