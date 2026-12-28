@@ -388,28 +388,30 @@
         "image": "fundRepairShop-.jpg",
         "imageAlt": "Mafundi wa gereji ya RAVU wakitengeneza pikipiki ya mwanachama"
     },
-    "responsibility": {
-        "eyebrow": "WAJIBU WA PAMOJA",
-        "title": "Kila upande",
-        "highlight": "unaahidi nini.",
-        "partnerTitle": "Ahadi za Mshirika",
-        "partnerSubtitle": "Washirika rasmi wa RAVU wanawapa wanachama nini",
-        "partnerItems": [
-            "Kutoa ofa za wanachama unazokubaliana na RAVU kwenye bima, vipuri au kazi za gereji",
-            "Kuuza vipuri halisi vya ubora wa juu na kutoa huduma ya kitaalamu",
-            "Kutambua vitambulisho vya RAVU vilivyothibitishwa kwenye matawi yote yanayoshiriki",
-            "Kuwa na bei zilizo wazi na bidhaa na huduma zinazopatikana kila wakati",
-            "Kushughulikia madai kwa kipaumbele, kutoa huduma kwa wakati na msaada wa dhamana"
-        ],
-        "ravuTitle": "Ahadi za RAVU Ltd",
-        "ravuSubtitle": "Jinsi RAVU inavyoleta wateja wengi na wanaorudi kwenye matawi yako",
-        "ravuItems": [
-            "Kutangaza bidhaa na maeneo ya huduma ya washirika kwenye mtandao wote wa RAVU",
-            "Kuendesha kampeni za uelimishaji, matukio na matangazo kwa wanachama",
-            "Kusaidia kuwasajili waendeshaji, kuwaunganisha na bima na kuleta wateja",
-            "Kuthibitisha wanachama papo hapo kupitia Lango la Washirika la RAVU",
-            "Kuhamasisha kuhuisha bima kwa wakati, kurudi gereji na kutoa maoni kuhusu huduma"
-        ]
+    "sides": {
+        "eyebrow": "KILA UPANDE UNALETA NINI",
+        "title": "Ahadi ya pamoja kwa thamani kubwa zaidi.",
+        "text": "Ushirikiano rahisi na wa wazi ambapo kila upande una jukumu lake kuwahudumia wanachama wa RAVU vizuri zaidi.",
+        "ravu": {
+            "title": "RAVU",
+            "subtitle": "RAVU inaleta nini kwenye ushirikiano.",
+            "items": [
+                { "icon": "Users", "title": "Mtandao wa wanachama waliothibitishwa", "text": "Unganisha biashara yako na wanachama wa RAVU waliothibitishwa." },
+                { "icon": "Laptop", "title": "Zana za washirika na Kitambulisho cha Mwanachama", "text": "Njia rahisi ya kidijitali kwa wafanyakazi wako kuthibitisha wanachama." },
+                { "icon": "Megaphone", "title": "Matangazo na uelewa kwa wanachama", "text": "Masoko ya pamoja na mwongozo ili kuongeza kuonekana na matumizi." },
+                { "icon": "ChartColumn", "title": "Ripoti za utendaji tulizokubaliana", "text": "Taarifa na matokeo ya mara kwa mara kulingana na tulichokubaliana." }
+            ]
+        },
+        "partner": {
+            "title": "Wewe (Mshirika)",
+            "subtitle": "Tunachotarajia kutoka kwako.",
+            "items": [
+                { "icon": "Tag", "title": "Ofa ya wazi kwa wanachama", "text": "Punguzo au faida iliyowekwa wazi kwa wanachama wa RAVU." },
+                { "icon": "ShieldCheck", "title": "Huduma nzuri na ya uaminifu", "text": "Huduma bora, ya kuaminika na ya haki kwa wanachama wetu." },
+                { "icon": "FileBadge", "title": "Leseni na usajili halali", "text": "Leseni za biashara zilizo hai na usajili unaohitajika." },
+                { "icon": "CalendarCheck", "title": "Mapitio ya mara kwa mara nasi", "text": "Mikutano ya mara kwa mara ili ushirikiano uendelee kuwa na tija na wa kisasa." }
+            ]
+        }
     },
     "roadmap": {
         "eyebrow": "KINACHOFUATA",

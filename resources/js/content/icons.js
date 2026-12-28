@@ -56,6 +56,12 @@ import {
     PaintBucket,
     HardHat,
     ClipboardCheck,
+    Laptop,
+    Megaphone,
+    ChartColumn,
+    Tag,
+    FileBadge,
+    CalendarCheck,
 } from "lucide-react";
 
 /**
@@ -120,6 +126,12 @@ export const CONTENT_ICONS = {
     PaintBucket,
     HardHat,
     ClipboardCheck,
+    Laptop,
+    Megaphone,
+    ChartColumn,
+    Tag,
+    FileBadge,
+    CalendarCheck,
 };
 
 export const ICON_NAMES = Object.keys(CONTENT_ICONS);

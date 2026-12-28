@@ -205,28 +205,30 @@
         "image": "fundRepairShop-.jpg",
         "imageAlt": "RAVU Workshop & Service mechanics repairing a member motorcycle"
     },
-    "responsibility": {
-        "eyebrow": "SHARED RESPONSIBILITY",
-        "title": "What each side",
-        "highlight": "commits to.",
-        "partnerTitle": "Partner Commitments",
-        "partnerSubtitle": "What official RAVU partners deliver to members",
-        "partnerItems": [
-            "Provide the member discounts you agree with RAVU on insurance, spare parts or garage work",
-            "Supply genuine, high-quality spare parts and professional service standards",
-            "Recognize verified RAVU Member IDs across all participating branches",
-            "Maintain transparent pricing and consistent product/service availability",
-            "Deliver priority claims processing, timely service and warranty support"
-        ],
-        "ravuTitle": "RAVU Ltd Commitments",
-        "ravuSubtitle": "How RAVU drives volume and retention to your branches",
-        "ravuItems": [
-            "Actively promote partner products and service locations across the RAVU network",
-            "Conduct member awareness campaigns, events and marketing activations",
-            "Assist with rider onboarding, policy enrollment and customer referrals",
-            "Verify member eligibility instantly via the RAVU Partner Portal",
-            "Encourage timely policy renewals, repeat workshop visits and service feedback"
-        ]
+    "sides": {
+        "eyebrow": "WHAT EACH SIDE BRINGS",
+        "title": "A shared commitment for greater value.",
+        "text": "A simple and transparent partnership where each side plays a clear role to serve RAVU members better.",
+        "ravu": {
+            "title": "RAVU",
+            "subtitle": "What RAVU brings to the partnership.",
+            "items": [
+                { "icon": "Users", "title": "Verified member network", "text": "Connect your business with authenticated RAVU members." },
+                { "icon": "Laptop", "title": "Partner tools and Member ID", "text": "A simple digital way for your staff to verify members." },
+                { "icon": "Megaphone", "title": "Promotion and member awareness", "text": "Joint marketing and guidance to increase visibility and usage." },
+                { "icon": "ChartColumn", "title": "Agreed performance reports", "text": "Periodic insights and results based on what we agree on." }
+            ]
+        },
+        "partner": {
+            "title": "You (Partner)",
+            "subtitle": "What we expect from you.",
+            "items": [
+                { "icon": "Tag", "title": "A clear member offer", "text": "A defined discount or benefit for RAVU members." },
+                { "icon": "ShieldCheck", "title": "Good, honest service", "text": "Quality, reliable and fair service to our members." },
+                { "icon": "FileBadge", "title": "Valid licences and registration", "text": "Up-to-date business licences and required registration." },
+                { "icon": "CalendarCheck", "title": "Regular reviews with us", "text": "Periodic check-ins to keep the partnership effective and up to date." }
+            ]
+        }
     },
     "roadmap": {
         "eyebrow": "WHAT COMES NEXT",
