@@ -95,5 +95,19 @@
                 { "icon": "CalendarCheck", "title": "Mapitio ya mara kwa mara nasi", "text": "Mikutano ya mara kwa mara ili ushirikiano uendelee kuwa na tija na wa kisasa." }
             ]
         }
+    },
+    "join": {
+        "eyebrow": "KUWA MSHIRIKA",
+        "title": "Jinsi ya Kuwa Mshirika wa RAVU",
+        "text": "Hatua sita rahisi, kuanzia kusajili biashara yako hadi kuwakaribisha wanachama wa RAVU.",
+        "steps": [
+            { "title": "Sajili biashara yako", "text": "Jisajili kwenye Partner Portal kwa taarifa za biashara yako." },
+            { "title": "Pakia nyaraka zako", "text": "Weka leseni ya biashara na usajili wako." },
+            { "title": "Thibitishwa", "text": "RAVU inakagua taarifa zako na kuidhinisha biashara yako." },
+            { "title": "Weka ofa yako kwa wanachama", "text": "Chagua punguzo au faida ambayo wanachama wa RAVU watapata." },
+            { "title": "Ongeza timu na matawi yako", "text": "Wape wafanyakazi wako ruhusa na orodhesha maeneo yako." },
+            { "title": "Karibisha wanachama wa RAVU", "text": "Kagua Kitambulisho chao cha Mwanachama na uwape ofa yako." }
+        ],
+        "cta": { "label": "Sajili biashara yako", "href": "/register" }
     }
 }

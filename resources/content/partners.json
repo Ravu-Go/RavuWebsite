@@ -80,5 +80,19 @@
                 { "icon": "CalendarCheck", "title": "Regular reviews with us", "text": "Periodic check-ins to keep the partnership effective and up to date." }
             ]
         }
+    },
+    "join": {
+        "eyebrow": "BECOME A PARTNER",
+        "title": "How to Become a RAVU Partner",
+        "text": "Six simple steps, from registering your business to welcoming RAVU members.",
+        "steps": [
+            { "title": "Register your business", "text": "Sign up in the Partner Portal with your business details." },
+            { "title": "Upload your documents", "text": "Add your business licence and registration." },
+            { "title": "Get verified", "text": "RAVU checks your details and approves your business." },
+            { "title": "Set your member offer", "text": "Choose the discount or benefit RAVU members get." },
+            { "title": "Add your team and branches", "text": "Give your staff access and list your locations." },
+            { "title": "Welcome RAVU members", "text": "Check their Member ID and give them your offer." }
+        ],
+        "cta": { "label": "Register your business", "href": "/register" }
     }
 }

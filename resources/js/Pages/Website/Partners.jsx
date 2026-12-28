@@ -1,13 +1,15 @@
 import { Handshake, Store } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "@inertiajs/react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
+import JourneyDeck from "../../Components/JourneyDeck";
 import RAVULogo from "../../Components/RAVULogo";
 import { FeatureStrip, Hero, MarqueeRow, PartnerHoneycomb } from "../../Components/sections";
 import { keyFor, useSiteContent } from "../../content";
 import { iconFor } from "../../content/icons";
 
 export default function Partners() {
-    const { seo, hero, features, sides } = useSiteContent("partners");
+    const { seo, hero, features, sides, join } = useSiteContent("partners");
 
     return (
         <WebsiteLayout seo={seo}>
@@ -35,6 +37,40 @@ export default function Partners() {
             <section className="overflow-x-clip border-t border-slate-100 bg-white py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <EachSide sides={sides} />
+                </div>
+            </section>
+
+            {/* ----------------------- HOW TO BECOME A PARTNER */}
+            <section className="overflow-hidden border-t border-slate-100 bg-slate-50/50 py-16 [contain:layout_paint] sm:py-24">
+                <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                    <div className="mx-auto max-w-2xl text-center">
+                        {join.eyebrow && (
+                            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+                                {join.eyebrow}
+                            </p>
+                        )}
+                        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-slate-950 sm:text-4xl lg:leading-[1.06]">
+                            {join.title}
+                        </h2>
+                        {join.text && (
+                            <p className="mt-4 text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">
+                                {join.text}
+                            </p>
+                        )}
+                    </div>
+
+                    <JourneyDeck steps={join.steps} />
+
+                    {join.cta?.label && (
+                        <div className="mt-12 flex justify-center sm:mt-14">
+                            <Link
+                                href={join.cta.href}
+                                className="inline-flex items-center justify-center rounded-full bg-[#040D35] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#0b1a5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8]"
+                            >
+                                {join.cta.label}
+                            </Link>
+                        </div>
+                    )}
                 </div>
             </section>
         </WebsiteLayout>
