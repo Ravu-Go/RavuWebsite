@@ -974,3 +974,13 @@
     .ravu-road--globe .ravu-road-rider { opacity: 0; }
 }
 
+
+/* About, wide screens: the long scroll road (AboutLongRoad) carries the logo
+   along this section's road, so its loop stops and each stop lights as the
+   logo passes it (is-lit). */
+.ravu-road--globe[data-scroll-road] .ravu-road-tile,
+.ravu-road--globe[data-scroll-road] .ravu-road-text { animation-name: none; transition: background-color 0.4s, color 0.4s, border-color 0.4s, opacity 0.4s; }
+.ravu-road--globe[data-scroll-road] .ravu-road-tile { background: #fff; color: #1d4ed8; border-color: #dbeafe; }
+.ravu-road--globe[data-scroll-road] .ravu-road-text { opacity: 0.55; }
+.ravu-road--globe[data-scroll-road] .is-lit .ravu-road-tile { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+.ravu-road--globe[data-scroll-road] .is-lit .ravu-road-text { opacity: 1; }

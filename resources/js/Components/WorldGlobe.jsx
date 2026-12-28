@@ -56,7 +56,7 @@ const PIN = typeof Path2D !== "undefined" ? new Path2D("M20 49C20 49 4 31 4 20a1
  * animation (`syncRef`); without one (phones) it keeps its own clock. Drawn
  * on a canvas, only while on screen; with reduced motion it holds one frame.
  */
-export default function WorldGlobe({ syncRef, logo, className = "" }) {
+export default function WorldGlobe({ syncRef, clockRef, logo, className = "" }) {
     const canvasRef = useRef(null);
 
     useEffect(() => {
@@ -87,6 +87,10 @@ export default function WorldGlobe({ syncRef, logo, className = "" }) {
         };
 
         const second = () => {
+            // on wide screens the scroll road is in charge: hold until the
+            // logo arrives, then play from the landing (6 s)
+            const clock = clockRef?.current;
+            if (clock?.on) return clock.arrivedAt == null ? 0 : (GLIDE[0] + (performance.now() - clock.arrivedAt) / 1000) % LOOP;
             const animation = syncRef?.current?.getAnimations?.()[0];
             const ms = animation && typeof animation.currentTime === "number" ? animation.currentTime : performance.now() - start;
             return (ms / 1000) % LOOP;
@@ -264,7 +268,7 @@ export default function WorldGlobe({ syncRef, logo, className = "" }) {
             observer?.disconnect();
             window.removeEventListener("resize", onResize);
         };
-    }, [syncRef, logo]);
+    }, [syncRef, clockRef, logo]);
 
     return <canvas ref={canvasRef} aria-hidden="true" className={`block aspect-square ${className}`} />;
 }

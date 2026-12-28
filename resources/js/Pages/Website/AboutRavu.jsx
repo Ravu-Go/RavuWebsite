@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Mail, MapPin, Quote } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import WorldGlobe from "../../Components/WorldGlobe";
+import AboutLongRoad from "../../Components/AboutLongRoad";
 import ravuMark from "../../../imgs/ravuMarkWhite.png";
 import ravuLogo from "../../../imgs/Logo.png";
 import { keyFor, resolveMedia, useSiteContent } from "../../content";
@@ -27,17 +28,18 @@ const STOPS_X = ["16.5%", "50%", "83.5%"];
    road runs from the text column to that edge less r; it ends at 98% along. */
 const ROAD_WIDTH = "lg:w-[calc(((100vw+100%)/2-252px)/0.98)]";
 
-function JourneyRoad({ stops, badge, avatarAlt }) {
+function JourneyRoad({ stops, badge, avatarAlt, roadRef, clockRef }) {
     const riderRef = useRef(null);
     return (
         <div className="ravu-road ravu-road--globe relative mt-6 lg:mt-16">
             <div className="relative">
                 <WorldGlobe
                     syncRef={riderRef}
+                    clockRef={clockRef}
                     logo={ravuLogo}
                     className="pointer-events-none relative -mr-[164px] ml-auto w-72 sm:-mr-[192px] sm:w-80 lg:absolute lg:top-[calc(30%-300px)] lg:left-[calc((100vw+100%)/2-300px)] lg:mr-0 lg:w-[600px]"
                 />
-                <svg role="img" aria-label={avatarAlt} viewBox="0 0 1000 200" className={`relative hidden h-auto overflow-visible lg:block ${ROAD_WIDTH}`}>
+                <svg ref={roadRef} role="img" aria-label={avatarAlt} viewBox="0 0 1000 200" className={`relative hidden h-auto overflow-visible lg:block ${ROAD_WIDTH}`}>
                 <path d={ROAD} stroke="#eef1f6" strokeWidth="34" strokeLinecap="round" fill="none" />
                 <path d={ROAD} stroke="#cbd5e1" strokeWidth="2.5" strokeDasharray="14 14" fill="none" />
                 <path d={ROAD} pathLength="1" className="ravu-road-fill" stroke="#1d4ed8" strokeWidth="5" strokeLinecap="round" fill="none" />
@@ -208,9 +210,15 @@ function DrivesDeck({ cards }) {
 
 export default function AboutRavu() {
     const { seo, hero, why, drives, values, journey, founder, close } = useSiteContent("about");
+    const pageRef = useRef(null);
+    const heroLogoRef = useRef(null);
+    const heroWordRef = useRef(null);
+    const roadRef = useRef(null);
+    const clockRef = useRef({ on: false, arrivedAt: null });
 
     return (
         <WebsiteLayout seo={seo}>
+            <div ref={pageRef} className="relative">
             {/* ---------------------------------------------------------- HERO */}
             <section className="overflow-x-clip bg-white">
                 <div className={`${SECTION} grid items-center gap-10 pt-10 pb-14 sm:pt-14 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pt-16 lg:pb-20`}>
@@ -239,8 +247,12 @@ export default function AboutRavu() {
                     </div>
                     <div className="relative min-w-0">
                         {/* The RAVU logo on a navy panel, in place of a photo */}
-                        <div className="grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-[28px] bg-[radial-gradient(120%_90%_at_30%_20%,#1d4ed8_0%,#0a1a5c_45%,#040D35_100%)] lg:aspect-[4/3.3]">
-                            <span className="block w-[38%] max-w-56 overflow-hidden rounded-full bg-[#0029a0] shadow-[0_0_0_10px_rgb(255_255_255/0.06),0_30px_80px_-20px_rgb(29_78_216/0.8)]">
+                        <div className="relative z-[7] grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-[28px] bg-[radial-gradient(120%_90%_at_30%_20%,#1d4ed8_0%,#0a1a5c_45%,#040D35_100%)] lg:aspect-[4/3.3]">
+                            {/* Left behind when the logo rides off down the long road (wide screens) */}
+                            <span ref={heroWordRef} aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center text-5xl font-semibold tracking-[0.22em] text-white opacity-0">
+                                RAVU
+                            </span>
+                            <span ref={heroLogoRef} className="block w-[38%] max-w-56 overflow-hidden rounded-full bg-[#0029a0] shadow-[0_0_0_10px_rgb(255_255_255/0.06),0_30px_80px_-20px_rgb(29_78_216/0.8)]">
                                 {/* scaled a touch so the file's pale edge stays outside the circle */}
                                 <img src={ravuLogo} alt="RAVU" fetchPriority="high" decoding="async" className="block w-full scale-[1.04]" />
                             </span>
@@ -263,7 +275,7 @@ export default function AboutRavu() {
                     <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">{why.text}</p>
                 </div>
                 {why.images?.length > 0 && (
-                    <div className="ravu-why mt-10 sm:mt-14" tabIndex={0} aria-label={why.eyebrow}>
+                    <div className="ravu-why relative z-10 mt-10 sm:mt-14" tabIndex={0} aria-label={why.eyebrow}>
                         <ul className="ravu-why-track flex w-max items-start gap-3 sm:gap-4">
                             {[false, true].map((copy) =>
                                 why.images.map((photo, index) => (
@@ -331,7 +343,7 @@ export default function AboutRavu() {
                         {journey.title}
                     </h2>
                     {journey.text && <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">{journey.text}</p>}
-                    <JourneyRoad stops={journey.stops || []} badge={journey.badge} avatarAlt={journey.title} />
+                    <JourneyRoad stops={journey.stops || []} badge={journey.badge} avatarAlt={journey.title} roadRef={roadRef} clockRef={clockRef} />
                 </div>
             </section>
 
@@ -388,6 +400,8 @@ export default function AboutRavu() {
                     </div>
                 </div>
             </section>
+                <AboutLongRoad pageRef={pageRef} logoRef={heroLogoRef} wordRef={heroWordRef} joinRef={roadRef} clockRef={clockRef} logo={ravuLogo} />
+            </div>
         </WebsiteLayout>
     );
 }
