@@ -1,6 +1,6 @@
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import { Link } from "@inertiajs/react";
-import { AppPromo, FeatureStrip, MarqueeRow } from "../../Components/sections";
+import { AppPromo, FeatureStrip, MarqueeRow, StoreButtons } from "../../Components/sections";
 import StepsWalkthrough from "../../Components/StepsWalkthrough";
 import EdgeSlides from "../../Components/EdgeSlides";
 import memberBadge from "../../../imgs/ravuMemberBadge.png";
@@ -206,11 +206,6 @@ export default function Membership() {
  * below the words so it never covers them.
  */
 function MembershipHero({ hero }) {
-    const { appLinks } = useSiteContent("global");
-    // A button link of "#google-play" goes to the Google Play link set in
-    // Super Admin (global.appLinks), opened in a new tab once it is a real URL.
-    const primaryHref =
-        hero.primaryCta?.href === "#google-play" ? appLinks.googlePlayUrl || "#google-play" : hero.primaryCta?.href;
     return (
         <section className="relative overflow-hidden bg-white">
             <div className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20 lg:min-h-[860px] lg:px-10 lg:pt-28">
@@ -233,14 +228,19 @@ function MembershipHero({ hero }) {
                         </p>
                     )}
                     <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
-                        {hero.primaryCta?.label && (
-                            <a
-                                href={primaryHref}
-                                {...(/^https?:/.test(primaryHref) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                                className="inline-flex items-center gap-2 rounded-full bg-[#040D35] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
-                            >
-                                {hero.primaryCta.label}
-                            </a>
+                        {/* A button link of "#google-play" shows the Google Play badge
+                            instead; it links to the store once Super Admin has the URL. */}
+                        {hero.primaryCta?.href === "#google-play" ? (
+                            <StoreButtons />
+                        ) : (
+                            hero.primaryCta?.label && (
+                                <a
+                                    href={hero.primaryCta.href}
+                                    className="inline-flex items-center gap-2 rounded-full bg-[#040D35] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
+                                >
+                                    {hero.primaryCta.label}
+                                </a>
+                            )
                         )}
                         {hero.secondaryCta?.label && (
                             <Link
