@@ -118,7 +118,7 @@ function DrivesDeck({ cards }) {
                     setHeld(true);
                 }}
                 aria-label={`${card.label}. ${cards[(active + 1) % count]?.short || ""}`}
-                className="relative mx-auto block w-full max-w-[min(30rem,100%)] cursor-pointer pt-10 pl-4 text-left sm:pt-14 lg:pt-20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300 lg:mx-0"
+                className="relative mx-auto block w-full max-w-[min(30rem,100%)] cursor-pointer pt-10 pl-4 text-left sm:pt-14 lg:pt-20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1d4ed8] lg:mx-0"
             >
                 <div className="relative mx-auto aspect-[1.58/1] max-h-[300px] max-w-full lg:max-h-none" aria-hidden="true">
                     {cards.map((item, index) => {
@@ -126,7 +126,7 @@ function DrivesDeck({ cards }) {
                         return (
                             <div
                                 key={keyFor(item, index)}
-                                className={`absolute inset-0 origin-bottom-left rounded-[24px] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none ${DECK_BEHIND[Math.min(depth, 2)]} ${depth === 0 ? "bg-[radial-gradient(120%_120%_at_85%_15%,#3657d6_0%,#1d3fbf_35%,#1534c8_100%)] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.8)]" : "bg-[#1e3a9e]"}`}
+                                className={`absolute inset-0 origin-bottom-left rounded-[24px] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none ${DECK_BEHIND[Math.min(depth, 2)]} ${depth === 0 ? "bg-[radial-gradient(120%_120%_at_85%_15%,#3657d6_0%,#1d3fbf_35%,#1534c8_100%)] shadow-[0_30px_60px_-28px_rgb(29_78_216/0.55)]" : "bg-[#dbe5fb]"}`}
                                 style={{ zIndex: count - depth }}
                             >
                                 {depth === 0 && (
@@ -166,8 +166,8 @@ function DrivesDeck({ cards }) {
             <div>
                 <div aria-live="polite" className="min-h-[13rem] sm:min-h-[12rem]">
                     <div key={active} className="ravu-deck-text">
-                        <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300 sm:text-sm">{card.label}</h3>
-                        <p className="mt-4 text-lg leading-relaxed text-slate-200 text-pretty sm:text-xl sm:leading-relaxed">{card.text}</p>
+                        <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#1d4ed8] sm:text-sm">{card.label}</h3>
+                        <p className="mt-4 text-lg leading-relaxed text-slate-700 text-pretty sm:text-xl sm:leading-relaxed">{card.text}</p>
                     </div>
                 </div>
                 <div className="mt-8 flex flex-wrap gap-3" role="group" aria-label={cards.map((item) => item.short || item.label).join(", ")}>
@@ -180,7 +180,7 @@ function DrivesDeck({ cards }) {
                                 setActive(index);
                                 setHeld(true);
                             }}
-                            className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 sm:px-6 ${index === active ? "bg-white text-slate-950" : "bg-white/10 text-white hover:bg-white/15"}`}
+                            className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8] sm:px-6 ${index === active ? "bg-[#040D35] text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
                         >
                             {item.short || item.label}
                         </button>
@@ -263,10 +263,10 @@ export default function AboutRavu() {
             </section>
 
             {/* ------------------------------------- VISION, MISSION, PURPOSE */}
-            <section className="overflow-x-clip bg-[#0b1029] py-16 sm:py-24">
+            <section className="overflow-x-clip bg-white py-8 sm:py-12">
                 <div className={SECTION}>
-                    {drives.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">{drives.eyebrow}</p>}
-                    <h2 className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-white text-balance sm:text-[2rem] lg:text-[2.5rem] lg:leading-[1.1]">
+                    {drives.eyebrow && <p className={EYEBROW}>{drives.eyebrow}</p>}
+                    <h2 className={H2}>
                         {drives.title}
                     </h2>
                     <DrivesDeck cards={drives.cards || []} />
