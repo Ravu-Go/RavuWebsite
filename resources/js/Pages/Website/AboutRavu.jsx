@@ -10,7 +10,7 @@ import { iconFor } from "../../content/icons";
 
 const SECTION = "mx-auto max-w-7xl px-5 sm:px-8 lg:px-10";
 const EYEBROW = "text-xs font-semibold uppercase tracking-[0.2em] text-[#1d4ed8]";
-const H2 = "mt-4 text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06]";
+const H2 = "mt-4 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-slate-950 text-balance sm:text-[2rem] lg:text-[2.5rem] lg:leading-[1.1]";
 
 /* The road from the Home ecosystem section, here on a dark band: the RAVU
    mark travels to each stop and the stop lights up (the ravu-road-* CSS). The
@@ -48,7 +48,7 @@ function JourneyRoad({ stops, badge, avatarAlt }) {
                             <span className="ravu-road-tile row-span-3 grid size-14 place-items-center rounded-2xl border border-blue-100 bg-white text-[#1d4ed8]">
                                 <Icon size={23} strokeWidth={1.7} aria-hidden="true" />
                             </span>
-                            <span className="text-lg font-semibold text-white lg:mt-4">{stop.title}</span>
+                            <span className="text-base font-semibold text-white lg:mt-4">{stop.title}</span>
                             <span className="ravu-road-text mt-1 max-w-[34ch] text-base leading-relaxed text-slate-300 text-pretty">
                                 {stop.text}
                             </span>
@@ -118,7 +118,7 @@ function DrivesDeck({ cards }) {
                     setHeld(true);
                 }}
                 aria-label={`${card.label}. ${cards[(active + 1) % count]?.short || ""}`}
-                className="relative mx-auto block w-full max-w-[min(36rem,100%)] cursor-pointer pt-10 pl-4 text-left sm:pt-14 lg:pt-20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300 lg:mx-0"
+                className="relative mx-auto block w-full max-w-[min(30rem,100%)] cursor-pointer pt-10 pl-4 text-left sm:pt-14 lg:pt-20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300 lg:mx-0"
             >
                 <div className="relative mx-auto aspect-[1.58/1] max-h-[300px] max-w-full lg:max-h-none" aria-hidden="true">
                     {cards.map((item, index) => {
@@ -139,8 +139,8 @@ function DrivesDeck({ cards }) {
                                                 RAVU · {index + 1}/{count}
                                             </span>
                                         </div>
-                                        <p className="mt-auto text-3xl font-semibold tracking-[-0.03em] text-white sm:text-[2.6rem] sm:leading-none">{item.label}</p>
-                                        {item.sub && <p className="mt-2 text-base text-blue-100 sm:mt-3 sm:text-lg">{item.sub}</p>}
+                                        <p className="mt-auto text-2xl font-semibold tracking-[-0.03em] text-white sm:text-[2rem] sm:leading-none">{item.label}</p>
+                                        {item.sub && <p className="mt-2 text-sm text-blue-100 sm:text-base">{item.sub}</p>}
                                         <div className="mt-6 flex gap-2 sm:mt-10">
                                             {cards.map((other, dot) => (
                                                 <span key={keyFor(other, dot)} className="relative h-1.5 w-8 overflow-hidden rounded-full bg-white/30 sm:w-11">
@@ -167,7 +167,7 @@ function DrivesDeck({ cards }) {
                 <div aria-live="polite" className="min-h-[13rem] sm:min-h-[12rem]">
                     <div key={active} className="ravu-deck-text">
                         <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300 sm:text-sm">{card.label}</h3>
-                        <p className="mt-4 text-xl leading-relaxed text-slate-200 text-pretty sm:text-2xl sm:leading-relaxed">{card.text}</p>
+                        <p className="mt-4 text-lg leading-relaxed text-slate-200 text-pretty sm:text-xl sm:leading-relaxed">{card.text}</p>
                     </div>
                 </div>
                 <div className="mt-8 flex flex-wrap gap-3" role="group" aria-label={cards.map((item) => item.short || item.label).join(", ")}>
@@ -180,7 +180,7 @@ function DrivesDeck({ cards }) {
                                 setActive(index);
                                 setHeld(true);
                             }}
-                            className={`rounded-full px-5 py-2.5 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 sm:px-6 sm:py-3 ${index === active ? "bg-white text-slate-950" : "bg-white/10 text-white hover:bg-white/15"}`}
+                            className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 sm:px-6 ${index === active ? "bg-white text-slate-950" : "bg-white/10 text-white hover:bg-white/15"}`}
                         >
                             {item.short || item.label}
                         </button>
@@ -198,13 +198,13 @@ export default function AboutRavu() {
         <WebsiteLayout seo={seo}>
             {/* ---------------------------------------------------------- HERO */}
             <section className="overflow-x-clip bg-white">
-                <div className={`${SECTION} grid items-center gap-10 pt-12 pb-16 sm:pt-16 lg:grid-cols-2 lg:gap-16 lg:pt-20 lg:pb-24`}>
+                <div className={`${SECTION} grid items-center gap-10 pt-10 pb-14 sm:pt-14 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:pt-16 lg:pb-20`}>
                     <div className="min-w-0">
                         {hero.eyebrow && <p className={EYEBROW}>{hero.eyebrow}</p>}
-                        <h1 className="mt-5 text-[min(2.125rem,9vw)] font-semibold leading-[1.03] tracking-[-0.04em] text-slate-950 text-balance sm:text-6xl lg:text-[4rem]">
+                        <h1 className="mt-5 text-[min(2rem,8.5vw)] font-semibold leading-[1.08] tracking-[-0.035em] text-slate-950 text-balance sm:text-[2.5rem] lg:text-[3rem]">
                             {hero.title}
                         </h1>
-                        <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 text-pretty">{hero.text}</p>
+                        <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">{hero.text}</p>
                         {hero.facts?.length > 0 && (
                             <ul className="mt-8 flex flex-wrap gap-2.5">
                                 {hero.facts.map((fact, index) => {
@@ -224,8 +224,8 @@ export default function AboutRavu() {
                     </div>
                     <div className="relative min-w-0">
                         {/* The RAVU logo on a navy panel, in place of a photo */}
-                        <div className="grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-[28px] bg-[radial-gradient(120%_90%_at_30%_20%,#1d4ed8_0%,#0a1a5c_45%,#040D35_100%)] lg:aspect-[5/5.2]">
-                            <span className="block w-[44%] max-w-72 overflow-hidden rounded-full bg-[#0029a0] shadow-[0_0_0_10px_rgb(255_255_255/0.06),0_30px_80px_-20px_rgb(29_78_216/0.8)]">
+                        <div className="grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-[28px] bg-[radial-gradient(120%_90%_at_30%_20%,#1d4ed8_0%,#0a1a5c_45%,#040D35_100%)] lg:aspect-[4/3.3]">
+                            <span className="block w-[38%] max-w-56 overflow-hidden rounded-full bg-[#0029a0] shadow-[0_0_0_10px_rgb(255_255_255/0.06),0_30px_80px_-20px_rgb(29_78_216/0.8)]">
                                 {/* scaled a touch so the file's pale edge stays outside the circle */}
                                 <img src={ravuLogo} alt="RAVU" fetchPriority="high" decoding="async" className="block w-full scale-[1.04]" />
                             </span>
@@ -239,14 +239,14 @@ export default function AboutRavu() {
                 <div className={`${SECTION} grid items-center gap-10 lg:grid-cols-2 lg:gap-16`}>
                     <div>
                         {why.eyebrow && <p className={EYEBROW}>{why.eyebrow}</p>}
-                        <h2 className="mt-4 text-2xl font-semibold leading-snug tracking-[-0.02em] text-slate-950 text-pretty sm:text-3xl">
+                        <h2 className="mt-4 text-xl font-semibold leading-snug tracking-[-0.02em] text-slate-950 text-pretty sm:text-2xl">
                             {why.statement}{" "}
                             {why.statementMuted && <span className="text-slate-400">{why.statementMuted}</span>}
                         </h2>
-                        <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">{why.text}</p>
+                        <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 text-pretty">{why.text}</p>
                     </div>
                     {why.images?.length > 0 && (
-                        <div className="grid h-[22rem] grid-cols-2 grid-rows-2 gap-3 sm:h-[28rem] sm:gap-4">
+                        <div className="grid h-[20rem] grid-cols-2 grid-rows-2 gap-3 sm:h-[24rem] sm:gap-4">
                             {why.images.slice(0, 3).map((photo, index) => (
                                 <img
                                     key={keyFor(photo, index)}
@@ -266,7 +266,7 @@ export default function AboutRavu() {
             <section className="overflow-x-clip bg-[#0b1029] py-16 sm:py-24">
                 <div className={SECTION}>
                     {drives.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">{drives.eyebrow}</p>}
-                    <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-white text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06]">
+                    <h2 className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-white text-balance sm:text-[2rem] lg:text-[2.5rem] lg:leading-[1.1]">
                         {drives.title}
                     </h2>
                     <DrivesDeck cards={drives.cards || []} />
@@ -289,7 +289,7 @@ export default function AboutRavu() {
                                     <span className="grid size-10 place-items-center rounded-xl bg-blue-50 text-[#1d4ed8]">
                                         <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
                                     </span>
-                                    <h3 className="mt-5 text-lg font-semibold text-slate-950">{item.title}</h3>
+                                    <h3 className="mt-4 text-base font-semibold text-slate-950 sm:text-lg">{item.title}</h3>
                                     <p className="mt-2 text-base leading-relaxed text-slate-600 text-pretty">{item.text}</p>
                                 </li>
                             );
@@ -302,10 +302,10 @@ export default function AboutRavu() {
             <section className="overflow-x-clip bg-[#040D35] py-16 sm:py-24">
                 <div className={SECTION}>
                     {journey.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">{journey.eyebrow}</p>}
-                    <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-white text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06]">
+                    <h2 className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-white text-balance sm:text-[2rem] lg:text-[2.5rem] lg:leading-[1.1]">
                         {journey.title}
                     </h2>
-                    {journey.text && <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">{journey.text}</p>}
+                    {journey.text && <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">{journey.text}</p>}
                     <JourneyRoad stops={journey.stops || []} badge={journey.badge} avatarAlt={journey.title} />
                 </div>
             </section>
@@ -313,13 +313,13 @@ export default function AboutRavu() {
             {/* ---------------------------------------------------------- FOUNDER */}
             <section className="bg-white py-16 sm:py-24">
                 <div className={SECTION}>
-                    <figure className="grid gap-6 rounded-[28px] bg-[#F6F8FB] p-7 sm:grid-cols-[auto_1fr] sm:gap-10 sm:p-12 lg:p-14">
-                        <span className="grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-[#040D35] to-[#1d4ed8] sm:size-20">
-                            <img src={ravuMark} alt="RAVU" className="h-8 w-auto sm:h-10" />
+                    <figure className="grid gap-6 rounded-[28px] bg-[#F6F8FB] p-6 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-10">
+                        <span className="grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-[#040D35] to-[#1d4ed8] sm:size-16">
+                            <img src={ravuMark} alt="RAVU" className="h-7 w-auto sm:h-8" />
                         </span>
                         <div>
                             <Quote size={30} className="text-[#1d4ed8]" fill="currentColor" strokeWidth={0} aria-hidden="true" />
-                            <blockquote className="mt-3 text-xl font-semibold leading-snug tracking-[-0.01em] text-slate-950 text-pretty sm:text-2xl lg:text-[1.75rem]">
+                            <blockquote className="mt-3 text-lg font-semibold leading-snug tracking-[-0.01em] text-slate-950 text-pretty sm:text-xl lg:text-2xl">
                                 {founder.quote}
                             </blockquote>
                             <figcaption className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-600">
@@ -348,7 +348,7 @@ export default function AboutRavu() {
             {/* ------------------------------------------------------------ CLOSE */}
             <section className="bg-white pb-20 sm:pb-28">
                 <div className={`${SECTION} text-center`}>
-                    <h2 className="text-3xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl">{close.title}</h2>
+                    <h2 className="text-2xl font-semibold tracking-[-0.03em] text-slate-950 text-balance sm:text-[2rem]">{close.title}</h2>
                     <div className="mt-6 flex flex-wrap justify-center gap-x-8 gap-y-3">
                         {close.links?.map((link, index) => (
                             <Link
