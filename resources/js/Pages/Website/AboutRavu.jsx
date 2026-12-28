@@ -346,6 +346,8 @@ export default function AboutRavu() {
                     <JourneyRoad stops={journey.stops || []} badge={journey.badge} avatarAlt={journey.title} roadRef={roadRef} clockRef={clockRef} />
                 </div>
             </section>
+            {/* room for the scroll road to hold the section above on screen (AboutLongRoad, wide screens) */}
+            <div data-long-road-hold="" aria-hidden="true" />
 
             {/* ---------------------------------------------------------- FOUNDER */}
             <section className="bg-white pt-4 pb-16 sm:pt-6 sm:pb-24">
