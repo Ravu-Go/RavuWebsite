@@ -8,7 +8,7 @@
         "title": "One Member ID.\n",
         "highlight": "Recognised by RAVU partners.",
         "text": "RAVU membership gives riders, drivers and vehicle owners a verified Member ID. Use it with trusted RAVU partners across the world.",
-        "primaryCta": { "label": "Register interest", "href": "/join" },
+        "primaryCta": { "label": "Download the app", "href": "#google-play" },
         "secondaryCta": { "label": "See how to join", "href": "/how-it-works" },
         "image": "ravuRiderID1.jpg",
         "imageAlt": "RAVU Member ID card hanging from a RAVU lanyard"
@@ -31,11 +31,11 @@
             { "icon": "Truck", "label": "Fleet owners" }
         ],
         "images": [
-            { "image": "RAVU Riders Lively Street Conversation.jpg", "imageAlt": "RAVU riders in RAVU vests and caps laughing together beside their motorcycles" },
-            { "image": "Ravu Rider at the Bustling Market.jpg", "imageAlt": "A smiling RAVU delivery rider on his motorcycle with a delivery box at a busy market" },
-            { "image": "Friendly Taxi Driver by Sunny Street.jpg", "imageAlt": "A smiling taxi driver in a RAVU cap beside his taxi on a sunny street" },
-            { "image": "Smiling Ravu Truck Driver in Blue Yard.jpg", "imageAlt": "A smiling truck driver in a RAVU vest and cap in front of his blue truck" },
-            { "image": "Joyful Family Portrait by the SUV.jpg", "imageAlt": "A happy family with their car, the father in a RAVU cap" }
+            { "image": "RAVU Riders Lively Street Conversation.jpg", "icon": "Motorbike", "label": "Boda boda riders", "imageAlt": "RAVU riders in RAVU vests and caps laughing together beside their motorcycles" },
+            { "image": "Ravu Rider at the Bustling Market.jpg", "icon": "Package", "label": "Delivery riders", "imageAlt": "A smiling RAVU delivery rider on his motorcycle with a delivery box at a busy market" },
+            { "image": "Friendly Taxi Driver by Sunny Street.jpg", "icon": "CarTaxiFront", "label": "Taxi and ride-hailing drivers", "imageAlt": "A smiling taxi driver in a RAVU cap beside his taxi on a sunny street" },
+            { "image": "Smiling Ravu Truck Driver in Blue Yard.jpg", "icon": "Bus", "label": "Truck and bus drivers", "imageAlt": "A smiling truck driver in a RAVU vest and cap in front of his blue truck" },
+            { "image": "Joyful Family Portrait by the SUV.jpg", "icon": "Car", "label": "Families and car owners", "imageAlt": "A happy family with their car, the father in a RAVU cap" }
         ],
         "heading": "What membership does for you?",
         "text": "With RAVU, you're never on the road alone. You become part of a growing community of riders, drivers and trusted partners who look out for one another. Show your Member ID at partners as they join, and get support wherever the journey takes you."

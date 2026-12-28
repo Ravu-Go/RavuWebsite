@@ -8,10 +8,7 @@
         "title": "Kitambulisho kimoja cha Mwanachama.\n",
         "highlight": "Kinatambuliwa na washirika wa RAVU.",
         "text": "Uanachama wa RAVU unawapa waendesha bodaboda, madereva na wamiliki wa vyombo vya moto Kitambulisho cha Mwanachama kilichothibitishwa. Kitumie kwa washirika wa RAVU wanaoaminika duniani kote.",
-        "primaryCta": {
-            "label": "Onyesha nia yako",
-            "href": "/join"
-        },
+        "primaryCta": { "label": "Pakua programu", "href": "#google-play" },
         "secondaryCta": {
             "label": "Angalia jinsi ya kujiunga",
             "href": "/how-it-works"
@@ -49,11 +46,11 @@
             { "icon": "Truck", "label": "Wamiliki wa makundi ya magari" }
         ],
         "images": [
-            { "image": "RAVU Riders Lively Street Conversation.jpg", "imageAlt": "Waendesha bodaboda wa RAVU wakiwa na vesti na kofia za RAVU wakicheka pamoja kando ya pikipiki zao" },
-            { "image": "Ravu Rider at the Bustling Market.jpg", "imageAlt": "Msafirishaji wa RAVU akitabasamu juu ya pikipiki yake yenye sanduku la mizigo sokoni" },
-            { "image": "Friendly Taxi Driver by Sunny Street.jpg", "imageAlt": "Dereva wa teksi mwenye kofia ya RAVU akitabasamu kando ya teksi yake" },
-            { "image": "Smiling Ravu Truck Driver in Blue Yard.jpg", "imageAlt": "Dereva wa lori mwenye vesti na kofia ya RAVU akitabasamu mbele ya lori lake la bluu" },
-            { "image": "Joyful Family Portrait by the SUV.jpg", "imageAlt": "Familia yenye furaha kando ya gari lao, baba akiwa na kofia ya RAVU" }
+            { "image": "RAVU Riders Lively Street Conversation.jpg", "icon": "Motorbike", "label": "Waendesha bodaboda", "imageAlt": "Waendesha bodaboda wa RAVU wakiwa na vesti na kofia za RAVU wakicheka pamoja kando ya pikipiki zao" },
+            { "image": "Ravu Rider at the Bustling Market.jpg", "icon": "Package", "label": "Wasafirishaji wa mizigo", "imageAlt": "Msafirishaji wa RAVU akitabasamu juu ya pikipiki yake yenye sanduku la mizigo sokoni" },
+            { "image": "Friendly Taxi Driver by Sunny Street.jpg", "icon": "CarTaxiFront", "label": "Madereva wa teksi na wa app", "imageAlt": "Dereva wa teksi mwenye kofia ya RAVU akitabasamu kando ya teksi yake" },
+            { "image": "Smiling Ravu Truck Driver in Blue Yard.jpg", "icon": "Bus", "label": "Madereva wa malori na mabasi", "imageAlt": "Dereva wa lori mwenye vesti na kofia ya RAVU akitabasamu mbele ya lori lake la bluu" },
+            { "image": "Joyful Family Portrait by the SUV.jpg", "icon": "Car", "label": "Familia na wamiliki wa magari", "imageAlt": "Familia yenye furaha kando ya gari lao, baba akiwa na kofia ya RAVU" }
         ],
         "heading": "Uanachama unakufanyia nini?",
         "text": "Ukiwa na RAVU, hauko peke yako barabarani. Unakuwa sehemu ya jamii inayokua ya waendesha bodaboda, madereva na washirika wanaoaminika wanaojaliana. Onyesha Kitambulisho chako cha Mwanachama kwa washirika kadri wanavyojiunga, na upate msaada popote safari inapokupeleka."

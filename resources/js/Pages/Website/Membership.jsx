@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import { Link } from "@inertiajs/react";
 import { AppPromo, FeatureStrip, MarqueeRow } from "../../Components/sections";
 import StepsWalkthrough from "../../Components/StepsWalkthrough";
+import EdgeSlides from "../../Components/EdgeSlides";
 import memberBadge from "../../../imgs/ravuMemberBadge.png";
 import phoneFlat from "../../../imgs/ravuPhoneFlat.png";
 import phoneGlow from "../../../imgs/ravuPhoneGlow.png";
@@ -33,7 +33,7 @@ export default function Membership() {
             <FeatureStrip items={features} />
 
             {/* ------------------------------------------- WHAT'S INCLUDED: who can join, community photo */}
-            <section aria-labelledby="community-title" className="bg-[#F6F8FB] py-16 sm:py-24">
+            <section aria-labelledby="community-title" className="overflow-x-clip bg-[#F6F8FB] py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="max-w-3xl">
                         {community.eyebrow && (
@@ -48,13 +48,24 @@ export default function Membership() {
                             {community.title}
                         </h2>
                     </div>
-                    {community.items?.length > 0 && (
+                    {/* The moving chip row only shows when there are no photos;
+                        each photo carries its own audience name instead. */}
+                    {community.items?.length > 0 && !community.images?.length && (
                         <div className="mt-8 sm:mt-10">
                             <MarqueeRow items={community.items} />
                         </div>
                     )}
                     {community.images?.length > 0 && (
-                        <CommunityGallery photos={community.images} />
+                        <EdgeSlides
+                            slides={community.images.map((photo, index) => ({
+                                key: keyFor(photo, index),
+                                image: resolveMedia(photo.image),
+                                alt: photo.imageAlt,
+                                title: photo.label || photo.imageAlt,
+                                icon: photo.icon,
+                            }))}
+                            words={false}
+                        />
                     )}
                     {(community.heading || community.text) && (
                         <div className="mt-10 max-w-3xl sm:mt-12 lg:ml-auto lg:w-1/2 lg:max-w-none lg:pl-2">
@@ -194,165 +205,12 @@ export default function Membership() {
  * view at the top-right edge, swaying slightly. On phones the card hangs
  * below the words so it never covers them.
  */
-/* ------------------------------------------------------------------ COMMUNITY GALLERY
- * One big photo and four small ones. Every few seconds the photos shuffle:
- * each moves one slot along, so a different photo takes the big slot. The
- * slots never change shape, so the layout height stays put. The move is a
- * FLIP animation on transforms only: the frame slides and resizes from its
- * old slot to its new one while the photo inside is counter-scaled, so it
- * never stretches. Pauses while hovered, while the tab is hidden and while
- * the gallery is off-screen; with reduced motion the photos stay still.
- */
-const SHUFFLE_EVERY = 4000;
-const SHUFFLE_MOVE = 900;
-const SLOT_CLASSES = [
-    "col-span-2 aspect-[4/3] sm:aspect-[16/9] lg:row-span-2 lg:aspect-auto",
-    "aspect-[4/3]",
-];
-const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
-function CommunityGallery({ photos }) {
-    const count = photos.length;
-    // slotOf[photoIndex] = the slot that photo sits in now (0 is the big one).
-    const [slotOf, setSlotOf] = useState(() => photos.map((_, index) => index));
-    const frames = useRef([]);
-    const pictures = useRef([]);
-    const before = useRef(null);
-    const animation = useRef(0);
-    const gridRef = useRef(null);
-
-    useEffect(() => {
-        setSlotOf(photos.map((_, index) => index));
-    }, [count]);
-
-    // The timer: runs only while the gallery is on screen, the tab is
-    // visible and nobody is hovering it.
-    useEffect(() => {
-        const grid = gridRef.current;
-        if (!grid || count < 2) return undefined;
-        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
-
-        let onScreen = false;
-        let hovered = false;
-        let timer = 0;
-        const shuffle = () => {
-            before.current = frames.current.map((el) => el?.getBoundingClientRect() ?? null);
-            setSlotOf((current) => current.map((slot) => (slot - 1 + count) % count));
-        };
-        const sync = () => {
-            const run = onScreen && !hovered && !document.hidden;
-            if (run && !timer) timer = window.setInterval(shuffle, SHUFFLE_EVERY);
-            if (!run && timer) {
-                window.clearInterval(timer);
-                timer = 0;
-            }
-        };
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                onScreen = entry.isIntersecting;
-                sync();
-            },
-            { threshold: 0.25 },
-        );
-        observer.observe(grid);
-        const enter = () => {
-            hovered = true;
-            sync();
-        };
-        const leave = () => {
-            hovered = false;
-            sync();
-        };
-        grid.addEventListener("pointerenter", enter);
-        grid.addEventListener("pointerleave", leave);
-        document.addEventListener("visibilitychange", sync);
-        return () => {
-            observer.disconnect();
-            grid.removeEventListener("pointerenter", enter);
-            grid.removeEventListener("pointerleave", leave);
-            document.removeEventListener("visibilitychange", sync);
-            window.clearInterval(timer);
-        };
-    }, [count]);
-
-    // FLIP: after the photos change slots, slide each one from where it was.
-    useLayoutEffect(() => {
-        const from = before.current;
-        before.current = null;
-        if (!from) return undefined;
-        window.cancelAnimationFrame(animation.current);
-
-        const moves = frames.current.map((frame, index) => {
-            const picture = pictures.current[index];
-            if (!frame || !picture || !from[index]) return null;
-            frame.style.transform = "";
-            picture.style.transform = "";
-            const to = frame.getBoundingClientRect();
-            if (!to.width || !to.height) return null;
-            return { frame, picture, from: from[index], to, big: slotOf[index] === 0 };
-        });
-
-        const step = (now, start) => {
-            const t = Math.min(1, (now - start) / SHUFFLE_MOVE);
-            const e = easeInOut(t);
-            for (const move of moves) {
-                if (!move) continue;
-                const { frame, picture, from: a, to: b } = move;
-                const x = a.left + (b.left - a.left) * e;
-                const y = a.top + (b.top - a.top) * e;
-                const w = a.width + (b.width - a.width) * e;
-                const h = a.height + (b.height - a.height) * e;
-                const sx = w / b.width;
-                const sy = h / b.height;
-                const k = Math.max(sx, sy);
-                frame.style.zIndex = t < 1 && move.big ? "1" : "";
-                frame.style.transform =
-                    t < 1 ? `translate(${x - b.left}px, ${y - b.top}px) scale(${sx}, ${sy})` : "";
-                picture.style.transform = t < 1 ? `scale(${k / sx}, ${k / sy})` : "";
-            }
-            if (t < 1) animation.current = window.requestAnimationFrame((next) => step(next, start));
-        };
-        const start = performance.now();
-        step(start, start);
-        return () => window.cancelAnimationFrame(animation.current);
-    }, [slotOf]);
-
-    return (
-        <div
-            ref={gridRef}
-            className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4 lg:grid-rows-2"
-        >
-            {photos.map((photo, index) => {
-                const slot = slotOf[index] ?? index;
-                return (
-                    <div
-                        key={keyFor(photo, index)}
-                        ref={(el) => {
-                            frames.current[index] = el;
-                        }}
-                        style={{ order: slot }}
-                        className={`relative h-full w-full origin-top-left overflow-hidden bg-slate-100 will-change-transform ${
-                            SLOT_CLASSES[slot === 0 ? 0 : 1]
-                        }`}
-                    >
-                        <img
-                            ref={(el) => {
-                                pictures.current[index] = el;
-                            }}
-                            src={resolveMedia(photo.image)}
-                            alt={photo.imageAlt || ""}
-                            loading="lazy"
-                            decoding="async"
-                            className="absolute inset-0 h-full w-full object-cover"
-                        />
-                    </div>
-                );
-            })}
-        </div>
-    );
-}
-
 function MembershipHero({ hero }) {
+    const { appLinks } = useSiteContent("global");
+    // A button link of "#google-play" goes to the Google Play link set in
+    // Super Admin (global.appLinks), opened in a new tab once it is a real URL.
+    const primaryHref =
+        hero.primaryCta?.href === "#google-play" ? appLinks.googlePlayUrl || "#google-play" : hero.primaryCta?.href;
     return (
         <section className="relative overflow-hidden bg-white">
             <div className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20 lg:min-h-[860px] lg:px-10 lg:pt-28">
@@ -377,7 +235,8 @@ function MembershipHero({ hero }) {
                     <div className="mt-10 flex flex-wrap items-center gap-x-7 gap-y-4">
                         {hero.primaryCta?.label && (
                             <a
-                                href={hero.primaryCta.href}
+                                href={primaryHref}
+                                {...(/^https?:/.test(primaryHref) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                                 className="inline-flex items-center gap-2 rounded-full bg-[#040D35] px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
                             >
                                 {hero.primaryCta.label}

@@ -5,8 +5,8 @@ import {
     Plus,
     Smartphone,
 } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import EdgeSlides from "./EdgeSlides";
 import membersPhoto from "../../imgs/RAVU Riders Sharing a Moment.jpg";
 import memberEarnPhoto from "../../imgs/Ravu Rider at the Bustling Market.jpg";
 import memberSavePhoto from "../../imgs/fundRepairShop.jpg";
@@ -316,13 +316,8 @@ export function EcosystemSection() {
     );
 }
 
-/* "Members in the centre": a row of photos, one per word. The chosen photo
-   sits in the middle; the one before bleeds off the left edge of the page and
-   the next one off the right edge, both tilted. The row slides along every few
-   seconds and loops without a jump (the photos are repeated three times and the
-   row snaps back to the middle copy after each slide). Desktop: the five words
-   sit over the photo and the card at its bottom right. Phones: the words are a
-   row above the photo and the card is under it. */
+/* "Members in the centre": one photo per word in a sliding row (EdgeSlides).
+   Desktop: the five words sit over the photo and the card at its bottom right. */
 const MEMBER_PHOTOS = {
     earn: memberEarnPhoto,
     save: memberSavePhoto,
@@ -331,145 +326,18 @@ const MEMBER_PHOTOS = {
     belong: membersPhoto,
 };
 const MEMBER_PHOTO_LIST = [memberEarnPhoto, memberSavePhoto, memberProtectPhoto, memberGrowPhoto, membersPhoto];
-const MEMBER_SPOTS = [
-    [14, 22],
-    [31, 12],
-    [50, 8],
-    [69, 12],
-    [86, 22],
-];
-const MEMBER_NETWORK_STEP_MS = 5000;
-const MEMBER_NETWORK_HOLD_MS = 8000;
-const MEMBER_SLIDE_MS = 1300;
-const MEMBER_SLIDE_GAP = 20;
-const MEMBER_PHONE_MAX = 760;
 
 export function MemberNetworkSection({ network }) {
-    const t = useUiText();
     const items = network.items ?? [];
-    const count = items.length;
-    const [pos, setPos] = useState(count); // index in the tripled row
-    const [instant, setInstant] = useState(true);
-    const [size, setSize] = useState({ stage: 0, slide: 0, phone: false });
-    const holdUntil = useRef(0);
-    const stageRef = useRef(null);
-    const rowRef = useRef(null);
-    const inView = useInView(stageRef, { amount: 0.3 });
-    const reduceMotion = useReducedMotion();
-
-    useLayoutEffect(() => {
-        const stage = stageRef.current;
-        if (!stage) return undefined;
-        const measure = () => {
-            const width = stage.clientWidth;
-            const phone = window.innerWidth < MEMBER_PHONE_MAX;
-            setInstant(true);
-            setSize({ stage: width, slide: phone ? width - 72 : Math.round(width * 0.72), phone });
-        };
-        measure();
-        const observer = new ResizeObserver(measure);
-        observer.observe(stage);
-        return () => observer.disconnect();
-    }, []);
-
-    // Turn transitions back on one frame after an instant move.
-    useEffect(() => {
-        if (!instant) return undefined;
-        const frame = requestAnimationFrame(() => requestAnimationFrame(() => setInstant(false)));
-        return () => cancelAnimationFrame(frame);
-    }, [instant]);
-
-    // After sliding onto a copy at either end, snap back to the middle copy.
-    useEffect(() => {
-        if (count < 2 || (pos >= count && pos < 2 * count)) return undefined;
-        const timer = setTimeout(() => {
-            setInstant(true);
-            setPos(count + (((pos % count) + count) % count));
-        }, reduceMotion ? 0 : MEMBER_SLIDE_MS + 100);
-        return () => clearTimeout(timer);
-    }, [pos, count, reduceMotion]);
-
-    useEffect(() => {
-        if (!inView || reduceMotion || count < 2) return undefined;
-        const timer = setInterval(() => {
-            if (Date.now() < holdUntil.current) return;
-            setPos((current) => current + 1);
-        }, MEMBER_NETWORK_STEP_MS);
-        return () => clearInterval(timer);
-    }, [inView, reduceMotion, count]);
-
-    const goTo = useCallback((next) => {
-        holdUntil.current = Date.now() + MEMBER_NETWORK_HOLD_MS;
-        setPos(next);
-    }, []);
-
-    const active = count ? ((pos % count) + count) % count : 0;
-
-    // Phones: keep the chosen word in view in the row above the photo,
-    // scrolling only the row, never the page.
-    useEffect(() => {
-        const row = rowRef.current;
-        const word = row?.children[active];
-        if (!row || !word) return;
-        const left = word.offsetLeft - (row.clientWidth - word.offsetWidth) / 2;
-        row.scrollTo({ left, behavior: reduceMotion ? "auto" : "smooth" });
-    }, [active, size.phone, reduceMotion]);
-
-    if (!count) return null;
-    const activeItem = items[active];
-    const ActiveIcon = iconFor(activeItem.icon);
-    const offset = Math.round((size.stage - size.slide) / 2);
-    const noMotion = instant || reduceMotion;
-    const slides = [...items, ...items, ...items];
-    const photoFor = (item, index) => MEMBER_PHOTOS[item.id] ?? MEMBER_PHOTO_LIST[index % MEMBER_PHOTO_LIST.length];
-
-    const words = (variant) =>
-        items.map((item, index) => {
-            const Icon = iconFor(item.icon);
-            const on = index === active;
-            const [x, y] = MEMBER_SPOTS[index % MEMBER_SPOTS.length];
-            return (
-                <button
-                    key={keyFor(item, index)}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => goTo(count + index)}
-                    className={`ravu-slides-word ${on ? "is-on" : ""}`}
-                    style={variant === "over" ? { left: `${x}%`, top: `${y}%` } : undefined}
-                >
-                    <span className="ravu-slides-word-icon" aria-hidden="true">
-                        <Icon />
-                    </span>
-                    {item.title}
-                </button>
-            );
-        });
-
-    const card = (
-        <div aria-live="polite" className="ravu-slides-card">
-            <div key={active} className="ravu-slides-detail">
-                <div className="flex items-center gap-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#1d4ed8] text-white">
-                        <ActiveIcon aria-hidden="true" className="size-5" />
-                    </span>
-                    <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-slate-950">{activeItem.title}</h3>
-                </div>
-                <p className="mt-2.5 text-base leading-[1.45] text-slate-700">{activeItem.description}</p>
-                {activeItem.helpers && (
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-700">
-                        <strong className="font-semibold text-slate-900">{t.whoHelps}</strong> {activeItem.helpers}
-                    </p>
-                )}
-                <div className="ravu-slides-bar" aria-hidden="true">
-                    {items.map((item, index) => (
-                        <span key={keyFor(item, index)} className={index < active ? "is-done" : index === active ? "is-now" : ""}>
-                            {index === active && <i />}
-                        </span>
-                    ))}
-                </div>
-            </div>
-        </div>
-    );
+    if (!items.length) return null;
+    const slides = items.map((item, index) => ({
+        key: keyFor(item, index),
+        image: MEMBER_PHOTOS[item.id] ?? MEMBER_PHOTO_LIST[index % MEMBER_PHOTO_LIST.length],
+        title: item.title,
+        icon: item.icon,
+        description: item.description,
+        helpers: item.helpers,
+    }));
 
     return (
         <section className="overflow-x-clip border-t border-slate-100 bg-[#F6F8FB] py-16 sm:py-24">
@@ -482,57 +350,7 @@ export function MemberNetworkSection({ network }) {
                         <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">{network.description}</p>
                     )}
                 </div>
-
-                {size.phone && (
-                    <div ref={rowRef} role="group" aria-label={t.exploreWays} className="ravu-slides-row">
-                        {words("row")}
-                    </div>
-                )}
-
-                <div
-                    ref={stageRef}
-                    className={`ravu-slides ${noMotion ? "is-instant" : ""}`}
-                    style={{ "--sw": `${size.slide}px`, "--ox": `${offset}px` }}
-                >
-                    <div
-                        className="ravu-slides-track"
-                        style={{ transform: `translate3d(${offset - pos * (size.slide + MEMBER_SLIDE_GAP)}px,0,0)` }}
-                    >
-                        {slides.map((item, index) => {
-                            const state =
-                                index === pos ? "is-on" : index === pos + 1 ? "is-next" : index === pos - 1 ? "is-prev" : index < pos - 1 ? "is-gone" : "";
-                            const side = state === "is-next" || state === "is-prev";
-                            const Icon = iconFor(item.icon);
-                            return (
-                                <div
-                                    key={index}
-                                    aria-hidden="true"
-                                    className={`ravu-slide ${state}`}
-                                    onClick={side ? () => goTo(index) : undefined}
-                                >
-                                    <img src={photoFor(item, index % count)} alt="" loading="lazy" decoding="async" />
-                                    <span className="ravu-slide-peek">
-                                        <i>
-                                            <Icon />
-                                        </i>
-                                        {t.next}: {item.title}
-                                    </span>
-                                    <span className="ravu-slide-tag">{network.centerTitle}</span>
-                                </div>
-                            );
-                        })}
-                    </div>
-                    {!size.phone && (
-                        <div className="ravu-slides-over">
-                            <div role="group" aria-label={t.exploreWays}>
-                                {words("over")}
-                            </div>
-                            {card}
-                        </div>
-                    )}
-                </div>
-
-                {size.phone && card}
+                <EdgeSlides slides={slides} tag={network.centerTitle} wordsOver card />
             </div>
         </section>
     );
