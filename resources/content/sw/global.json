@@ -228,10 +228,9 @@
     },
     "memberNetwork": {
         "title": "Wanachama katikati. Msaada pande zote.",
-        "description": "Chagua sehemu ya tao uone maana yake.",
+        "description": "Chagua neno uone maana yake.",
         "centerTitle": "Wanachama",
         "centerText": "",
-        "note": "RAVU inajengwa sasa, na huduma zitakuja kwa awamu. Tutatangaza washirika na huduma pindi zitakapothibitishwa.",
         "items": [
             {
                 "id": "earn",

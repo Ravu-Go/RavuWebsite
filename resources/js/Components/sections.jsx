@@ -312,42 +312,31 @@ export function EcosystemSection() {
     );
 }
 
-/* "Members in the centre": five parts of a half-circle arc around a photo of
-   RAVU members. Drawn in a 640x360 box; the centre of the arc is (320, 330). */
-const ARC = { cx: 320, cy: 330, inner: 150, outer: 310, gap: 0.025 };
-const ARC_SHADES = ["#eef3ff", "#e3ebfd", "#d8e3fb", "#e3ebfd", "#eef3ff"];
-const MEMBER_NETWORK_STEP_MS = 4200;
+/* "Members in the centre": one wide photo of RAVU members with five tap
+   points placed in an arc over it. The chosen one turns blue and its meaning
+   shows in a card (bottom right on desktop, under the photo on phones).
+   Positions are percentages of the photo: [left, top] on desktop, then phone. */
+const MEMBER_SPOTS = [
+    [[14, 30], [25, 54]],
+    [[30, 16], [27, 30]],
+    [[50, 10], [50, 10]],
+    [[70, 16], [73, 30]],
+    [[86, 30], [75, 54]],
+];
+const MEMBER_NETWORK_STEP_MS = 4000;
 const MEMBER_NETWORK_HOLD_MS = 8000;
-
-const arcPoint = (r, a) => [ARC.cx + r * Math.cos(a), ARC.cy - r * Math.sin(a)];
-
-function arcSegment(index, count) {
-    const a0 = Math.PI - (index / count) * Math.PI - ARC.gap;
-    const a1 = Math.PI - ((index + 1) / count) * Math.PI + ARC.gap;
-    const [x0, y0] = arcPoint(ARC.outer, a0);
-    const [x1, y1] = arcPoint(ARC.outer, a1);
-    const [x2, y2] = arcPoint(ARC.inner, a1);
-    const [x3, y3] = arcPoint(ARC.inner, a0);
-    const [tx, ty] = arcPoint((ARC.inner + ARC.outer) / 2, (a0 + a1) / 2);
-    const f = (n) => n.toFixed(1);
-    return {
-        d: `M${f(x0)} ${f(y0)} A${ARC.outer} ${ARC.outer} 0 0 1 ${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)} A${ARC.inner} ${ARC.inner} 0 0 0 ${f(x3)} ${f(y3)} Z`,
-        tx,
-        ty,
-    };
-}
 
 export function MemberNetworkSection({ network }) {
     const t = useUiText();
     const items = network.items ?? [];
     const [active, setActive] = useState(0);
     const holdUntil = useRef(0);
-    const arcRef = useRef(null);
-    const inView = useInView(arcRef, { amount: 0.3 });
+    const boxRef = useRef(null);
+    const inView = useInView(boxRef, { amount: 0.3 });
     const reduceMotion = useReducedMotion();
 
-    // Moves on every few seconds while the arc is on screen; after someone
-    // picks a part it waits a while before moving on. Never with reduced motion.
+    // Moves on every few seconds while the photo is on screen; after someone
+    // picks a word it waits a while before moving on. Never with reduced motion.
     useEffect(() => {
         if (!inView || reduceMotion || items.length < 2) return undefined;
         const timer = setInterval(() => {
@@ -368,64 +357,55 @@ export function MemberNetworkSection({ network }) {
 
     return (
         <section className="overflow-x-clip border-t border-slate-100 bg-[#F6F8FB] py-16 sm:py-24">
-            <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-0 lg:px-10">
-                <div className="lg:col-start-2 lg:row-start-1 lg:self-end">
-                    <h2 className="max-w-xl text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.375rem]">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+                <div className="mx-auto max-w-2xl text-center">
+                    <h2 className="text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.375rem]">
                         {network.title}
                     </h2>
-                    <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-                        {network.description}
-                    </p>
+                    {network.description && (
+                        <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
+                            {network.description}
+                        </p>
+                    )}
                 </div>
 
-                <div
-                    ref={arcRef}
-                    role="group"
-                    aria-label={t.exploreWays}
-                    className="relative mx-auto aspect-[640/372] w-full max-w-[640px] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center"
-                >
-                    <svg viewBox="0 0 640 372" className="h-full w-full overflow-visible">
-                        {items.map((item, index) => {
-                            const Icon = iconFor(item.icon);
-                            const on = index === active;
-                            const { d, tx, ty } = arcSegment(index, items.length);
-                            return (
-                                <g
-                                    key={keyFor(item, index)}
-                                    role="button"
-                                    tabIndex={0}
-                                    aria-label={item.title}
-                                    aria-pressed={on}
-                                    onClick={() => pick(index)}
-                                    onKeyDown={(event) => {
-                                        if (event.key === "Enter" || event.key === " ") {
-                                            event.preventDefault();
-                                            pick(index);
-                                        }
-                                    }}
-                                    className={`ravu-arc-seg ${on ? "is-on" : ""}`}
-                                >
-                                    <path
-                                        d={d}
-                                        fill={on ? (index % 2 ? "#1d4ed8" : "#0b1029") : ARC_SHADES[index % ARC_SHADES.length]}
-                                    />
-                                    <Icon x={tx - 13} y={ty - 32} width={26} height={26} aria-hidden="true" className="ravu-arc-icon" />
-                                    <text x={tx} y={ty + 18} textAnchor="middle">
-                                        {item.title}
-                                    </text>
-                                </g>
-                            );
-                        })}
-                    </svg>
-                    <div className="ravu-arc-member" aria-hidden="true">
+                <div ref={boxRef} className="ravu-spots mt-10 sm:mt-12">
+                    <div className="ravu-spots-photo">
                         <img src={membersPhoto} alt="" loading="lazy" decoding="async" />
-                        <span>{network.centerTitle}</span>
+                        <span className="ravu-spots-tag" aria-hidden="true">
+                            {network.centerTitle}
+                        </span>
+                        <div role="group" aria-label={t.exploreWays}>
+                            {items.map((item, index) => {
+                                const Icon = iconFor(item.icon);
+                                const on = index === active;
+                                const [desk, phone] = MEMBER_SPOTS[index % MEMBER_SPOTS.length];
+                                return (
+                                    <button
+                                        key={keyFor(item, index)}
+                                        type="button"
+                                        aria-pressed={on}
+                                        onClick={() => pick(index)}
+                                        className={`ravu-spot ${on ? "is-on" : ""}`}
+                                        style={{
+                                            "--x": `${desk[0]}%`,
+                                            "--y": `${desk[1]}%`,
+                                            "--px": `${phone[0]}%`,
+                                            "--py": `${phone[1]}%`,
+                                        }}
+                                    >
+                                        <span className="ravu-spot-icon" aria-hidden="true">
+                                            <Icon />
+                                        </span>
+                                        {item.title}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
-                </div>
 
-                <div className="lg:col-start-2 lg:row-start-2 lg:pt-8">
-                    <div aria-live="polite" className="min-h-[13rem] rounded-3xl border border-[#e3e9f4] bg-white p-6 sm:p-7">
-                        <div key={active} className="ravu-arc-detail">
+                    <div aria-live="polite" className="ravu-spots-card">
+                        <div key={active} className="ravu-spots-detail">
                             <div className="flex items-center gap-3">
                                 <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#1d4ed8] text-white">
                                     <ActiveIcon aria-hidden="true" className="size-5" />
@@ -434,28 +414,17 @@ export function MemberNetworkSection({ network }) {
                                     {activeItem.title}
                                 </h3>
                             </div>
-                            <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-[17px]">
+                            <p className="mt-3 text-base leading-relaxed text-slate-600">
                                 {activeItem.description}
                             </p>
                             {activeItem.helpers && (
-                                <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                                <p className="mt-3 text-sm leading-relaxed text-slate-600">
                                     <strong className="font-semibold text-slate-900">{t.whoHelps}</strong>{" "}
                                     {activeItem.helpers}
                                 </p>
                             )}
                         </div>
-                        <div className="mt-5 flex gap-2" aria-hidden="true">
-                            {items.map((item, index) => (
-                                <i
-                                    key={keyFor(item, index)}
-                                    className={`h-1 w-7 rounded-full transition-colors duration-300 motion-reduce:transition-none ${index <= active ? "bg-[#1d4ed8]" : "bg-slate-200"}`}
-                                />
-                            ))}
-                        </div>
                     </div>
-                    {network.note && (
-                        <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-600">{network.note}</p>
-                    )}
                 </div>
             </div>
         </section>
