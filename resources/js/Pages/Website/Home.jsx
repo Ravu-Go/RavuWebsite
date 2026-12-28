@@ -84,7 +84,7 @@ function EcosystemRoad({ points, labels = [], avatarAlt }) {
                                 <Icon size={23} strokeWidth={1.7} aria-hidden="true" />
                             </span>
                             {labels[index] && (
-                                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 lg:mt-4">
+                                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#1d4ed8] lg:mt-4">
                                     {labels[index]}
                                 </span>
                             )}
