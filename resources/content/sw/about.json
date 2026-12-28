@@ -37,8 +37,20 @@
                 "imageAlt": "Dereva wa lori wa RAVU amesimama mbele ya lori lake"
             },
             {
+                "image": "ravu_spare_parts_garage.jpg",
+                "imageAlt": "Fundi akifanya kazi kwenye duka la vipuri"
+            },
+            {
+                "image": "RAVU Riders Sharing a Moment.jpg",
+                "imageAlt": "Wanachama wawili wa RAVU wakizungumza pembeni ya pikipiki zao"
+            },
+            {
                 "image": "fundRepairShop1.jpg",
                 "imageAlt": "Mafundi na mwendeshaji wa RAVU wakitengeneza injini ya pikipiki pamoja"
+            },
+            {
+                "image": "ravu_bodaboda_corrected.jpg",
+                "imageAlt": "Mwendeshaji wa bodaboda wa RAVU"
             }
         ]
     },

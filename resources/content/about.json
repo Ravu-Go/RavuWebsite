@@ -37,8 +37,20 @@
                 "imageAlt": "A RAVU truck driver standing in front of his truck"
             },
             {
+                "image": "ravu_spare_parts_garage.jpg",
+                "imageAlt": "A mechanic at work in a spare parts shop"
+            },
+            {
+                "image": "RAVU Riders Sharing a Moment.jpg",
+                "imageAlt": "Two RAVU members talking beside their motorcycles"
+            },
+            {
                 "image": "fundRepairShop1.jpg",
                 "imageAlt": "Mechanics and a RAVU rider working on a motorcycle engine together"
+            },
+            {
+                "image": "ravu_bodaboda_corrected.jpg",
+                "imageAlt": "A RAVU boda boda rider"
             }
         ]
     },

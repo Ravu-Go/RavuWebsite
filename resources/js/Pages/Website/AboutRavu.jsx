@@ -235,31 +235,41 @@ export default function AboutRavu() {
             </section>
 
             {/* -------------------------------------------------- WHY RAVU EXISTS */}
-            <section className="border-t border-slate-100 bg-white py-16 sm:py-24">
-                <div className={`${SECTION} grid items-center gap-10 lg:grid-cols-2 lg:gap-16`}>
-                    <div>
-                        {why.eyebrow && <p className={EYEBROW}>{why.eyebrow}</p>}
-                        <h2 className="mt-4 text-xl font-semibold leading-snug tracking-[-0.02em] text-slate-950 text-pretty sm:text-2xl">
-                            {why.statement}{" "}
-                            {why.statementMuted && <span className="text-slate-400">{why.statementMuted}</span>}
-                        </h2>
-                        <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 text-pretty">{why.text}</p>
-                    </div>
-                    {why.images?.length > 0 && (
-                        <div className="grid h-[20rem] grid-cols-2 grid-rows-2 gap-3 sm:h-[24rem] sm:gap-4">
-                            {why.images.slice(0, 3).map((photo, index) => (
-                                <img
-                                    key={keyFor(photo, index)}
-                                    src={resolveMedia(photo.image)}
-                                    alt={photo.imageAlt || ""}
-                                    loading="lazy"
-                                    decoding="async"
-                                    className={`h-full w-full rounded-3xl object-cover ${index === 0 ? "row-span-2" : ""}`}
-                                />
-                            ))}
-                        </div>
-                    )}
+            {/* Centred words, then a full-width row of member photos that drifts
+                left in a loop (ravu-why-* CSS): paused on hover or focus, still
+                with reduced motion. The photos are listed twice so it loops. */}
+            <section className="overflow-x-clip border-t border-slate-100 bg-white py-16 sm:py-24">
+                <div className={`${SECTION} text-center`}>
+                    {why.eyebrow && <p className={EYEBROW}>{why.eyebrow}</p>}
+                    <h2 className="mx-auto mt-4 max-w-4xl text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-slate-950 text-balance sm:text-[2rem] lg:text-[2.5rem] lg:leading-[1.15]">
+                        {why.statement}{" "}
+                        {why.statementMuted && <span className="text-slate-400">{why.statementMuted}</span>}
+                    </h2>
+                    <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">{why.text}</p>
                 </div>
+                {why.images?.length > 0 && (
+                    <div className="ravu-why mt-10 sm:mt-14" tabIndex={0} aria-label={why.eyebrow}>
+                        <ul className="ravu-why-track flex w-max items-start gap-3 sm:gap-4">
+                            {[false, true].map((copy) =>
+                                why.images.map((photo, index) => (
+                                    <li
+                                        key={`${copy ? "b" : "a"}-${keyFor(photo, index)}`}
+                                        aria-hidden={copy || undefined}
+                                        className={`w-44 shrink-0 overflow-hidden rounded-3xl sm:w-60 lg:w-64 ${index % 2 === 0 ? "mt-8 h-56 sm:mt-10 sm:h-72" : "h-64 sm:h-80"}`}
+                                    >
+                                        <img
+                                            src={resolveMedia(photo.image)}
+                                            alt={copy ? "" : photo.imageAlt || ""}
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="h-full w-full object-cover"
+                                        />
+                                    </li>
+                                )),
+                            )}
+                        </ul>
+                    </div>
+                )}
             </section>
 
             {/* ------------------------------------- VISION, MISSION, PURPOSE */}
