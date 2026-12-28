@@ -23,11 +23,11 @@ function JourneyRoad({ stops, badge, avatarAlt }) {
     return (
         <div className="ravu-road relative mt-12 lg:mt-16">
             <svg role="img" aria-label={avatarAlt} viewBox="0 0 1000 200" className="hidden h-auto w-full overflow-visible lg:block">
-                <path d={ROAD} stroke="rgb(255 255 255 / 0.1)" strokeWidth="34" strokeLinecap="round" fill="none" />
-                <path d={ROAD} stroke="rgb(255 255 255 / 0.35)" strokeWidth="2.5" strokeDasharray="14 14" fill="none" />
-                <path d={ROAD} pathLength="1" className="ravu-road-fill" stroke="#3b6cf6" strokeWidth="5" strokeLinecap="round" fill="none" />
+                <path d={ROAD} stroke="#eef1f6" strokeWidth="34" strokeLinecap="round" fill="none" />
+                <path d={ROAD} stroke="#cbd5e1" strokeWidth="2.5" strokeDasharray="14 14" fill="none" />
+                <path d={ROAD} pathLength="1" className="ravu-road-fill" stroke="#1d4ed8" strokeWidth="5" strokeLinecap="round" fill="none" />
                 <g className="ravu-road-rider">
-                    <circle r="38" fill="#3b6cf6" opacity="0.2" />
+                    <circle r="38" fill="#1d4ed8" opacity="0.14" />
                     <circle r="31.5" fill="#fff" />
                     <circle r="28" fill="#040D35" />
                     {/* The RAVU mark travels the road */}
@@ -45,15 +45,15 @@ function JourneyRoad({ stops, badge, avatarAlt }) {
                             className={`ravu-road-stop ravu-road-stop-${index} grid grid-cols-[56px_1fr] items-start gap-x-4 lg:absolute lg:top-0 lg:flex lg:w-[30%] lg:-translate-x-1/2 lg:flex-col lg:items-center lg:text-center`}
                             style={{ "--x": STOPS_X[index] }}
                         >
-                            <span className="ravu-road-tile row-span-3 grid size-14 place-items-center rounded-2xl border border-blue-100 bg-white text-[#1d4ed8]">
+                            <span className="ravu-road-tile row-span-3 grid size-14 place-items-center rounded-2xl border border-blue-100 bg-white text-[#1d4ed8] shadow-[0_8px_20px_-12px_rgb(15_23_42/0.25)]">
                                 <Icon size={23} strokeWidth={1.7} aria-hidden="true" />
                             </span>
-                            <span className="text-base font-semibold text-white lg:mt-4">{stop.title}</span>
-                            <span className="ravu-road-text mt-1 max-w-[34ch] text-base leading-relaxed text-slate-300 text-pretty">
+                            <span className="text-base font-semibold text-slate-900 lg:mt-4">{stop.title}</span>
+                            <span className="ravu-road-text mt-1 max-w-[34ch] text-base leading-relaxed text-slate-600 text-pretty">
                                 {stop.text}
                             </span>
                             {index === 0 && badge && (
-                                <span className="mt-3 w-fit rounded-full bg-emerald-400/15 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-300">
+                                <span className="mt-3 w-fit rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
                                     {badge}
                                 </span>
                             )}
@@ -309,19 +309,19 @@ export default function AboutRavu() {
             </section>
 
             {/* ------------------------------------------------ WHERE WE'RE GOING */}
-            <section className="overflow-x-clip bg-[#040D35] py-16 sm:py-24">
+            <section className="overflow-x-clip bg-white pt-4 pb-12 sm:pt-6 sm:pb-16">
                 <div className={SECTION}>
-                    {journey.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">{journey.eyebrow}</p>}
-                    <h2 className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-white text-balance sm:text-[2rem] lg:text-[2.5rem] lg:leading-[1.1]">
+                    {journey.eyebrow && <p className={EYEBROW}>{journey.eyebrow}</p>}
+                    <h2 className={H2}>
                         {journey.title}
                     </h2>
-                    {journey.text && <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">{journey.text}</p>}
+                    {journey.text && <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">{journey.text}</p>}
                     <JourneyRoad stops={journey.stops || []} badge={journey.badge} avatarAlt={journey.title} />
                 </div>
             </section>
 
             {/* ---------------------------------------------------------- FOUNDER */}
-            <section className="bg-white py-16 sm:py-24">
+            <section className="bg-white pt-4 pb-16 sm:pt-6 sm:pb-24">
                 <div className={SECTION}>
                     <figure className="grid gap-6 rounded-[28px] bg-[#F6F8FB] p-6 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-10">
                         <span className="grid size-14 place-items-center rounded-2xl bg-gradient-to-br from-[#040D35] to-[#1d4ed8] sm:size-16">
