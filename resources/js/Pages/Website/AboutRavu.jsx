@@ -3,6 +3,7 @@ import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Mail, MapPin, Quote } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
+import WorldGlobe from "../../Components/WorldGlobe";
 import ravuMark from "../../../imgs/ravuMarkWhite.png";
 import ravuLogo from "../../../imgs/Logo.png";
 import { keyFor, resolveMedia, useSiteContent } from "../../content";
@@ -12,21 +13,31 @@ const SECTION = "mx-auto max-w-7xl px-5 sm:px-8 lg:px-10";
 const EYEBROW = "text-xs font-semibold uppercase tracking-[0.2em] text-[#1d4ed8]";
 const H2 = "mt-4 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-slate-950 text-balance sm:text-[2rem] lg:text-[2.5rem] lg:leading-[1.1]";
 
-/* The road from the Home ecosystem section, here on a dark band: the RAVU
-   mark travels to each stop and the stop lights up (the ravu-road-* CSS). The
-   stops sit 15%, 50% and 85% along it. With reduced motion it rests at the
-   end; on phones the road is hidden and the stops form a list. */
+/* The road from the Home ecosystem section, on the white page: the RAVU
+   mark travels to each stop, the stop lights up, and then it rides on into
+   a dotted world turning at the right edge of the page, which glows and
+   pulses on Dar es Salaam when the mark arrives (ravu-road--globe CSS and
+   WorldGlobe, which follows the mark's animation). The road takes 90% of
+   the width, so the stops sit 15%, 50% and 85% along it at 90% scale. With
+   reduced motion it rests at the arrival; on phones the road is hidden, the
+   world sits at the right edge and the stops form a list. */
 const ROAD = "M20 60 C 220 60, 280 140, 500 140 S 780 60, 980 60";
-const STOPS_X = ["16.5%", "50%", "83.5%"];
+const STOPS_X = ["14.85%", "45%", "75.15%"];
 
 function JourneyRoad({ stops, badge, avatarAlt }) {
+    const riderRef = useRef(null);
     return (
-        <div className="ravu-road relative mt-12 lg:mt-16">
-            <svg role="img" aria-label={avatarAlt} viewBox="0 0 1000 200" className="hidden h-auto w-full overflow-visible lg:block">
+        <div className="ravu-road ravu-road--globe relative mt-6 lg:mt-16">
+            <div className="relative">
+                <WorldGlobe
+                    syncRef={riderRef}
+                    className="pointer-events-none relative -mr-36 ml-auto w-72 sm:-mr-40 sm:w-80 lg:absolute lg:top-[calc(30%-240px)] lg:left-[calc(88.2%-68px)] lg:mr-0 lg:w-[480px]"
+                />
+                <svg role="img" aria-label={avatarAlt} viewBox="0 0 1000 200" className="relative hidden h-auto w-[90%] overflow-visible lg:block">
                 <path d={ROAD} stroke="#eef1f6" strokeWidth="34" strokeLinecap="round" fill="none" />
                 <path d={ROAD} stroke="#cbd5e1" strokeWidth="2.5" strokeDasharray="14 14" fill="none" />
                 <path d={ROAD} pathLength="1" className="ravu-road-fill" stroke="#1d4ed8" strokeWidth="5" strokeLinecap="round" fill="none" />
-                <g className="ravu-road-rider">
+                <g ref={riderRef} className="ravu-road-rider">
                     <circle r="38" fill="#1d4ed8" opacity="0.14" />
                     <circle r="31.5" fill="#fff" />
                     <circle r="28" fill="#040D35" />
@@ -36,7 +47,8 @@ function JourneyRoad({ stops, badge, avatarAlt }) {
                     </image>
                 </g>
             </svg>
-            <ol className="relative grid gap-7 lg:mt-8 lg:block lg:h-56">
+            </div>
+            <ol className="relative -mt-4 grid gap-7 lg:mt-8 lg:block lg:h-56">
                 {stops.slice(0, 3).map((stop, index) => {
                     const Icon = iconFor(stop.icon);
                     return (

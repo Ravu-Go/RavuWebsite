@@ -936,3 +936,28 @@
     .ravu-why-track { animation-name: none; margin-inline: auto; }
     .ravu-why-track > [aria-hidden="true"] { display: none; }
 }
+
+/* About "Where we're going": the mark rides on past the last stop into the
+   world at the right edge, waits there while it glows (WorldGlobe reads this
+   animation's time), then fades and starts again. Stops light at 12/38/64%. */
+.ravu-road--globe .ravu-road-rider { animation-name: ravu-globe-ride; animation-duration: 10s; animation-iteration-count: infinite; }
+.ravu-road--globe .ravu-road-fill { animation-name: ravu-globe-fill; animation-duration: 10s; animation-iteration-count: infinite; }
+@keyframes ravu-globe-ride {
+    0% { offset-distance: 0%; opacity: 0; animation-timing-function: ease-in-out; }
+    3% { opacity: 1; }
+    12%, 24% { offset-distance: 15%; animation-timing-function: ease-in-out; }
+    38%, 48% { offset-distance: 50%; animation-timing-function: ease-in-out; }
+    64%, 70% { offset-distance: 85%; animation-timing-function: ease-in-out; }
+    80%, 95% { offset-distance: 100%; opacity: 1; }
+    99%, 100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes ravu-globe-fill {
+    0% { stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
+    12%, 24% { stroke-dashoffset: 0.85; animation-timing-function: ease-in-out; }
+    38%, 48% { stroke-dashoffset: 0.5; animation-timing-function: ease-in-out; }
+    64%, 70% { stroke-dashoffset: 0.15; animation-timing-function: ease-in-out; }
+    80%, 100% { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ravu-road--globe .ravu-road-rider, .ravu-road--globe .ravu-road-fill { animation-name: none; }
+}
