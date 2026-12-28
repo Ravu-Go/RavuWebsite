@@ -2,64 +2,66 @@ import { useEffect, useRef } from "react";
 import { WORLD_DOTS } from "./worldDots";
 
 const DEG = Math.PI / 180;
-const TILT = -14 * DEG;
-/* One loop of the road and the globe, in ms (the road's CSS uses the same). */
-const LOOP_MS = 16000;
-/* The world turns once per loop, eastward (land moves right): quickly while
-   the mark is on the road, then slowly (120° over the last 60%) while the
-   pin is on it, with no change of speed you can see. At ARRIVE the mark
-   reaches the end of the road and the globe faces 114°E, so Dar es Salaam
-   is just inside the left edge, the half that is on the page. */
-const ARRIVE = 0.4;
-const FACE_AT_ARRIVE = 114;
-const SLOW = 120 / (1 - ARRIVE); // degrees per loop while the pin is on it
-const centreAt = (t) => {
-    if (t >= ARRIVE) return FACE_AT_ARRIVE - SLOW * (t - ARRIVE);
-    // 240° over the road part, starting and ending at the slow speed
-    const u = t / ARRIVE;
-    const v = -SLOW * ARRIVE;
-    const h00 = 2 * u ** 3 - 3 * u ** 2 + 1;
-    const h10 = u ** 3 - 2 * u ** 2 + u;
-    const h11 = u ** 3 - u ** 2;
-    return FACE_AT_ARRIVE + 240 * h00 + v * h10 + v * h11;
+const TILT = -8 * DEG;
+/* One loop of the road and the globe, in seconds (the road's CSS uses the
+   same 40 s). */
+const LOOP = 40;
+/* The mark rides the road until 6 s, then glides onto Dar es Salaam (6-8 s)
+   and stays there, turning with the world. */
+const GLIDE = [6, 8];
+const FADE = 2.5; // the last seconds of the loop fade out
+
+/* Which longitude faces the page at a time in the loop: the world turns
+   slowly while the RAVU pins spread across Africa, then at 12° a second
+   while they appear on the other continents; 360° in all, so it loops. */
+const centreAt = (s) => {
+    if (s < 8) return 119.3 - 3.75 * s;
+    if (s < 14) return 89.3 - 3 * (s - 8);
+    return 71.3 - 12 * (s - 14);
 };
 
-/* Where the RAVU pin goes after Dar es Salaam: unnamed places, each just
-   coming round the left edge as the pin hops there, so RAVU spreads out
-   from Dar es Salaam across Africa and on round the world. */
-const PLACES = [
-    [39.28, -6.8],
-    [28.0, -26.2],
-    [-3.7, 40.4],
-    [-17.4, 14.7],
-    [-46.6, -23.5],
-].map(([lon, lat]) => [lon * DEG, lat * DEG]);
-const GLIDE = [ARRIVE, ARRIVE + 0.05]; // from the road onto Dar es Salaam
-const FIRST_HOP = 0.52;
-const HOP = 0.06; // moving
-const REST = 0.05; // waiting on a place
-const FADE = [0.95, 0.99];
-/* With reduced motion: the pin resting on its second place. */
-const STILL = FIRST_HOP + HOP + REST / 2;
+const DAR = [39.3, -6.8];
+/* Places for RAVU pins, with no names on the page. Africa's pop up one by
+   one, nearest Dar es Salaam first, from 8.6 s, 0.24 s apart. */
+const AFRICA = [
+    [36.8, -1.3], [32.6, 0.3], [30.1, -1.9], [33.8, -14], [28.3, -15.4], [31, -17.8], [32.6, -25.9], [28, -26.2],
+    [18.4, -33.9], [17, -22.5], [13.2, -8.8], [15.3, -4.3], [9.7, 4], [38.7, 9], [32.5, 15.5], [31.2, 30],
+    [47.5, -18.9], [3.4, 6.5], [-0.2, 5.6], [-4, 5.3], [-8, 12.6], [-17.4, 14.7], [-7.6, 33.6], [3, 36.7],
+]
+    .sort((a, b) => Math.hypot(a[0] - DAR[0], a[1] - DAR[1]) - Math.hypot(b[0] - DAR[0], b[1] - DAR[1]))
+    .map(([lon, lat], i) => ({ lon, lat, at: 8.6 + i * 0.24 }));
+/* The rest of the world: each pops up after 14 s, once it has turned onto
+   the front of the globe. */
+const WORLD = [
+    [-0.1, 51.5], [2.3, 48.9], [-3.7, 40.4], [12.5, 41.9], [13.4, 52.5], [29, 41], [55.3, 25.2], [46.7, 24.7],
+    [-43.2, -22.9], [-46.6, -23.5], [-58.4, -34.6], [-77, -12], [-74.1, 4.7], [-70.7, -33.4],
+    [-99.1, 19.4], [-74, 40.7], [-79.4, 43.7], [-87.6, 41.9], [-118.2, 34], [-80.2, 25.8],
+    [151.2, -33.9], [115.9, -32], [139.7, 35.7], [121.5, 31.2], [121, 14.6], [106.8, -6.2], [100.5, 13.8], [90.4, 23.8], [77.2, 28.6], [72.8, 19],
+].map(([lon, lat]) => ({ lon, lat }));
+/* With reduced motion: the world facing 80°E, with every pin on its front. */
+const STILL_CENTRE = 80;
 
-const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const smooth = (k) => k * k * (3 - 2 * k);
+const back = (k) => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const PIN = typeof Path2D !== "undefined" ? new Path2D("M20 49C20 49 4 31 4 20a16 16 0 0 1 32 0c0 11-16 29-16 29z") : null;
 
 /**
- * A dotted world, half of it past the right edge of the page, that turns
- * once per loop. When the RAVU mark on the road reaches it, a map pin with
- * the RAVU logo glides onto Dar es Salaam, then hops slowly from place to
- * place, leaving a small RAVU pin on each; the pins ride the world round
- * and off the page. It follows the road's CSS animation (`syncRef`) so the
- * two stay in step; without one (phones) it keeps its own clock. Drawn on a
- * canvas, only while on screen; with reduced motion it holds one frame.
+ * A dotted world, half of it past the right edge of the page, for the About
+ * "Where we're going" road. When the RAVU mark reaches the end of the road
+ * it glides onto Dar es Salaam; small RAVU pins then pop up across Africa,
+ * spreading out from Dar es Salaam, and then on the other continents as the
+ * world turns them into view. Everything turns with the world and slides off
+ * the page; the loop fades out and starts again. It follows the road's CSS
+ * animation (`syncRef`); without one (phones) it keeps its own clock. Drawn
+ * on a canvas, only while on screen; with reduced motion it holds one frame.
  */
 export default function WorldGlobe({ syncRef, logo, className = "" }) {
     const canvasRef = useRef(null);
 
     useEffect(() => {
         const canvas = canvasRef.current;
-        if (!canvas) return undefined;
+        if (!canvas || !PIN) return undefined;
         const ctx = canvas.getContext("2d");
         const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
         const points = [];
@@ -68,6 +70,8 @@ export default function WorldGlobe({ syncRef, logo, className = "" }) {
         }
         const image = new Image();
         image.src = logo;
+        const shown = new Map(); // world pin -> second it popped up, this loop
+        let lastSecond = 0;
         let size = 0;
         let frame = 0;
         let visible = false;
@@ -82,73 +86,88 @@ export default function WorldGlobe({ syncRef, logo, className = "" }) {
             ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         };
 
-        const loopTime = () => {
-            if (reduce) return STILL;
+        const second = () => {
             const animation = syncRef?.current?.getAnimations?.()[0];
-            const time = animation && typeof animation.currentTime === "number" ? animation.currentTime : performance.now() - start;
-            return (time % LOOP_MS) / LOOP_MS;
+            const ms = animation && typeof animation.currentTime === "number" ? animation.currentTime : performance.now() - start;
+            return (ms / 1000) % LOOP;
         };
 
-        const project = (lon, lat, centre) => {
-            const dl = lon - centre;
-            const x = Math.cos(lat) * Math.sin(dl);
-            const y0 = Math.sin(lat);
-            const z0 = Math.cos(lat) * Math.cos(dl);
-            return [x, y0 * Math.cos(TILT) - z0 * Math.sin(TILT), y0 * Math.sin(TILT) + z0 * Math.cos(TILT)];
+        const logoIn = (x, y, radius) => {
+            if (!image.complete || !image.naturalWidth) return;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(image, x - radius * 1.02, y - radius * 1.02, radius * 2.04, radius * 2.04);
+            ctx.restore();
         };
 
-        /* A map pin whose tip is at (x, y), with the RAVU logo in its head. */
+        /* A navy teardrop pin, 30 × 38 at scale 1, its tip on (x, y). */
         const pin = (x, y, scale, alpha) => {
-            const head = 19 * scale * (size / 480);
-            const tall = head * 2.45;
-            const cy = y - tall + head;
+            if (alpha <= 0 || scale <= 0) return;
+            const k = 0.76 * scale;
             ctx.save();
             ctx.globalAlpha = alpha;
-            // a soft shadow where the pin meets the world
-            ctx.fillStyle = "rgba(15,23,42,0.16)";
-            ctx.beginPath();
-            ctx.ellipse(x, y, head * 0.55, head * 0.2, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.shadowColor = "rgba(29,78,216,0.35)";
-            ctx.shadowBlur = head * 0.9;
-            ctx.shadowOffsetY = head * 0.15;
-            ctx.fillStyle = "#1d4ed8";
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.bezierCurveTo(x - head * 0.35, y - (tall - head) * 0.45, x - head, cy + head * 0.55, x - head, cy);
-            ctx.arc(x, cy, head, Math.PI, 0);
-            ctx.bezierCurveTo(x + head, cy + head * 0.55, x + head * 0.35, y - (tall - head) * 0.45, x, y);
-            ctx.fill();
+            ctx.translate(x - 20 * k, y - 49 * k);
+            ctx.scale(k, k);
+            ctx.shadowColor = "rgba(11,16,41,0.3)";
+            ctx.shadowBlur = 8;
+            ctx.shadowOffsetY = 6;
+            ctx.fillStyle = "#0b1029";
+            ctx.fill(PIN);
             ctx.shadowColor = "transparent";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 3;
+            ctx.stroke(PIN);
+            logoIn(20, 20, 11.8);
+            ctx.restore();
+        };
+
+        /* The round RAVU badge the road's mark becomes on the globe. */
+        const badge = (x, y, scale, alpha) => {
+            if (alpha <= 0) return;
+            const radius = 30 * scale;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = "rgba(29,78,216,0.16)";
+            ctx.beginPath();
+            ctx.arc(x, y, radius + 7 * scale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowColor = "rgba(29,78,216,0.45)";
+            ctx.shadowBlur = 20 * scale;
+            ctx.shadowOffsetY = 10 * scale;
             ctx.fillStyle = "#ffffff";
             ctx.beginPath();
-            ctx.arc(x, cy, head * 0.8, 0, Math.PI * 2);
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
             ctx.fill();
-            if (image.complete && image.naturalWidth) {
-                ctx.beginPath();
-                ctx.arc(x, cy, head * 0.68, 0, Math.PI * 2);
-                ctx.clip();
-                ctx.drawImage(image, x - head * 0.7, cy - head * 0.7, head * 1.4, head * 1.4);
-            }
+            ctx.shadowColor = "transparent";
+            logoIn(x, y, radius * 0.86);
             ctx.restore();
         };
 
         const draw = () => {
             if (!size) return;
-            const t = loopTime();
-            const centre = centreAt(t) * DEG;
+            const s = reduce ? LOOP / 2 : second();
+            if (s < lastSecond) shown.clear();
+            lastSecond = s;
+            const centre = (reduce ? STILL_CENTRE : centreAt(s)) * DEG;
             const r = size * 0.42;
             const c = size / 2;
-            const glow = t >= ARRIVE && t < ARRIVE + 0.12 ? Math.sin(((t - ARRIVE) / 0.12) * Math.PI) : 0;
             const at = (lon, lat) => {
-                const [x, y, z] = project(lon, lat, centre);
-                return [c + x * r, c - y * r, z];
+                const dl = lon * DEG - centre;
+                const la = lat * DEG;
+                const x = Math.cos(la) * Math.sin(dl);
+                const y0 = Math.sin(la);
+                const z0 = Math.cos(la) * Math.cos(dl);
+                return [c + x * r, c - (y0 * Math.cos(TILT) - z0 * Math.sin(TILT)) * r, y0 * Math.sin(TILT) + z0 * Math.cos(TILT), dl];
             };
+            const fade = reduce ? 1 : clamp01((LOOP - s) / FADE);
+            const hit = !reduce && s >= GLIDE[1] && s < GLIDE[1] + 1.5 ? 1 : 0;
             ctx.clearRect(0, 0, size, size);
 
-            // soft pale-blue halo, a little stronger as the mark arrives
+            // soft pale-blue halo, a little stronger as the mark lands
             const halo = ctx.createRadialGradient(c, c, r * 0.9, c, c, r * 1.18);
-            halo.addColorStop(0, `rgba(29,78,216,${0.08 + glow * 0.1})`);
+            halo.addColorStop(0, `rgba(29,78,216,${0.08 + hit * 0.08})`);
             halo.addColorStop(1, "rgba(29,78,216,0)");
             ctx.fillStyle = halo;
             ctx.beginPath();
@@ -167,68 +186,55 @@ export default function WorldGlobe({ syncRef, logo, className = "" }) {
             ctx.lineWidth = 1;
             ctx.stroke();
 
-            // land dots: Africa in RAVU blue and a little larger, the rest
-            // grey; all fade towards the edge of the globe
-            const dot = Math.max(0.9, r / 120);
+            // land dots, all blue, Africa darker; fading towards the edge
+            const dot = r / 220;
             for (const [lon, lat, region] of points) {
-                const [x, y, z] = project(lon, lat, centre);
-                if (z <= 0.02) continue;
+                const dl = lon - centre;
+                const x = Math.cos(lat) * Math.sin(dl);
+                const y0 = Math.sin(lat);
+                const z0 = Math.cos(lat) * Math.cos(dl);
+                const z = y0 * Math.sin(TILT) + z0 * Math.cos(TILT);
+                if (z <= 0) continue;
                 ctx.globalAlpha = 0.25 + 0.75 * z;
-                ctx.fillStyle = region ? "#1d4ed8" : "#94a3b8";
+                ctx.fillStyle = region ? "#1d4ed8" : "#6b8ff0";
                 ctx.beginPath();
-                ctx.arc(c + x * r, c - y * r, dot * (region ? 1.25 : 1) * (0.6 + 0.4 * z), 0, Math.PI * 2);
+                ctx.arc(c + x * r, c - (y0 * Math.cos(TILT) - z0 * Math.sin(TILT)) * r, (region ? 1.9 : 1.5) * (0.6 + 0.4 * z) * dot, 0, Math.PI * 2);
                 ctx.fill();
             }
             ctx.globalAlpha = 1;
 
-            if (t < ARRIVE) return;
-            const fade = 1 - clamp01((t - FADE[0]) / (FADE[1] - FADE[0]));
+            // RAVU pins: Africa on their times, the world as it turns into view
+            const pins = [];
+            for (const place of AFRICA) pins.push([place, reduce ? 0 : place.at]);
+            for (const place of WORLD) {
+                if (!reduce && !shown.has(place) && s >= 14) {
+                    const [, , z, dl] = at(place.lon, place.lat);
+                    const across = ((((dl / DEG) % 360) + 540) % 360) - 180;
+                    if (z > 0.15 && across > -75 && across < -5) shown.set(place, s);
+                }
+                pins.push([place, reduce ? 0 : shown.get(place)]);
+            }
+            for (const [place, when] of pins) {
+                if (when === undefined || s < when) continue;
+                const [x, y, z] = at(place.lon, place.lat);
+                if (z <= 0.02) continue;
+                const k = reduce ? 1 : clamp01((s - when) / 0.5);
+                pin(x, y, back(k) * (0.55 + 0.45 * z), clamp01((z - 0.02) / 0.2) * clamp01(k * 2) * fade);
+            }
 
-            // which place the pin is on, or between
-            const hops = PLACES.length - 1;
-            let from = 0;
-            let p = 1;
-            for (let i = 1; i <= hops; i += 1) {
-                const begin = FIRST_HOP + (i - 1) * (HOP + REST);
-                if (t >= begin) {
-                    from = i - 1;
-                    p = clamp01((t - begin) / HOP);
+            // the mark: glides from the end of the road onto Dar es Salaam,
+            // then stays on it as the world turns
+            if (reduce || s >= GLIDE[0]) {
+                const [dx, dy, dz] = at(...DAR);
+                if (!reduce && s < GLIDE[1]) {
+                    const k = smooth((s - GLIDE[0]) / (GLIDE[1] - GLIDE[0]));
+                    const x = c - r + (dx - (c - r)) * k;
+                    const y = c + (dy - c) * k - Math.sin(k * Math.PI) * 50;
+                    badge(x, y, 1 - 0.38 * k, 1);
+                } else if (dz > 0.03) {
+                    badge(dx, dy, 0.62 * (0.5 + 0.5 * dz), clamp01((dz - 0.03) / 0.2) * fade);
                 }
             }
-            const settled = p >= 1 ? from + (t >= FIRST_HOP ? 1 : 0) : from;
-
-            // small pins left on the places already visited
-            const left = p >= 1 ? settled : from + 1;
-            for (let i = 0; i < left; i += 1) {
-                const [x, y, z] = at(...PLACES[i]);
-                if (z > 0.08) pin(x, y, 0.58 * (0.75 + 0.25 * z), fade * Math.min(1, z * 3));
-            }
-
-            // the travelling pin: glides from the road onto Dar es Salaam,
-            // then hops along a gentle arc, lifting a little on the way
-            let x;
-            let y;
-            let z;
-            let lift = 0;
-            if (t < GLIDE[1]) {
-                const g = ease(clamp01((t - GLIDE[0]) / (GLIDE[1] - GLIDE[0])));
-                const [dx, dy, dz] = at(...PLACES[0]);
-                x = c - r + (dx - (c - r)) * g;
-                y = c + (dy - c) * g;
-                z = dz;
-                lift = Math.sin(g * Math.PI) * 0.4;
-            } else if (p >= 1) {
-                [x, y, z] = at(...PLACES[settled]);
-            } else {
-                const e = ease(p);
-                const [ax, ay, az] = at(...PLACES[from]);
-                const [bx, by, bz] = at(...PLACES[from + 1]);
-                x = ax + (bx - ax) * e;
-                y = ay + (by - ay) * e - Math.sin(e * Math.PI) * r * 0.16;
-                z = az + (bz - az) * e;
-                lift = Math.sin(e * Math.PI);
-            }
-            if (z > 0.02) pin(x, y, (0.8 + 0.2 * z) * (1 + lift * 0.12), fade * Math.min(1, z * 4));
         };
 
         const tick = () => {
