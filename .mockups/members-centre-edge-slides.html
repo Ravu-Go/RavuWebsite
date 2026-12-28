@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Members in the centre: photo with the next one at the edge</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(img/inter-latin-400-normal.woff2)}@font-face{font-family:Inter;font-weight:500;src:url(img/inter-latin-500-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(img/inter-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#f5f7fb;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}.sec{padding:90px 0;overflow:hidden}
+.opt{display:inline-block;padding:6px 14px;border-radius:999px;background:#fde68a;color:#78350f;font-size:13px;font-weight:600;margin-bottom:22px}
+.sec h2,.sec .sub{text-align:center}h2{font-size:clamp(30px,3.6vw,50px);font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.sub{font-size:17px;color:#475569;margin-top:12px}
+.stage{position:relative;margin-top:40px;height:min(560px,46vw)}
+.track{position:absolute;inset:0;display:flex;gap:20px;transition:transform 1.3s cubic-bezier(.22,1,.36,1);will-change:transform}
+.sl{position:relative;flex:none;width:var(--sw);height:100%;border-radius:28px;overflow:hidden;background:#0b1029;transform:scale(.9);transform-origin:left center;opacity:.0;transition:transform 1.3s cubic-bezier(.22,1,.36,1),opacity 1s ease,box-shadow 1.3s cubic-bezier(.22,1,.36,1);will-change:transform,opacity;backface-visibility:hidden}
+.sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sl::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 90% at 45% 55%,#0b102900,#0b1029a8);transition:opacity 1.2s ease}
+.sl.on{transform:none;opacity:1}.stage{overflow:visible}
+.sl.nx{opacity:1;cursor:pointer;transform:scale(.9) rotate(4deg) translate(22px,8px);box-shadow:0 30px 50px -30px #0b1029}.sl.nx:hover{transform:scale(.92) rotate(2.5deg) translate(18px,4px)}.sl.pv{opacity:1;transform-origin:right center;transform:scale(.9) rotate(-4deg) translate(-22px,8px);box-shadow:0 30px 50px -30px #0b1029}.sl.pv::after{background:#0b10297a}.sl.gone{opacity:0;transform-origin:right center;transform:scale(.85) rotate(-6deg) translate(-40px,10px)}
+.sl.nx::after{background:#0b10297a}
+.sl .peek{position:absolute;left:22px;top:22px;z-index:2;display:flex;align-items:center;gap:10px;color:#fff;font-weight:600;font-size:15px;opacity:0;transition:opacity .5s}
+.sl .peek i{width:36px;height:36px;border-radius:50%;background:#ffffff26;display:grid;place-items:center}.sl .peek svg{width:18px;height:18px}
+.sl.nx .peek{opacity:1}
+.sl .mtag{position:absolute;z-index:2;left:50%;bottom:20px;transform:translateX(-50%);color:#fff;font-weight:600;font-size:13px;letter-spacing:.16em;background:#0b102999;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .6s}.sl.on .mtag{opacity:1}
+.over{position:absolute;left:var(--ox);top:0;bottom:0;width:var(--sw);z-index:5;pointer-events:none}
+.dot{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:9px 16px 9px 9px;border-radius:999px;background:#ffffffe6;backdrop-filter:blur(8px);font:600 15px Inter,sans-serif;color:#0f172a;border:0;cursor:pointer;transition:.35s;box-shadow:0 14px 30px -14px #000}
+.dot i{width:30px;height:30px;border-radius:50%;background:#eef3ff;color:#1d4ed8;display:grid;place-items:center;position:relative}.dot svg{width:16px;height:16px}
+.dot i::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #60a5fa;opacity:0;animation:rp 2s ease-out infinite}@keyframes rp{0%{opacity:.8;transform:scale(.8)}100%{opacity:0;transform:scale(1.5)}}
+.dot.on{background:#1d4ed8;color:#fff;transform:translate(-50%,-50%) scale(1.06)}.dot.on i{background:#fff}
+.card{position:absolute;pointer-events:auto;right:22px;bottom:22px;width:340px;background:#fff;border-radius:22px;padding:22px;box-shadow:0 30px 60px -24px #000}
+.card h3{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600}.card h3 i{width:40px;height:40px;border-radius:12px;background:#1d4ed8;color:#fff;display:grid;place-items:center}.card h3 svg{width:20px;height:20px}
+.card p{font-size:16px;line-height:1.45;color:#334155;margin-top:10px}.card .who{font-size:14px}.card .who b{font-weight:600}
+.card .bar{display:flex;gap:6px;margin-top:16px}.card .bar span{height:3px;flex:1;border-radius:3px;background:#e2e8f0;overflow:hidden}.card .bar span.d{background:#1d4ed8}
+.card .bar span.c i{display:block;height:100%;background:#1d4ed8;width:0;animation:f 5s linear forwards}@keyframes f{to{width:100%}}
+.swap{animation:sw .5s cubic-bezier(.3,.8,.3,1)}@keyframes sw{from{opacity:0;transform:translateY(8px)}}
+.pills{display:none}
+@media (max-width:760px){
+ .stage{height:auto;margin-top:20px}.track{position:relative;height:340px}.over .dot{display:none}
+ .pills{display:flex;gap:8px;overflow-x:auto;margin-top:26px;padding-bottom:4px;scrollbar-width:none}
+ .pills .dot{position:static;transform:none;flex:none;box-shadow:none;border:1px solid #dfe6f1;background:#fff}.pills .dot.on{transform:none;background:#1d4ed8;border-color:#1d4ed8}
+ .pills .dot i::after{display:none}
+ .card{position:relative;right:auto;bottom:auto;width:auto;margin-top:16px;box-shadow:0 20px 40px -30px #1e3a8a}
+ .over{position:static;width:auto}.cardw{margin-top:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<section class="sec"><div class="w">
+ <span class="opt">Photo with the next one at the edge</span>
+ <h2>Members in the centre. Help all around.</h2><p class="sub">Choose a word to see what it means.</p>
+ <div class="pills" id="pills"></div>
+ <div class="stage" id="stage"><div class="track" id="track"></div><div class="over" id="over"><div class="card" id="card"></div></div></div>
+</div></section>
+<script>
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const IC={earn:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',save:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',protect:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',grow:'<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',belong:'<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.4-2-6.5-5-8a5 5 0 0 0 0-8"/>'};
+const D=[['earn','Earn','Find rides and jobs, and track what you earn.','The RAVU app','market'],['save','Save','Look for member prices on rides and vehicle services as partners join.','Confirmed RAVU partner businesses','save'],['protect','Protect','Show your verified Member ID when you use a partner offer.','Your RAVU Member ID','truck'],['grow','Grow','Discover rides, work and services as RAVU expands.','The RAVU app and partner network','grow'],['belong','Belong','Connect with riders, drivers and vehicle owners through RAVU.','The RAVU community','earn']];
+const sv=k=>'<svg viewBox="0 0 24 24">'+IC[k]+'</svg>';
+const stage=document.getElementById('stage'),track=document.getElementById('track'),over=document.getElementById('over'),card=document.getElementById('card'),pills=document.getElementById('pills');
+const N=D.length,S=[...D,...D,...D];
+track.innerHTML=S.map(d=>'<div class="sl"><img src="img/'+d[4]+'.jpg" alt=""><span class="peek"><i>'+sv(d[0])+'</i>Next: '+d[1]+'</span><span class="mtag">MEMBERS</span></div>').join('');
+const sls=[...track.children];
+const pos=[[14,22],[31,12],[50,8],[69,12],[86,22]];
+D.forEach((d,i)=>{over.insertAdjacentHTML('afterbegin','<button class="dot" data-i="'+i+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%"><i>'+sv(d[0])+'</i>'+d[1]+'</button>');pills.insertAdjacentHTML('beforeend','<button class="dot" data-i="'+i+'"><i>'+sv(d[0])+'</i>'+d[1]+'</button>')});
+const dots=[...document.querySelectorAll('.dot')];
+let k=0,hold=0,vis=true;
+function sw(){const W=stage.clientWidth;const s=innerWidth<760?W-72:Math.round(W*.72);stage.style.setProperty('--sw',s+'px');return s}
+function go(n,instant){const s=sw();k=n;track.style.transition=instant?'none':'';const ox=Math.round((stage.clientWidth-s)/2);stage.style.setProperty('--ox',ox+'px');track.style.transform='translate3d('+(ox-k*(s+20))+'px,0,0)';
+ sls.forEach((x,j)=>{x.style.transition=instant?'none':'';x.classList.toggle('on',j==k);x.classList.toggle('nx',j==k+1);x.classList.toggle('pv',j==k-1);x.classList.toggle('gone',j<k-1)});
+ const i=k%N,d=D[i];if(instant&&card.dataset.i==i)return;card.dataset.i=i;dots.forEach(b=>b.classList.toggle('on',+b.dataset.i==i));
+ card.innerHTML='<div class="swap"><h3><i>'+sv(d[0])+'</i>'+d[1]+'</h3><p>'+d[2]+'</p><p class="who"><b>Who helps:</b> '+d[3]+'</p><div class="bar">'+D.map((_,j)=>'<span class="'+(j<i?'d':j==i?'c':'')+'">'+(j==i?'<i></i>':'')+'</span>').join('')+'</div></div>';
+ if(k>=2*N||k<N){setTimeout(()=>go(N+((k%N)+N)%N,true),1400)}}
+function pick(i){hold=Date.now()+8000;go(i)}
+dots.forEach(b=>b.onclick=()=>pick(N+ +b.dataset.i));
+sls.forEach((x,j)=>x.onclick=()=>{if(x.classList.contains('nx')||x.classList.contains('pv')){hold=Date.now()+8000;go(j)}});
+addEventListener('resize',()=>go(k,true));
+new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(stage);
+go(N,true);
+if(!rm)setInterval(()=>{if(vis&&Date.now()>hold)go(k+1)},5000);
+</script>
+</body></html>
