@@ -105,7 +105,7 @@ function DrivesDeck({ cards }) {
     return (
         <div
             ref={ref}
-            className="mt-12 grid items-center gap-10 lg:mt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-20"
+            className="mt-9 grid items-center gap-8 lg:mt-8 lg:grid-cols-[1.05fr_1fr] lg:gap-20"
             onMouseEnter={() => setHeld(true)}
             onMouseLeave={() => setHeld(false)}
             onFocus={() => setHeld(true)}
@@ -118,9 +118,9 @@ function DrivesDeck({ cards }) {
                     setHeld(true);
                 }}
                 aria-label={`${card.label}. ${cards[(active + 1) % count]?.short || ""}`}
-                className="relative mx-auto block w-full max-w-[min(30rem,100%)] cursor-pointer pt-10 pl-4 text-left sm:pt-14 lg:pt-20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1d4ed8] lg:mx-0"
+                className="relative mx-auto block w-full max-w-[min(27rem,100%)] cursor-pointer pt-8 pl-4 text-left sm:pt-10 lg:pt-12 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1d4ed8] lg:mx-0"
             >
-                <div className="relative mx-auto aspect-[1.58/1] max-h-[300px] max-w-full lg:max-h-none" aria-hidden="true">
+                <div className="relative mx-auto aspect-[1.58/1] max-h-[260px] max-w-full lg:max-h-none" aria-hidden="true">
                     {cards.map((item, index) => {
                         const depth = (index - active + count) % count;
                         return (
@@ -164,13 +164,13 @@ function DrivesDeck({ cards }) {
             </button>
 
             <div>
-                <div aria-live="polite" className="min-h-[13rem] sm:min-h-[12rem]">
+                <div aria-live="polite" className="min-h-[11rem] sm:min-h-[9.5rem]">
                     <div key={active} className="ravu-deck-text">
                         <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-[#1d4ed8] sm:text-sm">{card.label}</h3>
                         <p className="mt-4 text-lg leading-relaxed text-slate-700 text-pretty sm:text-xl sm:leading-relaxed">{card.text}</p>
                     </div>
                 </div>
-                <div className="mt-8 flex flex-wrap gap-3" role="group" aria-label={cards.map((item) => item.short || item.label).join(", ")}>
+                <div className="mt-6 flex flex-wrap gap-3" role="group" aria-label={cards.map((item) => item.short || item.label).join(", ")}>
                     {cards.map((item, index) => (
                         <button
                             key={keyFor(item, index)}
