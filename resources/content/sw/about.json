@@ -8,9 +8,18 @@
         "title": "Usafiri unakuwa bora zaidi watu wanapounganishwa.",
         "text": "RAVU inawaleta pamoja watu, biashara na huduma muhimu kupitia uanachama mmoja uliounganishwa. Imejengwa Tanzania, kwa maono ya Afrika.",
         "facts": [
-            { "icon": "MapPin", "label": "Tuko Dar es Salaam" },
-            { "icon": "IdCard", "label": "Kitambulisho kimoja cha Mwanachama kilichothibitishwa" },
-            { "icon": "Users", "label": "Wazi kwa kila mtu" }
+            {
+                "icon": "MapPin",
+                "label": "Tuko Dar es Salaam"
+            },
+            {
+                "icon": "IdCard",
+                "label": "Kitambulisho kimoja cha Mwanachama kilichothibitishwa"
+            },
+            {
+                "icon": "Users",
+                "label": "Wazi kwa kila mtu"
+            }
         ]
     },
     "why": {
@@ -19,9 +28,18 @@
         "statementMuted": "RAVU inawaleta pamoja kama jumuiya moja ya kuaminika.",
         "text": "Washirika wanawafahamu wanaowahudumia. Wanachama wanabeba kitambulisho kimoja kilichothibitishwa kinachotambulika kwenye mtandao mzima. Huhitaji kumiliki au kuendesha chombo cha moto ili kuwa mwanachama.",
         "images": [
-            { "image": "Ravu Rider at the Bustling Market.jpg", "imageAlt": "Msafirishaji wa RAVU kwenye pikipiki yake sokoni" },
-            { "image": "Smiling Ravu Truck Driver in Blue Yard.jpg", "imageAlt": "Dereva wa lori wa RAVU amesimama mbele ya lori lake" },
-            { "image": "fundRepairShop1.jpg", "imageAlt": "Mafundi na mwendeshaji wa RAVU wakitengeneza injini ya pikipiki pamoja" }
+            {
+                "image": "Ravu Rider at the Bustling Market.jpg",
+                "imageAlt": "Msafirishaji wa RAVU kwenye pikipiki yake sokoni"
+            },
+            {
+                "image": "Smiling Ravu Truck Driver in Blue Yard.jpg",
+                "imageAlt": "Dereva wa lori wa RAVU amesimama mbele ya lori lake"
+            },
+            {
+                "image": "fundRepairShop1.jpg",
+                "imageAlt": "Mafundi na mwendeshaji wa RAVU wakitengeneza injini ya pikipiki pamoja"
+            }
         ]
     },
     "drives": {
@@ -30,17 +48,23 @@
         "cards": [
             {
                 "icon": "Globe2",
+                "short": "Dira",
                 "label": "Dira yetu",
+                "sub": "Tunakoelekea",
                 "text": "Kujenga mfumo wa usafiri wa kuaminika unaoweza kukua, unaowasaidia watu, biashara na waendeshaji wa usafiri kuungana, kushiriki na kukua kote Tanzania na, kwa wakati, Afrika."
             },
             {
                 "icon": "Target",
+                "short": "Dhamira",
                 "label": "Dhamira yetu",
+                "sub": "Tunachofanya kila siku",
                 "text": "Kuwaunganisha washiriki wa usafiri na huduma za vitendo, fursa za kipato na uendeshaji, washirika wa kuaminika na zana za kidijitali kupitia mfumo wa uanachama unaofikika kwa urahisi."
             },
             {
                 "icon": "HeartHandshake",
+                "short": "Lengo",
                 "label": "Lengo letu",
+                "sub": "Kwa nini RAVU ipo",
                 "text": "Kufanya ushiriki katika usafiri kuwa na thamani zaidi kwa kuwasaidia wanachama kupata huduma, akiba, msaada, mahusiano na fursa zinazowahusu."
             }
         ]
@@ -49,10 +73,26 @@
         "eyebrow": "TUNACHOSIMAMIA",
         "title": "Jinsi tunavyofanya kazi.",
         "items": [
-            { "icon": "ShieldCheck", "title": "Uaminifu kwanza", "text": "Kila mwanachama na mshirika anathibitishwa kabla ya kujiunga." },
-            { "icon": "UsersRound", "title": "Pamoja tuna nguvu", "text": "Jumuiya inafanikisha mengi kuliko mtu mmoja peke yake." },
-            { "icon": "Megaphone", "title": "Ukweli na uwazi", "text": "Tunatangaza washirika na huduma pale tu zinapothibitishwa." },
-            { "icon": "TrendingUp", "title": "Kukua hatua kwa hatua", "text": "Tunaongeza thamani kwa awamu, na tunakua pamoja na wanachama wetu." }
+            {
+                "icon": "ShieldCheck",
+                "title": "Uaminifu kwanza",
+                "text": "Kila mwanachama na mshirika anathibitishwa kabla ya kujiunga."
+            },
+            {
+                "icon": "UsersRound",
+                "title": "Pamoja tuna nguvu",
+                "text": "Jumuiya inafanikisha mengi kuliko mtu mmoja peke yake."
+            },
+            {
+                "icon": "Megaphone",
+                "title": "Ukweli na uwazi",
+                "text": "Tunatangaza washirika na huduma pale tu zinapothibitishwa."
+            },
+            {
+                "icon": "TrendingUp",
+                "title": "Kukua hatua kwa hatua",
+                "text": "Tunaongeza thamani kwa awamu, na tunakua pamoja na wanachama wetu."
+            }
         ]
     },
     "journey": {
@@ -61,9 +101,21 @@
         "text": "Tunaanzia tulipo, na tunakua kadri wanachama na washirika wanavyojiunga.",
         "badge": "Leo",
         "stops": [
-            { "icon": "MapPin", "title": "Dar es Salaam", "text": "Mahali RAVU inapoanzia, pamoja na wanachama na washirika wetu wa kwanza." },
-            { "icon": "Compass", "title": "Kote Tanzania", "text": "Miji na mikoa zaidi kadri washirika wanavyothibitishwa." },
-            { "icon": "Globe2", "title": "Afrika", "text": "Uanachama uliounganishwa unaosafiri nawe." }
+            {
+                "icon": "MapPin",
+                "title": "Dar es Salaam",
+                "text": "Mahali RAVU inapoanzia, pamoja na wanachama na washirika wetu wa kwanza."
+            },
+            {
+                "icon": "Compass",
+                "title": "Kote Tanzania",
+                "text": "Miji na mikoa zaidi kadri washirika wanavyothibitishwa."
+            },
+            {
+                "icon": "Globe2",
+                "title": "Afrika",
+                "text": "Uanachama uliounganishwa unaosafiri nawe."
+            }
         ]
     },
     "founder": {
@@ -76,8 +128,14 @@
     "close": {
         "title": "Kuwa sehemu ya kile RAVU inachojenga.",
         "links": [
-            { "label": "Kuwa mwanachama", "href": "/membership" },
-            { "label": "Shirikiana na RAVU", "href": "/partners" }
+            {
+                "label": "Kuwa mwanachama",
+                "href": "/membership"
+            },
+            {
+                "label": "Shirikiana na RAVU",
+                "href": "/partners"
+            }
         ]
     }
 }

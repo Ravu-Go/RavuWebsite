@@ -1,4 +1,6 @@
 import { Link } from "@inertiajs/react";
+import { useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { Mail, MapPin, Quote } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import ravuMark from "../../../imgs/ravuMarkWhite.png";
@@ -59,6 +61,132 @@ function JourneyRoad({ stops, badge, avatarAlt }) {
                     );
                 })}
             </ol>
+        </div>
+    );
+}
+
+/* "What drives us": the three statements as a deck of cards. The front card
+   names the statement; the full sentence sits beside it. It moves to the
+   next card every 6 s while on screen, and stops once someone picks a
+   card, hovers or focuses it. With reduced motion it never moves on. */
+const DECK_MS = 6000;
+const DECK_BEHIND = [
+    "translate-x-0 translate-y-0 rotate-0 opacity-100",
+    "-translate-x-[3%] -translate-y-[9%] -rotate-[3deg] opacity-80",
+    "-translate-x-[5%] -translate-y-[15%] -rotate-[6deg] opacity-50",
+];
+
+function DrivesDeck({ cards }) {
+    const [active, setActive] = useState(0);
+    const [held, setHeld] = useState(false);
+    const [seen, setSeen] = useState(false);
+    const reduceMotion = useReducedMotion();
+    const ref = useRef(null);
+    const count = cards.length;
+    const running = count > 1 && seen && !held && !reduceMotion;
+
+    useEffect(() => {
+        const node = ref.current;
+        if (!node || typeof IntersectionObserver === "undefined") return undefined;
+        const observer = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.35 });
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        if (!running) return undefined;
+        const timer = window.setTimeout(() => setActive((value) => (value + 1) % count), DECK_MS);
+        return () => window.clearTimeout(timer);
+    }, [running, active, count]);
+
+    if (!count) return null;
+    const card = cards[active] || cards[0];
+
+    return (
+        <div
+            ref={ref}
+            className="mt-12 grid items-center gap-10 lg:mt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-20"
+            onMouseEnter={() => setHeld(true)}
+            onMouseLeave={() => setHeld(false)}
+            onFocus={() => setHeld(true)}
+            onBlur={() => setHeld(false)}
+        >
+            <button
+                type="button"
+                onClick={() => {
+                    setActive((value) => (value + 1) % count);
+                    setHeld(true);
+                }}
+                aria-label={`${card.label}. ${cards[(active + 1) % count]?.short || ""}`}
+                className="relative mx-auto block w-full max-w-[min(36rem,100%)] cursor-pointer pt-10 pl-4 text-left sm:pt-14 lg:pt-20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300 lg:mx-0"
+            >
+                <div className="relative mx-auto aspect-[1.58/1] max-h-[300px] max-w-full lg:max-h-none" aria-hidden="true">
+                    {cards.map((item, index) => {
+                        const depth = (index - active + count) % count;
+                        return (
+                            <div
+                                key={keyFor(item, index)}
+                                className={`absolute inset-0 origin-bottom-left rounded-[24px] transition-[transform,opacity] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none ${DECK_BEHIND[Math.min(depth, 2)]} ${depth === 0 ? "bg-[radial-gradient(120%_120%_at_85%_15%,#3657d6_0%,#1d3fbf_35%,#1534c8_100%)] shadow-[0_40px_80px_-30px_rgb(0_0_0/0.8)]" : "bg-[#1e3a9e]"}`}
+                                style={{ zIndex: count - depth }}
+                            >
+                                {depth === 0 && (
+                                    <div className="flex h-full flex-col p-6 sm:p-9">
+                                        <div className="flex items-center justify-between">
+                                            <span className="grid size-11 place-items-center overflow-hidden rounded-full bg-white sm:size-14">
+                                                <img src={ravuLogo} alt="" className="size-[86%] rounded-full" />
+                                            </span>
+                                            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-white/80 sm:text-sm">
+                                                RAVU · {index + 1}/{count}
+                                            </span>
+                                        </div>
+                                        <p className="mt-auto text-3xl font-semibold tracking-[-0.03em] text-white sm:text-[2.6rem] sm:leading-none">{item.label}</p>
+                                        {item.sub && <p className="mt-2 text-base text-blue-100 sm:mt-3 sm:text-lg">{item.sub}</p>}
+                                        <div className="mt-6 flex gap-2 sm:mt-10">
+                                            {cards.map((other, dot) => (
+                                                <span key={keyFor(other, dot)} className="relative h-1.5 w-8 overflow-hidden rounded-full bg-white/30 sm:w-11">
+                                                    {dot < active && <span className="absolute inset-0 bg-white" />}
+                                                    {dot === active && (
+                                                        <span
+                                                            key={`${active}-${running}`}
+                                                            className={`absolute inset-0 origin-left bg-white ${running ? "ravu-deck-fill" : ""}`}
+                                                            style={{ animationDuration: `${DECK_MS}ms` }}
+                                                        />
+                                                    )}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>
+            </button>
+
+            <div>
+                <div aria-live="polite" className="min-h-[13rem] sm:min-h-[12rem]">
+                    <div key={active} className="ravu-deck-text">
+                        <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300 sm:text-sm">{card.label}</h3>
+                        <p className="mt-4 text-xl leading-relaxed text-slate-200 text-pretty sm:text-2xl sm:leading-relaxed">{card.text}</p>
+                    </div>
+                </div>
+                <div className="mt-8 flex flex-wrap gap-3" role="group" aria-label={cards.map((item) => item.short || item.label).join(", ")}>
+                    {cards.map((item, index) => (
+                        <button
+                            key={keyFor(item, index)}
+                            type="button"
+                            aria-pressed={index === active}
+                            onClick={() => {
+                                setActive(index);
+                                setHeld(true);
+                            }}
+                            className={`rounded-full px-5 py-2.5 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 sm:px-6 sm:py-3 ${index === active ? "bg-white text-slate-950" : "bg-white/10 text-white hover:bg-white/15"}`}
+                        >
+                            {item.short || item.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
         </div>
     );
 }
@@ -135,32 +263,13 @@ export default function AboutRavu() {
             </section>
 
             {/* ------------------------------------- VISION, MISSION, PURPOSE */}
-            <section className="bg-[#F6F8FB] py-16 sm:py-24">
+            <section className="overflow-x-clip bg-[#0b1029] py-16 sm:py-24">
                 <div className={SECTION}>
-                    {drives.eyebrow && <p className={EYEBROW}>{drives.eyebrow}</p>}
-                    <h2 className={H2}>{drives.title}</h2>
-                    <div className="mt-10 grid gap-4 lg:grid-cols-3 lg:gap-5">
-                        {drives.cards.map((card, index) => {
-                            const Icon = iconFor(card.icon);
-                            const dark = index === 0;
-                            return (
-                                <article
-                                    key={keyFor(card, index)}
-                                    className={`rounded-3xl p-7 sm:p-8 ${dark ? "bg-[#040D35] text-white" : "bg-white text-slate-950 ring-1 ring-slate-200/70"}`}
-                                >
-                                    <span className={`grid size-11 place-items-center rounded-xl ${dark ? "bg-[#1d4ed8] text-white" : "bg-[#1d4ed8] text-white"}`}>
-                                        <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
-                                    </span>
-                                    <h3 className={`mt-7 text-xs font-semibold uppercase tracking-[0.18em] ${dark ? "text-sky-300" : "text-[#1d4ed8]"}`}>
-                                        {card.label}
-                                    </h3>
-                                    <p className={`mt-3 text-lg font-semibold leading-snug text-pretty sm:text-xl ${dark ? "text-white" : "text-slate-900"}`}>
-                                        {card.text}
-                                    </p>
-                                </article>
-                            );
-                        })}
-                    </div>
+                    {drives.eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">{drives.eyebrow}</p>}
+                    <h2 className="mt-4 text-3xl font-semibold tracking-[-0.03em] text-white text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.06]">
+                        {drives.title}
+                    </h2>
+                    <DrivesDeck cards={drives.cards || []} />
                 </div>
             </section>
 

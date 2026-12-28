@@ -912,3 +912,13 @@
     .ravu-sides .ravu-side-pulse, .ravu-sides .ravu-side-shake, .ravu-side-link::after { animation: none !important; }
     .ravu-side-tile { transition: none; }
 }
+
+/* About "What drives us" deck: the front card's bar fills while it waits,
+   and the statement beside it fades in when the card changes. */
+.ravu-deck-fill { transform: scaleX(0); animation-name: ravu-deck-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes ravu-deck-fill { to { transform: scaleX(1); } }
+.ravu-deck-text { animation-name: ravu-deck-text; animation-duration: 0.5s; animation-timing-function: ease-out; }
+@keyframes ravu-deck-text { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+    .ravu-deck-text { animation-name: none; }
+}

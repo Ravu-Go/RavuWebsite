@@ -8,9 +8,18 @@
         "title": "Mobility works better when people are connected.",
         "text": "RAVU brings people, businesses and essential services together through one connected membership. Built in Tanzania, with a vision for Africa.",
         "facts": [
-            { "icon": "MapPin", "label": "Based in Dar es Salaam" },
-            { "icon": "IdCard", "label": "One verified Member ID" },
-            { "icon": "Users", "label": "Open to everyone" }
+            {
+                "icon": "MapPin",
+                "label": "Based in Dar es Salaam"
+            },
+            {
+                "icon": "IdCard",
+                "label": "One verified Member ID"
+            },
+            {
+                "icon": "Users",
+                "label": "Open to everyone"
+            }
         ]
     },
     "why": {
@@ -19,9 +28,18 @@
         "statementMuted": "RAVU brings them together as one trusted community.",
         "text": "Partners get to know who they are serving. Members carry one verified ID that is recognised across the network. You don't need to own or operate a vehicle to become a member.",
         "images": [
-            { "image": "Ravu Rider at the Bustling Market.jpg", "imageAlt": "A RAVU delivery rider on his motorcycle at a busy market" },
-            { "image": "Smiling Ravu Truck Driver in Blue Yard.jpg", "imageAlt": "A RAVU truck driver standing in front of his truck" },
-            { "image": "fundRepairShop1.jpg", "imageAlt": "Mechanics and a RAVU rider working on a motorcycle engine together" }
+            {
+                "image": "Ravu Rider at the Bustling Market.jpg",
+                "imageAlt": "A RAVU delivery rider on his motorcycle at a busy market"
+            },
+            {
+                "image": "Smiling Ravu Truck Driver in Blue Yard.jpg",
+                "imageAlt": "A RAVU truck driver standing in front of his truck"
+            },
+            {
+                "image": "fundRepairShop1.jpg",
+                "imageAlt": "Mechanics and a RAVU rider working on a motorcycle engine together"
+            }
         ]
     },
     "drives": {
@@ -30,17 +48,23 @@
         "cards": [
             {
                 "icon": "Globe2",
+                "short": "Vision",
                 "label": "Our vision",
+                "sub": "Where we are going",
                 "text": "To build a trusted and scalable mobility ecosystem that helps people, businesses and mobility operators connect, participate and grow across Tanzania and, over time, Africa."
             },
             {
                 "icon": "Target",
+                "short": "Mission",
                 "label": "Our mission",
+                "sub": "What we do every day",
                 "text": "To connect mobility participants with practical services, earning and operating opportunities, trusted partners and digital tools through an accessible membership-based ecosystem."
             },
             {
                 "icon": "HeartHandshake",
+                "short": "Purpose",
                 "label": "Our purpose",
+                "sub": "Why RAVU exists",
                 "text": "To make mobility participation more valuable by helping members access relevant services, savings, support, connections and opportunities."
             }
         ]
@@ -49,10 +73,26 @@
         "eyebrow": "WHAT WE STAND FOR",
         "title": "How we work.",
         "items": [
-            { "icon": "ShieldCheck", "title": "Trust first", "text": "Every member and partner is verified before they join." },
-            { "icon": "UsersRound", "title": "Stronger together", "text": "A community gets more done than one person alone." },
-            { "icon": "Megaphone", "title": "Honest and clear", "text": "We announce partners and services only once they are confirmed." },
-            { "icon": "TrendingUp", "title": "Growing step by step", "text": "We add value in stages, and grow with our members." }
+            {
+                "icon": "ShieldCheck",
+                "title": "Trust first",
+                "text": "Every member and partner is verified before they join."
+            },
+            {
+                "icon": "UsersRound",
+                "title": "Stronger together",
+                "text": "A community gets more done than one person alone."
+            },
+            {
+                "icon": "Megaphone",
+                "title": "Honest and clear",
+                "text": "We announce partners and services only once they are confirmed."
+            },
+            {
+                "icon": "TrendingUp",
+                "title": "Growing step by step",
+                "text": "We add value in stages, and grow with our members."
+            }
         ]
     },
     "journey": {
@@ -61,9 +101,21 @@
         "text": "We start where we are, and grow as members and partners join.",
         "badge": "Today",
         "stops": [
-            { "icon": "MapPin", "title": "Dar es Salaam", "text": "Where RAVU starts, with our first members and partners." },
-            { "icon": "Compass", "title": "Across Tanzania", "text": "More cities and regions as partners are confirmed." },
-            { "icon": "Globe2", "title": "Africa", "text": "A connected membership that travels with you." }
+            {
+                "icon": "MapPin",
+                "title": "Dar es Salaam",
+                "text": "Where RAVU starts, with our first members and partners."
+            },
+            {
+                "icon": "Compass",
+                "title": "Across Tanzania",
+                "text": "More cities and regions as partners are confirmed."
+            },
+            {
+                "icon": "Globe2",
+                "title": "Africa",
+                "text": "A connected membership that travels with you."
+            }
         ]
     },
     "founder": {
@@ -76,8 +128,14 @@
     "close": {
         "title": "Be part of what RAVU is building.",
         "links": [
-            { "label": "Become a member", "href": "/membership" },
-            { "label": "Partner with RAVU", "href": "/partners" }
+            {
+                "label": "Become a member",
+                "href": "/membership"
+            },
+            {
+                "label": "Partner with RAVU",
+                "href": "/partners"
+            }
         ]
     }
 }
