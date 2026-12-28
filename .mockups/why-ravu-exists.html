@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Why RAVU exists: round three</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(img/inter-latin-400-normal.woff2)}@font-face{font-family:Inter;font-weight:500;src:url(img/inter-latin-500-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(img/inter-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+.opt{padding:28px 0 0}.lab{display:inline-block;padding:7px 14px;border-radius:999px;background:#fde68a;color:#78350f;font-size:13px;font-weight:600}
+.eb{font-size:12px;font-weight:600;letter-spacing:.2em;color:#1d4ed8}
+.sec{padding:72px 0 88px}hr{border:0;border-top:8px solid #eef1f6}
+p.t{font-size:17px;line-height:1.65;color:#475569}
+.big{font-size:clamp(24px,2.4vw,32px);font-weight:600;letter-spacing:-.025em;line-height:1.3}.q{color:#94a3b8}
+/* R: words gather */
+.rg{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.field{position:relative;height:380px;border-radius:28px;background:#f5f7fb;overflow:hidden}
+.chip{position:absolute;left:0;top:0;padding:10px 16px;border-radius:999px;background:#fff;font-size:15px;font-weight:600;color:#334155;box-shadow:0 8px 20px -12px #0b102966;white-space:nowrap;transition:transform 1.4s cubic-bezier(.22,1,.36,1),background .6s,color .6s}
+.field.on .chip{background:#1d4ed8;color:#fff}
+.hubp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.7);width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 10px #1d4ed81a,0 18px 36px -14px #1d4ed8;opacity:0;transition:.8s .7s}
+.field.on .hubp{opacity:1;transform:translate(-50%,-50%) scale(1)}.hubp img{width:58px}
+.rp{all:unset;cursor:pointer;margin-top:26px;font-size:14px;font-weight:600;color:#1d4ed8;border-bottom:2px solid #bfdbfe;display:inline-block}
+/* S: marquee */
+.s{text-align:center}
+.s .big{max-width:860px;margin:16px auto 0}
+.s p.t{max-width:620px;margin:20px auto 0}
+.mq{margin-top:48px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq .tr{display:flex;gap:14px;width:max-content;animation:mq 40s linear infinite}
+.mq:hover .tr{animation-play-state:paused}
+.mq .tr div{width:260px;height:320px;border-radius:24px;overflow:hidden;flex:none}
+.mq .tr div:nth-child(odd){height:280px;margin-top:40px}
+.mq img{width:100%;height:100%;object-fit:cover}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* T: fanned photos */
+.tg{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.fan{position:relative;height:420px}
+.fan div{position:absolute;top:30px;left:50%;width:44%;aspect-ratio:3/4;border-radius:22px;overflow:hidden;border:6px solid #fff;box-shadow:0 24px 50px -24px #0b102999;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.fan img{width:100%;height:100%;object-fit:cover}
+.fan div:nth-child(1){transform:translateX(-118%) rotate(-8deg) translateY(20px)}
+.fan div:nth-child(2){transform:translateX(-50%);z-index:2}
+.fan div:nth-child(3){transform:translateX(18%) rotate(8deg) translateY(20px)}
+.fan:hover div:nth-child(1){transform:translateX(-128%) rotate(-3deg)}
+.fan:hover div:nth-child(3){transform:translateX(28%) rotate(3deg)}
+.fan:hover div:nth-child(2){transform:translateX(-50%) translateY(-8px)}
+.fan .lg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:8px 16px 8px 8px;font-weight:600;font-size:14px;box-shadow:0 14px 30px -14px #0b102980}
+.fan .lg img{width:30px}
+@media (max-width:900px){.rg,.tg{grid-template-columns:1fr;gap:28px}.field{height:320px}.fan{height:330px}.fan div{width:46%}.mq .tr div{width:180px;height:230px}.mq .tr div:nth-child(odd){height:200px;margin-top:30px}.sec{padding:56px 0 70px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sec{overflow-x:clip}</style></head><body>
+
+<div class="opt"><div class="w"><span class="lab">Option R · Scattered words (insurer, garage, shop...) gather around the RAVU logo</span></div></div>
+<section class="sec"><div class="w"><div class="rg">
+ <div><p class="eb">WHY RAVU EXISTS</p><p class="big" style="margin-top:14px">Riders, drivers and families each deal with insurers, garages and shops on their own. <span class="q">RAVU brings them together as one trusted community.</span></p>
+ <p class="t" style="margin-top:20px">Partners get to know who they are serving. Members carry one verified ID that is recognised across the network. You don't need to own or operate a vehicle to become a member.</p>
+ <button class="rp" id="rrp">Play again</button></div>
+ <div class="field" id="field"><div class="hubp"><img src="img/logo.png" alt="RAVU"></div></div>
+</div></div></section>
+<hr>
+
+<div class="opt"><div class="w"><span class="lab">Option S · Centred words, member photos drifting slowly underneath (like "Who RAVU serves")</span></div></div>
+<section class="sec s"><div class="w">
+ <p class="eb">WHY RAVU EXISTS</p>
+ <p class="big">Riders, drivers and families each deal with insurers, garages and shops on their own. <span class="q">RAVU brings them together as one trusted community.</span></p>
+ <p class="t">Partners get to know who they are serving. Members carry one verified ID that is recognised across the network. You don't need to own or operate a vehicle to become a member.</p>
+</div>
+ <div class="mq"><div class="tr" id="tr"></div></div>
+</section>
+<hr>
+
+<div class="opt"><div class="w"><span class="lab">Option T · Three photos fanned like cards in a hand, straightening when you point at them</span></div></div>
+<section class="sec"><div class="w"><div class="tg">
+ <div><p class="eb">WHY RAVU EXISTS</p><p class="big" style="margin-top:14px">Riders, drivers and families each deal with insurers, garages and shops on their own. <span class="q">RAVU brings them together as one trusted community.</span></p>
+ <p class="t" style="margin-top:20px">Partners get to know who they are serving. Members carry one verified ID that is recognised across the network. You don't need to own or operate a vehicle to become a member.</p></div>
+ <div class="fan"><div><img src="img/market.jpg" alt=""></div><div><img src="img/earn.jpg" alt=""></div><div><img src="img/truck.jpg" alt=""></div><span class="lg"><img src="img/logo.png" alt="">One RAVU community</span></div>
+</div></div></section>
+
+<script>
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// R
+const field=document.getElementById('field');const words=['Riders','Drivers','Families','Insurers','Garages','Shops','Banks','Fuel stations'];
+const chips=words.map(w=>{const c=document.createElement('span');c.className='chip';c.textContent=w;field.appendChild(c);return c});
+function place(on){const W=field.clientWidth,H=field.clientHeight;chips.forEach((c,i)=>{const cw=c.offsetWidth,ch=c.offsetHeight;let x,y;
+ if(on){const a=i/chips.length*Math.PI*2-Math.PI/2,rx=Math.min(W*.36,230),ry=H*.36;x=W/2+Math.cos(a)*rx-cw/2;y=H/2+Math.sin(a)*ry-ch/2}
+ else{const seed=[[.04,.06],[.62,.1],[.3,.3],[.7,.42],[.05,.6],[.45,.7],[.72,.82],[.12,.86]][i];x=seed[0]*(W-cw);y=seed[1]*(H-ch);x+= (i%2?1:-1)*6}
+ c.style.transform=`translate(${x}px,${y}px) rotate(${on?0:(i%3-1)*6}deg)`})}
+place(false);
+function join(){field.classList.add('on');place(true)}function reset(){field.classList.remove('on');place(false)}
+const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){setTimeout(join,400);io.disconnect()}},{threshold:.5});
+if(rm)join();else io.observe(field);
+document.getElementById('rrp').onclick=()=>{reset();setTimeout(join,900)};addEventListener('resize',()=>place(field.classList.contains('on')));
+// S
+const P=['market','truck','save','earn'];document.getElementById('tr').innerHTML=[...P,...P,...P,...P].map(p=>`<div><img src="img/${p}.jpg" alt=""></div>`).join('');
+</script>
+</body></html>
