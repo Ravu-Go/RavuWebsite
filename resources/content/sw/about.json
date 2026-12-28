@@ -11,10 +11,7 @@
             { "icon": "MapPin", "label": "Tuko Dar es Salaam" },
             { "icon": "IdCard", "label": "Kitambulisho kimoja cha Mwanachama kilichothibitishwa" },
             { "icon": "Users", "label": "Wazi kwa kila mtu" }
-        ],
-        "image": "RAVU Riders Sharing a Moment.jpg",
-        "imageAlt": "Wanachama wawili wa RAVU wakizungumza pembeni ya pikipiki zao",
-        "tag": "Wanachama katikati"
+        ]
     },
     "why": {
         "eyebrow": "KWA NINI RAVU IPO",

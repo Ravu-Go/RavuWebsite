@@ -2,6 +2,7 @@ import { Link } from "@inertiajs/react";
 import { Mail, MapPin, Quote } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import ravuMark from "../../../imgs/ravuMarkWhite.png";
+import ravuLogo from "../../../imgs/Logo.png";
 import { keyFor, resolveMedia, useSiteContent } from "../../content";
 import { iconFor } from "../../content/icons";
 
@@ -94,21 +95,13 @@ export default function AboutRavu() {
                         )}
                     </div>
                     <div className="relative min-w-0">
-                        <img
-                            src={resolveMedia(hero.image)}
-                            alt={hero.imageAlt || ""}
-                            fetchPriority="high"
-                            decoding="async"
-                            className="aspect-[4/3] w-full rounded-[28px] object-cover lg:aspect-[5/5.2]"
-                        />
-                        {hero.tag && (
-                            <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-2 text-sm font-semibold text-slate-900 shadow-lg shadow-slate-900/10 sm:bottom-6 sm:left-6">
-                                <span className="grid size-7 place-items-center rounded-full bg-[#040D35]">
-                                    <img src={ravuMark} alt="" className="h-3.5 w-auto" />
-                                </span>
-                                {hero.tag}
+                        {/* The RAVU logo on a navy panel, in place of a photo */}
+                        <div className="grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-[28px] bg-[radial-gradient(120%_90%_at_30%_20%,#1d4ed8_0%,#0a1a5c_45%,#040D35_100%)] lg:aspect-[5/5.2]">
+                            <span className="block w-[44%] max-w-72 overflow-hidden rounded-full bg-[#0029a0] shadow-[0_0_0_10px_rgb(255_255_255/0.06),0_30px_80px_-20px_rgb(29_78_216/0.8)]">
+                                {/* scaled a touch so the file's pale edge stays outside the circle */}
+                                <img src={ravuLogo} alt="RAVU" fetchPriority="high" decoding="async" className="block w-full scale-[1.04]" />
                             </span>
-                        )}
+                        </div>
                     </div>
                 </div>
             </section>

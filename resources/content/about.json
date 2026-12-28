@@ -11,10 +11,7 @@
             { "icon": "MapPin", "label": "Based in Dar es Salaam" },
             { "icon": "IdCard", "label": "One verified Member ID" },
             { "icon": "Users", "label": "Open to everyone" }
-        ],
-        "image": "RAVU Riders Sharing a Moment.jpg",
-        "imageAlt": "Two RAVU members talking beside their motorcycles",
-        "tag": "Members at the centre"
+        ]
     },
     "why": {
         "eyebrow": "WHY RAVU EXISTS",
