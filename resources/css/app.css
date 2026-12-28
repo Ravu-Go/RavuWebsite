@@ -425,85 +425,28 @@
     }
 }
 
-/* "Members in the centre" circle: a slow orbit, a soft ring on the chosen word,
-   a gently breathing centre, and a bar showing when the next word comes. */
-.ravu-network-orbit {
-    animation: ravu-orbit 40s linear infinite;
-    will-change: transform;
+/* "Members in the centre" arc (MemberNetworkSection): the chosen part grows a
+   little and turns dark; the member photo sits under the middle of the arc. */
+.ravu-arc-seg { cursor: pointer; outline: none; transform-origin: 320px 330px; transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ravu-arc-seg path { stroke: #fff; stroke-width: 3; transition: fill 0.3s; }
+.ravu-arc-seg text { fill: #0f172a; font: 600 17px Inter, ui-sans-serif, system-ui, sans-serif; pointer-events: none; transition: fill 0.3s; }
+.ravu-arc-icon { color: #1d4ed8; pointer-events: none; transition: color 0.3s; }
+.ravu-arc-seg.is-on { transform: scale(1.045); }
+.ravu-arc-seg.is-on text { fill: #fff; }
+.ravu-arc-seg.is-on .ravu-arc-icon { color: #fff; }
+.ravu-arc-seg:hover:not(.is-on) path { fill: #cfdcfa; }
+.ravu-arc-seg:focus-visible path { stroke: #1d4ed8; stroke-width: 4; }
+.ravu-arc-member { position: absolute; left: 50%; bottom: 0; width: 30.6%; aspect-ratio: 1; transform: translateX(-50%); overflow: hidden; border-radius: 999px; box-shadow: 0 0 0 8px #f6f8fb, 0 0 0 9px #dbe5f6, 0 24px 44px -22px rgb(11 16 41 / 0.65); }
+.ravu-arc-member img { width: 100%; height: 100%; object-fit: cover; }
+.ravu-arc-member span { position: absolute; inset: auto 0 0; padding: 24% 0 10%; background: linear-gradient(transparent, rgb(11 16 41 / 0.87)); color: #fff; text-align: center; font-size: clamp(12px, 2.4vw, 16px); font-weight: 600; }
+.ravu-arc-detail { animation: ravu-arc-in 0.3s ease-out; }
+@keyframes ravu-arc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 639px) { .ravu-arc-seg text { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) {
+    .ravu-arc-seg, .ravu-arc-seg path, .ravu-arc-seg text, .ravu-arc-icon { transition: none; }
+    .ravu-arc-detail { animation: none; }
 }
 
-.ravu-network-runner {
-    animation: ravu-runner 1.4s linear infinite;
-    will-change: transform, opacity;
-}
-
-@keyframes ravu-runner {
-    0% { transform: translateX(-100%); opacity: 0; }
-    15% { opacity: 1; }
-    80% { opacity: 1; }
-    100% { transform: translateX(0); opacity: 0; }
-}
-
-@keyframes ravu-orbit {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-.ravu-network-ping {
-    animation: ravu-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes ravu-ping {
-    from {
-        opacity: 0.55;
-        transform: scale(1);
-    }
-    to {
-        opacity: 0;
-        transform: scale(1.35);
-    }
-}
-
-/* Breathing glow: a ring behind the centre that scales and fades (no box-shadow
-   animation, which would repaint every frame). */
-.ravu-network-center::before {
-    content: "";
-    position: absolute;
-    inset: -14px;
-    z-index: -1;
-    border-radius: 9999px;
-    background: rgba(24, 100, 232, 0.1);
-    animation: ravu-breathe 5s ease-in-out infinite;
-    will-change: transform, opacity;
-}
-
-@keyframes ravu-breathe {
-    0%,
-    100% {
-        opacity: 0;
-        transform: scale(0.85);
-    }
-    50% {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-.ravu-network-progress {
-    animation-name: ravu-progress;
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-}
-
-@keyframes ravu-progress {
-    from {
-        transform: scaleX(0);
-    }
-    to {
-        transform: scaleX(1);
-    }
-}
 
 /* Home "What is the RAVU ecosystem?": a light runs along the line from members to
    partners to the ecosystem, and each circle rings as the light reaches it. */
@@ -583,14 +526,6 @@
     }
 
     .ravu-app-float {
-        animation: none !important;
-    }
-
-    .ravu-network-orbit,
-    .ravu-network-ping,
-    .ravu-network-center::before,
-    .ravu-network-runner,
-    .ravu-network-progress {
         animation: none !important;
     }
 

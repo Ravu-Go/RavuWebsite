@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import membersPhoto from "../../imgs/RAVU Riders Sharing a Moment.jpg";
 import { Headline, keyFor, resolveMedia, useSiteContent } from "../content";
 import { iconFor } from "../content/icons";
 import { useUiText } from "../content/uiText";
@@ -311,224 +312,150 @@ export function EcosystemSection() {
     );
 }
 
-const MEMBER_NETWORK_POSITIONS = [
-    { left: "50%", top: "16%" },
-    { left: "82%", top: "40%" },
-    { left: "70%", top: "78%" },
-    { left: "30%", top: "78%" },
-    { left: "18%", top: "40%" },
-];
+/* "Members in the centre": five parts of a half-circle arc around a photo of
+   RAVU members. Drawn in a 640x360 box; the centre of the arc is (320, 330). */
+const ARC = { cx: 320, cy: 330, inner: 150, outer: 310, gap: 0.025 };
+const ARC_SHADES = ["#eef3ff", "#e3ebfd", "#d8e3fb", "#e3ebfd", "#eef3ff"];
+const MEMBER_NETWORK_STEP_MS = 4200;
+const MEMBER_NETWORK_HOLD_MS = 8000;
 
-const MEMBER_NETWORK_POINTS = [
-    { x: 240, y: 77 },
-    { x: 394, y: 193 },
-    { x: 335, y: 374 },
-    { x: 145, y: 374 },
-    { x: 86, y: 193 },
-];
+const arcPoint = (r, a) => [ARC.cx + r * Math.cos(a), ARC.cy - r * Math.sin(a)];
 
-const MEMBER_NETWORK_STEP_MS = 4000;
+function arcSegment(index, count) {
+    const a0 = Math.PI - (index / count) * Math.PI - ARC.gap;
+    const a1 = Math.PI - ((index + 1) / count) * Math.PI + ARC.gap;
+    const [x0, y0] = arcPoint(ARC.outer, a0);
+    const [x1, y1] = arcPoint(ARC.outer, a1);
+    const [x2, y2] = arcPoint(ARC.inner, a1);
+    const [x3, y3] = arcPoint(ARC.inner, a0);
+    const [tx, ty] = arcPoint((ARC.inner + ARC.outer) / 2, (a0 + a1) / 2);
+    const f = (n) => n.toFixed(1);
+    return {
+        d: `M${f(x0)} ${f(y0)} A${ARC.outer} ${ARC.outer} 0 0 1 ${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)} A${ARC.inner} ${ARC.inner} 0 0 0 ${f(x3)} ${f(y3)} Z`,
+        tx,
+        ty,
+    };
+}
 
 export function MemberNetworkSection({ network }) {
     const t = useUiText();
-    const [activeItemId, setActiveItemId] = useState(network.items[0]?.id);
-    // Moves on by itself while the circle is on screen; stops for good once someone picks a word,
-    // pauses while the pointer or keyboard focus is on it, and never runs with reduced motion.
-    const [autoPlay, setAutoPlay] = useState(true);
-    const [paused, setPaused] = useState(false);
-    const circleRef = useRef(null);
-    const inView = useInView(circleRef, { amount: 0.4 });
-    const enterOnce = useInView(circleRef, { amount: 0.3, once: true });
+    const items = network.items ?? [];
+    const [active, setActive] = useState(0);
+    const holdUntil = useRef(0);
+    const arcRef = useRef(null);
+    const inView = useInView(arcRef, { amount: 0.3 });
     const reduceMotion = useReducedMotion();
-    const running = autoPlay && !paused && inView && !reduceMotion;
 
+    // Moves on every few seconds while the arc is on screen; after someone
+    // picks a part it waits a while before moving on. Never with reduced motion.
     useEffect(() => {
-        if (!running) return undefined;
-        const timer = setTimeout(() => {
-            const index = network.items.findIndex((item) => item.id === activeItemId);
-            setActiveItemId(network.items[(index + 1) % network.items.length]?.id);
+        if (!inView || reduceMotion || items.length < 2) return undefined;
+        const timer = setInterval(() => {
+            if (Date.now() < holdUntil.current) return;
+            setActive((current) => (current + 1) % items.length);
         }, MEMBER_NETWORK_STEP_MS);
-        return () => clearTimeout(timer);
-    }, [running, activeItemId, network.items]);
+        return () => clearInterval(timer);
+    }, [inView, reduceMotion, items.length]);
 
-    const activeItem =
-        network.items.find((item) => item.id === activeItemId) ?? network.items[0];
+    const pick = (index) => {
+        holdUntil.current = Date.now() + MEMBER_NETWORK_HOLD_MS;
+        setActive(index);
+    };
+
+    const activeItem = items[active] ?? items[0];
+    if (!activeItem) return null;
     const ActiveIcon = iconFor(activeItem.icon);
-    const activeIndex = network.items.findIndex((item) => item.id === activeItem.id);
 
     return (
         <section className="overflow-x-clip border-t border-slate-100 bg-[#F6F8FB] py-16 sm:py-24">
-            <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:px-10">
-                <div>
+            <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-0 lg:px-10">
+                <div className="lg:col-start-2 lg:row-start-1 lg:self-end">
                     <h2 className="max-w-xl text-3xl font-semibold leading-[1.06] tracking-[-0.03em] text-slate-950 text-balance sm:text-4xl lg:text-[2.375rem]">
                         {network.title}
                     </h2>
                     <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
                         {network.description}
                     </p>
-
-                    <div
-                        aria-live="polite"
-                        className="relative mt-8 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8"
-                    >
-                        <AnimatePresence mode="wait" initial={false}>
-                        <motion.div
-                            key={activeItem.id}
-                            initial={reduceMotion ? false : { opacity: 0, transform: "translateY(8px)" }}
-                            animate={{ opacity: 1, transform: "translateY(0px)" }}
-                            exit={reduceMotion ? undefined : { opacity: 0, transform: "translateY(-6px)" }}
-                            transition={{ duration: 0.25, ease: "easeOut" }}
-                        >
-                        <div className="flex items-center gap-3">
-                            <ActiveIcon
-                                aria-hidden="true"
-                                className="h-6 w-6 shrink-0 text-[#1864E8]"
-                            />
-                            <h3 className="text-2xl font-semibold tracking-[-0.025em] text-slate-950">
-                                {activeItem.title}
-                            </h3>
-                        </div>
-                        <p className="mt-4 text-base leading-relaxed text-slate-600">
-                            {activeItem.description}
-                        </p>
-                        <p className="mt-4 text-sm leading-relaxed text-slate-600">
-                            <strong className="font-semibold text-slate-900">
-                                {t.whoHelps}
-                            </strong>{" "}
-                            {activeItem.helpers}
-                        </p>
-                        </motion.div>
-                        </AnimatePresence>
-                        {running && (
-                            <span
-                                key={activeItem.id}
-                                aria-hidden="true"
-                                className="ravu-network-progress absolute bottom-0 left-0 h-[3px] w-full origin-left bg-[#1864E8]"
-                                style={{ animationDuration: `${MEMBER_NETWORK_STEP_MS}ms` }}
-                            />
-                        )}
-                    </div>
-                    <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-600">
-                        {network.note}
-                    </p>
                 </div>
 
                 <div
-                    ref={circleRef}
+                    ref={arcRef}
                     role="group"
                     aria-label={t.exploreWays}
-                    onPointerEnter={() => setPaused(true)}
-                    onPointerLeave={() => setPaused(false)}
-                    onFocus={() => setPaused(true)}
-                    onBlur={() => setPaused(false)}
-                    className="relative mx-auto aspect-square w-full max-w-[500px]"
+                    className="relative mx-auto aspect-[640/372] w-full max-w-[640px] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center"
                 >
-                    <svg
-                        aria-hidden="true"
-                        className="absolute inset-0 h-full w-full"
-                        viewBox="0 0 480 480"
-                        fill="none"
-                    >
-                        <circle
-                            cx="240"
-                            cy="240"
-                            r="168"
-                            stroke="#CBD5E1"
-                            strokeWidth="2"
-                        />
-
-                        {MEMBER_NETWORK_POINTS.map((point, index) => (
-                            <line
-                                key={network.items[index].id}
-                                x1="240"
-                                y1="240"
-                                x2={point.x}
-                                y2={point.y}
-                                stroke={index === activeIndex ? "#1864E8" : "#CBD5E1"}
-                                strokeWidth={index === activeIndex ? "3" : "2"}
-                                className="transition-[stroke] duration-300 motion-reduce:transition-none"
-                            />
-                        ))}
-                    </svg>
-                    {/* Slow dotted orbit, on its own layer so turning it costs no repaint */}
-                    {!reduceMotion && (
-                        <svg aria-hidden="true" className="ravu-network-orbit pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 480 480" fill="none">
-                            <circle cx="240" cy="240" r="168" stroke="#1864E8" strokeOpacity="0.45" strokeWidth="2" strokeDasharray="2 22" strokeLinecap="round" />
-                        </svg>
-                    )}
-                    {/* A dot running from Members to the chosen word (moved with transforms only) */}
-                    {!reduceMotion && MEMBER_NETWORK_POINTS[activeIndex] && (() => {
-                        const point = MEMBER_NETWORK_POINTS[activeIndex];
-                        const dx = point.x - 240;
-                        const dy = point.y - 240;
-                        return (
-                            <div
-                                key={activeItem.id}
-                                aria-hidden="true"
-                                className="pointer-events-none absolute left-1/2 top-1/2 h-0"
-                                style={{
-                                    width: `${(Math.hypot(dx, dy) / 480) * 100}%`,
-                                    transform: `rotate(${Math.atan2(dy, dx)}rad)`,
-                                    transformOrigin: "0 0",
-                                }}
-                            >
-                                <span className="ravu-network-runner absolute inset-0">
-                                    <span className="absolute right-0 top-0 size-2.5 -translate-y-1/2 translate-x-1/2 rounded-full bg-[#1864E8]" />
-                                </span>
-                            </div>
-                        );
-                    })()}
-
-                    <div className="ravu-network-center absolute left-1/2 top-1/2 z-10 flex aspect-square w-[39%] max-w-[190px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full bg-[#050B17] px-3 text-center text-white">
-                        <span className="text-xl font-semibold tracking-tight sm:text-2xl">
-                            {network.centerTitle}
-                        </span>
-                        {network.centerText && (
-                            <span className="mt-1 max-w-[9rem] text-xs leading-snug text-slate-200 sm:text-sm">
-                                {network.centerText}
-                            </span>
-                        )}
-                    </div>
-
-                    <div className="absolute inset-0">
-                        {network.items.map((item, index) => {
+                    <svg viewBox="0 0 640 372" className="h-full w-full overflow-visible">
+                        {items.map((item, index) => {
                             const Icon = iconFor(item.icon);
-                            const isActive = item.id === activeItem.id;
-
+                            const on = index === active;
+                            const { d, tx, ty } = arcSegment(index, items.length);
                             return (
-                                <motion.div
-                                    key={item.id}
-                                    style={MEMBER_NETWORK_POSITIONS[index]}
-                                    className="absolute z-20 aspect-square w-[21%] min-w-[68px] max-w-[104px] -translate-x-1/2 -translate-y-1/2"
-                                    initial={reduceMotion ? false : { opacity: 0, transform: "scale(0.6)" }}
-                                    animate={enterOnce || reduceMotion ? { opacity: 1, transform: "scale(1)" } : { opacity: 0, transform: "scale(0.6)" }}
-                                    transition={{ duration: 0.45, delay: 0.15 + index * 0.09, ease: [0.22, 1, 0.36, 1] }}
-                                >
-                                {isActive && !reduceMotion && (
-                                    <span aria-hidden="true" className="ravu-network-ping absolute inset-0 rounded-full border-2 border-[#1864E8]" />
-                                )}
-                                <button
-                                    type="button"
-                                    aria-pressed={isActive}
-                                    onClick={() => {
-                                        setAutoPlay(false);
-                                        setActiveItemId(item.id);
+                                <g
+                                    key={keyFor(item, index)}
+                                    role="button"
+                                    tabIndex={0}
+                                    aria-label={item.title}
+                                    aria-pressed={on}
+                                    onClick={() => pick(index)}
+                                    onKeyDown={(event) => {
+                                        if (event.key === "Enter" || event.key === " ") {
+                                            event.preventDefault();
+                                            pick(index);
+                                        }
                                     }}
-                                    className={`relative flex h-full w-full flex-col items-center justify-center gap-1.5 rounded-full border text-center transition-[color,background-color,border-color,transform] duration-300 motion-reduce:transition-none ${isActive ? "scale-[1.06]" : ""} ${
-                                        isActive
-                                            ? "border-[#1864E8] bg-[#1864E8] text-white"
-                                            : "border-slate-300 bg-white text-slate-900 hover:border-[#1864E8] hover:text-[#1864E8]"
-                                    } focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1864E8]`}
+                                    className={`ravu-arc-seg ${on ? "is-on" : ""}`}
                                 >
-                                    <Icon aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6" />
-                                    <span className="text-sm font-semibold sm:text-base">
+                                    <path
+                                        d={d}
+                                        fill={on ? (index % 2 ? "#1d4ed8" : "#0b1029") : ARC_SHADES[index % ARC_SHADES.length]}
+                                    />
+                                    <Icon x={tx - 13} y={ty - 32} width={26} height={26} aria-hidden="true" className="ravu-arc-icon" />
+                                    <text x={tx} y={ty + 18} textAnchor="middle">
                                         {item.title}
-                                    </span>
-                                </button>
-                                </motion.div>
+                                    </text>
+                                </g>
                             );
                         })}
+                    </svg>
+                    <div className="ravu-arc-member" aria-hidden="true">
+                        <img src={membersPhoto} alt="" loading="lazy" decoding="async" />
+                        <span>{network.centerTitle}</span>
                     </div>
+                </div>
+
+                <div className="lg:col-start-2 lg:row-start-2 lg:pt-8">
+                    <div aria-live="polite" className="min-h-[13rem] rounded-3xl border border-[#e3e9f4] bg-white p-6 sm:p-7">
+                        <div key={active} className="ravu-arc-detail">
+                            <div className="flex items-center gap-3">
+                                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#1d4ed8] text-white">
+                                    <ActiveIcon aria-hidden="true" className="size-5" />
+                                </span>
+                                <h3 className="text-2xl font-semibold tracking-[-0.025em] text-slate-950">
+                                    {activeItem.title}
+                                </h3>
+                            </div>
+                            <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-[17px]">
+                                {activeItem.description}
+                            </p>
+                            {activeItem.helpers && (
+                                <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                                    <strong className="font-semibold text-slate-900">{t.whoHelps}</strong>{" "}
+                                    {activeItem.helpers}
+                                </p>
+                            )}
+                        </div>
+                        <div className="mt-5 flex gap-2" aria-hidden="true">
+                            {items.map((item, index) => (
+                                <i
+                                    key={keyFor(item, index)}
+                                    className={`h-1 w-7 rounded-full transition-colors duration-300 motion-reduce:transition-none ${index <= active ? "bg-[#1d4ed8]" : "bg-slate-200"}`}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                    {network.note && (
+                        <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-600">{network.note}</p>
+                    )}
                 </div>
             </div>
         </section>
