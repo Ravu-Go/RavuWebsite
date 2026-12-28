@@ -20,6 +20,8 @@
             "Partner businesses offer services to members through RAVU.",
             "Services are added in stages, as partners are confirmed."
         ],
+        "pointLabels": ["Join", "Use", "Grow"],
+        "avatarAlt": "A RAVU member",
         "ctaLabel": "Learn more about RAVU",
         "ctaHref": "/about-ravu"
     },

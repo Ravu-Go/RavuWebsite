@@ -448,50 +448,44 @@
 }
 
 
-/* Home "What is the RAVU ecosystem?": a light runs along the line from members to
-   partners to the ecosystem, and each circle rings as the light reaches it. */
-.ravu-flow-x,
-.ravu-flow-y {
-    opacity: 0;
-    animation-duration: 3.6s;
-    animation-timing-function: linear;
-    animation-delay: 1.4s;
-    animation-iteration-count: infinite;
+/* Home "What is the RAVU ecosystem?" road (EcosystemRoad). One 10 s loop:
+   the rider eases to each stop and waits there; the fill and the stops use
+   the same times. Only transform, opacity and stroke-dashoffset change. */
+.ravu-road-rider { filter: drop-shadow(0 0 12px rgb(29 78 216 / 0.45)); offset-path: path("M20 60 C 220 60, 280 140, 500 140 S 780 60, 980 60"); offset-rotate: 0deg; animation: ravu-road-ride 10s infinite; }
+.ravu-road-fill { stroke-dasharray: 1; animation: ravu-road-fill 10s infinite; }
+@keyframes ravu-road-ride {
+    0% { offset-distance: 0%; animation-timing-function: ease-in-out; }
+    12%, 24% { offset-distance: 15%; animation-timing-function: ease-in-out; }
+    40%, 52% { offset-distance: 50%; animation-timing-function: ease-in-out; }
+    68%, 90% { offset-distance: 85%; animation-timing-function: ease-in-out; }
+    100% { offset-distance: 100%; }
 }
-
-.ravu-flow-x {
-    animation-name: ravu-flow-x;
+@keyframes ravu-road-fill {
+    0% { stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
+    12%, 24% { stroke-dashoffset: 0.85; animation-timing-function: ease-in-out; }
+    40%, 52% { stroke-dashoffset: 0.5; animation-timing-function: ease-in-out; }
+    68%, 90% { stroke-dashoffset: 0.15; animation-timing-function: ease-in-out; }
+    100% { stroke-dashoffset: 0; }
 }
-
-.ravu-flow-y {
-    animation-name: ravu-flow-y;
-}
-
-/* The runner is as long as the line; sliding it by its own length moves the dot
-   (at its far end) from start to finish using transforms only. */
-@keyframes ravu-flow-x {
-    0% { transform: translateX(-100%); opacity: 0; }
-    6% { opacity: 1; }
-    94% { opacity: 1; }
-    100% { transform: translateX(0); opacity: 0; }
-}
-
-@keyframes ravu-flow-y {
-    0% { transform: translateY(-100%); opacity: 0; }
-    6% { opacity: 1; }
-    94% { opacity: 1; }
-    100% { transform: translateY(0); opacity: 0; }
-}
-
-.ravu-flow-ping {
-    opacity: 0;
-    animation: ravu-flow-ping 3.6s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes ravu-flow-ping {
-    0% { opacity: 0.6; transform: scale(1); }
-    30% { opacity: 0; transform: scale(1.5); }
-    100% { opacity: 0; transform: scale(1.5); }
+@media (min-width: 1024px) { .ravu-road-stop { left: var(--x); } }
+.ravu-road-tile, .ravu-road-text { animation-duration: 10s; animation-iteration-count: infinite; animation-fill-mode: both; animation-timing-function: ease; }
+.ravu-road-tile { animation-name: ravu-road-tile-0; }
+.ravu-road-text { animation-name: ravu-road-text-0; }
+.ravu-road-stop-1 .ravu-road-tile { animation-name: ravu-road-tile-1; }
+.ravu-road-stop-1 .ravu-road-text { animation-name: ravu-road-text-1; }
+.ravu-road-stop-2 .ravu-road-tile { animation-name: ravu-road-tile-2; }
+.ravu-road-stop-2 .ravu-road-text { animation-name: ravu-road-text-2; }
+@keyframes ravu-road-tile-0 { 0%, 10% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } 13%, 97% { background: #1d4ed8; color: #fff; border-color: #1d4ed8; } 100% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } }
+@keyframes ravu-road-tile-1 { 0%, 38% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } 41%, 97% { background: #1d4ed8; color: #fff; border-color: #1d4ed8; } 100% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } }
+@keyframes ravu-road-tile-2 { 0%, 66% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } 69%, 97% { background: #1d4ed8; color: #fff; border-color: #1d4ed8; } 100% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } }
+@keyframes ravu-road-text-0 { 0%, 10% { opacity: 0.55; } 13%, 97% { opacity: 1; } 100% { opacity: 0.55; } }
+@keyframes ravu-road-text-1 { 0%, 38% { opacity: 0.55; } 41%, 97% { opacity: 1; } 100% { opacity: 0.55; } }
+@keyframes ravu-road-text-2 { 0%, 66% { opacity: 0.55; } 69%, 97% { opacity: 1; } 100% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+    .ravu-road-rider, .ravu-road-fill, .ravu-road-tile, .ravu-road-text { animation: none; }
+    .ravu-road-rider { offset-distance: 100%; }
+    .ravu-road-fill { stroke-dashoffset: 0; }
+    .ravu-road-tile { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
 }
 
 /* Home app section: the phones float up and down very gently. */
@@ -517,12 +511,6 @@
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
-    }
-
-    .ravu-flow-x,
-    .ravu-flow-y,
-    .ravu-flow-ping {
-        display: none !important;
     }
 
     .ravu-app-float {

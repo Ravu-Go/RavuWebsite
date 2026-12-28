@@ -3,6 +3,7 @@ import ViewportVideo from "../../Components/ViewportVideo";
 import headerVideo from "../../../imgs/AppHeader.mp4";
 import headerVideoMobile from "../../../imgs/AppHeader-mobile.mp4";
 import headerPoster from "../../../imgs/AppHeader.jpg";
+import riderAvatar from "../../../imgs/Ravu Rider at the Bustling Market.jpg";
 import {
     AudienceSection,
     MemberNetworkSection,
@@ -27,6 +28,76 @@ import {
 } from "lucide-react";
 
 const ECOSYSTEM_POINT_ICONS = [UsersRound, Store, Layers3];
+/* The road the rider travels, in a 1000x200 box. The stops sit under the
+   points 15%, 50% and 85% of the way along it (16.5%, 50% and 83.5% across). */
+const ECOSYSTEM_ROAD = "M20 60 C 220 60, 280 140, 500 140 S 780 60, 980 60";
+const ECOSYSTEM_STOPS_X = ["16.5%", "50%", "83.5%"];
+
+/**
+ * "What is the RAVU ecosystem?" points as a road: a rider badge travels left
+ * to right, the road fills blue behind it, and each stop lights up as the
+ * rider reaches it, then it starts again (CSS only, about 10 s a loop). On
+ * phones the road is hidden and the stops light up in a list. Off-screen the
+ * loop pauses (WebsiteLayout); with reduced motion it rests at the end.
+ */
+function EcosystemRoad({ points, labels = [], avatarAlt }) {
+    const stops = points.slice(0, 3);
+    return (
+        <div className="ravu-road relative mt-12 lg:mt-16">
+            <svg role="img" aria-label={avatarAlt} viewBox="0 0 1000 200" className="hidden h-auto w-full overflow-visible lg:block">
+                <path d={ECOSYSTEM_ROAD} stroke="#dfe6f1" strokeWidth="34" strokeLinecap="round" fill="none" />
+                <path d={ECOSYSTEM_ROAD} stroke="#fff" strokeWidth="2.5" strokeDasharray="14 14" fill="none" />
+                <path d={ECOSYSTEM_ROAD} pathLength="1" className="ravu-road-fill" stroke="#1d4ed8" strokeWidth="5" strokeLinecap="round" fill="none" />
+                <g className="ravu-road-rider">
+                    <defs>
+                        <clipPath id="ravu-road-face">
+                            <circle r="27" />
+                        </clipPath>
+                    </defs>
+                    <circle r="38" fill="#1d4ed8" opacity="0.14" />
+                    <circle r="31.5" fill="#1d4ed8" />
+                    <circle r="29" fill="#fff" />
+                    {/* A RAVU boda boda rider, cropped to face and shoulders */}
+                    <image
+                        href={riderAvatar}
+                        x="-78"
+                        y="-30"
+                        width="142"
+                        height="95"
+                        preserveAspectRatio="xMidYMid slice"
+                        clipPath="url(#ravu-road-face)"
+                    >
+                        <title>{avatarAlt}</title>
+                    </image>
+                </g>
+            </svg>
+            <ol className="relative grid gap-5 lg:mt-8 lg:block lg:h-56">
+                {stops.map((point, index) => {
+                    const Icon = ECOSYSTEM_POINT_ICONS[index] ?? Layers3;
+                    return (
+                        <li
+                            key={keyFor(point, index)}
+                            className={`ravu-road-stop ravu-road-stop-${index} grid grid-cols-[56px_1fr] items-start gap-x-4 lg:absolute lg:top-0 lg:flex lg:w-[30%] lg:-translate-x-1/2 lg:flex-col lg:items-center lg:text-center`}
+                            style={{ "--x": ECOSYSTEM_STOPS_X[index] }}
+                        >
+                            <span className="ravu-road-tile row-span-2 grid size-14 place-items-center rounded-2xl border border-blue-100 bg-white text-[#1d4ed8]">
+                                <Icon size={23} strokeWidth={1.7} aria-hidden="true" />
+                            </span>
+                            {labels[index] && (
+                                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 lg:mt-4">
+                                    {labels[index]}
+                                </span>
+                            )}
+                            <span className="ravu-road-text mt-1 max-w-[34ch] text-base leading-relaxed text-slate-700 text-pretty sm:text-lg lg:mt-2">
+                                {point}
+                            </span>
+                        </li>
+                    );
+                })}
+            </ol>
+        </div>
+    );
+}
 
 export default function Home() {
     const { seo, hero, ecosystem, features, steps, sides, appShowcase } =
@@ -169,94 +240,7 @@ export default function Home() {
                     </div>
 
                     {ecosystem.points?.length > 0 && (
-                        <div className="relative mt-14">
-                            <div
-                                aria-hidden="true"
-                                className="absolute inset-y-7 left-7 w-px bg-slate-200 lg:hidden"
-                            />
-                            <motion.div
-                                aria-hidden="true"
-                                data-ecosystem-track="mobile"
-                                initial={{
-                                    transform: reduceMotion ? "scaleY(1)" : "scaleY(0)",
-                                }}
-                                whileInView={{ transform: "scaleY(1)" }}
-                                viewport={{ once: true, amount: 0.6 }}
-                                transition={{
-                                    duration: reduceMotion ? 0 : 1.2,
-                                    ease: [0.22, 1, 0.36, 1],
-                                }}
-                                className="absolute inset-y-7 left-7 w-px origin-top bg-[#1864E8] lg:hidden"
-                            />
-                            <div
-                                aria-hidden="true"
-                                className="absolute top-7 right-[16.667%] left-[16.667%] hidden h-px bg-slate-200 lg:block"
-                            />
-                            <motion.div
-                                aria-hidden="true"
-                                data-ecosystem-track="desktop"
-                                initial={{
-                                    transform: reduceMotion ? "scaleX(1)" : "scaleX(0)",
-                                }}
-                                whileInView={{ transform: "scaleX(1)" }}
-                                viewport={{ once: true, amount: 0.6 }}
-                                transition={{
-                                    duration: reduceMotion ? 0 : 1.2,
-                                    ease: [0.22, 1, 0.36, 1],
-                                }}
-                                className="absolute top-7 right-[16.667%] left-[16.667%] hidden h-px origin-left bg-[#1864E8] lg:block"
-                            />
-                            {/* A soft light that keeps travelling along the line once it is drawn */}
-                            {!reduceMotion && (
-                                <>
-                                    <div aria-hidden="true" className="pointer-events-none absolute top-7 right-[16.667%] left-[16.667%] hidden h-0 lg:block">
-                                        <span className="ravu-flow-x absolute inset-0">
-                                            <span className="absolute right-0 top-0 size-2.5 translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1864E8] shadow-[0_0_0_6px_rgba(24,100,232,0.15),0_0_18px_4px_rgba(24,100,232,0.45)]" />
-                                        </span>
-                                    </div>
-                                    <div aria-hidden="true" className="pointer-events-none absolute inset-y-7 left-7 w-0 lg:hidden">
-                                        <span className="ravu-flow-y absolute inset-0">
-                                            <span className="absolute bottom-0 left-0 size-2.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-[#1864E8] shadow-[0_0_0_6px_rgba(24,100,232,0.15),0_0_18px_4px_rgba(24,100,232,0.45)]" />
-                                        </span>
-                                    </div>
-                                </>
-                            )}
-                            <ul className="relative grid gap-8 lg:grid-cols-3 lg:gap-0">
-                                {ecosystem.points.map((point, index) => {
-                                    const Icon =
-                                        ECOSYSTEM_POINT_ICONS[index] ?? Layers3;
-
-                                    return (
-                                        <motion.li
-                                            key={keyFor(point, index)}
-                                            initial={reduceMotion ? false : { opacity: 0, transform: "translateY(14px)" }}
-                                            whileInView={{ opacity: 1, transform: "translateY(0px)" }}
-                                            viewport={{ once: true, amount: 0.6 }}
-                                            transition={{ duration: 0.5, delay: reduceMotion ? 0 : 0.15 + index * 0.45, ease: [0.22, 1, 0.36, 1] }}
-                                            className="flex items-start gap-5 lg:flex-col lg:items-center lg:px-8 lg:text-center"
-                                        >
-                                            <span className="relative z-10 flex size-14 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-white text-[#1864E8]">
-                                                {!reduceMotion && (
-                                                    <span
-                                                        aria-hidden="true"
-                                                        className="ravu-flow-ping absolute inset-0 rounded-full border-2 border-[#1864E8]"
-                                                        style={{ animationDelay: `${1.4 + index * 1.8}s` }}
-                                                    />
-                                                )}
-                                                <Icon
-                                                    size={23}
-                                                    strokeWidth={1.7}
-                                                    aria-hidden="true"
-                                                />
-                                            </span>
-                                            <span className="max-w-[38ch] pt-1 text-base leading-relaxed text-slate-700 text-pretty sm:text-lg lg:mt-6 lg:pt-0 lg:text-xl">
-                                                {point}
-                                            </span>
-                                        </motion.li>
-                                    );
-                                })}
-                            </ul>
-                        </div>
+                        <EcosystemRoad points={ecosystem.points} labels={ecosystem.pointLabels} avatarAlt={ecosystem.avatarAlt} />
                     )}
                 </div>
             </section>

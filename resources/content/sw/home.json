@@ -20,6 +20,8 @@
             "Biashara washirika zinatoa huduma kwa wanachama kupitia RAVU.",
             "Huduma zinaongezwa kwa awamu, kadri washirika wanavyothibitishwa."
         ],
+        "pointLabels": ["Jiunge", "Tumia", "Kua"],
+        "avatarAlt": "Mwanachama wa RAVU",
         "ctaLabel": "Jifunze zaidi kuhusu RAVU",
         "ctaHref": "/about-ravu"
     },
