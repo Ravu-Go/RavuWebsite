@@ -469,7 +469,12 @@
 .ravu-slides-row::-webkit-scrollbar { display: none; }
 .ravu-slides-row .ravu-slides-word { border: 1px solid #dfe6f1; background: #fff; }
 .ravu-slides-row .ravu-slides-word.is-on { border-color: #1d4ed8; background: #1d4ed8; }
+.ravu-slide-tag.is-name { max-width: calc(100% - 32px); letter-spacing: 0.02em; text-transform: none; font-size: 15px; text-align: center; }
+@media (min-width: 760px) {
+    .ravu-slides-row.is-centred { flex-wrap: wrap; justify-content: center; margin: 32px 0 0; padding: 0; overflow: visible; }
+}
 @media (max-width: 759px) {
+    .ravu-slide-tag.is-name { font-size: 13px; padding: 6px 12px; bottom: 14px; }
     .ravu-slides { height: 340px; margin-top: 20px; }
     .ravu-slides + .ravu-slides-card { margin-top: 16px; min-height: 14rem; box-shadow: 0 20px 40px -30px #1e3a8a; }
 }
