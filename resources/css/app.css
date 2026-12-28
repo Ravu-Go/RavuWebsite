@@ -425,44 +425,59 @@
     }
 }
 
-/* "Members in the centre" photo with five tap points (MemberNetworkSection).
-   Phones: a 300px photo with the card under it, inside one dark block.
-   Desktop (lg): a 2.2:1 photo with the card over its bottom right corner. */
-.ravu-spots { position: relative; overflow: hidden; border-radius: 28px; background: #040d35; box-shadow: 0 40px 70px -45px rgb(4 13 53 / 0.75); }
-.ravu-spots-photo { position: relative; height: 300px; }
-.ravu-spots-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
-.ravu-spots-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgb(4 13 53 / 0.55)), linear-gradient(to bottom, rgb(4 13 53 / 0.25), transparent 35%, transparent 70%, rgb(4 13 53 / 0.6)); }
-.ravu-spots-tag { position: absolute; z-index: 1; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; background: rgb(4 13 53 / 0.55); color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.ravu-spot { position: absolute; z-index: 2; left: var(--px); top: var(--py); display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 5px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.6); background: rgb(255 255 255 / 0.82); color: #0f172a; font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transform: translate(-50%, -50%); box-shadow: 0 10px 24px -12px rgb(4 13 53 / 0.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s, color 0.3s, border-color 0.3s; }
-.ravu-spot:hover:not(.is-on) { background: #fff; }
-.ravu-spot:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
-.ravu-spot-icon { position: relative; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: #eef3ff; color: #1d4ed8; }
-.ravu-spot-icon svg { width: 14px; height: 14px; }
-.ravu-spot-icon::before { content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid rgb(255 255 255 / 0.9); animation-name: ravu-spot-pulse; animation-duration: 2.4s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
-@keyframes ravu-spot-pulse { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.7); } }
-.ravu-spot.is-on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; transform: translate(-50%, -50%) scale(1.08); }
-.ravu-spot.is-on .ravu-spot-icon { background: #fff; color: #1d4ed8; }
-.ravu-spots-card { position: relative; z-index: 2; margin: 0 12px 12px; padding: 20px; min-height: 11rem; border-radius: 20px; background: #fff; }
-.ravu-spots-detail { animation: ravu-spots-in 0.3s ease-out; }
-@keyframes ravu-spots-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (min-width: 640px) {
-    .ravu-spots-photo { height: 380px; }
-    .ravu-spot { font-size: 15px; padding: 6px 16px 6px 6px; gap: 9px; }
-    .ravu-spot-icon { width: 32px; height: 32px; }
-    .ravu-spot-icon svg { width: 16px; height: 16px; }
-}
-@media (min-width: 1024px) {
-    .ravu-spots-photo { height: auto; aspect-ratio: 2.2 / 1; }
-    .ravu-spots-tag { bottom: 22px; font-size: 13px; padding: 7px 18px; }
-    .ravu-spot { left: var(--x); top: var(--y); font-size: 17px; padding: 7px 20px 7px 7px; gap: 10px; }
-    .ravu-spot-icon { width: 38px; height: 38px; }
-    .ravu-spot-icon svg { width: 18px; height: 18px; }
-    .ravu-spots-card { position: absolute; right: 24px; bottom: 24px; margin: 0; width: min(400px, 36%); min-height: 0; padding: 26px 28px; border-radius: 24px; box-shadow: 0 30px 60px -30px rgb(4 13 53 / 0.7); }
+/* "Members in the centre" photo row (MemberNetworkSection). The section clips
+   sideways; the photos before and after the chosen one bleed off the page edges. */
+.ravu-slides { position: relative; margin-top: 40px; height: min(560px, 46vw); }
+.ravu-slides-track { position: absolute; inset: 0; display: flex; gap: 20px; will-change: transform; transition: transform 1.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.ravu-slide { position: relative; flex: none; width: var(--sw); height: 100%; overflow: hidden; border-radius: 28px; background: #0b1029; opacity: 0; transform: scale(0.9); transform-origin: left center; will-change: transform, opacity; backface-visibility: hidden; transition: transform 1.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s ease, box-shadow 1.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.ravu-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ravu-slide::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70% 90% at 45% 55%, rgb(11 16 41 / 0), rgb(11 16 41 / 0.42)); transition: opacity 1.2s ease; }
+.ravu-slide.is-on { opacity: 1; transform: none; }
+.ravu-slide.is-next { opacity: 1; cursor: pointer; transform: scale(0.9) rotate(4deg) translate(22px, 8px); box-shadow: 0 30px 50px -30px #0b1029; }
+.ravu-slide.is-next:hover { transform: scale(0.92) rotate(2.5deg) translate(18px, 4px); }
+.ravu-slide.is-prev { opacity: 1; cursor: pointer; transform-origin: right center; transform: scale(0.9) rotate(-4deg) translate(-22px, 8px); box-shadow: 0 30px 50px -30px #0b1029; }
+.ravu-slide.is-next::after, .ravu-slide.is-prev::after { background: rgb(11 16 41 / 0.48); }
+.ravu-slide.is-gone { opacity: 0; transform-origin: right center; transform: scale(0.85) rotate(-6deg) translate(-40px, 10px); }
+.ravu-slide-peek { position: absolute; z-index: 2; left: 22px; top: 22px; display: flex; align-items: center; gap: 10px; color: #fff; font-size: 15px; font-weight: 600; opacity: 0; transition: opacity 0.5s; }
+.ravu-slide-peek i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: rgb(255 255 255 / 0.15); }
+.ravu-slide-peek svg { width: 18px; height: 18px; }
+.ravu-slide.is-next .ravu-slide-peek { opacity: 1; }
+.ravu-slide-tag { position: absolute; z-index: 2; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: rgb(11 16 41 / 0.6); color: #fff; font-size: 13px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0; transition: opacity 0.6s; }
+.ravu-slide.is-on .ravu-slide-tag { opacity: 1; }
+.ravu-slides.is-instant .ravu-slides-track, .ravu-slides.is-instant .ravu-slide, .ravu-slides.is-instant .ravu-slide::after, .ravu-slides.is-instant .ravu-slide-peek, .ravu-slides.is-instant .ravu-slide-tag { transition: none; }
+.ravu-slides-over { position: absolute; z-index: 5; top: 0; bottom: 0; left: var(--ox); width: var(--sw); pointer-events: none; }
+.ravu-slides-word { display: inline-flex; flex: none; align-items: center; gap: 8px; padding: 9px 16px 9px 9px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 0.9); color: #0f172a; font-size: 15px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; pointer-events: auto; transition: background-color 0.35s, color 0.35s, transform 0.35s, border-color 0.35s; }
+.ravu-slides-word:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.ravu-slides-word-icon { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; background: #eef3ff; color: #1d4ed8; }
+.ravu-slides-word-icon svg { width: 16px; height: 16px; }
+.ravu-slides-word.is-on { background: #1d4ed8; color: #fff; }
+.ravu-slides-word.is-on .ravu-slides-word-icon { background: #fff; }
+.ravu-slides-over .ravu-slides-word { position: absolute; transform: translate(-50%, -50%); box-shadow: 0 14px 30px -14px #000; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.ravu-slides-over .ravu-slides-word.is-on { transform: translate(-50%, -50%) scale(1.06); }
+.ravu-slides-over .ravu-slides-word-icon::after { content: ""; position: absolute; inset: -4px; border-radius: 999px; border: 2px solid #60a5fa; opacity: 0; animation-name: ravu-slides-ring; animation-duration: 2s; animation-timing-function: ease-out; animation-iteration-count: infinite; }
+@keyframes ravu-slides-ring { 0% { opacity: 0.8; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.5); } }
+.ravu-slides-card { pointer-events: auto; border-radius: 22px; background: #fff; padding: 22px; }
+.ravu-slides-over .ravu-slides-card { position: absolute; right: 22px; bottom: 22px; width: 340px; box-shadow: 0 30px 60px -24px #000; }
+.ravu-slides-detail { animation-name: ravu-slides-in; animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.3, 0.8, 0.3, 1); }
+@keyframes ravu-slides-in { from { opacity: 0; transform: translateY(8px); } }
+.ravu-slides-bar { display: flex; gap: 6px; margin-top: 16px; }
+.ravu-slides-bar span { flex: 1; height: 3px; overflow: hidden; border-radius: 3px; background: #e2e8f0; }
+.ravu-slides-bar span.is-done { background: #1d4ed8; }
+.ravu-slides-bar span.is-now i { display: block; width: 0; height: 100%; background: #1d4ed8; animation-name: ravu-slides-fill; animation-duration: 5s; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes ravu-slides-fill { to { width: 100%; } }
+.ravu-slides-row { display: flex; gap: 8px; margin: 26px -20px 0; padding: 0 20px 4px; overflow-x: auto; scrollbar-width: none; }
+.ravu-slides-row::-webkit-scrollbar { display: none; }
+.ravu-slides-row .ravu-slides-word { border: 1px solid #dfe6f1; background: #fff; }
+.ravu-slides-row .ravu-slides-word.is-on { border-color: #1d4ed8; background: #1d4ed8; }
+@media (max-width: 759px) {
+    .ravu-slides { height: 340px; margin-top: 20px; }
+    .ravu-slides + .ravu-slides-card { margin-top: 16px; min-height: 14rem; box-shadow: 0 20px 40px -30px #1e3a8a; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .ravu-spot { transition: none; }
-    .ravu-spot-icon::before { animation-name: none; }
-    .ravu-spots-detail { animation-name: none; }
+    .ravu-slides-track, .ravu-slide, .ravu-slide::after, .ravu-slide-peek, .ravu-slide-tag, .ravu-slides-word { transition: none; }
+    .ravu-slides-over .ravu-slides-word-icon::after { animation-name: none; }
+    .ravu-slides-detail { animation-name: none; }
+    .ravu-slides-bar span.is-now i { animation-name: none; width: 100%; }
 }
 
 
