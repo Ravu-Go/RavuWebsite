@@ -15,14 +15,17 @@ const H2 = "mt-4 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] t
 
 /* The road from the Home ecosystem section, on the white page: the RAVU
    mark travels to each stop, the stop lights up, and then it rides on into
-   a dotted world turning at the right edge of the page, which glows and
-   pulses on Dar es Salaam when the mark arrives (ravu-road--globe CSS and
-   WorldGlobe, which follows the mark's animation). The road takes 90% of
-   the width, so the stops sit 15%, 50% and 85% along it at 90% scale. With
+   a dotted world turning at the right edge of the page, half of it off the
+   page, which glows and pulses on Dar es Salaam when the mark arrives
+   (ravu-road--globe CSS and WorldGlobe, which follows the mark's
+   animation). The stops sit 15%, 50% and 85% along the road. With
    reduced motion it rests at the arrival; on phones the road is hidden, the
    world sits at the right edge and the stops form a list. */
 const ROAD = "M20 60 C 220 60, 280 140, 500 140 S 780 60, 980 60";
-const STOPS_X = ["14.85%", "45%", "75.15%"];
+const STOPS_X = ["16.5%", "50%", "83.5%"];
+/* The world's centre sits on the right edge of the page (r = 202px), so the
+   road runs from the text column to that edge less r; it ends at 98% along. */
+const ROAD_WIDTH = "lg:w-[calc(((100vw+100%)/2-202px)/0.98)]";
 
 function JourneyRoad({ stops, badge, avatarAlt }) {
     const riderRef = useRef(null);
@@ -31,24 +34,23 @@ function JourneyRoad({ stops, badge, avatarAlt }) {
             <div className="relative">
                 <WorldGlobe
                     syncRef={riderRef}
-                    className="pointer-events-none relative -mr-36 ml-auto w-72 sm:-mr-40 sm:w-80 lg:absolute lg:top-[calc(30%-240px)] lg:left-[calc(88.2%-68px)] lg:mr-0 lg:w-[480px]"
+                    className="pointer-events-none relative -mr-[164px] ml-auto w-72 sm:-mr-[192px] sm:w-80 lg:absolute lg:top-[calc(30%-240px)] lg:left-[calc((100vw+100%)/2-240px)] lg:mr-0 lg:w-[480px]"
                 />
-                <svg role="img" aria-label={avatarAlt} viewBox="0 0 1000 200" className="relative hidden h-auto w-[90%] overflow-visible lg:block">
+                <svg role="img" aria-label={avatarAlt} viewBox="0 0 1000 200" className={`relative hidden h-auto overflow-visible lg:block ${ROAD_WIDTH}`}>
                 <path d={ROAD} stroke="#eef1f6" strokeWidth="34" strokeLinecap="round" fill="none" />
                 <path d={ROAD} stroke="#cbd5e1" strokeWidth="2.5" strokeDasharray="14 14" fill="none" />
                 <path d={ROAD} pathLength="1" className="ravu-road-fill" stroke="#1d4ed8" strokeWidth="5" strokeLinecap="round" fill="none" />
                 <g ref={riderRef} className="ravu-road-rider">
                     <circle r="38" fill="#1d4ed8" opacity="0.14" />
                     <circle r="31.5" fill="#fff" />
-                    <circle r="28" fill="#040D35" />
-                    {/* The RAVU mark travels the road */}
-                    <image href={ravuMark} x="-14" y="-14.5" width="28" height="29">
+                    {/* The RAVU logo travels the road */}
+                    <image href={ravuLogo} x="-27" y="-27" width="54" height="54" clipPath="circle(26px)">
                         <title>{avatarAlt}</title>
                     </image>
                 </g>
             </svg>
             </div>
-            <ol className="relative -mt-4 grid gap-7 lg:mt-8 lg:block lg:h-56">
+            <ol className={`relative -mt-4 grid gap-7 lg:mt-8 lg:block lg:h-56 ${ROAD_WIDTH}`}>
                 {stops.slice(0, 3).map((stop, index) => {
                     const Icon = iconFor(stop.icon);
                     return (

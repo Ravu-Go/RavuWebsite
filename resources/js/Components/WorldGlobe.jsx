@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import { WORLD_DOTS } from "./worldDots";
 
-/* Where the globe faces when the road arrives: Tanzania, a little tilted. */
-const ARRIVE_LON = 36;
-const TILT = (-8 * Math.PI) / 180;
+/* Where the globe faces when the road arrives: east of Tanzania, so Africa
+   and Dar es Salaam sit on the left half, the half that is on the page. */
+const ARRIVE_LON = 64;
+const TILT = (-14 * Math.PI) / 180;
 const DAR = [39.28, -6.8];
 const LOOP_MS = 10000;
 /* Part of the 10 s road loop when the RAVU mark has reached the world. */
@@ -74,70 +75,62 @@ export default function WorldGlobe({ syncRef, className = "" }) {
             const c = size / 2;
             ctx.clearRect(0, 0, size, size);
 
-            // halo, stronger on arrival
-            const halo = ctx.createRadialGradient(c, c, r * 0.95, c, c, r * 1.16);
-            halo.addColorStop(0, `rgba(29,78,216,${0.1 + glow * 0.2})`);
+            // soft pale-blue halo, stronger on arrival
+            const halo = ctx.createRadialGradient(c, c, r * 0.9, c, c, r * 1.18);
+            halo.addColorStop(0, `rgba(29,78,216,${0.08 + glow * 0.1})`);
             halo.addColorStop(1, "rgba(29,78,216,0)");
             ctx.fillStyle = halo;
             ctx.beginPath();
             ctx.arc(c, c, r * 1.18, 0, Math.PI * 2);
             ctx.fill();
 
-            // the sea
-            const sea = ctx.createRadialGradient(c - r * 0.35, c - r * 0.4, r * 0.1, c, c, r);
-            sea.addColorStop(0, "#4f7bf7");
-            sea.addColorStop(0.6, "#1d4ed8");
-            sea.addColorStop(1, "#14349e");
+            // a light globe: white to very pale blue, with a thin outline
+            const sea = ctx.createRadialGradient(c - r * 0.3, c - r * 0.4, r * 0.1, c, c, r);
+            sea.addColorStop(0, "#ffffff");
+            sea.addColorStop(1, "#e8eefc");
             ctx.fillStyle = sea;
             ctx.beginPath();
             ctx.arc(c, c, r, 0, Math.PI * 2);
             ctx.fill();
+            ctx.strokeStyle = "#dbe4f7";
+            ctx.lineWidth = 1;
+            ctx.stroke();
 
-            // land dots, fading towards the rim
-            const dot = Math.max(1, r / 105);
-            for (const [lon, lat, home] of points) {
+            // land dots: Africa in RAVU blue and a little larger, the rest
+            // grey; all fade towards the edge of the globe
+            const dot = Math.max(0.9, r / 120);
+            for (const [lon, lat, region] of points) {
                 const [x, y, z] = project(lon, lat, centre);
                 if (z <= 0.02) continue;
-                const px = c + x * r;
-                const py = c - y * r;
-                if (home) {
-                    ctx.fillStyle = `rgba(255,255,255,${0.9 + glow * 0.1})`;
-                } else {
-                    ctx.fillStyle = `rgba(214,226,255,${0.3 + z * 0.65})`;
-                }
+                ctx.globalAlpha = 0.25 + 0.75 * z;
+                ctx.fillStyle = region ? "#1d4ed8" : "#94a3b8";
                 ctx.beginPath();
-                ctx.arc(px, py, dot * (home ? 1.25 + glow * 0.25 : 0.55 + z * 0.5), 0, Math.PI * 2);
+                ctx.arc(c + x * r, c - y * r, dot * (region ? 1.25 : 1) * (0.6 + 0.4 * z), 0, Math.PI * 2);
                 ctx.fill();
             }
+            ctx.globalAlpha = 1;
 
-            // Dar es Salaam: a dot that pulses once the mark arrives
+            // Dar es Salaam: a green dot with a ring that pulses, brighter
+            // once the mark has arrived
             const [dx, dy, dz] = project((DAR[0] * Math.PI) / 180, (DAR[1] * Math.PI) / 180, centre);
             if (dz > 0.05) {
                 const px = c + dx * r;
                 const py = c - dy * r;
-                if (glow > 0) {
-                    const phase = reduce ? 0.5 : ((t - ARRIVE_FROM) / 0.08) % 1;
-                    ctx.strokeStyle = `rgba(255,255,255,${(1 - phase) * 0.9 * glow})`;
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.arc(px, py, dot * 2 + phase * r * 0.14, 0, Math.PI * 2);
-                    ctx.stroke();
-                }
+                const phase = reduce ? 0.4 : ((performance.now() / 1000) % 1.6) / 1.6;
+                ctx.strokeStyle = `rgba(34,197,94,${(1 - phase) * (0.5 + glow * 0.5)})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(px, py, dot * 2.4 + phase * dot * 8, 0, Math.PI * 2);
+                ctx.stroke();
                 ctx.fillStyle = "#ffffff";
                 ctx.beginPath();
-                ctx.arc(px, py, dot * 2.1, 0, Math.PI * 2);
+                ctx.arc(px, py, dot * 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#22c55e";
+                ctx.beginPath();
+                ctx.arc(px, py, dot * 2.3, 0, Math.PI * 2);
                 ctx.fill();
             }
-
-            // light from the top left, shade to the bottom right
-            const shade = ctx.createRadialGradient(c - r * 0.3, c - r * 0.35, r * 0.2, c, c, r * 1.05);
-            shade.addColorStop(0, "rgba(255,255,255,0.10)");
-            shade.addColorStop(0.6, "rgba(0,0,0,0)");
-            shade.addColorStop(1, "rgba(2,8,40,0.28)");
-            ctx.fillStyle = shade;
-            ctx.beginPath();
-            ctx.arc(c, c, r, 0, Math.PI * 2);
-            ctx.fill();
         };
 
         const tick = () => {
