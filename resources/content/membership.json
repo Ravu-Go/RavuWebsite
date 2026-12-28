@@ -9,7 +9,7 @@
         "highlight": "Recognised by RAVU partners.",
         "text": "RAVU membership gives riders, drivers and vehicle owners a verified Member ID. Use it with trusted RAVU partners across the world.",
         "primaryCta": { "label": "Download the app", "href": "#google-play" },
-        "secondaryCta": { "label": "See how to join", "href": "/how-it-works" },
+        "secondaryCta": { "label": "See how to join", "href": "#how-to-join" },
         "image": "ravuRiderID1.jpg",
         "imageAlt": "RAVU Member ID card hanging from a RAVU lanyard"
     },

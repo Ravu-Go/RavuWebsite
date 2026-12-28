@@ -170,7 +170,11 @@ export default function Membership() {
             </section>
 
             {/* -------------------------------------------------- MEMBER JOURNEY */}
-            <section className="overflow-x-clip border-t border-slate-100 bg-slate-50/50 py-16 sm:py-24">
+            <section
+                id="how-to-join"
+                tabIndex={-1}
+                className="scroll-mt-16 overflow-x-clip border-t border-slate-100 bg-slate-50/50 py-16 outline-none sm:scroll-mt-[72px] sm:py-24"
+            >
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="mx-auto max-w-2xl text-center">
                         {journey.eyebrow && (
@@ -242,15 +246,27 @@ function MembershipHero({ hero }) {
                                 </a>
                             )
                         )}
-                        {hero.secondaryCta?.label && (
-                            <Link
-                                href={hero.secondaryCta.href}
-                                prefetch
-                                className="rounded-sm text-base font-semibold text-slate-800 underline decoration-slate-300 underline-offset-[6px] transition-colors hover:text-[#040D35] hover:decoration-[#040D35] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
-                            >
-                                {hero.secondaryCta.label}
-                            </Link>
-                        )}
+                        {hero.secondaryCta?.label &&
+                            (hero.secondaryCta.href?.startsWith("#") ? (
+                                <a
+                                    href={hero.secondaryCta.href}
+                                    onClick={(event) => {
+                                        const target = document.querySelector(hero.secondaryCta.href);
+                                        if (!target) return;
+                                        event.preventDefault();
+                                        target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+                                        target.focus({ preventScroll: true });
+                                        history.replaceState(null, "", hero.secondaryCta.href);
+                                    }}
+                                    className="rounded-sm text-base font-semibold text-slate-800 underline decoration-slate-300 underline-offset-[6px] transition-colors hover:text-[#040D35] hover:decoration-[#040D35] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]"
+                                >
+                                    {hero.secondaryCta.label}
+                                </a>
+                            ) : (
+                                <Link href={hero.secondaryCta.href} prefetch className="rounded-sm text-base font-semibold text-slate-800 underline decoration-slate-300 underline-offset-[6px] transition-colors hover:text-[#040D35] hover:decoration-[#040D35] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#040D35]">
+                                    {hero.secondaryCta.label}
+                                </Link>
+                            ))}
                     </div>
                 </div>
             </div>
