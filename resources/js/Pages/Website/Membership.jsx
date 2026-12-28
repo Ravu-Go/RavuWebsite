@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import { Link } from "@inertiajs/react";
 import { AppPromo, FeatureStrip, MarqueeRow } from "../../Components/sections";
-import JourneyDeck from "../../Components/JourneyDeck";
+import StepsWalkthrough from "../../Components/StepsWalkthrough";
 import memberBadge from "../../../imgs/ravuMemberBadge.png";
 import ravuMarkWhite from "../../../imgs/ravuMarkWhite.png";
 import ravuWordWhite from "../../../imgs/ravuWordWhite.png";
@@ -154,7 +154,7 @@ export default function Membership() {
             </section>
 
             {/* -------------------------------------------------- MEMBER JOURNEY */}
-            <section className="overflow-hidden border-t border-slate-100 bg-slate-50/50 py-16 [contain:layout_paint] sm:py-24">
+            <section className="overflow-x-clip border-t border-slate-100 bg-slate-50/50 py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="mx-auto max-w-2xl text-center">
                         {journey.eyebrow && (
@@ -173,7 +173,7 @@ export default function Membership() {
                         </p>
                     </div>
 
-                    <JourneyDeck steps={journey.steps} />
+                    <StepsWalkthrough steps={journey.steps} variant="member" />
                 </div>
             </section>
 
