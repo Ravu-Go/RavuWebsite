@@ -1,4 +1,5 @@
 import { Handshake, Store } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import RAVULogo from "../../Components/RAVULogo";
 import { FeatureStrip, Hero, MarqueeRow, PartnerHoneycomb } from "../../Components/sections";
@@ -31,7 +32,7 @@ export default function Partners() {
             <FeatureStrip items={features} />
 
             {/* ----------------------- WHAT EACH SIDE BRINGS */}
-            <section className="border-t border-slate-100 bg-white py-16 sm:py-24">
+            <section className="overflow-x-clip border-t border-slate-100 bg-white py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <EachSide sides={sides} />
                 </div>
@@ -43,7 +44,9 @@ export default function Partners() {
 function SideCard({ side, header, tone }) {
     const dark = tone === "dark";
     return (
-        <div className="h-full overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_24px_48px_-32px_rgba(4,13,53,0.35)]">
+        <div
+            className={`ravu-side-card ${dark ? "ravu-side-left" : "ravu-side-right"} h-full overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_24px_48px_-32px_rgba(4,13,53,0.35)]`}
+        >
             <div
                 className={`flex items-center gap-4 px-6 py-5 sm:gap-5 sm:px-8 sm:py-6 ${
                     dark ? "bg-[#040D35]" : "bg-[#1d4ed8]"
@@ -59,8 +62,12 @@ function SideCard({ side, header, tone }) {
                 {side.items.map((item, index) => {
                     const Icon = iconFor(item.icon);
                     return (
-                        <li key={keyFor(item.title, index)} className="flex items-start gap-4 py-5 sm:gap-5">
-                            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#eef3ff] text-[#1d4ed8]">
+                        <li
+                            key={keyFor(item.title, index)}
+                            className="ravu-side-row flex items-start gap-4 py-5 sm:gap-5"
+                            style={{ "--row": index }}
+                        >
+                            <span className="ravu-side-tile flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#eef3ff] text-[#1d4ed8]">
                                 <Icon size={22} aria-hidden="true" />
                             </span>
                             <span>
@@ -80,6 +87,29 @@ function SideCard({ side, header, tone }) {
 }
 
 function EachSide({ sides }) {
+    const ref = useRef(null);
+    const [inView, setInView] = useState(false);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || typeof IntersectionObserver === "undefined") {
+            setInView(true);
+            return undefined;
+        }
+        // Plays when ~30% is on screen; resets once it has fully left, so it replays.
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                const seen = entry.intersectionRect.height;
+                const needed = Math.min(entry.boundingClientRect.height, window.innerHeight) * 0.3;
+                if (entry.isIntersecting && seen >= needed) setInView(true);
+                else if (!entry.isIntersecting) setInView(false);
+            },
+            { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3] },
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
     return (
         <div className="relative">
             <div className="mx-auto max-w-3xl text-center">
@@ -95,18 +125,24 @@ function EachSide({ sides }) {
                 )}
             </div>
 
-            <div className="mt-10 grid items-stretch gap-6 lg:mt-12 lg:grid-cols-[1fr_auto_1fr] lg:gap-8">
+            <div
+                ref={ref}
+                className={`ravu-sides ${inView ? "is-in" : ""} mt-10 grid items-stretch gap-6 lg:mt-12 lg:grid-cols-[1fr_auto_1fr] lg:gap-8`}
+            >
                 <SideCard
                     side={sides.ravu}
                     tone="dark"
                     header={<><RAVULogo variant="light" markSize="lg" /><span className="sr-only">{sides.ravu.title}</span></>}
                 />
 
-                <div className="flex items-center justify-center" aria-hidden="true">
-                    <div className="relative flex h-24 w-24 flex-col items-center justify-center rounded-full bg-[#040D35] text-white ring-8 ring-[#eef3ff] shadow-[0_18px_40px_-18px_rgba(4,13,53,0.6)] lg:h-36 lg:w-36">
+                <div className="relative flex items-center justify-center" aria-hidden="true">
+                    <span className="ravu-side-link ravu-side-link-left" />
+                    <span className="ravu-side-link ravu-side-link-right" />
+                    <div className="ravu-side-seal relative flex h-24 w-24 flex-col items-center justify-center rounded-full bg-[#040D35] text-white ring-8 ring-[#eef3ff] shadow-[0_18px_40px_-18px_rgba(4,13,53,0.6)] lg:h-36 lg:w-36">
+                        <span className="ravu-side-pulse pointer-events-none absolute inset-0 rounded-full border-2 border-[#3b82f6]" />
                         <span className="pointer-events-none absolute -inset-6 hidden rounded-full border-y-2 border-x-0 border-[#1d4ed8]/40 lg:block" />
                         <span className="text-sm font-semibold tracking-tight lg:text-lg">Ravu</span>
-                        <Handshake className="mt-1 h-7 w-7 text-[#3b82f6] lg:h-10 lg:w-10" strokeWidth={2} />
+                        <Handshake className="ravu-side-shake mt-1 h-7 w-7 text-[#3b82f6] lg:h-10 lg:w-10" strokeWidth={2} />
                     </div>
                 </div>
 
