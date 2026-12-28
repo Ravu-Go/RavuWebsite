@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Steps: phone walkthrough</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(img/inter-latin-400-normal.woff2)}@font-face{font-family:Inter;font-weight:500;src:url(img/inter-latin-500-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(img/inter-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+.eb{font-size:12px;font-weight:600;letter-spacing:.2em;color:#64748b}
+h2{font-size:clamp(28px,3.4vw,44px);font-weight:600;letter-spacing:-.025em;line-height:1.1;margin-top:12px}
+.sub{font-size:17px;color:#475569;margin-top:12px;max-width:620px;line-height:1.55}
+.sec{padding:96px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:80px;margin-top:40px}
+.steps{padding:12vh 0 30vh}
+.st{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.28;transition:opacity .45s}
+.st.on{opacity:1}
+.n{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#eef3ff;color:#1d4ed8;font-weight:600;font-size:15px;transition:all .4s}
+.st.on .n{background:#1d4ed8;color:#fff;box-shadow:0 0 0 8px #1d4ed81a}
+.st h3{font-size:clamp(24px,2.6vw,34px);font-weight:600;letter-spacing:-.02em;margin-top:18px}
+.st p{font-size:18px;color:#475569;line-height:1.6;margin-top:10px;max-width:460px}
+.prog{display:flex;gap:6px;margin-top:22px}.prog i{height:4px;width:28px;border-radius:4px;background:#e2e8f0;transition:background .3s}.prog i.f{background:#1d4ed8}
+.stick{position:sticky;top:12vh;height:76vh;display:grid;place-items:center}
+.glow{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(closest-side,#bfd3ff,transparent 70%);filter:blur(6px)}
+.phone{position:relative;width:300px;height:620px;border-radius:48px;background:#0b1029;padding:12px;box-shadow:0 50px 80px -40px #0b1029aa,inset 0 0 0 2px #2a3358}
+.notch{position:absolute;top:22px;left:50%;width:90px;height:24px;margin-left:-45px;border-radius:20px;background:#0b1029;z-index:5}
+.screen{position:relative;width:100%;height:100%;border-radius:38px;background:#f6f8fc;overflow:hidden}
+.sc{position:absolute;inset:0;padding:62px 20px 20px;opacity:0;transform:translateY(24px) scale(.98);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1)}
+.sc.on{opacity:1;transform:none}
+.top{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}.top img{width:30px;height:30px;border-radius:9px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 10px 24px -16px #1e3a8a55;margin-top:14px}
+.btnp{display:block;text-align:center;padding:13px;border-radius:14px;background:#1d4ed8;color:#fff;font-weight:600;font-size:14px;margin-top:14px}
+.muted{font-size:12.5px;color:#64748b}
+.bar{height:8px;border-radius:8px;background:#e2e8f0;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:#1d4ed8;border-radius:8px}
+.sc.on .bar i{animation:fill 1.8s ease forwards}@keyframes fill{to{width:100%}}
+.field{height:40px;border-radius:12px;background:#f1f5fb;margin-top:10px;display:flex;align-items:center;padding:0 12px;font-size:13px;color:#334155}
+.ok{display:flex;align-items:center;gap:8px;color:#047857;font-weight:600;font-size:13.5px;margin-top:14px;opacity:0}.sc.on .ok{animation:pop .4s 1.2s forwards}@keyframes pop{to{opacity:1}}
+.ok svg{width:18px;height:18px}
+.mid{background:linear-gradient(150deg,#0b1029,#1d3a8a);color:#fff;border-radius:22px;padding:20px;margin-top:16px;position:relative;overflow:hidden}
+.mid::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff30 50%,transparent 70%);transform:translateX(-100%)}.sc.on .mid::after{animation:shine 1.6s .5s}
+@keyframes shine{to{transform:translateX(100%)}}
+.mid .face{width:54px;height:54px;border-radius:14px;background:#93c5fd55;display:grid;place-items:center}.mid .face svg{width:28px;height:28px;color:#dbeafe}
+.mid b{display:block;font-size:17px;margin-top:14px}.mid small{color:#bfdbfe;font-size:12px}.mid .idn{font-size:20px;letter-spacing:.12em;font-weight:600;margin-top:14px}
+.act{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;padding:4px 10px;border-radius:999px;background:#10b98133;color:#a7f3d0}
+.map{height:300px;border-radius:20px;margin-top:14px;background:#e7eef9;position:relative;overflow:hidden;background-image:linear-gradient(#d6e2f5 2px,transparent 2px),linear-gradient(90deg,#d6e2f5 2px,transparent 2px);background-size:46px 46px}
+.pin{position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg) scale(0);background:#1d4ed8;display:grid;place-items:center;box-shadow:0 6px 12px -4px #1d4ed8}
+.pin svg{width:14px;height:14px;color:#fff;transform:rotate(45deg)}
+.sc.on .pin{animation:drop .4s forwards}@keyframes drop{to{transform:rotate(-45deg) scale(1)}}
+.me{position:absolute;left:46%;top:58%;width:16px;height:16px;border-radius:50%;background:#0b1029;box-shadow:0 0 0 6px #0b102922}
+.qr{width:150px;height:150px;margin:18px auto 0;border-radius:16px;background:#fff;padding:12px;position:relative;box-shadow:0 10px 24px -16px #1e3a8a55}
+.qr i{position:absolute;left:12px;right:12px;height:2px;background:#1d4ed8;box-shadow:0 0 12px #1d4ed8;top:14px}.sc.on .qr i{animation:scan 1.4s ease-in-out 2}
+@keyframes scan{50%{top:134px}}
+.qrg{width:100%;height:100%;background:conic-gradient(#0b1029 25%,transparent 0 50%,#0b1029 0 75%,transparent 0) 0 0/18px 18px;opacity:.85;border-radius:6px}
+.ver{text-align:center;margin-top:16px;font-weight:600;color:#047857;opacity:0}.sc.on .ver{animation:pop .4s 1.6s forwards}
+.rc{display:flex;justify-content:space-between;font-size:13.5px;padding:9px 0;border-top:1px dashed #e2e8f0}.rc:first-of-type{border-top:0}
+.gain{display:flex;gap:10px;margin-top:14px}.gain div{flex:1;background:#fff;border-radius:16px;padding:14px;text-align:center;font-size:12.5px;color:#475569;box-shadow:0 10px 24px -16px #1e3a8a55;opacity:0;transform:translateY(10px)}
+.sc.on .gain div{animation:up .45s forwards}.sc.on .gain div:nth-child(2){animation-delay:.2s}@keyframes up{to{opacity:1;transform:none}}
+.gain svg{width:26px;height:26px;color:#1d4ed8;display:block;margin:0 auto 6px}
+@media (max-width:900px){.grid{grid-template-columns:1fr;gap:0}.stick{top:64px;height:auto;padding:12px 0;z-index:2;background:linear-gradient(#fff 85%,transparent)}.phone{width:200px;height:410px;border-radius:34px;padding:8px}.screen{border-radius:28px}.notch{top:14px;width:64px;height:18px;margin-left:-32px}
+ .sc{padding:42px 12px 12px;font-size:12px;transform-origin:top}.sc>*{zoom:.68}.glow{width:280px;height:280px}.steps{padding:0 0 20vh}.st{min-height:52vh}.st h3{font-size:22px}.st p{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.sc,.st{transition:none}.sc *{animation:none!important;opacity:1!important;transform:none!important}.bar i{width:100%}}
+</style></head><body>
+<section class="sec"><div class="w">
+ <p class="eb">GET STARTED</p><h2>How to Become a RAVU Member</h2><p class="sub">Six simple steps, from downloading the app to using your Member ID at RAVU partners.</p>
+ <div class="grid">
+  <div class="steps" id="steps"></div>
+  <div class="pw"><div class="stick"><div class="glow"></div><div class="phone"><div class="notch"></div><div class="screen" id="screen">
+   <div class="sc"><div class="top"><img src="img/logo.png" alt="">RAVU</div><div class="card"><b>RAVU</b><div class="muted">Membership for riders and drivers</div><div class="bar"><i></i></div><div class="muted" style="margin-top:8px">Downloading…</div></div><span class="btnp">Install</span></div>
+   <div class="sc"><div class="top"><img src="img/logo.png" alt="">Create your account</div><div class="card"><div class="field">Full name</div><div class="field">Phone number</div><div class="field">National ID</div><span class="btnp">Submit</span><div class="ok"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Details checked</div></div></div>
+   <div class="sc"><div class="top"><img src="img/logo.png" alt="">My Member ID</div><div class="mid"><div class="face"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><b>RAVU Member</b><small>Verified member</small><div class="idn">RV · 4821 · 07</div><span class="act">● Active member</span></div></div>
+   <div class="sc"><div class="top"><img src="img/logo.png" alt="">Partners near you</div><div class="map"><span class="me"></span>
+    <span class="pin" style="left:18%;top:20%;animation-delay:.1s"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+    <span class="pin" style="left:66%;top:28%;animation-delay:.3s"><svg viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></span>
+    <span class="pin" style="left:30%;top:68%;animation-delay:.5s"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>
+    <span class="pin" style="left:72%;top:70%;animation-delay:.7s"><svg viewBox="0 0 24 24"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 0 1 12 6a5 5 0 0 1 7.5 6.6z"/></svg></span></div></div>
+   <div class="sc"><div class="top"><img src="img/logo.png" alt="">Show at the counter</div><div class="qr"><div class="qrg"></div><i></i></div><div class="ver">✓ Member verified</div><div class="muted" style="text-align:center;margin-top:6px">The partner checks it in seconds</div></div>
+   <div class="sc"><div class="top"><img src="img/logo.png" alt="">Thank you</div><div class="card"><div class="rc"><span>Service</span><span>Done</span></div><div class="rc"><span>RAVU member offer</span><span style="color:#047857;font-weight:600">Applied</span></div></div>
+    <div class="gain"><div><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>You save</div><div><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M9 20v-5h6v5"/></svg>Partner gains a regular customer</div></div></div>
+  </div></div></div></div>
+ </div>
+</div></section>
+<script>
+const S=[['Download the RAVU app','Get the RAVU app on Google Play.'],['Register and get checked','Sign up with your details. RAVU checks who you are.'],['Get your Member ID','Your digital Member ID appears in the app.'],['Visit a RAVU partner','Go to any RAVU partner, as more partners join.'],['Show your Member ID','The partner checks it in seconds.'],['Both sides gain','You get the member offer, the partner gets a loyal customer.']];
+const st=document.getElementById('steps'),scs=[...document.querySelectorAll('.sc')];
+st.innerHTML=S.map((s,i)=>'<div class="st" data-i="'+i+'"><span class="n">'+(i+1)+'</span><h3>'+s[0]+'</h3><p>'+s[1]+'</p><div class="prog">'+S.map((_,k)=>'<i class="'+(k<=i?'f':'')+'"></i>').join('')+'</div></div>').join('');
+let cur=-1;function show(i){if(i===cur)return;cur=i;scs.forEach((s,k)=>s.classList.toggle('on',k===i));[...st.children].forEach((s,k)=>s.classList.toggle('on',k===i))}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)show(+e.target.dataset.i)}),{rootMargin:'-45% 0px -45% 0px'});
+[...st.children].forEach(s=>io.observe(s));show(0);
+</script>
+</body></html>
+<style>@media (max-width:900px){.grid{display:flex;flex-direction:column}.pw{order:-1;position:sticky;top:0;z-index:3}.stick{position:relative;top:0;padding:16px 0 10px;background:linear-gradient(#fff 88%,#fff0)}
+.phone{width:172px;height:350px}.sc>*{zoom:.58}.st{min-height:46vh;justify-content:flex-start;padding-top:8vh}.steps{padding-bottom:40vh}}</style>
