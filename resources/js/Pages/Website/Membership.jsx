@@ -27,7 +27,7 @@ export default function Membership() {
     return (
         <WebsiteLayout seo={seo}>
             {/* ---------------------------------------------------------- HERO */}
-            <MembershipHero hero={hero} />
+            <MembershipHero hero={hero} chips={community.items} />
 
             {/* ------------------------------------------- 3 PILLARS STRIP */}
             <FeatureStrip items={features} />
@@ -209,7 +209,7 @@ export default function Membership() {
  * view at the top-right edge, swaying slightly. On phones the card hangs
  * below the words so it never covers them.
  */
-function MembershipHero({ hero }) {
+function MembershipHero({ hero, chips = [] }) {
     return (
         <section className="relative overflow-hidden bg-white">
             <div className="mx-auto max-w-7xl px-5 pt-14 sm:px-8 sm:pt-20 lg:min-h-[860px] lg:px-10 lg:pt-28">
@@ -271,15 +271,24 @@ function MembershipHero({ hero }) {
                 </div>
             </div>
 
-            <img
-                src={memberBadge}
-                alt="RAVU Member ID card hanging from a RAVU lanyard"
-                width="447"
-                height="990"
-                fetchPriority="high"
-                decoding="async"
-                className="ravu-badge-sway pointer-events-none mt-10 ml-auto block h-[620px] w-auto select-none sm:h-[700px] lg:absolute lg:-top-20 lg:right-4 xl:right-20 2xl:right-28 lg:mt-0 lg:h-[820px]"
-            />
+            {/* The hanging Member ID, with the moving strip of who RAVU serves
+                passing behind its card. The badge sits above the strip. */}
+            <div className="pointer-events-none relative mt-10 lg:absolute lg:inset-x-0 lg:top-0 lg:mt-0 lg:h-[860px]">
+                {chips.length > 0 && (
+                    <div className="ravu-hero-chips absolute inset-x-0 top-[83%] z-0 lg:top-[650px]">
+                        <MarqueeRow items={chips} onWhite />
+                    </div>
+                )}
+                <img
+                    src={memberBadge}
+                    alt="RAVU Member ID card hanging from a RAVU lanyard"
+                    width="447"
+                    height="990"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="ravu-badge-sway pointer-events-none relative z-10 ml-auto block h-[620px] w-auto select-none sm:h-[700px] lg:absolute lg:-top-20 lg:right-4 xl:right-20 2xl:right-28 lg:h-[820px]"
+                />
+            </div>
         </section>
     );
 }
