@@ -1,97 +1,153 @@
 {
     "seo": {
-        "title": "Kuhusu RAVU — Uanachama kwa waendeshaji na wamiliki wa vyombo vya moto Tanzania",
-        "description": "RAVU Ltd ni kampuni ya Dar es Salaam inayojenga uanachama unaopunguza gharama za bima, vipuri na matengenezo kwa waendeshaji, madereva na wamiliki wa vyombo vya moto."
+        "title": "Kuhusu RAVU: jumuiya ya usafiri iliyounganishwa, iliyojengwa Tanzania",
+        "description": "RAVU Ltd ni kampuni ya Dar es Salaam inayowaleta pamoja watu, biashara na huduma muhimu kupitia uanachama mmoja uliounganishwa, kwa maono ya Afrika."
     },
     "hero": {
-        "eyebrow": "KUHUSU RAVU LTD",
-        "title": "Tunawasaidia waendeshaji na madereva kutumia kidogo kwenye",
-        "highlight": "bima na matengenezo.",
-        "text": "RAVU Ltd iko Dar es Salaam. Tunawaweka pamoja waendesha bodaboda, madereva wa Bajaji, wamiliki wa magari na makundi ya magari katika uanachama mmoja, kisha tunakubaliana bei nafuu na kampuni za bima, wauzaji wa vipuri na gereji kwa niaba yao.",
-        "primaryCta": {
-            "label": "Kwa washirika",
-            "href": "/partners"
-        },
-        "secondaryCta": {
-            "label": "Angalia Uanachama",
-            "href": "/membership"
-        },
-        "image": "RAVU Riders at the Service Hub.jpg",
-        "imageAlt": "Waendeshaji wa RAVU kwenye gereji ya pikipiki ya mtaani"
-    },
-    "values": [
-        {
-            "icon": "ShieldCheck",
-            "title": "Ulinzi",
-            "text": "Bima ambayo waendeshaji wanaimudu, yenye usajili na madai rahisi zaidi."
-        },
-        {
-            "icon": "UsersRound",
-            "title": "Nguvu ya kununua",
-            "text": "Wateja wengi wadogo wanapata bei nzuri zaidi wakiwa kundi moja kuliko kila mmoja peke yake."
-        },
-        {
-            "icon": "Share2",
-            "title": "Gharama ndogo za uendeshaji",
-            "text": "Kila shilingi inayookolewa kwenye vipuri na bima inabaki mfukoni mwa mwendeshaji."
-        }
-    ],
-    "purpose": {
-        "eyebrow": "LENGO LETU",
-        "title": "Kwa nini RAVU",
-        "highlight": "ipo.",
-        "text": "Waendeshaji wengi wananunua bima na vipuri peke yao kwa bei kamili, au wanakosa kabisa. RAVU inawaweka katika kundi moja lililothibitishwa, ili washirika watoe bei nafuu na bado wapate biashara zaidi.",
-        "cards": [
+        "eyebrow": "KUHUSU RAVU",
+        "title": "Usafiri unakuwa bora zaidi watu wanapounganishwa.",
+        "text": "RAVU inawaleta pamoja watu, biashara na huduma muhimu kupitia uanachama mmoja uliounganishwa. Imejengwa Tanzania, kwa maono ya Afrika.",
+        "facts": [
             {
-                "icon": "Globe2",
-                "title": "Dira Yetu",
-                "text": "Uanachama ambao kila mwendeshaji, dereva na mmiliki wa chombo cha moto anaweza kuutegemea kwa bima, vipuri na matengenezo.",
-                "image": "RAVU Riders Sharing a Moment.jpg",
-                "imageAlt": "Wanachama wawili wa RAVU wakiangalia app pembeni ya pikipiki zao"
+                "icon": "MapPin",
+                "label": "Tuko Dar es Salaam"
             },
             {
-                "icon": "Target",
-                "title": "Dhamira Yetu",
-                "text": "Kupunguza gharama za kuendesha chombo cha moto kupitia punguzo la kundi, bima rahisi na gereji za kuaminika.",
-                "image": "ravu_spare_parts_garage.jpg",
-                "imageAlt": "Mafundi kwenye gereji na duka la vipuri la mshirika wa RAVU"
+                "icon": "IdCard",
+                "label": "Kitambulisho kimoja cha Mwanachama kilichothibitishwa"
             },
             {
-                "icon": "Lightbulb",
-                "title": "Tunavyofanya",
-                "text": "Tunawathibitisha wanachama, kisha tunawapeleka kwa washirika kama kundi moja. Washirika wanapata wateja kwa gharama ndogo; wanachama wanapata ofa za bima, vipuri na matengenezo.",
-                "image": "ravu_insurance_protection.jpg",
-                "imageAlt": "Mshauri wa bima akimwonyesha mwendeshaji na mmiliki wa gari bima ya RAVU"
+                "icon": "Users",
+                "label": "Wazi kwa kila mtu"
             }
         ]
     },
-    "vision": {
-        "eyebrow": "KINACHOFUATA",
-        "title": "Kutoka mji mmoja",
-        "highlight": "hadi nchi nzima.",
-        "text": "Tunaanzia Dar es Salaam na kuongeza huduma kwa awamu kadri washirika wanavyothibitishwa. Haya ndiyo yanayofuata:",
-        "pillars": [
-            "Huduma za bima na usimamizi wa bima kidijitali ndani ya mfumo wa RAVU",
-            "Vituo vya huduma na wauzaji wa vipuri walioidhinishwa na RAVU nchi nzima",
-            "Mipango ya matengenezo kwa makundi ya magari ya biashara na bei za jumla za vipuri",
-            "Msaada wa barabarani nchi nzima, ukaguzi wa vyombo na mipango ya matairi na betri",
-            "Vifurushi vya matengenezo vya kulipia kwa mpangilio na zawadi kwa waendeshaji na madereva kwa ngazi",
-            "Vifurushi vya ulinzi wa familia, bima ya afya na maisha, na mipango ya ustawi wa kifedha"
+    "why": {
+        "eyebrow": "KWA NINI RAVU IPO",
+        "statement": "Waendeshaji, madereva na familia kila mmoja hushughulika na kampuni za bima, gereji na maduka peke yake.",
+        "statementMuted": "RAVU inawaleta pamoja kama jumuiya moja ya kuaminika.",
+        "text": "Washirika wanawafahamu wanaowahudumia. Wanachama wanabeba kitambulisho kimoja kilichothibitishwa kinachotambulika kwenye mtandao mzima. Huhitaji kumiliki au kuendesha chombo cha moto ili kuwa mwanachama.",
+        "images": [
+            {
+                "image": "Ravu Rider at the Bustling Market.jpg",
+                "imageAlt": "Msafirishaji wa RAVU kwenye pikipiki yake sokoni"
+            },
+            {
+                "image": "Smiling Ravu Truck Driver in Blue Yard.jpg",
+                "imageAlt": "Dereva wa lori wa RAVU amesimama mbele ya lori lake"
+            },
+            {
+                "image": "ravu_spare_parts_garage.jpg",
+                "imageAlt": "Fundi akifanya kazi kwenye duka la vipuri"
+            },
+            {
+                "image": "RAVU Riders Sharing a Moment.jpg",
+                "imageAlt": "Wanachama wawili wa RAVU wakizungumza pembeni ya pikipiki zao"
+            },
+            {
+                "image": "fundRepairShop1.jpg",
+                "imageAlt": "Mafundi na mwendeshaji wa RAVU wakitengeneza injini ya pikipiki pamoja"
+            },
+            {
+                "image": "ravu_bodaboda_corrected.jpg",
+                "imageAlt": "Mwendeshaji wa bodaboda wa RAVU"
+            }
         ]
     },
-    "leadership": {
-        "badge": "Kutoka kwa mwanzilishi",
-        "quotes": [
-            "Tunajenga mfumo wa kuaminika unaoleta usafiri, fursa, ulinzi na ustawi kwa kila mwendeshaji.",
-            "Tunaamini kwamba bima nafuu na matengenezo ya kuaminika ya vyombo vya moto si fursa ya kibiashara tu, bali ni hitaji la kijamii na kiuchumi kwa jamii tunazozihudumia. Pamoja na washirika wetu, tunapunguza gharama za uendeshaji, tunalinda familia na tunasukuma usafiri mbele kote Tanzania."
-        ],
+    "drives": {
+        "eyebrow": "KINACHOTUSUKUMA",
+        "title": "Dira, dhamira na lengo letu.",
+        "cards": [
+            {
+                "icon": "Globe2",
+                "short": "Dira",
+                "label": "Dira yetu",
+                "sub": "Tunakoelekea",
+                "text": "Kujenga mfumo wa usafiri wa kuaminika unaoweza kukua, unaowasaidia watu, biashara na waendeshaji wa usafiri kuungana, kushiriki na kukua kote Tanzania na, kwa wakati, Afrika."
+            },
+            {
+                "icon": "Target",
+                "short": "Dhamira",
+                "label": "Dhamira yetu",
+                "sub": "Tunachofanya kila siku",
+                "text": "Kuwaunganisha washiriki wa usafiri na huduma za vitendo, fursa za kipato na uendeshaji, washirika wa kuaminika na zana za kidijitali kupitia mfumo wa uanachama unaofikika kwa urahisi."
+            },
+            {
+                "icon": "HeartHandshake",
+                "short": "Lengo",
+                "label": "Lengo letu",
+                "sub": "Kwa nini RAVU ipo",
+                "text": "Kufanya ushiriki katika usafiri kuwa na thamani zaidi kwa kuwasaidia wanachama kupata huduma, akiba, msaada, mahusiano na fursa zinazowahusu."
+            }
+        ]
+    },
+    "values": {
+        "eyebrow": "TUNACHOSIMAMIA",
+        "title": "Jinsi tunavyofanya kazi.",
+        "items": [
+            {
+                "icon": "ShieldCheck",
+                "title": "Uaminifu kwanza",
+                "text": "Kila mwanachama na mshirika anathibitishwa kabla ya kujiunga."
+            },
+            {
+                "icon": "UsersRound",
+                "title": "Pamoja tuna nguvu",
+                "text": "Jumuiya inafanikisha mengi kuliko mtu mmoja peke yake."
+            },
+            {
+                "icon": "Megaphone",
+                "title": "Ukweli na uwazi",
+                "text": "Tunatangaza washirika na huduma pale tu zinapothibitishwa."
+            },
+            {
+                "icon": "TrendingUp",
+                "title": "Kukua hatua kwa hatua",
+                "text": "Tunaongeza thamani kwa awamu, na tunakua pamoja na wanachama wetu."
+            }
+        ]
+    },
+    "journey": {
+        "eyebrow": "TUNAKOELEKEA",
+        "title": "Kutoka Dar es Salaam, hadi Tanzania, hadi Afrika.",
+        "text": "Tunaanzia tulipo, na tunakua kadri wanachama na washirika wanavyojiunga.",
+        "badge": "Leo",
+        "stops": [
+            {
+                "icon": "MapPin",
+                "title": "Dar es Salaam",
+                "text": "Mahali RAVU inapoanzia, pamoja na wanachama na washirika wetu wa kwanza."
+            },
+            {
+                "icon": "Compass",
+                "title": "Kote Tanzania",
+                "text": "Miji na mikoa zaidi kadri washirika wanavyothibitishwa."
+            },
+            {
+                "icon": "Globe2",
+                "title": "Afrika",
+                "text": "Uanachama uliounganishwa unaosafiri nawe."
+            }
+        ]
+    },
+    "founder": {
+        "quote": "Tunajenga mfumo wa kuaminika unaoleta usafiri, fursa, ulinzi na ustawi kwa watu tunaowahudumia.",
         "name": "Saleh Nyindo",
         "role": "Mwanzilishi na Mkurugenzi Mtendaji, RAVU Ltd",
         "location": "Dar es Salaam, Tanzania",
-        "email": "nyindo@posteo.de",
-        "cta": {
-            "label": "Mapendekezo ya ushirikiano",
-            "href": "/partners"
-        }
+        "email": "info@ravultd.com"
+    },
+    "close": {
+        "title": "Kuwa sehemu ya kile RAVU inachojenga.",
+        "links": [
+            {
+                "label": "Kuwa mwanachama",
+                "href": "/membership"
+            },
+            {
+                "label": "Shirikiana na RAVU",
+                "href": "/partners"
+            }
+        ]
     }
 }

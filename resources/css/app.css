@@ -912,3 +912,65 @@
     .ravu-sides .ravu-side-pulse, .ravu-sides .ravu-side-shake, .ravu-side-link::after { animation: none !important; }
     .ravu-side-tile { transition: none; }
 }
+
+/* About "What drives us" deck: the front card's bar fills while it waits,
+   and the statement beside it fades in when the card changes. */
+.ravu-deck-fill { transform: scaleX(0); animation-name: ravu-deck-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes ravu-deck-fill { to { transform: scaleX(1); } }
+.ravu-deck-text { animation-name: ravu-deck-text; animation-duration: 0.5s; animation-timing-function: ease-out; }
+@keyframes ravu-deck-text { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+    .ravu-deck-text { animation-name: none; }
+}
+
+/* About "Why RAVU exists": a row of member photos drifting left in a loop.
+   The photos are listed twice, so sliding by half (plus half a gap) loops
+   without a jump. Faded at both page edges; paused on hover or focus. */
+.ravu-why { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); outline: none; }
+.ravu-why-track { animation-name: ravu-why; animation-duration: 40s; animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
+.ravu-why:hover .ravu-why-track, .ravu-why:focus-visible .ravu-why-track { animation-play-state: paused; }
+.ravu-why:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 4px; }
+@keyframes ravu-why { to { transform: translateX(calc(-50% - 0.375rem)); } }
+@media (min-width: 640px) { @keyframes ravu-why { to { transform: translateX(calc(-50% - 0.5rem)); } } }
+@media (prefers-reduced-motion: reduce) {
+    .ravu-why-track { animation-name: none; margin-inline: auto; }
+    .ravu-why-track > [aria-hidden="true"] { display: none; }
+}
+
+/* About "Where we're going": one 40 s loop, kept in step with WorldGlobe,
+   which reads this animation's time. The mark rides the road from 0.8 s to
+   6 s (2-15%); stops light as it passes (at about 7.6% and 11.3%); at 15% it
+   hands over to the same badge drawn on the globe, which glides onto Dar es
+   Salaam while RAVU pins spread across Africa and the world. */
+.ravu-road--globe .ravu-road-rider { animation-name: ravu-globe-ride; animation-duration: 40s; animation-iteration-count: infinite; }
+.ravu-road--globe .ravu-road-fill { animation-name: ravu-globe-fill; animation-duration: 40s; animation-iteration-count: infinite; }
+.ravu-road--globe .ravu-road-tile, .ravu-road--globe .ravu-road-text { animation-duration: 40s; }
+.ravu-road--globe .ravu-road-tile { animation-name: ravu-globe-tile-0; }
+.ravu-road--globe .ravu-road-text { animation-name: ravu-globe-text-0; }
+.ravu-road--globe .ravu-road-stop-1 .ravu-road-tile { animation-name: ravu-globe-tile-1; }
+.ravu-road--globe .ravu-road-stop-1 .ravu-road-text { animation-name: ravu-globe-text-1; }
+.ravu-road--globe .ravu-road-stop-2 .ravu-road-tile { animation-name: ravu-globe-tile-2; }
+.ravu-road--globe .ravu-road-stop-2 .ravu-road-text { animation-name: ravu-globe-text-2; }
+@keyframes ravu-globe-ride {
+    0% { offset-distance: 0%; opacity: 0; }
+    2% { offset-distance: 0%; opacity: 1; animation-timing-function: ease-in-out; }
+    15% { offset-distance: 100%; opacity: 1; animation-timing-function: step-end; }
+    15.01%, 100% { offset-distance: 100%; opacity: 0; }
+}
+@keyframes ravu-globe-fill {
+    0%, 2% { stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
+    15%, 97% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 1; }
+}
+@keyframes ravu-globe-tile-0 { 0%, 96% { background: #1d4ed8; color: #fff; border-color: #1d4ed8; } 100% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } }
+@keyframes ravu-globe-tile-1 { 0%, 7% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } 8%, 96% { background: #1d4ed8; color: #fff; border-color: #1d4ed8; } 100% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } }
+@keyframes ravu-globe-tile-2 { 0%, 11% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } 12%, 96% { background: #1d4ed8; color: #fff; border-color: #1d4ed8; } 100% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } }
+@keyframes ravu-globe-text-0 { 0%, 96% { opacity: 1; } 100% { opacity: 0.55; } }
+@keyframes ravu-globe-text-1 { 0%, 7% { opacity: 0.55; } 8%, 96% { opacity: 1; } 100% { opacity: 0.55; } }
+@keyframes ravu-globe-text-2 { 0%, 11% { opacity: 0.55; } 12%, 96% { opacity: 1; } 100% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+    .ravu-road--globe .ravu-road-rider, .ravu-road--globe .ravu-road-fill, .ravu-road--globe .ravu-road-tile, .ravu-road--globe .ravu-road-text { animation-name: none; }
+    /* the pin on the globe stands in for the mark */
+    .ravu-road--globe .ravu-road-rider { opacity: 0; }
+}
+
