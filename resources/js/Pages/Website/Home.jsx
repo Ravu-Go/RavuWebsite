@@ -225,9 +225,14 @@ export default function Home() {
                                 highlightClassName="text-slate-950"
                             />
                         </h2>
-                        <p className="mx-auto mt-8 max-w-[60ch] text-lg leading-[1.6] text-slate-700 text-pretty sm:mt-12 sm:text-xl lg:mt-16 lg:text-[1.375rem]">
-                            {ecosystem.text}
-                        </p>
+                        <div className="mx-auto mt-6 max-w-[68ch] space-y-4 text-base leading-relaxed text-slate-600 text-pretty sm:mt-8 sm:text-lg">
+                            {ecosystem.text
+                                .split(/\n\s*\n/)
+                                .filter((paragraph) => paragraph.trim())
+                                .map((paragraph, index) => (
+                                    <p key={index}>{paragraph.trim()}</p>
+                                ))}
+                        </div>
                         {ecosystem.ctaLabel && ecosystem.ctaHref && (
                             <Link
                                 href={ecosystem.ctaHref}
