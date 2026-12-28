@@ -275,7 +275,7 @@ function MembershipHero({ hero, chips = [] }) {
                 passing behind its card. The badge sits above the strip. */}
             <div className="pointer-events-none relative mt-10 lg:absolute lg:inset-x-0 lg:top-0 lg:mt-0 lg:h-[860px]">
                 {chips.length > 0 && (
-                    <div className="ravu-hero-chips absolute inset-x-0 top-[83%] z-0 lg:top-[650px]">
+                    <div className="ravu-hero-chips absolute inset-x-0 top-[77%] z-0 lg:top-[555px]">
                         <MarqueeRow items={chips} onWhite />
                     </div>
                 )}
