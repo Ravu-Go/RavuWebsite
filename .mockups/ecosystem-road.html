@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What is the RAVU ecosystem: three bolder designs</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(img/inter-latin-400-normal.woff2)}@font-face{font-family:Inter;font-weight:500;src:url(img/inter-latin-500-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(img/inter-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}.sec{padding:90px 0}
+.opt{display:inline-block;padding:6px 14px;border-radius:999px;background:#fde68a;color:#78350f;font-size:13px;font-weight:600;margin-bottom:22px}
+h2{font-size:clamp(30px,3.6vw,50px);font-weight:600;letter-spacing:-.03em;line-height:1.05}
+.lead{font-size:18px;line-height:1.55;margin-top:16px;max-width:560px}
+.lk{display:inline-flex;margin-top:22px;font-weight:600;text-decoration:none;color:inherit;background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;padding-bottom:3px;transition:background-size .3s}.lk:hover{background-size:100% 2px}
+/* D network on navy */
+.d{background:radial-gradient(1200px 600px at 75% 50%,#1e3a8a 0%,#0b1029 60%);color:#fff;overflow:hidden}
+.d .lead{color:#cbd5e1}.d .lk{color:#93c5fd}
+.dg{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center}
+.pts{list-style:none;padding:0;margin-top:34px;display:grid;gap:4px}
+.pts li{display:flex;gap:16px;align-items:center;padding:14px 16px;border-radius:16px;color:#94a3b8;font-size:16px;transition:background .4s,color .4s;cursor:pointer}
+.pts li i{width:40px;height:40px;border-radius:12px;border:1px solid #ffffff2e;display:grid;place-items:center;flex:none;transition:.4s}.pts li svg{width:20px;height:20px}
+.pts li.on{background:#ffffff12;color:#fff}.pts li.on i{background:#2563eb;border-color:#2563eb}
+.net{position:relative;aspect-ratio:1/1;max-width:560px;width:100%;margin-left:auto}
+.net svg.lines{position:absolute;inset:0;width:100%;height:100%;stroke:#3b5fc4;stroke-width:1.2}
+.net .pulse{fill:#93c5fd;stroke:none}
+.core{position:absolute;left:50%;top:50%;width:42%;transform:translate(-50%,-50%);aspect-ratio:1.58;border-radius:18px;background:linear-gradient(135deg,#2563eb,#0b1029);box-shadow:0 0 0 1px #ffffff26,0 30px 60px -20px #000;padding:14px;overflow:hidden}
+.core::before{content:"";position:absolute;inset:-50%;background:linear-gradient(105deg,transparent 45%,#ffffff2e 50%,transparent 55%);animation:sh 4s ease-in-out infinite}@keyframes sh{0%,30%{transform:translateX(-40%)}70%,100%{transform:translateX(40%)}}
+.core .l{font-size:10px;letter-spacing:.16em;color:#bfdbfe;display:flex;justify-content:space-between;align-items:center}.core .l img{width:24px;border-radius:6px;background:#fff}
+.core .p{display:flex;gap:10px;align-items:center;margin-top:12px}.core .p img{width:40px;height:40px;border-radius:10px;object-fit:cover}
+.core .p b{font-size:13px;display:block}.core .p span{font-size:11px;color:#cbd5e1}
+.core .ok{position:absolute;left:14px;bottom:12px;font-size:10px;font-weight:600;color:#bbf7d0;background:#22c55e2e;padding:4px 8px;border-radius:999px}
+.node{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:22%;background:#fff;color:#1d4ed8;display:grid;place-items:center;box-shadow:0 14px 30px -12px #000;transition:transform .5s cubic-bezier(.3,.8,.3,1),box-shadow .5s,opacity .5s}
+.node svg{width:42%;height:42%}.node.ph img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.node em{position:absolute;top:108%;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:12px;color:#cbd5e1;font-weight:500}
+.node.hot{transform:translate(-50%,-50%) scale(1.12);box-shadow:0 0 0 4px #60a5fa,0 18px 40px -12px #000}
+.net.g0 .node.pa,.net.g0 .node.ft{opacity:.35}.net.g1 .node.me,.net.g1 .node.ft{opacity:.35}.net.g2 .node.me,.net.g2 .node.pa{opacity:.55}
+.node.ft{background:transparent;border:1.5px dashed #60a5fa;color:#93c5fd;box-shadow:none}
+/* E expanding panels */
+.eh{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap}
+.eh .lead{color:#475569}.eh .lk{color:#1d4ed8}
+.acc{display:flex;gap:12px;margin-top:44px;height:520px}
+.pn{position:relative;flex:1;border-radius:26px;overflow:hidden;cursor:pointer;transition:flex .7s cubic-bezier(.3,.8,.3,1);min-width:0;background:#0b1029}
+.pn.on{flex:3.2}
+.pn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s}.pn.on img{transform:scale(1.03)}
+.pn::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0b102900 30%,#0b1029e8)}
+.pn .tx{position:absolute;left:26px;right:26px;bottom:24px;z-index:2;color:#fff}
+.pn .k{display:flex;align-items:center;gap:12px;font-weight:600;font-size:20px;white-space:nowrap}
+.pn .k i{width:44px;height:44px;border-radius:14px;background:#2563eb;display:grid;place-items:center;flex:none}.pn .k svg{width:22px;height:22px}
+.pn p{font-size:18px;line-height:1.45;max-width:420px;margin-top:12px;opacity:0;transform:translateY(10px);transition:.5s .15s}
+.pn.on p{opacity:1;transform:none}
+.pn .nb{position:absolute;top:22px;left:26px;z-index:2;color:#fff;font-size:13px;font-weight:600;letter-spacing:.12em;opacity:.8}
+.pn .tm{position:absolute;left:0;bottom:0;height:3px;background:#60a5fa;width:0;z-index:3}.pn.on .tm{animation:tm 5s linear forwards}@keyframes tm{to{width:100%}}
+/* F road */
+.f{background:#f5f7fb}.f .lead{color:#475569;margin:16px auto 0}.f .lk{color:#1d4ed8}.fh{text-align:center}
+.road{position:relative;margin-top:40px;height:400px}
+.road svg.r{position:absolute;inset:0;width:100%;height:100%}
+.road .bike{position:absolute;width:54px;height:54px;border-radius:50%;background:#1d4ed8;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 8px #1d4ed82e,0 12px 24px -10px #1d4ed8;transform:translate(-50%,-50%);z-index:3}
+.road .bike svg{width:26px;height:26px}
+.stop{position:absolute;width:280px;transform:translateX(-50%);text-align:center}
+.stop .pin{width:62px;height:62px;margin:0 auto;border-radius:20px;background:#fff;border:1px solid #dfe6f1;color:#94a3b8;display:grid;place-items:center;transition:.5s;box-shadow:0 14px 26px -18px #1e3a8a}
+.stop .pin svg{width:26px;height:26px}
+.stop.on .pin{background:#1d4ed8;border-color:#1d4ed8;color:#fff;transform:translateY(-4px)}
+.stop h4{font-size:13px;letter-spacing:.14em;color:#1d4ed8;margin-top:14px}
+.stop p{font-size:16px;line-height:1.45;color:#334155;margin-top:6px;transition:.5s}
+.stop:not(.on) p{color:#94a3b8}
+@media (max-width:900px){.dg{grid-template-columns:1fr}.net{margin:10px auto 20px}.node em{font-size:10px}.core{width:52%;padding:10px}.core .p b{font-size:11px}.core .p span{display:none}.core .p img{width:30px;height:30px}.core .ok{display:none}.core .l{font-size:8px}.core .l img{width:18px}.pn .nb{display:none}.pn .tx{left:18px;right:18px;bottom:18px}
+ .acc{flex-direction:column;height:auto}.pn{flex:none;height:110px;transition:height .7s cubic-bezier(.3,.8,.3,1)}.pn.on{flex:none;height:380px}.pn .k{font-size:17px}.pn p{font-size:16px}
+ .road{height:auto}.road svg.r,.road .bike{display:none}.stop{position:relative;left:auto!important;top:auto!important;transform:none;width:auto;display:grid;grid-template-columns:62px 1fr;gap:4px 16px;text-align:left;padding:14px 0}.stop .pin{grid-row:span 2;margin:0}.stop h4{margin:4px 0 0}.stop p{margin:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<section class="sec d"><div class="w">
+ <span class="opt">Option D · A live network around the Member ID</span>
+ <div class="dg">
+  <div><h2>What is the RAVU ecosystem?</h2>
+   <p class="lead">Connects riders, drivers and vehicle owners with the businesses that keep them moving: insurers, garages, spare parts shops, fuel stations, banks and more.</p>
+   <ul class="pts" id="pts">
+    <li><i><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></i>Members join once and get a verified RAVU Member ID.</li>
+    <li><i><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg></i>Partner businesses offer services to members through RAVU.</li>
+    <li><i><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></i>Services are added in stages, as partners are confirmed.</li>
+   </ul>
+   <a class="lk" href="#">Learn more about RAVU</a></div>
+  <div class="net g0" id="net"><svg class="lines" viewBox="0 0 100 100" id="lines"></svg>
+   <div class="core"><div class="l">RAVU MEMBER ID<img src="img/logo.png" alt="RAVU"></div><div class="p"><img src="img/earn.jpg" alt=""><div><b>RAVU member</b><span>Verified</span></div></div><span class="ok">Active member</span></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="sec"><div class="w">
+ <span class="opt">Option E · Three photo panels that open</span>
+ <div class="eh"><div><h2>What is the RAVU ecosystem?</h2><p class="lead">Connects riders, drivers and vehicle owners with the businesses that keep them moving: insurers, garages, spare parts shops, fuel stations, banks and more.</p></div><a class="lk" href="#">Learn more about RAVU</a></div>
+ <div class="acc" id="acc">
+  <div class="pn on"><img src="img/earn.jpg" alt=""><span class="nb">01</span><div class="tx"><div class="k"><i><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></i>Members</div><p>Members join once and get a verified RAVU Member ID.</p></div><span class="tm"></span></div>
+  <div class="pn"><img src="img/save.jpg" alt=""><span class="nb">02</span><div class="tx"><div class="k"><i><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg></i>Partners</div><p>Partner businesses offer services to members through RAVU.</p></div><span class="tm"></span></div>
+  <div class="pn"><img src="img/grow.jpg" alt=""><span class="nb">03</span><div class="tx"><div class="k"><i><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></i>Growing</div><p>Services are added in stages, as partners are confirmed.</p></div><span class="tm"></span></div>
+ </div>
+</div></section>
+
+<section class="sec f"><div class="w">
+ <span class="opt">Option F · A rider travels the road</span>
+ <div class="fh"><h2>What is the RAVU ecosystem?</h2><p class="lead">Connects riders, drivers and vehicle owners with the businesses that keep them moving: insurers, garages, spare parts shops, fuel stations, banks and more.</p><a class="lk" href="#">Learn more about RAVU</a></div>
+ <div class="road" id="road">
+  <svg class="r" viewBox="0 0 1000 400" preserveAspectRatio="none"><path id="rp" d="M20 60 C 220 60, 280 140, 500 140 S 780 60, 980 60" stroke="#dfe6f1" stroke-width="34" fill="none"/><path d="M20 60 C 220 60, 280 140, 500 140 S 780 60, 980 60" stroke="#fff" stroke-width="2.5" stroke-dasharray="14 14" fill="none"/><path id="rf" d="M20 60 C 220 60, 280 140, 500 140 S 780 60, 980 60" stroke="#1d4ed8" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+  <div class="bike" id="bike"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M5.5 17l4-7h5l4 7M9.5 10l-1-3H6M14.5 10l1.5-3h2"/></svg></div>
+  <div class="stop" style="left:15%;top:0"><div class="pin"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><h4>JOIN</h4><p>Members join once and get a verified RAVU Member ID.</p></div>
+  <div class="stop" style="left:50%;top:0"><div class="pin"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg></div><h4>USE</h4><p>Partner businesses offer services to members through RAVU.</p></div>
+  <div class="stop" style="left:85%;top:0"><div class="pin"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></div><h4>GROW</h4><p>Services are added in stages, as partners are confirmed.</p></div>
+ </div>
+</div></section>
+
+<script>
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// D
+const I={shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M6 8h6M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',bank:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',car:'<path d="M5 17h14v-4l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const N=[['me','ph','earn','Riders',20,18],['me','ph','grow','Vehicle owners',14,58],['me','',I.car,'Drivers',30,88],['pa','',I.shield,'Insurers',80,14],['pa','',I.wrench,'Garages',90,46],['pa','',I.gear,'Spare parts',78,80],['pa','',I.fuel,'Fuel',52,6],['pa','',I.bank,'Banks',58,94],['ft','',I.plus,'More coming',94,74]];
+const net=document.getElementById('net'),ln=document.getElementById('lines');let svg='';
+N.forEach((n,i)=>{const d=document.createElement('div');d.className='node '+n[0]+(n[1]?' ph':'');d.style.left=n[4]+'%';d.style.top=n[5]+'%';d.innerHTML=(n[1]?'<img src="img/'+n[2]+'.jpg" alt="">':'<svg viewBox="0 0 24 24">'+n[2]+'</svg>')+'<em>'+n[3]+'</em>';net.appendChild(d);
+ const p='M50 50 Q '+((50+n[4])/2+(i%2?8:-8))+' '+((50+n[5])/2+(i%2?-8:8))+' '+n[4]+' '+n[5];svg+='<path d="'+p+'" id="p'+i+'"'+(n[0]=='ft'?' stroke-dasharray="3 3"':'')+'/>'+(rm?'':'<circle class="pulse" r="1"><animateMotion dur="'+(2.4+i%3*.6)+'s" repeatCount="indefinite" '+(n[0]=='me'?'keyPoints="1;0" keyTimes="0;1" calcMode="linear"':'')+'><mpath href="#p'+i+'"/></animateMotion></circle>')});
+ln.innerHTML=svg;
+const pts=[...document.querySelectorAll('#pts li')];let di=0,dh=0;
+function dset(i){di=i;pts.forEach((l,j)=>l.classList.toggle('on',j==i));net.className='net g'+i;net.querySelectorAll('.node').forEach(x=>x.classList.toggle('hot',x.classList.contains(['me','pa','ft'][i])))}
+pts.forEach((l,i)=>l.onclick=()=>{dset(i);dh=Date.now()+8000});dset(0);if(!rm)setInterval(()=>{if(Date.now()>dh)dset((di+1)%3)},3500);
+// E
+const pn=[...document.querySelectorAll('.pn')];let ei=0,eh=0;
+function eset(i){ei=i;pn.forEach((p,j)=>{p.classList.toggle('on',j==i);const t=p.querySelector('.tm');t.style.animation='none';void t.offsetWidth;t.style.animation=''})}
+pn.forEach((p,i)=>{p.onmouseenter=p.onclick=()=>{if(ei!=i)eset(i);eh=Date.now()+8000}});if(!rm)setInterval(()=>{if(Date.now()>eh)eset((ei+1)%3)},5000);
+// F
+const rp=document.getElementById('rp'),rf=document.getElementById('rf'),bike=document.getElementById('bike'),road=document.getElementById('road'),st=[...document.querySelectorAll('.stop')];const L=rp.getTotalLength();rf.style.strokeDasharray=L;
+let t=0,last=0;const stops=[.15,.5,.85];
+function place(f){const pt=rp.getPointAtLength(f*L);bike.style.left=(pt.x/10)+'%';bike.style.top=(pt.y/400*100)+'%';rf.style.strokeDashoffset=L*(1-f);st.forEach((s,i)=>s.classList.toggle('on',f>=stops[i]-.02))}
+// stops sit beneath the road points
+st.forEach((s,i)=>{const pt=rp.getPointAtLength(stops[i]*L);s.style.left=(pt.x/10)+'%';s.style.top='58%'});
+function loop(ts){if(!last)last=ts;const dt=(ts-last)/1000;last=ts;t+=dt;const cyc=t%10;let f;
+ // travel with pauses at each stop
+ const seg=[[0,1.2,0,.15],[1.2,2.4,.15,.15],[2.4,4,.15,.5],[4,5.2,.5,.5],[5.2,6.8,.5,.85],[6.8,9,.85,.85],[9,10,.85,1]];
+ for(const s of seg)if(cyc>=s[0]&&cyc<s[1]){const k=(cyc-s[0])/(s[1]-s[0]);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;f=s[2]+(s[3]-s[2])*e}
+ place(f);requestAnimationFrame(loop)}
+if(rm)place(1);else requestAnimationFrame(loop);
+</script>
+</body></html>
