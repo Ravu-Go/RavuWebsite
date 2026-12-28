@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Where we're going: road to the globe</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(img/inter-latin-400-normal.woff2)}@font-face{font-family:Inter;font-weight:500;src:url(img/inter-latin-500-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(img/inter-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+.eb{font-size:12px;font-weight:600;letter-spacing:.2em;color:#1d4ed8}
+h2{font-size:clamp(28px,3vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.sec{position:relative;padding:72px 0 88px;overflow:hidden}
+.sub{font-size:17px;color:#475569;margin-top:12px}
+.stage{position:relative;height:300px;margin-top:40px}
+svg.r{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mk{position:absolute;width:60px;height:60px;border-radius:50%;background:#fff;border:4px solid #fff;display:grid;place-items:center;transform:translate(-50%,-50%);box-shadow:0 0 0 7px #1d4ed829,0 12px 24px -10px #1d4ed8;z-index:4}
+.mk img{width:44px}
+.globe{position:absolute;z-index:1;pointer-events:none}
+.globe canvas{display:block;width:100%;height:100%}
+.globe canvas{position:relative;z-index:1}.halo{position:absolute;inset:-10%;border-radius:50%;background:radial-gradient(circle,#1d4ed81f 45%,transparent 70%);opacity:.5;transition:opacity .6s,transform .6s}
+.globe.hit .halo{opacity:1;transform:scale(1.06)}
+.stops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:20px;max-width:880px;position:relative;z-index:2}
+.stop{text-align:center}
+.stop i{display:grid;place-items:center;width:56px;height:56px;margin:0 auto;border-radius:16px;background:#fff;color:#1d4ed8;border:1px solid #e3e9f4;box-shadow:0 10px 24px -16px #0b102980;transition:.5s}
+.stop.on i{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.stop i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stop h4{font-size:17px;font-weight:600;margin-top:14px}.stop p{font-size:15px;color:#64748b;margin-top:6px;line-height:1.45}
+.stop .now{display:inline-block;margin-top:10px;font-size:11px;font-weight:600;letter-spacing:.14em;color:#15803d;background:#dcfce7;padding:4px 10px;border-radius:999px}
+@media (max-width:900px){.stage{height:220px}.stops{grid-template-columns:1fr;gap:18px;text-align:left}.stop{display:grid;grid-template-columns:56px 1fr;gap:0 14px;text-align:left}.stop i{grid-row:span 3;margin:0}.stop h4{margin-top:2px}.stop .now{justify-self:start}.sec{padding:56px 0 70px}}
+</style></head><body>
+<section class="sec"><div class="w">
+ <p class="eb">WHERE WE'RE GOING</p><h2 style="margin-top:12px">From Dar es Salaam, to Tanzania, to Africa.</h2>
+ <p class="sub">We start where we are, and grow as members and partners join.</p>
+ <div class="stage" id="stage">
+  <svg class="r" id="svg"><path id="rp" fill="none" stroke="#eef1f6" stroke-width="30" stroke-linecap="round"/><path id="rd" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="10 12"/><path id="rf" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round"/></svg>
+  <div class="mk" id="mk"><img src="img/logo.png" alt="RAVU"></div>
+ </div>
+ <div class="stops" id="stops">
+  <div class="stop on"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></i><h4>Dar es Salaam</h4><p>Where RAVU starts, with our first members and partners.</p><span class="now">TODAY</span></div>
+  <div class="stop"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i><h4>Across Tanzania</h4><p>More cities and regions as partners are confirmed.</p></div>
+  <div class="stop"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></i><h4>Africa</h4><p>A connected membership that travels with you.</p></div>
+ </div>
+</div>
+<div class="globe" id="globe"><div class="halo"></div><canvas id="cv"></canvas></div>
+</section>
+<script>
+const L={af:[[-17,21],[-16,28],[-9,32],[-5,36],[10,37],[11,33],[20,31],[25,32],[32,31],[34,28],[39,22],[43,12],[51,12],[51,10],[44,2],[40,-3],[40,-10],[40,-16],[35,-24],[33,-28],[27,-34],[20,-35],[18,-30],[12,-17],[13,-8],[9,-1],[9,4],[4,6],[-8,4],[-13,8],[-17,14]],
+mg:[[44,-25],[47,-25],[50,-15],[49,-12],[44,-17]],
+eu:[[-10,36],[-9,43],[-2,44],[-5,48],[2,51],[8,54],[10,58],[5,62],[15,69],[28,71],[40,67],[40,55],[30,46],[28,41],[22,37],[15,38],[12,44],[5,43],[3,42]],
+as:[[28,41],[36,36],[35,31],[43,13],[52,17],[57,24],[62,25],[67,24],[73,20],[77,8],[80,15],[88,22],[92,21],[98,16],[100,6],[104,1],[106,10],[109,12],[107,21],[117,23],[122,30],[121,37],[127,38],[130,43],[141,46],[143,52],[156,57],[163,60],[178,65],[179,69],[140,73],[110,77],[80,73],[68,69],[60,70],[40,67],[40,55],[30,46]],
+sa:[[-80,8],[-72,12],[-62,11],[-51,4],[-35,-5],[-38,-13],[-48,-27],[-58,-38],[-65,-42],[-68,-55],[-73,-50],[-73,-37],[-71,-18],[-81,-5]],
+na:[[-168,66],[-156,71],[-125,70],[-95,72],[-80,73],[-62,60],[-56,52],[-66,45],[-70,41],[-76,35],[-81,31],[-80,25],[-84,30],[-90,29],[-97,26],[-97,20],[-88,15],[-83,9],[-80,8],[-86,13],[-95,16],[-105,20],[-112,29],[-117,33],[-124,40],[-124,48],[-135,58],[-150,60],[-165,60]],
+au:[[114,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[153,-26],[150,-37],[144,-38],[138,-35],[131,-31],[115,-34]]};
+function inP(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+const dots=[];for(let la=-58;la<=78;la+=2.6){const st=2.6/Math.max(.25,Math.cos(la*Math.PI/180));for(let lo=-180;lo<180;lo+=st){for(const k in L)if(inP(lo,la,L[k])){dots.push([lo,la,k=='af'||k=='mg']);break}}}
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),G=document.getElementById('globe'),stage=document.getElementById('stage'),sec=document.querySelector('.sec');
+let R=0,rot=-10;const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function layout(){const sw=sec.clientWidth,mob=sw<900;const size=mob?240:Math.min(520,sw*.36);R=size/2;
+ const sr=stage.getBoundingClientRect(),sc=sec.getBoundingClientRect();
+ const gx=sw-size*(mob?.62:.68),gy=(sr.top-sc.top)+(mob?60:sr.height*.5)-R;
+ Object.assign(G.style,{left:gx+'px',top:gy+'px',width:size+'px',height:size+'px'});
+ const d=devicePixelRatio||1;cv.width=size*d;cv.height=size*d;cx.setTransform(d,0,0,d,0,0);
+ // road from left of stage to the globe's left edge (in stage coords)
+ const W=stage.clientWidth,H=stage.clientHeight,ex=gx-(sr.left-sc.left)+R*.18,ey=gy-(sr.top-sc.top)+R;
+ const p=`M 10 ${H*.35} C ${W*.25} ${H*.35}, ${W*.3} ${H*.75}, ${W*.5} ${H*.72} S ${ex-140} ${ey}, ${ex} ${ey}`;
+ ['rp','rd','rf'].forEach(id=>document.getElementById(id).setAttribute('d',p));
+ const rf=document.getElementById('rf');len=rf.getTotalLength();rf.style.strokeDasharray=len}
+let len=1;
+function drawGlobe(){const s=R*2;cx.clearRect(0,0,s,s);
+ const g=cx.createRadialGradient(R*.7,R*.6,R*.1,R,R,R);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#e8eefc');cx.fillStyle=g;cx.beginPath();cx.arc(R,R,R-1,0,7);cx.fill();
+ cx.strokeStyle='#dbe4f7';cx.lineWidth=1;cx.stroke();
+ const tilt=-18*Math.PI/180,ct=Math.cos(tilt),stt=Math.sin(tilt);
+ for(const[lo,la,af]of dots){const l=(lo+rot)*Math.PI/180,p=la*Math.PI/180;let x=Math.cos(p)*Math.sin(l),y=Math.sin(p),z=Math.cos(p)*Math.cos(l);const y2=y*ct-z*stt,z2=y*stt+z*ct;if(z2<=0)continue;
+  const px=R+x*(R-8),py=R-y2*(R-8);cx.globalAlpha=.25+.75*z2;cx.fillStyle=af?'#1d4ed8':'#94a3b8';cx.beginPath();cx.arc(px,py,(af?1.9:1.5)*(.6+.4*z2)*(R/220),0,7);cx.fill()}
+ // Dar es Salaam pin
+ {const l=(39.3+rot)*Math.PI/180,p=-6.8*Math.PI/180;const x=Math.cos(p)*Math.sin(l),y=Math.sin(p),z=Math.cos(p)*Math.cos(l);const y2=y*ct-z*stt,z2=y*stt+z*ct;
+  if(z2>0){const px=R+x*(R-8),py=R-y2*(R-8);cx.globalAlpha=1;const t=(performance.now()/1000)%1.6/1.6;cx.strokeStyle='rgba(34,197,94,'+(1-t)+')';cx.lineWidth=2;cx.beginPath();cx.arc(px,py,4+t*14,0,7);cx.stroke();cx.fillStyle='#22c55e';cx.beginPath();cx.arc(px,py,4.5,0,7);cx.fill()}}
+ cx.globalAlpha=1}
+const mk=document.getElementById('mk'),rp=document.getElementById('rp'),rf=document.getElementById('rf'),stops=[...document.querySelectorAll('.stop')];
+function place(f){const pt=rp.getPointAtLength(f*len);mk.style.left=pt.x+'px';mk.style.top=pt.y+'px';rf.style.strokeDashoffset=len*(1-f);
+ stops.forEach((s,i)=>s.classList.toggle('on',f>=[0,.4,.8][i]));G.classList.toggle('hit',f>.97)}
+layout();addEventListener('resize',layout);
+const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+let t0=performance.now()-0,last=t0;
+function tick(now){const dt=(now-last)/1000;last=now;const c=((now-t0)/1000)%10;rot=-74.3+36*(c-8);drawGlobe();const f=c<1?0:c<7?ease((c-1)/6):c<9?1:1-ease((c-9)/1);place(f);requestAnimationFrame(tick)}
+if(rm){rot=-74.3;drawGlobe();place(1)}else requestAnimationFrame(tick);
+</script>
+</body></html>
