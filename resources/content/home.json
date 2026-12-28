@@ -14,12 +14,14 @@
         "eyebrow": "THE RAVU ECOSYSTEM",
         "title": "What is the",
         "highlight": "RAVU ecosystem?",
-        "text": "Connects riders, drivers and vehicle owners with the businesses that keep them moving: insurers, garages, spare parts shops, fuel stations, banks and more.",
+        "text": "RAVU brings people, businesses and essential services together through one connected membership ecosystem.\n\nWhether you are a vehicle owner, rider, driver, passenger, business professional or simply someone looking for greater value in everyday life, RAVU connects you to a growing network of products, services, benefits and opportunities.\n\nYou don't need to own or operate a vehicle to become a RAVU member.\n\nBuilt in Tanzania with a vision for Africa, RAVU is creating a connected ecosystem where individuals, families, businesses and communities can access more value, build meaningful connections and benefit from opportunities that grow with membership.",
         "points": [
             "Members join once and get a verified RAVU Member ID.",
             "Partner businesses offer services to members through RAVU.",
             "Services are added in stages, as partners are confirmed."
         ],
+        "pointLabels": ["Join", "Use", "Grow"],
+        "avatarAlt": "A RAVU member",
         "ctaLabel": "Learn more about RAVU",
         "ctaHref": "/about-ravu"
     },

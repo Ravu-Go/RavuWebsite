@@ -14,12 +14,14 @@
         "eyebrow": "MFUMO WA RAVU",
         "title": "Mfumo wa",
         "highlight": "RAVU ni nini?",
-        "text": "Unawaunganisha waendeshaji, madereva na wamiliki wa vyombo vya moto na biashara zinazowawezesha kusonga mbele: kampuni za bima, gereji, maduka ya vipuri, vituo vya mafuta, benki na zaidi.",
+        "text": "RAVU inawaleta pamoja watu, biashara na huduma muhimu kupitia mfumo mmoja wa uanachama uliounganishwa.\n\nIwe wewe ni mmiliki wa chombo cha moto, mwendeshaji, dereva, abiria, mtaalamu wa biashara au mtu anayetafuta thamani zaidi katika maisha ya kila siku, RAVU inakuunganisha na mtandao unaokua wa bidhaa, huduma, manufaa na fursa.\n\nHuhitaji kumiliki au kuendesha chombo cha moto ili kuwa mwanachama wa RAVU.\n\nImejengwa Tanzania ikiwa na maono kwa Afrika, RAVU inajenga mfumo uliounganishwa ambapo watu binafsi, familia, biashara na jamii wanaweza kupata thamani zaidi, kujenga mahusiano yenye maana na kunufaika na fursa zinazokua pamoja na uanachama.",
         "points": [
             "Wanachama wanajiunga mara moja na kupata kitambulisho cha mwanachama wa RAVU kilichothibitishwa.",
             "Biashara washirika zinatoa huduma kwa wanachama kupitia RAVU.",
             "Huduma zinaongezwa kwa awamu, kadri washirika wanavyothibitishwa."
         ],
+        "pointLabels": ["Jiunge", "Tumia", "Kua"],
+        "avatarAlt": "Mwanachama wa RAVU",
         "ctaLabel": "Jifunze zaidi kuhusu RAVU",
         "ctaHref": "/about-ravu"
     },

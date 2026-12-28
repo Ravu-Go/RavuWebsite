@@ -2,13 +2,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import { Link } from "@inertiajs/react";
 import { AppPromo, FeatureStrip, MarqueeRow } from "../../Components/sections";
-import JourneyDeck from "../../Components/JourneyDeck";
+import StepsWalkthrough from "../../Components/StepsWalkthrough";
 import memberBadge from "../../../imgs/ravuMemberBadge.png";
-import ravuMarkWhite from "../../../imgs/ravuMarkWhite.png";
-import ravuWordWhite from "../../../imgs/ravuWordWhite.png";
 import phoneFlat from "../../../imgs/ravuPhoneFlat.png";
 import phoneGlow from "../../../imgs/ravuPhoneGlow.png";
 import memberFace from "../../../imgs/ravuMemberFace.jpg";
+import logoImg from "../../../imgs/Logo.png";
+import riderMarket from "../../../imgs/Ravu Rider at the Bustling Market.jpg";
+import familyCar from "../../../imgs/Joyful Family Portrait by the SUV.jpg";
+import truckDriver from "../../../imgs/Smiling Ravu Truck Driver in Blue Yard.jpg";
+import repairShop from "../../../imgs/fundRepairShop.jpg";
 import {
     Headline,
     keyFor,
@@ -71,7 +74,7 @@ export default function Membership() {
             </section>
 
             {/* -------------------------------------------------- WHO RAVU SERVES (tree) */}
-            <section className="border-t border-slate-100 bg-[#F8FAFC] py-16 [contain:layout_paint] sm:py-24">
+            <section className="overflow-x-clip border-t border-slate-100 bg-[#F8FAFC] py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="max-w-3xl">
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#040D35]">
@@ -86,9 +89,11 @@ export default function Membership() {
                             </p>
                         )}
                     </div>
-                    {categories.groups?.length === 2 && <RavuTree groups={categories.groups} />}
+                    {categories.groups?.length === 2 && (
+                        <ServesLanes groups={categories.groups} meeting={categories.meeting} />
+                    )}
                     {categories.together && (
-                        <p className="mx-auto mt-10 max-w-2xl text-center text-[15px] text-slate-600 text-pretty">
+                        <p className="mx-auto mt-8 max-w-2xl text-center text-[15px] text-slate-700 text-pretty sm:text-base">
                             {categories.together}
                         </p>
                     )}
@@ -154,7 +159,7 @@ export default function Membership() {
             </section>
 
             {/* -------------------------------------------------- MEMBER JOURNEY */}
-            <section className="overflow-hidden border-t border-slate-100 bg-slate-50/50 py-16 [contain:layout_paint] sm:py-24">
+            <section className="overflow-x-clip border-t border-slate-100 bg-slate-50/50 py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="mx-auto max-w-2xl text-center">
                         {journey.eyebrow && (
@@ -173,7 +178,7 @@ export default function Membership() {
                         </p>
                     </div>
 
-                    <JourneyDeck steps={journey.steps} />
+                    <StepsWalkthrough steps={journey.steps} variant="member" />
                 </div>
             </section>
 
@@ -405,153 +410,65 @@ function MembershipHero({ hero }) {
 }
 
 /* ------------------------------------------------------------------
-   "Who RAVU serves" tree: the RAVU mark in the middle, members on the
-   left, partners on the right, joined by curved lines drawn from the
-   real positions of each pill. Small dots travel members -> RAVU and
-   RAVU -> partners. Phone: members, RAVU, partners stacked.
+   "Who RAVU serves": two lanes and one meeting point. Member pills slide
+   one way, partner pills the other, and RAVU sits between them. Each lane
+   is the list twice in a row, moved by half its width, so it loops without
+   a jump. Hover pauses a lane; off-screen sections pause (WebsiteLayout);
+   with reduced motion the pills simply wrap and stand still.
 ------------------------------------------------------------------- */
-function TreeNode({ item, dark }) {
+const LANE_PHOTOS = {
+    Motorbike: riderMarket,
+    Car: familyCar,
+    Bus: truckDriver,
+    Wrench: repairShop,
+};
+
+function LanePill({ item }) {
     const Icon = iconFor(item.icon);
+    const photo = LANE_PHOTOS[item.icon];
     return (
-        <li
-            data-tree-node
-            className={`flex items-center gap-2.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium shadow-[0_6px_18px_-14px_rgb(4_16_53/0.4)] transition-transform hover:-translate-y-0.5 lg:px-4 lg:py-2.5 lg:text-sm ${
-                dark ? "border-[#040D35] bg-[#040D35] text-white" : "border-slate-200 bg-white text-slate-900 hover:border-[#040D35]"
-            }`}
-        >
-            <Icon size={16} className="shrink-0" aria-hidden="true" />
+        <li className="ravu-lane-pill">
+            {photo ? (
+                <img src={photo} alt="" loading="lazy" decoding="async" />
+            ) : (
+                <span className="ravu-lane-icon"><Icon aria-hidden="true" /></span>
+            )}
             {item.label}
         </li>
     );
 }
 
-function RavuTree({ groups }) {
-    const [members, partners] = groups;
-    const treeRef = useRef(null);
-    const coreRef = useRef(null);
-    const [wires, setWires] = useState([]);
-    const [reduced, setReduced] = useState(false);
-
-    useEffect(() => {
-        const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-        const syncMotion = () => setReduced(media.matches);
-        syncMotion();
-        media.addEventListener?.("change", syncMotion);
-
-        const draw = () => {
-            const tree = treeRef.current;
-            const core = coreRef.current;
-            if (!tree || !core) return;
-            const R = tree.getBoundingClientRect();
-            const h = core.getBoundingClientRect();
-            const cx = h.left + h.width / 2 - R.left;
-            const cy = h.top + h.height / 2 - R.top;
-            const rad = h.width / 2;
-            const stacked = window.innerWidth < 1024;
-            const next = [];
-            if (stacked) {
-                // Phone and tablet: one straight line in (members -> RAVU) and one out (RAVU -> partners)
-                const membersList = tree.querySelector("[data-side='members'] ul").getBoundingClientRect();
-                const partnersSide = tree.querySelector("[data-side='partners']").getBoundingClientRect();
-                const top = membersList.bottom - R.top + 6;
-                const bottom = partnersSide.top - R.top - 6;
-                next.push({ d: `M${cx},${top} L${cx},${cy - rad}`, fromMembers: true, index: 0 });
-                next.push({ d: `M${cx},${bottom} L${cx},${cy + rad}`, fromMembers: false, index: 1 });
-                setWires(next);
-                return;
-            }
-            tree.querySelectorAll("[data-tree-node]").forEach((node, index) => {
-                const b = node.getBoundingClientRect();
-                const fromMembers = Boolean(node.closest("[data-side='members']"));
-                const y = b.top + b.height / 2 - R.top;
-                const x = fromMembers ? b.right - R.left : b.left - R.left;
-                const ex = fromMembers ? cx - rad : cx + rad;
-                const ey = cy + (y - cy) * 0.25;
-                const mx = (x + ex) / 2;
-                next.push({ d: `M${x},${y} C${mx},${y} ${mx},${ey} ${ex},${ey}`, fromMembers, index });
-            });
-            setWires(next);
-        };
-
-        let frame = 0;
-        const schedule = () => {
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(draw);
-        };
-        schedule();
-        const observer = new ResizeObserver(schedule);
-        if (treeRef.current) observer.observe(treeRef.current);
-        document.fonts?.ready.then(schedule);
-        // The moving dots are SVG animations: pause them while the tree is off-screen.
-        const visibility = new IntersectionObserver(([entry]) => {
-            const svg = treeRef.current?.querySelector("svg");
-            if (!svg?.pauseAnimations) return;
-            if (entry.isIntersecting) svg.unpauseAnimations();
-            else svg.pauseAnimations();
-        });
-        if (treeRef.current) visibility.observe(treeRef.current);
-        return () => {
-            cancelAnimationFrame(frame);
-            observer.disconnect();
-            visibility.disconnect();
-            media.removeEventListener?.("change", syncMotion);
-        };
-    }, [groups]);
-
-    const Tag = ({ children, dark }) => (
-        <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${dark ? "bg-[#040D35] text-white" : "bg-[#EEF2FF] text-[#040D35]"}`}>
-            {children}
-        </span>
-    );
-
+function Lane({ items, dark = false }) {
     return (
-        <div
-            ref={treeRef}
-            className="relative mt-12 grid justify-items-center gap-7 lg:mt-14 lg:grid-cols-[1fr_210px_1fr] lg:items-center lg:gap-10"
-        >
-            <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-                {wires.map((w) => (
-                    <path key={`w${w.index}`} d={w.d} fill="none" stroke="#CBD5E1" strokeWidth="1.5" />
-                ))}
-                {!reduced &&
-                    wires.map((w) => (
-                        <circle key={`d${w.index}`} r="3.5" fill="#1D4ED8">
-                            <animateMotion
-                                dur={`${2.6 + (w.index % 4) * 0.35}s`}
-                                begin={`${w.index * 0.3}s`}
-                                repeatCount="indefinite"
-                                path={w.d}
-                                {...(w.fromMembers ? {} : { keyPoints: "1;0", keyTimes: "0;1", calcMode: "linear" })}
-                            />
-                        </circle>
-                    ))}
-            </svg>
-
-            <div data-side="members" className="relative z-[1] flex flex-col items-center gap-3.5 lg:items-end">
-                <Tag>{members.title}</Tag>
-                <ul className="flex flex-wrap justify-center gap-2 lg:flex-col lg:items-end lg:gap-3">
-                    {members.items.map((item, i) => <TreeNode key={keyFor(item, i)} item={item} />)}
+        <div className={`ravu-lane ${dark ? "ravu-lane-dark" : ""}`}>
+            <div className="ravu-lane-track">
+                <ul className="ravu-lane-set">
+                    {items.map((item, i) => <LanePill key={keyFor(item, i)} item={item} />)}
+                </ul>
+                <ul className="ravu-lane-set ravu-lane-copy" aria-hidden="true">
+                    {items.map((item, i) => <LanePill key={keyFor(item, i)} item={item} />)}
                 </ul>
             </div>
+        </div>
+    );
+}
 
-            <div className="relative z-[1] grid h-[190px] w-[190px] place-items-center lg:h-[210px] lg:w-[210px]">
-                <span aria-hidden="true" className="ravu-hub-ring absolute inset-0 rounded-full border-[1.5px] border-[#040D35]/15" />
-                <span aria-hidden="true" className="ravu-hub-ring ravu-hub-ring-late absolute inset-0 rounded-full border-[1.5px] border-[#040D35]/15" />
-                <div
-                    ref={coreRef}
-                    className="flex h-[140px] w-[140px] flex-col items-center justify-center gap-2.5 rounded-full bg-[#040D35] shadow-[0_24px_60px_-24px_rgb(4_13_53/0.67)] lg:h-[150px] lg:w-[150px]"
-                >
-                    <img src={ravuMarkWhite} alt="" className="h-10 w-auto lg:h-12" />
-                    <img src={ravuWordWhite} alt="RAVU" className="h-4 w-auto lg:h-5" />
-                </div>
+function ServesLanes({ groups, meeting }) {
+    const [members, partners] = groups;
+    return (
+        <div className="mt-10 grid gap-4 sm:mt-12 sm:gap-[18px]">
+            <p className="ravu-lane-label">{members.title}<i /></p>
+            <Lane items={members.items} />
+            <div className="flex items-center justify-center gap-3 py-1 sm:gap-4">
+                <span aria-hidden="true" className="ravu-lane-dash ravu-lane-dash-in" />
+                <span className="flex items-center gap-3 rounded-full bg-[#1d4ed8] py-2 pl-2 pr-5 text-sm font-semibold text-white shadow-[0_18px_30px_-16px_rgb(29_78_216/0.67)] sm:text-base">
+                    <img src={logoImg} alt="" className="size-9 shrink-0 rounded-full bg-white sm:size-10" />
+                    {meeting}
+                </span>
+                <span aria-hidden="true" className="ravu-lane-dash" />
             </div>
-
-            <div data-side="partners" className="relative z-[1] flex flex-col items-center gap-3.5 lg:items-start">
-                <Tag dark>{partners.title}</Tag>
-                <ul className="flex flex-wrap justify-center gap-2 lg:flex-col lg:items-start lg:gap-3">
-                    {partners.items.map((item, i) => <TreeNode key={keyFor(item, i)} item={item} dark />)}
-                </ul>
-            </div>
+            <Lane items={partners.items} dark />
+            <p className="ravu-lane-label ravu-lane-label-end"><i />{partners.title}</p>
         </div>
     );
 }

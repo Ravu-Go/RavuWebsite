@@ -2,7 +2,7 @@ import { Handshake, Store } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@inertiajs/react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
-import JourneyDeck from "../../Components/JourneyDeck";
+import StepsWalkthrough from "../../Components/StepsWalkthrough";
 import RAVULogo from "../../Components/RAVULogo";
 import { FeatureStrip, Hero, MarqueeRow, PartnerHoneycomb } from "../../Components/sections";
 import { keyFor, useSiteContent } from "../../content";
@@ -41,7 +41,7 @@ export default function Partners() {
             </section>
 
             {/* ----------------------- HOW TO BECOME A PARTNER */}
-            <section className="overflow-hidden border-t border-slate-100 bg-slate-50/50 py-16 [contain:layout_paint] sm:py-24">
+            <section className="overflow-x-clip border-t border-slate-100 bg-slate-50/50 py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="mx-auto max-w-2xl text-center">
                         {join.eyebrow && (
@@ -59,7 +59,7 @@ export default function Partners() {
                         )}
                     </div>
 
-                    <JourneyDeck steps={join.steps} />
+                    <StepsWalkthrough steps={join.steps} variant="partner" />
 
                     {join.cta?.label && (
                         <div className="mt-12 flex justify-center sm:mt-14">
