@@ -16,9 +16,9 @@ const H2 = "mt-4 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] t
 /* The road from the Home ecosystem section, on the white page: the RAVU
    mark travels to each stop, the stop lights up, and then it rides on into
    a dotted world turning at the right edge of the page, half of it off the
-   page, which glows and pulses on Dar es Salaam when the mark arrives
-   (ravu-road--globe CSS and WorldGlobe, which follows the mark's
-   animation). The stops sit 15%, 50% and 85% along the road. With
+   page; there it becomes a RAVU map pin that lands on Dar es Salaam and hops
+   on to other places (ravu-road--globe CSS and WorldGlobe, which follows
+   the mark's animation; one loop is 16 s). The stops sit 15%, 50% and 85% along the road. With
    reduced motion it rests at the arrival; on phones the road is hidden, the
    world sits at the right edge and the stops form a list. */
 const ROAD = "M20 60 C 220 60, 280 140, 500 140 S 780 60, 980 60";
@@ -34,6 +34,7 @@ function JourneyRoad({ stops, badge, avatarAlt }) {
             <div className="relative">
                 <WorldGlobe
                     syncRef={riderRef}
+                    logo={ravuLogo}
                     className="pointer-events-none relative -mr-[164px] ml-auto w-72 sm:-mr-[192px] sm:w-80 lg:absolute lg:top-[calc(30%-240px)] lg:left-[calc((100vw+100%)/2-240px)] lg:mr-0 lg:w-[480px]"
                 />
                 <svg role="img" aria-label={avatarAlt} viewBox="0 0 1000 200" className={`relative hidden h-auto overflow-visible lg:block ${ROAD_WIDTH}`}>

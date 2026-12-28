@@ -937,27 +937,45 @@
     .ravu-why-track > [aria-hidden="true"] { display: none; }
 }
 
-/* About "Where we're going": the mark rides on past the last stop into the
-   world at the right edge, waits there while it glows (WorldGlobe reads this
-   animation's time), then fades and starts again. Stops light at 12/38/64%. */
-.ravu-road--globe .ravu-road-rider { animation-name: ravu-globe-ride; animation-duration: 10s; animation-iteration-count: infinite; }
-.ravu-road--globe .ravu-road-fill { animation-name: ravu-globe-fill; animation-duration: 10s; animation-iteration-count: infinite; }
+/* About "Where we're going": one slow 16 s loop. The mark rides the road
+   (stops light at 6/17/28%), reaches the world at the right edge and fades
+   into it at 36-40%; WorldGlobe, which reads this animation's time, then
+   carries on with a RAVU map pin on the globe. */
+.ravu-road--globe .ravu-road-rider { animation-name: ravu-globe-ride; animation-duration: 16s; animation-iteration-count: infinite; }
+.ravu-road--globe .ravu-road-fill { animation-name: ravu-globe-fill; animation-duration: 16s; animation-iteration-count: infinite; }
+.ravu-road--globe .ravu-road-tile, .ravu-road--globe .ravu-road-text { animation-duration: 16s; }
+.ravu-road--globe .ravu-road-tile { animation-name: ravu-globe-tile-0; }
+.ravu-road--globe .ravu-road-text { animation-name: ravu-globe-text-0; }
+.ravu-road--globe .ravu-road-stop-1 .ravu-road-tile { animation-name: ravu-globe-tile-1; }
+.ravu-road--globe .ravu-road-stop-1 .ravu-road-text { animation-name: ravu-globe-text-1; }
+.ravu-road--globe .ravu-road-stop-2 .ravu-road-tile { animation-name: ravu-globe-tile-2; }
+.ravu-road--globe .ravu-road-stop-2 .ravu-road-text { animation-name: ravu-globe-text-2; }
 @keyframes ravu-globe-ride {
     0% { offset-distance: 0%; opacity: 0; animation-timing-function: ease-in-out; }
-    3% { opacity: 1; }
-    12%, 24% { offset-distance: 15%; animation-timing-function: ease-in-out; }
-    38%, 48% { offset-distance: 50%; animation-timing-function: ease-in-out; }
-    64%, 70% { offset-distance: 85%; animation-timing-function: ease-in-out; }
-    80%, 95% { offset-distance: 100%; opacity: 1; }
-    99%, 100% { offset-distance: 100%; opacity: 0; }
+    2% { opacity: 1; }
+    6%, 10% { offset-distance: 15%; animation-timing-function: ease-in-out; }
+    17%, 21% { offset-distance: 50%; animation-timing-function: ease-in-out; }
+    28%, 31% { offset-distance: 85%; animation-timing-function: ease-in-out; }
+    37% { offset-distance: 100%; opacity: 1; }
+    40%, 100% { offset-distance: 100%; opacity: 0; }
 }
 @keyframes ravu-globe-fill {
     0% { stroke-dashoffset: 1; animation-timing-function: ease-in-out; }
-    12%, 24% { stroke-dashoffset: 0.85; animation-timing-function: ease-in-out; }
-    38%, 48% { stroke-dashoffset: 0.5; animation-timing-function: ease-in-out; }
-    64%, 70% { stroke-dashoffset: 0.15; animation-timing-function: ease-in-out; }
-    80%, 100% { stroke-dashoffset: 0; }
+    6%, 10% { stroke-dashoffset: 0.85; animation-timing-function: ease-in-out; }
+    17%, 21% { stroke-dashoffset: 0.5; animation-timing-function: ease-in-out; }
+    28%, 31% { stroke-dashoffset: 0.15; animation-timing-function: ease-in-out; }
+    37%, 97% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 1; }
 }
+@keyframes ravu-globe-tile-0 { 0%, 4% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } 7%, 96% { background: #1d4ed8; color: #fff; border-color: #1d4ed8; } 100% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } }
+@keyframes ravu-globe-tile-1 { 0%, 15% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } 18%, 96% { background: #1d4ed8; color: #fff; border-color: #1d4ed8; } 100% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } }
+@keyframes ravu-globe-tile-2 { 0%, 26% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } 29%, 96% { background: #1d4ed8; color: #fff; border-color: #1d4ed8; } 100% { background: #fff; color: #1d4ed8; border-color: #dbeafe; } }
+@keyframes ravu-globe-text-0 { 0%, 4% { opacity: 0.55; } 7%, 96% { opacity: 1; } 100% { opacity: 0.55; } }
+@keyframes ravu-globe-text-1 { 0%, 15% { opacity: 0.55; } 18%, 96% { opacity: 1; } 100% { opacity: 0.55; } }
+@keyframes ravu-globe-text-2 { 0%, 26% { opacity: 0.55; } 29%, 96% { opacity: 1; } 100% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) {
-    .ravu-road--globe .ravu-road-rider, .ravu-road--globe .ravu-road-fill { animation-name: none; }
+    .ravu-road--globe .ravu-road-rider, .ravu-road--globe .ravu-road-fill, .ravu-road--globe .ravu-road-tile, .ravu-road--globe .ravu-road-text { animation-name: none; }
+    /* the pin on the globe stands in for the mark */
+    .ravu-road--globe .ravu-road-rider { opacity: 0; }
 }
+
