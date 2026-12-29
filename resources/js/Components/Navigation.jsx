@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
     ArrowRight,
     Building2,
-    Handshake,
     IdCard,
     Info,
     LifeBuoy,
@@ -157,8 +156,9 @@ export default function Navigation({
                 <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
                     <LanguagePicker onDark={overMedia} />
 
+                    {/* Become a partner always opens partner sign-up */}
                     <Link
-                        href={navigation.secondaryCta.href}
+                        href="/register"
                         prefetch="click"
                         className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#040D35] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#1A2563] active:scale-[0.98] sm:px-4"
                     >
@@ -209,7 +209,7 @@ export default function Navigation({
                         <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain px-5 pb-6 pt-6 sm:px-8 sm:pb-8 lg:max-h-[calc(100dvh-4.5rem)] lg:pt-8">
                             <div className="mx-auto max-w-7xl">
                                 <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-                                    <div className="grid gap-7 sm:grid-cols-2 sm:gap-x-8 lg:col-span-9 lg:grid-cols-4">
+                                    <div className="grid gap-7 sm:grid-cols-2 sm:gap-x-8 lg:col-span-12 lg:grid-cols-4">
                                         {menuGroups.map((group, groupIndex) => (
                                             <motion.div
                                                 key={group.id}
@@ -258,26 +258,6 @@ export default function Navigation({
                                                 </ul>
                                             </motion.div>
                                         ))}
-                                    </div>
-
-                                    {/* Partner card (computer only, the button is already in the bar on phones) */}
-                                    <div className="relative hidden overflow-hidden rounded-2xl bg-[#040D35] p-6 text-white lg:col-span-3 lg:flex lg:flex-col lg:justify-between">
-                                        <span className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#1864E8]/25 blur-2xl" aria-hidden="true" />
-                                        <div className="relative">
-                                            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10" aria-hidden="true">
-                                                <Handshake size={19} />
-                                            </span>
-                                            <p className="mt-5 text-lg font-semibold leading-snug tracking-[-0.01em] text-balance">
-                                                {t.partnerCardTitle}
-                                            </p>
-                                        </div>
-                                        <Link
-                                            href={navigation.secondaryCta.href}
-                                            onClick={() => setIsOpen(false)}
-                                            className="relative mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-[#040D35] transition-colors hover:bg-[#EBF3FE]"
-                                        >
-                                            {navigation.secondaryCta.label}
-                                        </Link>
                                     </div>
                                 </div>
 
@@ -349,9 +329,6 @@ function buildMenuGroups(navigation, t) {
             .map(pick)
             .filter(Boolean)
             .map((link) => ({ ...link, icon: MENU_ICONS[link.href] || ArrowRight }));
-        if (group.id === "business" && navigation.secondaryCta?.label) {
-            items.push({ label: navigation.secondaryCta.label, href: "/register", icon: Handshake });
-        }
         if (group.id === "company") {
             items.push(...extra.map((link) => ({ ...link, icon: ArrowRight })));
         }
