@@ -77,8 +77,8 @@
                     "Personal Accident, Health & Medical, Family Life & SME protection",
                     "Reduced deductibles, priority claims & 24/7 roadside assistance"
                 ],
-                "ctaLabel": "View Insurance Benefits",
-                "ctaHref": "/benefits",
+                "ctaLabel": "Explore Membership",
+                "ctaHref": "/membership",
                 "image": "ravu_insurance_protection.jpg",
                 "imageAlt": "Tanzanian insurance advisor reviewing RAVU digital insurance policy with motorcycle rider and car owner"
             },
@@ -111,8 +111,8 @@
                     "Transparent member pricing across all participating branches",
                     "Loyalty rewards for safe, claim-free and active members"
                 ],
-                "ctaLabel": "How It Works",
-                "ctaHref": "/how-it-works",
+                "ctaLabel": "Explore Membership",
+                "ctaHref": "/membership",
                 "image": "ravuRiderID1.jpg",
                 "imageAlt": "Verified RAVU Rider Member ID card"
             }

@@ -17,12 +17,12 @@
     "navigation": {
         "signInLabel": "Sign in",
         "primaryCta": {
-            "label": "Get the RAVU App",
-            "href": "/for-riders"
+            "label": "Explore membership",
+            "href": "/membership"
         },
         "secondaryCta": {
             "label": "Become a partner",
-            "href": "/partners"
+            "href": "/register"
         },
         "links": [
             {
@@ -30,24 +30,12 @@
                 "href": "/"
             },
             {
-                "label": "Ride",
-                "href": "/for-riders"
-            },
-            {
-                "label": "Business",
-                "href": "/partners"
-            },
-            {
                 "label": "Membership",
                 "href": "/membership"
             },
             {
-                "label": "Benefits",
-                "href": "/benefits"
-            },
-            {
-                "label": "How it works",
-                "href": "/how-it-works"
+                "label": "Partners",
+                "href": "/partners"
             },
             {
                 "label": "About",
@@ -93,24 +81,8 @@
                         "href": "/about-ravu"
                     },
                     {
-                        "label": "For Riders",
-                        "href": "/for-riders"
-                    },
-                    {
                         "label": "Membership",
                         "href": "/membership"
-                    },
-                    {
-                        "label": "Benefits",
-                        "href": "/benefits"
-                    },
-                    {
-                        "label": "How it works",
-                        "href": "/how-it-works"
-                    },
-                    {
-                        "label": "Get the RAVU App",
-                        "href": "/for-riders"
                     }
                 ]
             },
@@ -122,12 +94,8 @@
                         "href": "/partners"
                     },
                     {
-                        "label": "Drive with RAVU",
-                        "href": "/for-riders"
-                    },
-                    {
-                        "label": "Business Solutions",
-                        "href": "/partners"
+                        "label": "Partner Portal sign in",
+                        "href": "/login"
                     }
                 ]
             },

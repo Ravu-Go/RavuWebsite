@@ -251,11 +251,11 @@ export default function Home() {
             </section>
 
             {/* Members in the centre, then how it works and who it is for */}
-            <MemberNetworkSection network={memberNetwork} />
+            <div id="members"><MemberNetworkSection network={memberNetwork} /></div>
 
-            <StepsSection eyebrow={steps.eyebrow} title={steps.title} items={steps.items} />
+            <div id="steps"><StepsSection eyebrow={steps.eyebrow} title={steps.title} items={steps.items} /></div>
 
-            <AudienceSection eyebrow={sides.eyebrow} title={sides.title} highlight={sides.highlight} rows={sides.rows} cards={sides.cards} />
+            <div id="who"><AudienceSection eyebrow={sides.eyebrow} title={sides.title} highlight={sides.highlight} rows={sides.rows} cards={sides.cards} /></div>
 
             {/* --------------------------------- THE RAVU APP (PHONE SCREENS) */}
             <section ref={appRef} className="overflow-hidden bg-white py-16 sm:py-24 lg:py-28">

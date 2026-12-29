@@ -31,6 +31,14 @@ const TEXT = {
         menuBusiness: "For business",
         menuCompany: "Company",
         partnerCardTitle: "Reach verified riders, drivers and vehicle owners.",
+        menu: "Menu",
+        menuSections: {
+            "/": [["ecosystem", "What is RAVU?"], ["members", "Members in the centre"], ["steps", "Four simple steps"], ["who", "Who RAVU is for"]],
+            "/membership": [["who", "Who it's for"], ["why-join", "Why join RAVU"], ["how-to-join", "How to join"]],
+            "/partners": [["why-partner", "Why partner with RAVU"], ["how-to-apply", "How to become a partner"]],
+            "/about-ravu": [["story", "Our story"], ["vision", "Vision and mission"], ["how-we-work", "How we work"], ["journey", "From Dar es Salaam to Africa"]],
+            "/support": [["joining", "Joining"], ["member-id", "Member ID"], ["benefits", "Using benefits"], ["team", "Reach the RAVU team"]],
+        },
     },
     sw: {
         getItOn: "Ipate kwenye",
@@ -58,6 +66,14 @@ const TEXT = {
         menuBusiness: "Kwa biashara",
         menuCompany: "Kampuni",
         partnerCardTitle: "Wafikie waendeshaji, madereva na wamiliki wa vyombo waliothibitishwa.",
+        menu: "Menyu",
+        menuSections: {
+            "/": [["ecosystem", "RAVU ni nini?"], ["members", "Wanachama katikati"], ["steps", "Hatua nne rahisi"], ["who", "RAVU ni ya nani"]],
+            "/membership": [["who", "Ni ya nani"], ["why-join", "Kwa nini ujiunge na RAVU"], ["how-to-join", "Jinsi ya kujiunga"]],
+            "/partners": [["why-partner", "Kwa nini ushirikiane na RAVU"], ["how-to-apply", "Jinsi ya kuwa mshirika"]],
+            "/about-ravu": [["story", "Hadithi yetu"], ["vision", "Dira na dhamira"], ["how-we-work", "Jinsi tunavyofanya kazi"], ["journey", "Kutoka Dar es Salaam hadi Afrika"]],
+            "/support": [["joining", "Kujiunga"], ["member-id", "Kitambulisho"], ["benefits", "Kutumia faida"], ["team", "Wasiliana na timu ya RAVU"]],
+        },
     },
 };
 

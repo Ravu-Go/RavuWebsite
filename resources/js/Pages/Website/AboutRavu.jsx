@@ -286,7 +286,7 @@ export default function AboutRavu() {
             {/* Centred words, then a full-width row of member photos that drifts
                 left in a loop (ravu-why-* CSS): paused on hover or focus, still
                 with reduced motion. The photos are listed twice so it loops. */}
-            <section className="overflow-x-clip border-t border-slate-100 bg-white py-16 sm:py-24">
+            <section id="story" className="overflow-x-clip border-t border-slate-100 bg-white py-16 sm:py-24">
                 <div className={`${SECTION} text-center`}>
                     {why.eyebrow && <p className={EYEBROW}>{why.eyebrow}</p>}
                     <h2 className="mx-auto mt-4 max-w-4xl text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-slate-950 text-balance sm:text-[2rem] lg:text-[2.5rem] lg:leading-[1.15]">
@@ -321,7 +321,7 @@ export default function AboutRavu() {
             </section>
 
             {/* ------------------------------------- VISION, MISSION, PURPOSE */}
-            <section className="overflow-x-clip bg-white py-8 sm:py-12">
+            <section id="vision" className="overflow-x-clip bg-white py-8 sm:py-12">
                 <div className={SECTION}>
                     {drives.eyebrow && <p className={EYEBROW}>{drives.eyebrow}</p>}
                     <h2 className={H2}>
@@ -332,7 +332,7 @@ export default function AboutRavu() {
             </section>
 
             {/* ------------------------------------------------------ HOW WE WORK */}
-            <section className="bg-white py-16 sm:py-24">
+            <section id="how-we-work" className="bg-white py-16 sm:py-24">
                 <div className={SECTION}>
                     {values.eyebrow && <p className={EYEBROW}>{values.eyebrow}</p>}
                     <h2 className={H2}>{values.title}</h2>
@@ -357,7 +357,7 @@ export default function AboutRavu() {
             </section>
 
             {/* ------------------------------------------------ WHERE WE'RE GOING */}
-            <section className="overflow-x-clip bg-white pt-4 pb-12 sm:pt-6 sm:pb-16">
+            <section id="journey" className="overflow-x-clip bg-white pt-4 pb-12 sm:pt-6 sm:pb-16">
                 <div className={SECTION}>
                     {journey.eyebrow && <p className={EYEBROW}>{journey.eyebrow}</p>}
                     <h2 className={H2}>

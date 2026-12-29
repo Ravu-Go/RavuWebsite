@@ -18,11 +18,8 @@ import axios from "axios";
 const PUBLIC_ROUTES = {
     "/": "Website/Home",
     "/about-ravu": "Website/AboutRavu",
-    "/for-riders": "Website/ForRiders",
     "/membership": "Website/Membership",
-    "/benefits": "Website/Benefits",
     "/partners": "Website/Partners",
-    "/how-it-works": "Website/How_It_Works",
     "/support": "Website/Support",
     "/login": "Website/Login",
     "/register": "Website/Register",

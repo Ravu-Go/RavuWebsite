@@ -34,14 +34,14 @@ export default function Partners() {
             <FeatureStrip items={features} />
 
             {/* ----------------------- WHAT EACH SIDE BRINGS */}
-            <section className="overflow-x-clip border-t border-slate-100 bg-white py-16 sm:py-24">
+            <section id="why-partner" className="overflow-x-clip border-t border-slate-100 bg-white py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <EachSide sides={sides} />
                 </div>
             </section>
 
             {/* ----------------------- HOW TO BECOME A PARTNER */}
-            <section className="overflow-x-clip border-t border-slate-100 bg-slate-50/50 py-16 sm:py-24">
+            <section id="how-to-apply" className="overflow-x-clip border-t border-slate-100 bg-slate-50/50 py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="mx-auto max-w-2xl text-center">
                         {join.eyebrow && (

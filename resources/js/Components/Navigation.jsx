@@ -1,17 +1,7 @@
 import { Link, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-    ArrowRight,
-    BadgeCheck,
-    Bike,
-    Building2,
-    Handshake,
-    IdCard,
-    Info,
-    LifeBuoy,
-    ListChecks,
     Menu,
-    Network,
     UserRound,
     X,
 } from "lucide-react";
@@ -76,7 +66,17 @@ export default function Navigation({
     useEffect(() => setIsOpen(false), [currentPath]);
 
     const ecosystemLink = navigation.links.find((link) => link.href === "/");
-    const menuGroups = buildMenuGroups(navigation, t);
+    const menuPages = buildMenuPages(navigation);
+
+    // A section on this page: scroll there without reloading. Another page: open it at that section.
+    const goToSection = (event, href, id) => {
+        setIsOpen(false);
+        if (href !== currentPath) return;
+        event.preventDefault();
+        window.history.replaceState(window.history.state, "", `${href}#${id}`);
+        window.dispatchEvent(new CustomEvent("ravu:section", { detail: id }));
+        document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    };
 
     const isActive = (href) =>
         href === "/" ? currentPath === "/" : currentPath.startsWith(href);
@@ -160,8 +160,9 @@ export default function Navigation({
                 <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
                     <LanguagePicker onDark={overMedia} />
 
+                    {/* Become a partner always opens partner sign-up */}
                     <Link
-                        href={navigation.secondaryCta.href}
+                        href="/register"
                         prefetch="click"
                         className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#040D35] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#1A2563] active:scale-[0.98] sm:px-4"
                     >
@@ -172,7 +173,7 @@ export default function Navigation({
                 </div>
             </nav>
 
-            {/* Background Backdrop Overlay (closes menu on outside click) */}
+            {/* Backdrop: a click outside closes the menu */}
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
@@ -182,109 +183,70 @@ export default function Navigation({
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.15 }}
                         onClick={() => setIsOpen(false)}
-                        className="fixed inset-0 top-16 lg:top-18 z-40 bg-slate-950/30"
+                        className="fixed inset-0 top-16 z-40 bg-slate-950/30 lg:top-18"
                         aria-hidden="true"
                     />
                 )}
             </AnimatePresence>
 
-            {/* Fast GPU-composited Overlay Menu (no page layout reflow) */}
+            {/* The menu: one column per page, its sections listed under it */}
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
                         id="ravu-navigation-menu"
                         key="nav-menu"
-                        initial={
-                            reduceMotion ? false : { opacity: 0, y: -8 }
-                        }
+                        role="dialog"
+                        aria-label={t.menu}
+                        initial={reduceMotion ? false : { opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={
-                            reduceMotion
-                                ? { opacity: 0 }
-                                : { opacity: 0, y: -6 }
-                        }
-                        transition={{
-                            duration: reduceMotion ? 0 : 0.16,
-                            ease: [0.16, 1, 0.3, 1],
-                        }}
-                        className="absolute top-full left-0 right-0 z-50 w-full border-b border-slate-200 bg-white shadow-[0_12px_24px_rgba(15,23,42,0.08)] will-change-transform"
+                        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                        transition={{ duration: reduceMotion ? 0 : 0.16, ease: [0.16, 1, 0.3, 1] }}
+                        className="absolute top-full right-0 left-0 z-50 w-full border-b border-slate-200 bg-white shadow-[0_12px_24px_rgba(15,23,42,0.08)] will-change-transform"
                     >
-                        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain px-5 pb-6 pt-6 sm:px-8 sm:pb-8 lg:max-h-[calc(100dvh-4.5rem)] lg:pt-8">
+                        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain px-5 pt-6 pb-6 sm:px-8 sm:pb-8 lg:max-h-[calc(100dvh-4.5rem)] lg:pt-8">
                             <div className="mx-auto max-w-7xl">
-                                <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-                                    <div className="grid gap-7 sm:grid-cols-2 sm:gap-x-8 lg:col-span-9 lg:grid-cols-4">
-                                        {menuGroups.map((group, groupIndex) => (
+                                <nav aria-label={t.menu} className="grid grid-cols-2 gap-x-5 gap-y-7 sm:gap-x-8 md:grid-cols-3 lg:grid-cols-5">
+                                    {menuPages.map((page, index) => {
+                                        const active = isActive(page.href);
+                                        const sections = t.menuSections?.[page.href] || [];
+                                        return (
                                             <motion.div
-                                                key={group.id}
+                                                key={page.href}
                                                 initial={reduceMotion ? false : { opacity: 0, transform: "translateY(6px)" }}
                                                 animate={{ opacity: 1, transform: "translateY(0px)" }}
-                                                transition={{ duration: reduceMotion ? 0 : 0.22, delay: reduceMotion ? 0 : 0.03 * groupIndex, ease: [0.16, 1, 0.3, 1] }}
+                                                transition={{ duration: reduceMotion ? 0 : 0.22, delay: reduceMotion ? 0 : 0.03 * index, ease: [0.16, 1, 0.3, 1] }}
                                             >
-                                                <p className="px-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                                                    {group.title}
-                                                </p>
-                                                <ul className="mt-2.5 space-y-1">
-                                                    {group.items.map((item) => {
-                                                        const active = isActive(item.href);
-                                                        const Icon = item.icon;
-                                                        return (
-                                                            <li key={`${group.id}-${item.href}`}>
+                                                <Link
+                                                    href={page.href}
+                                                    prefetch="click"
+                                                    aria-current={active ? "page" : undefined}
+                                                    onClick={() => setIsOpen(false)}
+                                                    className={`inline-block rounded-md text-[17px] font-semibold tracking-[-0.01em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] ${active ? "text-[#1d4ed8]" : "text-slate-950 hover:text-[#1d4ed8]"}`}
+                                                >
+                                                    {page.label}
+                                                </Link>
+                                                {sections.length > 0 && (
+                                                    <ul className="mt-3 space-y-0.5">
+                                                        {sections.map(([id, label]) => (
+                                                            <li key={id}>
                                                                 <Link
-                                                                    href={item.href}
+                                                                    href={`${page.href}#${id}`}
                                                                     prefetch="click"
-                                                                    aria-current={active ? "page" : undefined}
-                                                                    onClick={() => setIsOpen(false)}
-                                                                    className={`group flex min-h-12 items-center gap-3 rounded-xl px-2 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] ${
-                                                                        active ? "bg-[#EBF3FE]" : "hover:bg-slate-50"
-                                                                    }`}
+                                                                    onClick={(event) => goToSection(event, page.href, id)}
+                                                                    className="-mx-2 block rounded-lg px-2 py-1.5 pl-4 text-[15px] text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-[#1864E8]"
                                                                 >
-                                                                    <span
-                                                                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors ${
-                                                                            active
-                                                                                ? "bg-[#040D35] text-white"
-                                                                                : "bg-[#EBF3FE] text-[#040D35] group-hover:bg-[#040D35] group-hover:text-white"
-                                                                        }`}
-                                                                        aria-hidden="true"
-                                                                    >
-                                                                        <Icon size={17} strokeWidth={2} />
-                                                                    </span>
-                                                                    <span className={`flex-1 text-[15px] font-semibold ${active ? "text-[#040D35]" : "text-slate-800 group-hover:text-slate-950"}`}>
-                                                                        {item.label}
-                                                                    </span>
-                                                                    {active && (
-                                                                        <span className="mr-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#040D35]" aria-hidden="true" />
-                                                                    )}
+                                                                    {label}
                                                                 </Link>
                                                             </li>
-                                                        );
-                                                    })}
-                                                </ul>
+                                                        ))}
+                                                    </ul>
+                                                )}
                                             </motion.div>
-                                        ))}
-                                    </div>
+                                        );
+                                    })}
+                                </nav>
 
-                                    {/* Partner card (computer only, the button is already in the bar on phones) */}
-                                    <div className="relative hidden overflow-hidden rounded-2xl bg-[#040D35] p-6 text-white lg:col-span-3 lg:flex lg:flex-col lg:justify-between">
-                                        <span className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#1864E8]/25 blur-2xl" aria-hidden="true" />
-                                        <div className="relative">
-                                            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10" aria-hidden="true">
-                                                <Handshake size={19} />
-                                            </span>
-                                            <p className="mt-5 text-lg font-semibold leading-snug tracking-[-0.01em] text-balance">
-                                                {t.partnerCardTitle}
-                                            </p>
-                                        </div>
-                                        <Link
-                                            href={navigation.secondaryCta.href}
-                                            onClick={() => setIsOpen(false)}
-                                            className="relative mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-[#040D35] transition-colors hover:bg-[#EBF3FE]"
-                                        >
-                                            {navigation.secondaryCta.label}
-                                        </Link>
-                                    </div>
-                                </div>
-
-                                {/* Sign in, app and chat */}
+                                {/* Sign in, register interest and membership */}
                                 <div className="mt-8 flex flex-col-reverse gap-4 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
                                     <Link
                                         href="/login"
@@ -322,45 +284,15 @@ export default function Navigation({
     );
 }
 
-/** Icons for the menu, by page. */
-const MENU_ICONS = {
-    "/": Network,
-    "/how-it-works": ListChecks,
-    "/for-riders": Bike,
-    "/membership": IdCard,
-    "/benefits": BadgeCheck,
-    "/partners": Building2,
-    "/about-ravu": Info,
-    "/support": LifeBuoy,
-};
-
 /**
- * The menu's four groups. Labels come from the editable links (global.navigation.links);
- * a link added in the editor that no group names is shown under Company.
+ * The menu's pages, in order. Labels come from the editable links
+ * (global.navigation.links); a link added in the editor goes at the end.
  */
-function buildMenuGroups(navigation, t) {
-    const links = navigation.links;
-    const pick = (href) => links.find((link) => link.href === href);
-    const groups = [
-        { id: "explore", title: t.menuExplore, hrefs: ["/", "/how-it-works"] },
-        { id: "members", title: t.menuMembers, hrefs: ["/for-riders", "/membership", "/benefits"] },
-        { id: "business", title: t.menuBusiness, hrefs: ["/partners"] },
-        { id: "company", title: t.menuCompany, hrefs: ["/about-ravu", "/support"] },
-    ];
-    const used = new Set(groups.flatMap((group) => group.hrefs));
-    const extra = links.filter((link) => !used.has(link.href));
+const MENU_ORDER = ["/", "/membership", "/partners", "/about-ravu", "/support"];
 
-    return groups.map((group) => {
-        const items = group.hrefs
-            .map(pick)
-            .filter(Boolean)
-            .map((link) => ({ ...link, icon: MENU_ICONS[link.href] || ArrowRight }));
-        if (group.id === "business" && navigation.secondaryCta?.label) {
-            items.push({ label: navigation.secondaryCta.label, href: "/register", icon: Handshake });
-        }
-        if (group.id === "company") {
-            items.push(...extra.map((link) => ({ ...link, icon: ArrowRight })));
-        }
-        return { ...group, items };
-    });
+function buildMenuPages(navigation) {
+    const links = navigation.links;
+    const known = MENU_ORDER.map((href) => links.find((link) => link.href === href)).filter(Boolean);
+    const extra = links.filter((link) => !MENU_ORDER.includes(link.href));
+    return [...known, ...extra];
 }

@@ -3,11 +3,8 @@ import { Fragment, useMemo } from "react";
 import global from "../../content/global.json";
 import home from "../../content/home.json";
 import about from "../../content/about.json";
-import forRiders from "../../content/forRiders.json";
 import membership from "../../content/membership.json";
-import benefits from "../../content/benefits.json";
 import partners from "../../content/partners.json";
-import howItWorks from "../../content/howItWorks.json";
 import support from "../../content/support.json";
 
 /**
@@ -20,11 +17,8 @@ export const CONTENT_DEFAULTS = {
     global,
     home,
     about,
-    forRiders,
     membership,
-    benefits,
     partners,
-    howItWorks,
     support,
 };
 
@@ -63,6 +57,43 @@ export function conformContent(value, fallback) {
 }
 
 /**
+ * Pages taken off the site, and where their links go now. Content published
+ * in the Super Admin editor before then may still link to them: menu and
+ * footer links to them are dropped, and buttons are sent on.
+ */
+export const REMOVED_PAGES = {
+    "/for-riders": "/membership",
+    "/benefits": "/membership",
+    "/how-it-works": "/membership",
+};
+
+function forwardRemovedLinks(value) {
+    if (Array.isArray(value)) return value.map(forwardRemovedLinks);
+    if (!isPlainObject(value)) return value;
+    const result = {};
+    for (const [key, item] of Object.entries(value)) {
+        result[key] =
+            typeof item === "string" && /href$/i.test(key) && REMOVED_PAGES[item]
+                ? REMOVED_PAGES[item]
+                : forwardRemovedLinks(item);
+    }
+    return result;
+}
+
+/** The menu and footer lists leave out links to removed pages. */
+function dropRemovedMenuLinks(global) {
+    const keep = (links) => (links || []).filter((link) => !REMOVED_PAGES[link?.href]);
+    return {
+        ...global,
+        navigation: { ...global.navigation, links: keep(global.navigation?.links) },
+        footer: {
+            ...global.footer,
+            columns: (global.footer?.columns || []).map((column) => ({ ...column, links: keep(column.links) })),
+        },
+    };
+}
+
+/**
  * Read the published content for a page (or "global") from Inertia props,
  * falling back to the bundled defaults when the server sent none.
  */
@@ -72,7 +103,10 @@ export function useSiteContent(key) {
         key === "global" ? props.site?.global : props.content;
 
     return useMemo(
-        () => conformContent(fromServer, CONTENT_DEFAULTS[key]),
+        () => {
+            const content = conformContent(fromServer, CONTENT_DEFAULTS[key]);
+            return forwardRemovedLinks(key === "global" ? dropRemovedMenuLinks(content) : content);
+        },
         [fromServer, key],
     );
 }

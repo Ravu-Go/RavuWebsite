@@ -180,25 +180,6 @@ try {
         "Homepage should not overflow horizontally at 390px.",
     );
 
-    const howItWorksResponse = await page.goto(`${origin}/how-it-works`, {
-        waitUntil: "domcontentloaded",
-    });
-    assert.equal(howItWorksResponse?.status(), 200);
-    await page.getByRole("heading", {
-        name: "Members in the centre. Help all around.",
-    }).waitFor();
-    const howItWorksHeadings = await page.locator("h2").allTextContents();
-    const howItWorksNetworkIndex = howItWorksHeadings.findIndex((heading) =>
-        heading.includes("Members in the centre"),
-    );
-    const audienceIndex = howItWorksHeadings.findIndex((heading) =>
-        heading.includes("Who is RAVU for?"),
-    );
-    assert(
-        howItWorksNetworkIndex >= 0 && audienceIndex > howItWorksNetworkIndex,
-        "The How It Works page should keep the audience section after the member network.",
-    );
-
     assert.deepEqual(errors, [], "Browser errors");
     console.log("PASS: the ecosystem connector animates and respects reduced motion; member-network checks and 390px overflow also pass.");
 } catch (error) {

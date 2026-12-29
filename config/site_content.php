@@ -16,11 +16,8 @@ return [
         'global' => ['label' => 'Header, footer & shared sections', 'path' => '/'],
         'home' => ['label' => 'Home', 'path' => '/'],
         'about' => ['label' => 'About RAVU', 'path' => '/about-ravu'],
-        'forRiders' => ['label' => 'For Riders', 'path' => '/for-riders'],
         'membership' => ['label' => 'Membership', 'path' => '/membership'],
-        'benefits' => ['label' => 'Benefits', 'path' => '/benefits'],
         'partners' => ['label' => 'Partners', 'path' => '/partners'],
-        'howItWorks' => ['label' => 'How It Works', 'path' => '/how-it-works'],
         'support' => ['label' => 'Support & FAQs', 'path' => '/support'],
     ],
 
