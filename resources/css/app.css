@@ -997,16 +997,10 @@
 @keyframes ravu-help-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { [class*="ravu-help-in"] { animation: none !important; } }
 
-/* Sign-in road (SignInRoad.jsx) */
-@keyframes ravu-road-dash { to { stroke-dashoffset: -44; } }
-@keyframes ravu-road-bump { 40% { transform: scale(1.16); } }
-@keyframes ravu-road-tag { 50% { transform: translateY(-4px); border-color: rgba(96, 165, 250, 0.55); color: #fff; } }
+/* Sign-in, sign-up and reset cards (Components/auth) */
 @keyframes ravu-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
 @keyframes ravu-pop { from { transform: scale(0); } 60% { transform: scale(1.15); } to { transform: scale(1); } }
 @keyframes ravu-dot { 50% { transform: translateY(-4px); opacity: 0.5; } }
-.ravu-road-dash { animation: ravu-road-dash 1.6s linear infinite; }
-.ravu-road-bump { animation: ravu-road-bump 0.5s ease-out; }
-.ravu-road-tag { animation: ravu-road-tag 4s ease-in-out infinite; }
 .ravu-shake { animation: ravu-shake 0.45s ease-in-out; }
 .ravu-pop { animation: ravu-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 .ravu-dot { animation: ravu-dot 1s ease-in-out infinite; }
@@ -1019,5 +1013,5 @@
     caret-color: #0f172a;
 }
 @media (prefers-reduced-motion: reduce) {
-    .ravu-road-dash, .ravu-road-bump, .ravu-road-tag, .ravu-shake, .ravu-pop, .ravu-dot { animation: none; }
+    .ravu-shake, .ravu-pop, .ravu-dot { animation: none; }
 }

@@ -41,7 +41,7 @@ export default function FloatingActions() {
     const label = chat?.label || t.chatWithUs;
     // On the sign-in and sign-up forms the chat button shrinks to a round icon on phones and tablets,
     // so it doesn't sit on the fields or the Sign in button.
-    const compact = ["Website/Login", "Website/Register"].includes(usePage().component);
+    const compact = ["Website/Login", "Website/Register", "Website/ForgotPassword"].includes(usePage().component);
 
     const scrollTop = () => {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
