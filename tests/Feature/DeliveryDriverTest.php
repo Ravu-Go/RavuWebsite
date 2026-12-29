@@ -198,6 +198,12 @@ class DeliveryDriverTest extends TestCase
         $trip = $this->show()['driver']['trip'];
         $this->assertSame(['return', '7310', 'The client was not there'], [$trip['code']['kind'], $trip['code']['value'], $trip['return_reason']]);
 
+        // RAVU staff may record why it could not finish.
+        foreach (['driver_problem' => 'The driver could not finish the delivery', 'goods_lost' => 'The goods were not delivered or returned'] as $reason => $label) {
+            DB::table('delivery_trips')->update(['return_reason' => $reason]);
+            $this->assertSame($label, $this->show()['driver']['trip']['return_reason']);
+        }
+
         $this->driverMoves('returned', ['closed_at' => now(), 'return_code' => null], 'failed');
         $this->owes('return_fee', 300000);
         $this->act('driver/cash', ['answer' => 'fee_paid'])->assertOk()->assertJsonPath('driver.trip.fee_debt.status', 'reported')->assertJsonPath('driver.trip.fee_debt.amount', 3000);
