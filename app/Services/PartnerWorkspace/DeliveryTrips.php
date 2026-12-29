@@ -53,6 +53,8 @@ class DeliveryTrips
     private const RETURN_REASONS = [
         'client_absent' => 'The client was not there', 'client_refused' => 'The client refused the order', 'cannot_pay' => 'The client could not pay',
         'wrong_address' => 'The address was wrong', 'code_problem' => 'The client could not give their code',
+        // Recorded by RAVU staff.
+        'driver_problem' => 'The driver could not finish the delivery', 'goods_lost' => 'The goods were not delivered or returned',
     ];
 
     /** The most cash a driver may carry for shops, as in the API (ravu.deliveries.cash_limit_tzs). */
