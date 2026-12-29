@@ -996,3 +996,22 @@
 /* Support page: answers ease in when a stop is picked */
 @keyframes ravu-help-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { [class*="ravu-help-in"] { animation: none !important; } }
+
+/* Sign-in, sign-up and reset cards (Components/auth) */
+@keyframes ravu-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@keyframes ravu-pop { from { transform: scale(0); } 60% { transform: scale(1.15); } to { transform: scale(1); } }
+@keyframes ravu-dot { 50% { transform: translateY(-4px); opacity: 0.5; } }
+.ravu-shake { animation: ravu-shake 0.45s ease-in-out; }
+.ravu-pop { animation: ravu-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.ravu-dot { animation: ravu-dot 1s ease-in-out infinite; }
+/* Keep sign-in fields white with dark text, also when the browser fills them in. */
+.ravu-auth input:-webkit-autofill,
+.ravu-auth input:-webkit-autofill:hover,
+.ravu-auth input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #fff inset;
+    -webkit-text-fill-color: #0f172a;
+    caret-color: #0f172a;
+}
+@media (prefers-reduced-motion: reduce) {
+    .ravu-shake, .ravu-pop, .ravu-dot { animation: none; }
+}

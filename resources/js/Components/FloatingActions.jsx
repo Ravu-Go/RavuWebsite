@@ -1,4 +1,5 @@
 import { ArrowUp } from "lucide-react";
+import { usePage } from "@inertiajs/react";
 import { useEffect, useState } from "react";
 import { useSiteContent } from "../content";
 import { useUiText } from "../content/uiText";
@@ -38,6 +39,9 @@ export default function FloatingActions() {
         ? `https://wa.me/${number}${chat?.message ? `?text=${encodeURIComponent(chat.message)}` : ""}`
         : "/support";
     const label = chat?.label || t.chatWithUs;
+    // On the sign-in and sign-up forms the chat button shrinks to a round icon on phones and tablets,
+    // so it doesn't sit on the fields or the Sign in button.
+    const compact = ["Website/Login", "Website/Register", "Website/ForgotPassword"].includes(usePage().component);
 
     const scrollTop = () => {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -62,10 +66,10 @@ export default function FloatingActions() {
             <a
                 href={chatHref}
                 {...(number ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full bg-[#040D35] py-3 pl-4 pr-5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(4,13,53,0.3)] transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35]"
+                className={`pointer-events-auto inline-flex items-center gap-2.5 rounded-full bg-[#040D35] text-sm font-semibold text-white shadow-[0_8px_24px_rgba(4,13,53,0.3)] transition-colors hover:bg-[#1A2563] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#040D35] ${compact ? "h-12 w-12 justify-center lg:h-auto lg:w-auto lg:py-3 lg:pr-5 lg:pl-4" : "py-3 pr-5 pl-4"}`}
             >
                 <WhatsAppMark />
-                <span>{label}</span>
+                <span className={compact ? "sr-only lg:not-sr-only" : undefined}>{label}</span>
             </a>
         </div>
     );

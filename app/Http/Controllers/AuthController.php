@@ -39,7 +39,7 @@ class AuthController extends Controller
             default => \App\Http\Controllers\GoogleAuthController::FAILURES[(string) $request->query('google')] ?? null,
         };
 
-        return Inertia::render('Website/Login', ['status' => session('status'), 'notice' => $notice]);
+        return Inertia::render('Website/Login', [...$this->authPageProps($request), 'status' => session('status'), 'notice' => $notice]);
     }
 
     /**
@@ -123,10 +123,23 @@ class AuthController extends Controller
             return redirect()->to($home);
         }
 
+        return Inertia::render('Website/Register', [
+            ...$this->authPageProps($request, $sender),
+            'notice' => \App\Http\Controllers\GoogleAuthController::FAILURES[(string) $request->query('google')] ?? null,
+        ]);
+    }
+
+    /**
+     * Sign in, sign up and forgot password are one chained page (three cards), so each of
+     * the three routes sends what every card needs. Route-specific notes (status, notice)
+     * are added by the route itself.
+     */
+    private function authPageProps(Request $request, ?SignupCodeSender $sender = null): array
+    {
+        $sender ??= app(SignupCodeSender::class);
         $signup = $request->session()->get(self::SIGNUP_KEY);
 
-        return Inertia::render('Website/Register', [
-            'notice' => \App\Http\Controllers\GoogleAuthController::FAILURES[(string) $request->query('google')] ?? null,
+        return [
             'policyLinks' => [
                 'terms' => config('partner.terms_url', '#terms'),
                 'privacy' => config('partner.privacy_url', '#privacy'),
@@ -140,7 +153,7 @@ class AuthController extends Controller
                 'destination' => $signup['channel'] === 'whatsapp' ? $this->maskPhone($signup['phone']) : $this->maskEmail($signup['email']),
                 'resendIn' => max(0, ($signup['sent_at'] + self::RESEND_COOLDOWN_SECONDS) - now()->timestamp),
             ] : ['step' => 'account'],
-        ]);
+        ];
     }
 
     /** Step 1: check the account details and send the first code. */
@@ -332,9 +345,9 @@ class AuthController extends Controller
         return '+'.Str::substr($digits, 0, 3).' ••• ••• '.Str::substr($digits, -3);
     }
 
-    public function showForgotPassword(): Response
+    public function showForgotPassword(Request $request): Response
     {
-        return Inertia::render('Website/ForgotPassword', ['status' => session('status')]);
+        return Inertia::render('Website/ForgotPassword', [...$this->authPageProps($request), 'status' => session('status')]);
     }
 
     public function sendResetLink(Request $request): RedirectResponse
