@@ -2,8 +2,6 @@ import { useEffect, useId, useRef } from "react";
 
 const MARK = 60; // the logo's size once it is on the road, in px
 const RING = 4; // its white ring on the road
-const BUMP = 18; // at most, how far the road bumps from side to side
-const BUMP_EVERY = 260; // px of page between bumps
 const ACROSS = 0.15; // scroll per px the road runs sideways
 const CATCH_UP = 0.5; // after the sweep, how fast it makes up the lag
 const JOIN_AT = 0.85; // the logo turns onto the section's road with that road this far down the screen
@@ -18,7 +16,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 /**
  * About page, wide screens (1400px and up, where the space left of the
  * content is wide enough for the logo): one long road down the left
- * side of the page. The RAVU logo on the hero card leaves the card as you
+ * side of the page, smooth and straight. The RAVU logo on the hero card leaves the card as you
  * scroll, shrinking as it nears the card's bottom-left corner, where the
  * word RAVU is left behind on the card. It then rides the road down the
  * page, the road filling in blue behind it, into the road of the "Where
@@ -111,31 +109,23 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
             // the road starts under the card, so it comes out from beneath its corner
             const inside = { x: card.left + 80, y: card.top + card.height - 80 };
             const end = { x: road.left + road.width * 0.02, y: road.top + road.height * 0.3 };
-            // the road runs down the middle of the space left of the content,
-            // bumping less where that space is narrow so the logo stays in it
+            // the road runs down the middle of the space left of the content
             const gx = road.left / 2;
-            const bump = Math.max(0, Math.min(BUMP, road.left / 2 - 34));
 
-            // from the card's corner down to the left side, bumping gently
-            // down the page, then a turn into the section's road
+            // a smooth road: one curve over to the left side, straight down it,
+            // and a rounded turn into the section's road (no bumps on the way)
             const top = corner.y + 260;
-            const bottom = end.y - 220;
-            const count = Math.max(2, Math.round((bottom - top) / BUMP_EVERY));
-            const step = (bottom - top) / count;
+            const bottom = end.y - 120;
             let d = `M ${corner.x} ${corner.y} C ${corner.x - 40} ${corner.y + 120}, ${gx} ${corner.y + 120}, ${gx} ${top}`;
-            for (let i = 0; i < count; i += 1) {
-                const y = top + i * step;
-                const dx = i % 2 ? -bump : bump;
-                d += ` C ${gx + dx} ${y + step / 3}, ${gx + dx} ${y + (2 * step) / 3}, ${gx} ${y + step}`;
-            }
-            d += ` C ${gx} ${end.y - 70}, ${gx + 14} ${end.y}, ${end.x} ${end.y}`;
+            d += ` C ${gx} ${top + (bottom - top) / 3}, ${gx} ${top + (2 * (bottom - top)) / 3}, ${gx} ${bottom}`;
+            d += ` C ${gx} ${end.y - 30}, ${gx + 30} ${end.y}, ${end.x} ${end.y}`;
             // then on along the section's road (its 1000 × 200 drawing) to
             // the globe, as one road
             fillRef.current.setAttribute("d", d);
             const joinAt = fillRef.current.getTotalLength();
             const k = road.width / 1000;
             const at = (X, Y) => `${road.left + X * k} ${road.top + Y * k}`;
-            d += ` C ${at(220, 60)}, ${at(280, 140)}, ${at(500, 140)} C ${at(720, 140)}, ${at(780, 60)}, ${at(980, 60)}`;
+            d += ` L ${at(980, 60)}`; // straight on to the globe, as the section's road (ROAD) runs
             d = `M ${inside.x} ${inside.y} L ${corner.x} ${corner.y} ` + d.slice(d.indexOf("C"));
             const startAt = Math.hypot(corner.x - inside.x, corner.y - inside.y);
             for (const ref of [trackRef, dashRef, fillRef]) ref.current.setAttribute("d", d);

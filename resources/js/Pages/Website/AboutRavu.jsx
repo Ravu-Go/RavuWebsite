@@ -24,7 +24,8 @@ const H2 = "mt-4 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] t
    follows the mark; it plays once and the pins keep filling the world). The stops sit 15%, 50% and 85% along the road. With
    reduced motion it rests at the arrival; on phones the road is hidden, the
    world sits at the right edge and the stops form a list. */
-const ROAD = "M20 60 C 220 60, 280 140, 500 140 S 780 60, 980 60";
+/* Straight and smooth, like the road on to the footer (no dip). */
+const ROAD = "M20 60 L 980 60";
 const STOPS_X = ["16.5%", "50%", "83.5%"];
 /* The road running on over the globe past its end: a band narrowing from the
    road's 34 to 12 along a slight curve (masked to fade out). */
