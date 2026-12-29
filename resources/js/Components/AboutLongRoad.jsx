@@ -118,11 +118,54 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
             const line = hero ? box(hero).top + box(hero).height : corner.y + 110;
             const R = Math.min(70, (line - corner.y) * 0.8, (corner.x - gx) / 3);
             const bottom = end.y - 120;
+            // Through "What drives us" it winds round the content: across above the
+            // heading, down beside it, across above the statement, down the right-hand
+            // side, back across under the cards and buttons, and on down the left side.
+            let wind = "";
+            const vision = document.getElementById("vision");
+            const inner = vision?.firstElementChild;
+            const heading = inner?.querySelector("h2");
+            const grid = inner?.lastElementChild;
+            const text = grid?.children?.[1];
+            if (inner && heading && grid && text) {
+                const range = document.createRange();
+                range.selectNodeContents(heading);
+                const hr = range.getBoundingClientRect();
+                const head = { right: hr.right - origin.left };
+                const ib = box(inner);
+                const first = box(inner.firstElementChild);
+                const gb = box(grid);
+                const tb = box(text);
+                const r = 44;
+                const xR = (ib.left + ib.width + origin.width) / 2; // the right-hand margin
+                const y1 = first.top - 44; // above the heading
+                const x2 = Math.min(head.right + 54, tb.left - 10); // beside the heading
+                const y3 = tb.top - 40; // above the statement
+                const y5 = gb.top + gb.height + 44; // under the cards and buttons
+                const ok = y1 > line + 2 * r && y3 - y1 > 2 * r && y5 - y3 > 2 * r && x2 - gx > 2 * r && xR - x2 > 2 * r && bottom - y5 > 2 * r;
+                if (ok) {
+                    wind = [
+                        `L ${gx} ${y1 - r}`,
+                        `Q ${gx} ${y1}, ${gx + r} ${y1}`,
+                        `L ${x2 - r} ${y1}`,
+                        `Q ${x2} ${y1}, ${x2} ${y1 + r}`,
+                        `L ${x2} ${y3 - r}`,
+                        `Q ${x2} ${y3}, ${x2 + r} ${y3}`,
+                        `L ${xR - r} ${y3}`,
+                        `Q ${xR} ${y3}, ${xR} ${y3 + r}`,
+                        `L ${xR} ${y5 - r}`,
+                        `Q ${xR} ${y5}, ${xR - r} ${y5}`,
+                        `L ${gx + r} ${y5}`,
+                        `Q ${gx} ${y5}, ${gx} ${y5 + r}`,
+                    ].join(" ");
+                }
+            }
             const body = [
                 `L ${corner.x} ${line - R}`,
                 `Q ${corner.x} ${line}, ${corner.x - R} ${line}`,
                 `L ${gx + R} ${line}`,
                 `Q ${gx} ${line}, ${gx} ${line + R}`,
+                wind,
                 `L ${gx} ${bottom}`,
                 `C ${gx} ${end.y - 30}, ${gx + 30} ${end.y}, ${end.x} ${end.y}`,
             ].join(" ");
