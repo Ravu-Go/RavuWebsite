@@ -196,6 +196,15 @@ export default function WorldGlobe({ syncRef, clockRef, logo, className = "" }) 
             ctx.globalAlpha = 1;
         };
 
+        /* The big RAVU pin the mark turns into on Dar es Salaam: `k` px per unit of
+           the pin's drawing (its tip at x, y; its round head 29 units above, radius 16). */
+        const bigPin = (x, y, k, alpha) => {
+            if (alpha <= 0 || k <= 0) return;
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(sprite, x - SPRITE.tipX * k, y - SPRITE.tipY * k, SPRITE.w * k, SPRITE.h * k);
+            ctx.globalAlpha = 1;
+        };
+
         /* The round RAVU badge the road's mark becomes on the globe. */
         const badge = (x, y, scale, alpha) => {
             if (alpha <= 0) return;
@@ -441,11 +450,22 @@ export default function WorldGlobe({ syncRef, clockRef, logo, className = "" }) 
                     badge(x, y, 1 - 0.38 * k, 1);
                     if (clockRef?.current) clockRef.current.mark = null; // still landing
                 } else if (dz > 0.03) {
-                    // Where the mark sits, for the road on to the footer (AboutFooterRoad),
-                    // which takes the mark off the globe once the visitor scrolls on.
-                    const scale = 0.62 * (0.5 + 0.5 * dz);
-                    if (clockRef?.current) clockRef.current.mark = { x: dx, y: dy, r: 30 * scale };
-                    if (!clockRef?.current?.hideMark) badge(dx, dy, scale, clamp01((dz - 0.03) / 0.2));
+                    // Landed: the round logo turns into a RAVU location pin on Dar es
+                    // Salaam (rising to the pin's head and shrinking into it as the pin
+                    // grows under it), and stays a pin as the world turns. Tied to the
+                    // story's clock, so scrolling back turns it into the logo again.
+                    const depth = 0.5 + 0.5 * dz;
+                    const scale = 0.62 * depth;
+                    const k = 1.3 * Math.min(1, Math.max(0.5, size / 600)) * depth;
+                    const fade = clamp01((dz - 0.03) / 0.2);
+                    const p = reduce ? 1 : smooth(clamp01((s - GLIDE[1]) / 0.6));
+                    // Where the pin stands, for the road on to the footer (AboutFooterRoad),
+                    // which takes it off the globe once the visitor scrolls on.
+                    if (clockRef?.current) clockRef.current.mark = { x: dx, y: dy, r: 16 * k, k };
+                    if (!clockRef?.current?.hideMark) {
+                        bigPin(dx, dy, k * (0.6 + 0.4 * p), p * fade);
+                        if (p < 1) badge(dx, dy - 29 * k * p, scale + ((16 * k * 0.95) / 30 - scale) * p, (1 - p) * fade);
+                    }
                 }
             }
         };
