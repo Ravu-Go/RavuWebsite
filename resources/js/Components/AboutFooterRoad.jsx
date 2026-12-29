@@ -11,11 +11,11 @@ import { createPortal } from "react-dom";
  * live positions of the globe and the footer, and redrawn when the layout changes.
  * With reduced motion the road is shown already filled.
  */
-export default function AboutFooterRoad({ reduce = false }) {
+export default function AboutFooterRoad({ reduce = false, clockRef, logo }) {
     const [geo, setGeo] = useState(null);
     const fillRef = useRef(null);
     const ringRef = useRef(null);
-    const samples = useRef([]);
+    const riderRef = useRef(null);
 
     // Work out the road from where things are on the page.
     useEffect(() => {
@@ -38,7 +38,7 @@ export default function AboutFooterRoad({ reduce = false }) {
             const dy = top(divider);
             const ft = top(footer);
             // The right-hand margin and the left-hand margin, beside the content.
-            const right = phone ? W - 12 : Math.min(W - 30, W - (W - Math.min(W, 1200)) / 4);
+            const right = phone ? W - 16 : Math.min(W - 30, W - (W - Math.min(W, 1200)) / 4);
             const left = Math.max(phone ? 10 : 30, (l.left - 8) / 2);
             // Leave the globe low on its left side, heading down.
             const sx = Math.max(cx - r * 0.5, right - 120);
@@ -53,9 +53,9 @@ export default function AboutFooterRoad({ reduce = false }) {
                 `Q ${left} ${dy}, ${left} ${dy + bend * 0.6}`,
                 `L ${left} ${ly - 24}`,
                 `Q ${left} ${ly}, ${left + 24} ${ly}`,
-                `L ${lx - l.width / 2 - 6} ${ly}`,
+                `L ${lx} ${ly}`,
             ].join(" ");
-            setGeo({ d, W, H: document.documentElement.scrollHeight, ft, phone, sy, dy, logo: { x: lx, y: ly, r: l.width / 2 + 5 } });
+            setGeo({ d, sx, sy, W, H: document.documentElement.scrollHeight, ft, phone, sy, dy, logo: { x: lx, y: ly, r: l.width / 2 + 5 } });
         };
         measure();
         const watch = new ResizeObserver(measure);
@@ -69,51 +69,121 @@ export default function AboutFooterRoad({ reduce = false }) {
         };
     }, []);
 
-    // Fill it as the page scrolls: up to the point level with 70% down the screen,
-    // and along the footer line by how far you've scrolled past it.
+    // The logo's journey, driven by the scroll. While the "Where we're going" section is
+    // in view the logo sits on Dar es Salaam (drawn by the globe). Scrolling on, it leaves
+    // the globe: it moves through the globe to the road's start, then rides the road with
+    // the blue filling in behind it, along the footer line and into the footer logo.
+    // It stays about a third of the way down the screen, and over the last stretch of
+    // the page it catches up so it lands as the page reaches the bottom. Scrolling back
+    // runs it all in reverse and gives the mark back to the globe.
     useEffect(() => {
         const path = fillRef.current;
-        if (!geo || !path) return undefined;
+        const rider = riderRef.current;
+        const globe = document.querySelector("#journey canvas");
+        if (!geo || !path || !rider || !globe) return undefined;
         const length = path.getTotalLength();
-        const pts = [];
-        for (let s = 0; s <= length; s += 8) pts.push([s, path.getPointAtLength(s).y]);
-        samples.current = pts;
         path.style.strokeDasharray = `${length} ${length}`;
 
-        let frame = 0;
-        const update = () => {
-            frame = 0;
-            const line = window.scrollY + window.innerHeight * 0.7;
-            let reach = 0;
-            if (reduce) reach = length;
-            else {
-                for (const [s, y] of pts) {
-                    if (y > line) break;
-                    if (Math.abs(y - geo.dy) < 1 && line > geo.dy) {
-                        // Along the footer line: move on with the scroll past it.
-                        reach = Math.max(reach, Math.min(s, reach + (line - geo.dy) * 4));
-                        if (reach < s) break;
-                        continue;
-                    }
-                    reach = s;
-                }
-                if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) reach = length;
+        // Along the footer line the road runs flat; count it as extra height so the logo
+        // keeps moving there as you scroll (a quarter of its length).
+        const pts = [];
+        let vy = 0;
+        let prev = path.getPointAtLength(0);
+        for (let at = 0; at <= length + 0.1; at += 6) {
+            const pt = path.getPointAtLength(Math.min(at, length));
+            vy += Math.max(pt.y - prev.y, Math.abs(pt.x - prev.x) / 4, 0.01);
+            pts.push([Math.min(at, length), vy]);
+            prev = pt;
+        }
+        const total = vy;
+        const endY = geo.logo.y;
+        const lengthAt = (v) => {
+            if (v <= 0) return 0;
+            if (v >= total) return length;
+            let lo = 0;
+            let hi = pts.length - 1;
+            while (hi - lo > 1) {
+                const mid = (lo + hi) >> 1;
+                if (pts[mid][1] < v) lo = mid;
+                else hi = mid;
             }
-            path.style.strokeDashoffset = `${length - reach}`;
-            ringRef.current?.classList.toggle("opacity-100", reach >= length - 2);
+            const [s0, v0] = pts[lo];
+            const [s1, v1] = pts[hi];
+            return s0 + ((v - v0) / Math.max(0.001, v1 - v0)) * (s1 - s0);
+        };
+
+        const clock = clockRef?.current;
+        const size = geo.phone ? 28 : 52;
+        const endSize = geo.logo.r * 2 - 10;
+        const shown = { x: 0, y: 0, d: size, on: false, init: false };
+        let frame = 0;
+
+        const target = () => {
+            const vh = window.innerHeight;
+            const docH = document.documentElement.scrollHeight;
+            const y = window.scrollY;
+            // the last stretch of page: the line sweeps on down to the bottom
+            const q = Math.min(1, Math.max(0, (y - (docH - vh * 1.8)) / (vh * 0.8)));
+            const line = y + vh * (0.32 + 0.68 * q * q);
+            const g = globe.getBoundingClientRect();
+            const mark = clock?.mark;
+            const mx = mark ? g.left + mark.x : geo.sx;
+            const my = mark ? g.top + window.scrollY + mark.y : geo.sy - 80;
+            const mr = mark ? mark.r : 18;
+            if (reduce) return { on: true, x: geo.logo.x, y: geo.logo.y, d: endSize, reach: length };
+            // Until the mark has landed on Dar es Salaam the globe shows it; take it over
+            // from there (or, if the page was scrolled past before it landed, on the road).
+            if (line < (mark ? my : geo.sy)) return { on: false, x: mx, y: my, d: mr * 2, reach: 0 };
+            if (line < geo.sy) {
+                // through the globe, growing from the globe's badge to the road's size
+                const k = (line - my) / Math.max(1, geo.sy - my);
+                const e = k * k * (3 - 2 * k);
+                return { on: true, x: mx + (geo.sx - mx) * e, y: my + (geo.sy - my) * e, d: mr * 2 + (size - mr * 2) * e, reach: 0 };
+            }
+            const f = (line - geo.sy) / Math.max(1, endY - geo.sy);
+            const reach = lengthAt(f * total);
+            const pt = path.getPointAtLength(reach);
+            const near = Math.max(0, Math.min(1, (reach - (length - 120)) / 120));
+            return { on: true, x: pt.x, y: pt.y, d: size + (endSize - size) * near, reach };
+        };
+
+        const draw = () => {
+            frame = 0;
+            const t = target();
+            if (!shown.init || reduce || !t.on || !shown.on) {
+                Object.assign(shown, { x: t.x, y: t.y, d: t.d, init: true });
+            } else {
+                shown.x += (t.x - shown.x) * 0.25;
+                shown.y += (t.y - shown.y) * 0.25;
+                shown.d += (t.d - shown.d) * 0.25;
+            }
+            shown.on = t.on;
+            if (clock) clock.hideMark = t.on;
+            rider.style.opacity = t.on ? "1" : "0";
+            rider.style.width = rider.style.height = `${shown.d}px`;
+            rider.style.transform = `translate(${shown.x - shown.d / 2}px, ${shown.y - shown.d / 2}px)`;
+            // the blue fills up to the logo
+            const filled = t.on && t.reach > 0 ? Math.min(t.reach, Math.max(0, t.reach - Math.hypot(t.x - shown.x, t.y - shown.y))) : 0;
+            path.style.strokeDashoffset = `${length - filled}`;
+            ringRef.current?.classList.toggle("opacity-100", t.reach >= length - 2);
+            if (Math.abs(t.x - shown.x) + Math.abs(t.y - shown.y) + Math.abs(t.d - shown.d) > 0.5) frame = requestAnimationFrame(draw);
         };
         const onScroll = () => {
-            if (!frame) frame = requestAnimationFrame(update);
+            if (!frame) frame = requestAnimationFrame(draw);
         };
-        update();
+        draw();
         window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("resize", onScroll);
+        // the mark moves as the world turns: follow it while it is on the globe
+        const follow = setInterval(onScroll, 250);
         return () => {
             window.removeEventListener("scroll", onScroll);
             window.removeEventListener("resize", onScroll);
+            clearInterval(follow);
             cancelAnimationFrame(frame);
+            if (clock) clock.hideMark = false;
         };
-    }, [geo, reduce]);
+    }, [geo, reduce, clockRef]);
 
     if (!geo) return null;
     const wide = geo.phone ? 14 : 34;
@@ -121,6 +191,7 @@ export default function AboutFooterRoad({ reduce = false }) {
     const clipFoot = `about-road-foot`;
 
     return createPortal(
+        <>
         <svg
             aria-hidden="true"
             width={geo.W}
@@ -167,7 +238,16 @@ export default function AboutFooterRoad({ reduce = false }) {
                 className="opacity-0 transition-opacity duration-500"
                 style={{ filter: "drop-shadow(0 0 10px rgba(59,130,246,0.9))" }}
             />
-        </svg>,
+        </svg>
+        {/* The RAVU logo riding the road (the same badge as on the globe). */}
+        <div
+            ref={riderRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 z-[2] rounded-full bg-white p-[3px] opacity-0 shadow-[0_0_0_6px_rgba(29,78,216,0.16),0_10px_20px_-6px_rgba(29,78,216,0.5)]"
+        >
+            <img src={logo} alt="" className="h-full w-full rounded-full object-cover" />
+        </div>
+        </>,
         document.body,
     );
 }

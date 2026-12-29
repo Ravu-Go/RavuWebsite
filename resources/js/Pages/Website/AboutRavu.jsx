@@ -423,7 +423,7 @@ export default function AboutRavu() {
                     </div>
                 </div>
             </section>
-                <AboutFooterRoad reduce={Boolean(reduceFooterRoad)} />
+                <AboutFooterRoad reduce={Boolean(reduceFooterRoad)} clockRef={clockRef} logo={ravuLogo} />
                 <AboutLongRoad pageRef={pageRef} logoRef={heroLogoRef} wordRef={heroWordRef} joinRef={roadRef} clockRef={clockRef} logo={ravuLogo} />
             </div>
         </WebsiteLayout>

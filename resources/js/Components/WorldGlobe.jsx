@@ -398,8 +398,13 @@ export default function WorldGlobe({ syncRef, clockRef, logo, className = "" }) 
                     const x = from.x + (dx - from.x) * k;
                     const y = from.y + (dy - from.y) * k - Math.sin(k * Math.PI) * 40;
                     badge(x, y, 1 - 0.38 * k, 1);
+                    if (clockRef?.current) clockRef.current.mark = null; // still landing
                 } else if (dz > 0.03) {
-                    badge(dx, dy, 0.62 * (0.5 + 0.5 * dz), clamp01((dz - 0.03) / 0.2));
+                    // Where the mark sits, for the road on to the footer (AboutFooterRoad),
+                    // which takes the mark off the globe once the visitor scrolls on.
+                    const scale = 0.62 * (0.5 + 0.5 * dz);
+                    if (clockRef?.current) clockRef.current.mark = { x: dx, y: dy, r: 30 * scale };
+                    if (!clockRef?.current?.hideMark) badge(dx, dy, scale, clamp01((dz - 0.03) / 0.2));
                 }
             }
         };
