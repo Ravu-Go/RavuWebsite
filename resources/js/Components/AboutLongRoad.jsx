@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 const MARK = 60; // the logo's size once it is on the road, in px
 const RING = 4; // its white ring on the road
@@ -10,6 +10,7 @@ const JOIN_AT = 0.85; // the logo turns onto the section's road with that road t
 const LAND_AT = 0.5; // and lands on the globe as the globe's centre reaches this far down
 const EASE = 0.15; // each frame the logo closes this share of the gap to where the scroll says it should be
 const SAMPLE = 6; // px between the road points worked out up front
+const EXTEND = 70; // how far the road runs on over the globe before it fades, in px
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -32,9 +33,13 @@ const lerp = (a, b, k) => a + (b - a) * k;
  * joinRef: the "Where we're going" road (the SVG). This road joins it 2% in
  *          and 30% down, then follows it to the globe as one road, while
  *          that SVG is hidden and its stops light as the logo passes.
- * clockRef: shared with the globe: `on` while this road is in charge, and
- *          `arrivedAt` (a performance.now() time) once the logo reaches the
- *          globe, which then plays its landing and pins; null before.
+ * clockRef: shared with the globe: `on` while this road is in charge;
+ *          `want` is "globe" once the logo reaches the globe (which then
+ *          plays its landing and pins) and "road" once the page scrolls back
+ *          above the landing. The globe sets `busy` while it shows the mark;
+ *          scrolling back, the logo waits at the end of the road until the
+ *          globe has rewound (pins gone, mark glided back), then the globe
+ *          calls `wake` and the logo eases back along the road.
  */
 export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, clockRef, logo }) {
     const svgRef = useRef(null);
@@ -42,6 +47,11 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
     const dashRef = useRef(null);
     const fillRef = useRef(null); // the whole road, for measuring; not drawn
     const fillsRef = useRef(null); // the blue fill, drawn in short pieces
+    const extTrackRef = useRef(null); // the road running on over the globe,
+    const extDashRef = useRef(null); // narrowing and fading out
+    const extFillRef = useRef(null);
+    const fadeRef = useRef(null);
+    const id = useId().replace(/:/g, "");
     const moverRef = useRef(null);
 
     useEffect(() => {
@@ -70,7 +80,8 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
             if (section) delete section.dataset.scrollRoad;
             for (const stop of stops) stop.classList.remove("is-lit");
             clock.on = false;
-            clock.arrivedAt = null;
+            clock.want = "road";
+            clock.busy = false;
         };
 
         const build = () => {
@@ -128,9 +139,48 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
             d = `M ${inside.x} ${inside.y} L ${corner.x} ${corner.y} ` + d.slice(d.indexOf("C"));
             const startAt = Math.hypot(corner.x - inside.x, corner.y - inside.y);
             for (const ref of [trackRef, dashRef, fillRef]) ref.current.setAttribute("d", d);
+            const roadEnd = fillRef.current.getTotalLength();
+            // past the globe's edge the road runs on over its surface, bowing
+            // a little with the sphere, narrowing and fading out; the logo
+            // rides to where it fades and the globe's badge hops on from there
+            const e = { x: road.left + 980 * k, y: road.top + 60 * k };
+            const f = { x: e.x + EXTEND, y: e.y + 7 };
+            const q = { x: e.x + EXTEND * 0.55, y: e.y };
+            const ext = ` Q ${q.x} ${q.y}, ${f.x} ${f.y}`;
+            const curve = (t) => ({ x: (1 - t) * (1 - t) * e.x + 2 * (1 - t) * t * q.x + t * t * f.x, y: (1 - t) * (1 - t) * e.y + 2 * (1 - t) * t * q.y + t * t * f.y });
+            const taper = (from, to) => {
+                const left = [];
+                const right = [];
+                for (let i = 0; i <= 12; i += 1) {
+                    const t = i / 12;
+                    const a = curve(Math.max(0, t - 0.01));
+                    const b = curve(Math.min(1, t + 0.01));
+                    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+                    const nx = -(b.y - a.y) / len;
+                    const ny = (b.x - a.x) / len;
+                    const w = from + (to - from) * t;
+                    const pt = curve(t);
+                    left.push(`${pt.x + nx * w} ${pt.y + ny * w}`);
+                    right.unshift(`${pt.x - nx * w} ${pt.y - ny * w}`);
+                }
+                return `M ${left.join(" L ")} L ${right.join(" L ")} Z`;
+            };
+            extTrackRef.current.setAttribute("d", taper(13, 5));
+            extDashRef.current.setAttribute("d", `M ${e.x} ${e.y}${ext}`);
+            extFillRef.current.setAttribute("d", `M ${e.x} ${e.y}${ext}`);
+            const fade = fadeRef.current;
+            fade.setAttribute("x1", String(e.x));
+            fade.setAttribute("x2", String(f.x));
+            fade.setAttribute("y1", String(e.y));
+            fade.setAttribute("y2", String(f.y));
+            fillRef.current.setAttribute("d", d + ext);
             svg.setAttribute("width", String(origin.width));
             svg.setAttribute("height", String(page.scrollHeight));
             const length = fillRef.current.getTotalLength();
+            if (globe) {
+                const g = box(globe);
+                clock.handoff = { x: f.x - g.left, y: f.y - g.top };
+            }
             mover.style.width = `${logoBox.width}px`;
             mover.style.height = `${logoBox.width}px`;
             // A lookup from scroll to distance along the road. Going down,
@@ -161,8 +211,9 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
             group.replaceChildren();
             const pieces = [];
             const PER = 25;
-            for (let i = 0; i < points.length - 1; i += PER) {
-                const run = points.slice(i, Math.min(points.length, i + PER + 1));
+            const upTo = Math.min(points.length, Math.ceil((roadEnd - startAt) / SAMPLE) + 1);
+            for (let i = 0; i < upTo - 1; i += PER) {
+                const run = points.slice(i, Math.min(upTo, i + PER + 1));
                 const piece = document.createElementNS("http://www.w3.org/2000/svg", "path");
                 piece.setAttribute("d", `M ${run.map((pt) => `${pt.x} ${pt.y}`).join(" L ")}`);
                 const from = startAt + i * SAMPLE;
@@ -172,7 +223,7 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
                 group.appendChild(piece);
                 pieces.push({ piece, from, size, shown: -1 });
             }
-            const roadLength = length - (joinAt + startAt);
+            const roadLength = roadEnd - (joinAt + startAt);
             const lights = [0.15, 0.5, 0.85].map((f) => joinAt + startAt + f * roadLength);
             // The road is timed to the scroll in two parts. Down the left
             // side the logo keeps about the same height on screen; it turns
@@ -191,7 +242,7 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
             // the scroll at which the logo leaves the card's corner
             const cornerOn = corner.y - centre.y;
             const naturalJoin = markAt(roadOn - cornerOn);
-            geometry = { pieces, centre, corner, length, startAt, lights, big: logoBox.width, lens, marks, points, joinLength, joinMark, roadOn, landOn, cornerOn, markAt, stretch: naturalJoin > 0 ? joinMark / naturalJoin : 1 };
+            geometry = { roadEnd, pieces, centre, corner, length, startAt, lights, big: logoBox.width, lens, marks, points, joinLength, joinMark, roadOn, landOn, cornerOn, markAt, stretch: naturalJoin > 0 ? joinMark / naturalJoin : 1 };
         };
 
         // where the road is `l` px along, from the points worked out up front
@@ -207,9 +258,10 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
         // jumpy wheel or trackpad still moves it smoothly
         let shown = null;
         let lastRing = -1;
+        let extShown = -1;
 
         const draw = (sy) => {
-            const { centre, corner, length, startAt, lights, big, lens, marks, joinLength, joinMark, roadOn, landOn, cornerOn, markAt, stretch } = geometry;
+            const { roadEnd, centre, corner, length, startAt, lights, big, lens, marks, joinLength, joinMark, roadOn, landOn, cornerOn, markAt, stretch } = geometry;
             let x;
             let py;
             let size = MARK;
@@ -255,10 +307,11 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
             }
             const travelled = along * length;
             stops.forEach((stop, i) => stop.classList.toggle("is-lit", i === 0 || travelled >= lights[i]));
-            if (along >= 0.999) {
-                if (clock.arrivedAt == null) clock.arrivedAt = performance.now();
-            } else {
-                clock.arrivedAt = null;
+            // the blue runs on over the globe as the logo does
+            const over = travelled > roadEnd ? Math.round(((travelled - roadEnd) / (length - roadEnd)) * 20) / 20 : 0;
+            if (over !== extShown) {
+                extShown = over;
+                extFillRef.current.style.strokeDashoffset = String(1 - over);
             }
             for (const piece of geometry.pieces) {
                 const filled = Math.round(Math.min(piece.size, Math.max(0, travelled - piece.from)));
@@ -274,15 +327,22 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
                 lastRing = ring;
                 mover.style.boxShadow = `0 0 0 ${ring / scale}px #fff, 0 0 0 ${(ring + 7 * (ring / RING)) / scale}px rgba(29,78,216,0.16), 0 ${12 / scale}px ${24 / scale}px -${10 / scale}px rgba(29,78,216,${0.6 * (ring / RING)})`;
             }
+            return along;
         };
 
         const update = () => {
             frame = 0;
             if (!geometry) return;
-            const target = window.scrollY;
+            const scroll = window.scrollY;
+            const { landOn } = geometry;
+            // scrolled back above the landing: the globe rewinds first, and
+            // the logo stays on it (at the end of the road) until it is done
+            if (scroll < landOn) clock.want = "road";
+            const target = clock.busy && clock.want === "road" ? Math.max(scroll, landOn) : scroll;
             shown = shown == null ? target : shown + (target - shown) * EASE;
             if (Math.abs(target - shown) < 0.5) shown = target;
-            draw(shown);
+            const along = draw(shown);
+            if (along >= 0.999 && scroll >= landOn) clock.want = "globe";
             if (shown !== target) frame = requestAnimationFrame(update);
         };
 
@@ -293,9 +353,11 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
             build();
             shown = null;
             lastRing = -1;
+            extShown = -1;
             update();
         };
 
+        clock.wake = schedule;
         rebuild();
         window.addEventListener("scroll", schedule, { passive: true });
         window.addEventListener("resize", rebuild);
@@ -317,8 +379,23 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
     return (
         <>
             <svg ref={svgRef} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-[5] hidden overflow-visible min-[1400px]:block" fill="none">
-                <path ref={trackRef} stroke="#eef1f6" strokeWidth="26" strokeLinecap="round" />
+                <defs>
+                    <linearGradient ref={fadeRef} id={`${id}-fade`} gradientUnits="userSpaceOnUse">
+                        <stop offset="0" stopColor="#fff" />
+                        <stop offset="0.3" stopColor="#fff" stopOpacity="0.85" />
+                        <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                    </linearGradient>
+                    <mask id={`${id}-mask`} maskUnits="userSpaceOnUse" x="-10000" y="-10000" width="40000" height="40000">
+                        <rect x="-10000" y="-10000" width="40000" height="40000" fill={`url(#${id}-fade)`} />
+                    </mask>
+                </defs>
+                <path ref={trackRef} stroke="#eef1f6" strokeWidth="26" />
                 <path ref={dashRef} stroke="#cbd5e1" strokeWidth="2" strokeDasharray="12 12" />
+                <g mask={`url(#${id}-mask)`}>
+                    <path ref={extTrackRef} fill="#eef1f6" />
+                    <path ref={extDashRef} stroke="#cbd5e1" strokeWidth="1.6" strokeDasharray="10 10" />
+                    <path ref={extFillRef} stroke="#1d4ed8" strokeWidth="4" pathLength="1" strokeDasharray="1 1" strokeDashoffset="1" />
+                </g>
                 <path ref={fillRef} stroke="none" />
                 <g ref={fillsRef} stroke="#1d4ed8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
