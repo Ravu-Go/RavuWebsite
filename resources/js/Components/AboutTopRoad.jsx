@@ -66,7 +66,8 @@ export default function AboutTopRoad({ logoRef, logo, reduce = false }) {
             const below = first ? page(first).top : c.top;
             const row = Math.min(navBottom + (Math.min(below, c.top) - navBottom) / 2, navBottom + 40);
             const inset = phone ? 18 : 26;
-            const corner = { x: c.right - inset, y: c.top + inset };
+            // on wide screens it comes straight down onto the card's flat top, clear of the rounded corner
+            const corner = { x: c.right - (phone ? inset : 44), y: c.top + inset };
             let d;
             if (phone) {
                 // across under the bar, down the right-hand edge, into the corner
@@ -81,14 +82,17 @@ export default function AboutTopRoad({ logoRef, logo, reduce = false }) {
                     `L ${centre.x} ${centre.y}`,
                 ].join(" ");
             } else {
-                // across under the bar, out past the card's right edge and back
-                // in through its top-right corner
-                const out = c.right + 34;
+                // like the road on to the footer: down off the bar, a rounded turn,
+                // straight across under the bar, and a rounded turn straight down
+                // into the card's top-right corner
+                const R = Math.max(12, Math.min(34, corner.y - row - 4));
                 d = [
                     `M ${nx} ${ny}`,
-                    `C ${nx} ${row}, ${nx} ${row}, ${nx + 50} ${row}`,
-                    `L ${c.right - 40} ${row}`,
-                    `C ${out} ${row}, ${out} ${c.top + 10}, ${corner.x} ${corner.y}`,
+                    `L ${nx} ${row - R}`,
+                    `Q ${nx} ${row}, ${nx + R} ${row}`,
+                    `L ${corner.x - R} ${row}`,
+                    `Q ${corner.x} ${row}, ${corner.x} ${row + R}`,
+                    `L ${corner.x} ${corner.y}`,
                     `L ${centre.x} ${centre.y}`,
                 ].join(" ");
             }
