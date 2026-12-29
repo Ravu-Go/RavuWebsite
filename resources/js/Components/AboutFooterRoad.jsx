@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -16,6 +16,8 @@ export default function AboutFooterRoad({ reduce = false, clockRef, logo }) {
     const fillRef = useRef(null);
     const ringRef = useRef(null);
     const riderRef = useRef(null);
+    const pinRef = useRef(null);
+    const clipId = useId().replace(/:/g, "");
 
     // Work out the road from where things are on the page.
     useEffect(() => {
@@ -79,6 +81,7 @@ export default function AboutFooterRoad({ reduce = false, clockRef, logo }) {
     useEffect(() => {
         const path = fillRef.current;
         const rider = riderRef.current;
+        const pinEl = pinRef.current;
         const globe = document.querySelector("#journey canvas");
         if (!geo || !path || !rider || !globe) return undefined;
         const length = path.getTotalLength();
@@ -168,9 +171,22 @@ export default function AboutFooterRoad({ reduce = false, clockRef, logo }) {
             const visible = t.on || shown.u > 0.01;
             if (clock) clock.hideMark = visible;
             const at = place(Math.max(0, shown.u), clock?.mark);
-            rider.style.opacity = visible ? "1" : "0";
+            // It leaves the globe as the RAVU pin and turns back into the logo on the
+            // way through (m: 0 the pin, 1 the logo): the logo grows out of the pin's
+            // head as the pin fades and slides down under it.
+            const k = clock?.mark?.k || (geo.phone ? 0.7 : 1);
+            const m = Math.min(1, Math.max(0, shown.u / 0.5));
+            const e = reduce ? 1 : m * m * (3 - 2 * m);
+            const head = 29 * k * (1 - e);
+            rider.style.opacity = visible ? String(e) : "0";
             rider.style.width = rider.style.height = `${at.d}px`;
-            rider.style.transform = `translate(${at.x - at.d / 2}px, ${at.y - at.d / 2}px)`;
+            rider.style.transform = `translate(${at.x - at.d / 2}px, ${at.y - head - at.d / 2}px)`;
+            if (pinEl) {
+                pinEl.style.opacity = visible ? String(1 - e) : "0";
+                pinEl.style.width = `${40 * k}px`;
+                pinEl.style.height = `${52 * k}px`;
+                pinEl.style.transform = `translate(${at.x - 20 * k}px, ${at.y + 29 * k * e - 49 * k}px)`;
+            }
             // the blue fills up to the logo, never ahead of it
             path.style.strokeDashoffset = `${length - (visible ? at.reach : 0)}`;
             ringRef.current?.classList.toggle("opacity-100", at.reach >= length - 2);
@@ -246,6 +262,21 @@ export default function AboutFooterRoad({ reduce = false, clockRef, logo }) {
                 className="opacity-0 transition-opacity duration-500"
                 style={{ filter: "drop-shadow(0 0 10px rgba(59,130,246,0.9))" }}
             />
+        </svg>
+        {/* The RAVU pin it is on the globe, turning into the logo as it leaves. */}
+        <svg
+            ref={pinRef}
+            aria-hidden="true"
+            viewBox="0 0 40 52"
+            className="pointer-events-none absolute top-0 left-0 z-[2] overflow-visible opacity-0 drop-shadow-[0_6px_6px_rgba(11,16,41,0.3)]"
+        >
+            <defs>
+                <clipPath id={clipId}>
+                    <circle cx="20" cy="20" r="11.8" />
+                </clipPath>
+            </defs>
+            <path d="M20 49C20 49 4 31 4 20a16 16 0 0 1 32 0c0 11-16 29-16 29z" fill="#0b1029" stroke="#fff" strokeWidth="3" />
+            <image href={logo} x="8" y="8" width="24" height="24" clipPath={`url(#${clipId})`} />
         </svg>
         {/* The RAVU logo riding the road (the same badge as on the globe). */}
         <div
