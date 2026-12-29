@@ -70,6 +70,23 @@ const TEXT = {
     },
 };
 
+// Kiswahili for the sign-in messages the server sends in English.
+const SW_ERRORS = [
+    [/^These credentials do not match our records\.$/, () => "Barua pepe au nenosiri si sahihi."],
+    [/^Too many sign-in attempts\. Please wait (\d+) seconds and try again\.$/, (m) => `Umejaribu kuingia mara nyingi. Subiri sekunde ${m[1]} kisha ujaribu tena.`],
+    [/^This account is not active\. Contact RAVU support\.$/, () => "Akaunti hii haitumiki. Wasiliana na msaada wa RAVU."],
+    [/^This account does not have RAVU Partner Portal access\.$/, () => "Akaunti hii haina ruhusa ya Lango la Washirika la RAVU."],
+];
+
+function localise(message, locale) {
+    if (!message || locale !== "sw") return message;
+    for (const [pattern, say] of SW_ERRORS) {
+        const match = message.match(pattern);
+        if (match) return say(match);
+    }
+    return message;
+}
+
 const EMAIL_LOOKS_RIGHT = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;
 
 function timeAgo(iso) {
@@ -118,7 +135,8 @@ function Avatar({ profile }) {
 
 export default function Login({ flash, auth, status, notice }) {
     const remembered = auth?.rememberedProfile || null;
-    const t = TEXT[useLocale()];
+    const locale = useLocale();
+    const t = TEXT[locale];
 
     const [visible, setVisible] = useState(false);
     const [shake, setShake] = useState(0);
@@ -164,7 +182,7 @@ export default function Login({ flash, auth, status, notice }) {
     const passwordOk = data.password.length >= 4;
     const ready = emailOk && data.password.length > 0;
     const stage = processing ? 3 : emailOk ? (passwordOk ? 2 : 1) : 0;
-    const serverError = errors.email || errors.password;
+    const serverError = localise(errors.email || errors.password, locale);
 
     // Shake the form (without remounting it, so focus stays put).
     const shakeBox = useRef(null);

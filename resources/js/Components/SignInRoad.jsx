@@ -34,7 +34,9 @@ const ROADS = {
 };
 
 // Where each stop sits along the road, as a share of its length.
+// Four stops use these; any other number is spread evenly.
 const MARKS = [0.1, 0.42, 0.7, 1];
+const marksFor = (count) => (count === 4 ? MARKS : Array.from({ length: count }, (_, i) => 0.1 + (0.9 * i) / (count - 1)));
 
 function roadPath(shape, w, h) {
     const p = ([x, y]) => `${(x * w).toFixed(1)} ${(y * h).toFixed(1)}`;
@@ -52,7 +54,8 @@ export default function SignInRoad({ stage = 0, heading, labels, tags }) {
     const fill = useRef(null);
     const car = useRef(null);
     const glow = useRef(null);
-    const shown = useRef(MARKS[0]);
+    const marks = marksFor(labels.length);
+    const shown = useRef(marks[0]);
     const [size, setSize] = useState({ w: 0, h: 0 });
     const [stops, setStops] = useState([]);
 
@@ -88,13 +91,13 @@ export default function SignInRoad({ stage = 0, heading, labels, tags }) {
         const path = road.current;
         if (!path || !d) return;
         const length = path.getTotalLength();
-        setStops(MARKS.map((m) => path.getPointAtLength(length * m)));
+        setStops(marks.map((m) => path.getPointAtLength(length * m)));
         draw(shown.current);
-    }, [d]);
+    }, [d, labels.length]);
 
     // Drive to the stop for the current stage.
     useEffect(() => {
-        const target = MARKS[Math.max(0, Math.min(3, stage))];
+        const target = marks[Math.max(0, Math.min(marks.length - 1, stage))];
         const from = shown.current;
         if (reduceMotion || from === target || !road.current) {
             shown.current = target;

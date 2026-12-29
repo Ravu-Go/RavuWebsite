@@ -39,9 +39,9 @@ export default function FloatingActions() {
         ? `https://wa.me/${number}${chat?.message ? `?text=${encodeURIComponent(chat.message)}` : ""}`
         : "/support";
     const label = chat?.label || t.chatWithUs;
-    // On the sign-in form the chat button shrinks to a round icon on phones and tablets,
+    // On the sign-in and sign-up forms the chat button shrinks to a round icon on phones and tablets,
     // so it doesn't sit on the fields or the Sign in button.
-    const compact = usePage().component === "Website/Login";
+    const compact = ["Website/Login", "Website/Register"].includes(usePage().component);
 
     const scrollTop = () => {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
