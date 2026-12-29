@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign-in idea Q: rubber boxes</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(img/inter-latin-400-normal.woff2)}@font-face{font-family:Inter;font-weight:500;src:url(img/inter-latin-500-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(img/inter-latin-600-normal.woff2)}
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#eef1f6;-webkit-font-smoothing:antialiased}
+.cap{max-width:1240px;margin:28px auto 12px;padding:0 20px;font-size:14px;color:#475569;line-height:1.5}.cap b{color:#0f172a}
+.frame{max-width:1240px;margin:0 auto 40px;border-radius:20px;box-shadow:0 30px 60px -40px #0b102980;overflow:hidden;position:relative;height:860px;background:radial-gradient(circle at 50% 40%,#f8fbff,#e8eef8);user-select:none}
+.top{position:absolute;left:40px;top:30px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;z-index:5}.top img{width:32px}
+.tabs{position:absolute;left:50%;top:28px;transform:translateX(-50%);display:flex;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:4px;z-index:5;box-shadow:0 8px 20px -14px #0b102966}
+.tabs button{border:0;background:none;font-family:inherit;font-size:14px;font-weight:600;color:#64748b;padding:9px 16px;border-radius:999px;cursor:pointer;transition:.25s}
+.tabs button.on{background:#0b1029;color:#fff}
+svg#bands{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.card{position:absolute;left:0;top:0;width:400px;background:#fff;border-radius:24px;padding:30px;box-shadow:0 30px 70px -30px #0b102966;border:1px solid #e6ebf3;z-index:2;cursor:pointer;will-change:transform,filter,opacity}
+.card.act{cursor:grab;z-index:3}.card.act:active{cursor:grabbing}
+.card .hook{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid #2563eb}
+.card .hook.l{left:-7px}.card .hook.r{right:-7px}
+.k{font-size:13px;font-weight:600;color:#1d4ed8}
+h1{font-size:28px;letter-spacing:-.03em;font-weight:600;margin:6px 0 20px}
+.g{display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #dbe3f0;border-radius:999px;padding:12px;font-weight:600;font-size:14.5px}
+.or{display:flex;align-items:center;gap:12px;color:#94a3b8;font-size:12.5px;margin:16px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:#e5eaf2}
+label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;margin:0 0 6px}
+label a{font-weight:500;color:#1d4ed8;cursor:pointer}
+.in{width:100%;border:1px solid #dbe3f0;border-radius:12px;padding:12px 13px;font-size:14.5px;font-family:inherit;margin-bottom:13px;background:#fff;color:#0f172a;outline:none}
+.in:focus{border-color:#2563eb;box-shadow:0 0 0 4px #2563eb1f}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;align-items:center;gap:9px;font-size:13.5px;margin:2px 0 16px}.chk span{width:18px;height:18px;border-radius:5px;background:#1d4ed8;color:#fff;display:grid;place-items:center;font-size:11px}
+.btn{width:100%;border:0;background:#0b1029;color:#fff;border-radius:999px;padding:14px;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer;transition:background .2s,transform .15s}
+.btn:hover{background:#1d4ed8}.btn:active{transform:scale(.98)}
+.sw{font-size:13.5px;color:#475569;margin-top:16px;text-align:center}.sw a{color:#1d4ed8;font-weight:600;cursor:pointer}
+.hint{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:13px;color:#64748b;z-index:5}
+.chat{position:absolute;right:22px;bottom:22px;background:#0b1029;color:#fff;border-radius:999px;padding:11px 16px;font-size:13.5px;font-weight:600;z-index:6}
+.ok{display:none;text-align:center;padding:30px 0}.ok .c{width:70px;height:70px;border-radius:50%;background:#eaf0ff;display:grid;place-items:center;margin:0 auto 14px;font-size:30px;color:#1d4ed8}
+@media(max-width:760px){.frame{height:900px}.card{width:320px;padding:22px}.tabs{top:76px}.tabs button{padding:8px 11px;font-size:13px}.top{left:20px;top:24px}h1{font-size:24px}.hint{bottom:70px}}
+</style></head><body>
+<p class="cap"><b>Q. Rubber boxes (try it).</b> Sign in, Create account and Forgot password are three boxes joined by stretchy blue bands. Only the active box is sharp and in front. The others wait at the sides, smaller and blurred. Click a side box, a link inside a box, or a tab at the top, and the boxes spring across with a little bounce while the bands stretch and relax. You can also grab the middle box and drag it left or right. Let go early and it snaps back like rubber. Pull far enough and the next box takes its place.</p>
+<div class="frame" id="fr">
+ <div class="top"><img src="img/logo.png" alt="">Ravu</div>
+ <div class="tabs" id="tabs"><button data-i="0">Forgot password</button><button data-i="1" class="on">Sign in</button><button data-i="2">Create account</button></div>
+ <svg id="bands"></svg>
+ <div class="card" data-i="0"><span class="hook r"></span>
+  <div class="k">Partner Portal</div><h1>Reset your password</h1>
+  <label>Email</label><input class="in" placeholder="name@company.co.tz">
+  <button class="btn">Send reset link</button>
+  <p class="sw">Remembered it? <a data-go="1">Back to sign in</a></p></div>
+ <div class="card" data-i="1"><span class="hook l"></span><span class="hook r"></span>
+  <div id="si"><div class="k">Partner Portal</div><h1>Sign in</h1>
+  <div class="g"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/></svg>Continue with Google</div>
+  <div class="or">or use your email</div>
+  <label>Email</label><input class="in" placeholder="name@company.co.tz">
+  <label>Password <a data-go="0">Forgot password?</a></label><input class="in" type="password">
+  <div class="chk"><span>✓</span>Keep me signed in</div>
+  <button class="btn" id="sib">Sign in</button>
+  <p class="sw">New partner? <a data-go="2">Create a partner account</a></p></div>
+  <div class="ok" id="ok"><div class="c">✓</div><h1>Welcome back</h1><p class="sw">Opening your Partner Portal…</p></div></div>
+ <div class="card" data-i="2"><span class="hook l"></span>
+  <div class="k">Partner Portal</div><h1>Create a partner account</h1>
+  <div class="row"><div><label>Your name</label><input class="in" placeholder="Full name"></div><div><label>Phone</label><input class="in" placeholder="07XX XXX XXX"></div></div>
+  <label>Work email</label><input class="in" placeholder="name@company.co.tz">
+  <label>Password</label><input class="in" type="password" placeholder="8+ characters">
+  <div class="chk"><span>✓</span>I agree to the Terms</div>
+  <button class="btn">Create account</button>
+  <p class="sw">Already a partner? <a data-go="1">Sign in</a></p></div>
+ <p class="hint">Click a box or drag the middle one</p>
+ <span class="chat">Chat with us</span>
+</div>
+<script>
+const fr=document.getElementById('fr'),svg=document.getElementById('bands'),cards=[...document.querySelectorAll('.card')],tabs=[...document.querySelectorAll('#tabs button')];
+const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let active=1,drag=null,dragX=0;
+const st=cards.map((c,i)=>({x:0,v:0,s:1,sv:0,o:1,b:0}));
+function layout(){const W=fr.clientWidth,H=fr.clientHeight,cw=cards[0].offsetWidth,gap=Math.min(W*0.36,460);
+ return cards.map((c,i)=>{const d=i-active;return{x:W/2-cw/2+d*gap+(d===0?dragX:dragX*0.55),y:H/2-c.offsetHeight/2+(d===0?10:30),s:d===0?1:0.82,o:d===0?1:0.55,b:d===0?0:3}})}
+function setActive(i){if(i<0||i>2)return;active=i;tabs.forEach((t,k)=>t.classList.toggle('on',k===i));cards.forEach((c,k)=>c.classList.toggle('act',k===i))}
+setActive(1);
+let last=performance.now();
+function frame(t){const dt=Math.min((t-last)/1000,0.032);last=t;const L=layout();
+ cards.forEach((c,i)=>{const s=st[i],g=L[i];
+  if(red||!s.init){s.x=g.x;s.s=g.s;s.init=1}
+  else{const k=drag?600:190,d=drag?40:14;s.v+=(k*(g.x-s.x)-d*s.v)*dt;s.x+=s.v*dt;s.sv+=(220*(g.s-s.s)-16*s.sv)*dt;s.s+=s.sv*dt}
+  s.o+=(g.o-s.o)*Math.min(1,dt*10);s.b+=(g.b-s.b)*Math.min(1,dt*10);s.y=g.y;
+  const tilt=Math.max(-6,Math.min(6,s.v*0.004));
+  c.style.transform=`translate(${s.x}px,${s.y}px) scale(${s.s}) rotate(${tilt}deg)`;c.style.opacity=s.o;c.style.filter=s.b>0.1?`blur(${s.b}px)`:'none'});
+ // bands
+ let p='';const r=fr.getBoundingClientRect();
+ for(let i=0;i<2;i++){const a=cards[i].querySelector('.hook.r').getBoundingClientRect(),b=cards[i+1].querySelector('.hook.l').getBoundingClientRect();
+  const x1=a.left+7-r.left,y1=a.top+7-r.top,x2=b.left+7-r.left,y2=b.top+7-r.top,len=Math.hypot(x2-x1,y2-y1);
+  const rest=120,sag=Math.max(0,90-(len-rest)*0.25),w=Math.max(3,14-len/45);
+  const mx=(x1+x2)/2,my=(y1+y2)/2+sag;
+  p+=`<path d="M${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" stroke="#2563eb" stroke-opacity=".9" stroke-width="${w}" fill="none" stroke-linecap="round"/><path d="M${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" stroke="#93c5fd" stroke-width="${Math.max(1,w/4)}" fill="none" stroke-linecap="round" stroke-dasharray="2 10"/>`}
+ svg.innerHTML=p;requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+cards.forEach((c,i)=>c.addEventListener('click',e=>{if(moved)return;const go=e.target.closest('[data-go]');if(go){setActive(+go.dataset.go);e.stopPropagation();return}if(i!==active)setActive(i)}));
+tabs.forEach(t=>t.onclick=()=>setActive(+t.dataset.i));
+let moved=false;
+fr.addEventListener('pointerdown',e=>{const c=e.target.closest('.card');if(!c||+c.dataset.i!==active||e.target.closest('input,button,a'))return;drag={x:e.clientX};moved=false;fr.setPointerCapture(e.pointerId)});
+fr.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>4)moved=true;dragX=dx*0.7/(1+Math.abs(dx)/600)});
+fr.addEventListener('pointerup',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag=null;dragX=0;if(dx<-160)setActive(Math.min(2,active+1));else if(dx>160)setActive(Math.max(0,active-1));setTimeout(()=>moved=false,0)});
+document.getElementById('sib').onclick=e=>{e.stopPropagation();document.getElementById('si').style.display='none';document.getElementById('ok').style.display='block';setTimeout(()=>{document.getElementById('si').style.display='';document.getElementById('ok').style.display='none'},2600)};
+</script></body></html>
