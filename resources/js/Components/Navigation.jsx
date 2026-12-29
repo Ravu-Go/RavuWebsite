@@ -58,8 +58,8 @@ export default function Navigation({
     }, []);
 
     useEffect(() => {
-        // Prevent background scrolling on mobile only to avoid desktop scrollbar layout shift
-        if (isOpen && typeof window !== "undefined" && window.innerWidth < 768) {
+        // Keep the page still behind the menu on phones and tablets
+        if (isOpen && typeof window !== "undefined" && window.innerWidth < 1024) {
             document.body.style.overflow = "hidden";
         } else {
             document.body.style.overflow = "";
@@ -73,6 +73,16 @@ export default function Navigation({
 
     const ecosystemLink = navigation.links.find((link) => link.href === "/");
     const menuGroups = buildMenuGroups(navigation, t);
+
+    // A section on this page: scroll there without reloading. Another page: open it at that section.
+    const goToSection = (event, href, id) => {
+        setIsOpen(false);
+        if (href !== currentPath) return;
+        event.preventDefault();
+        window.history.replaceState(window.history.state, "", `${href}#${id}`);
+        window.dispatchEvent(new CustomEvent("ravu:section", { detail: id }));
+        document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    };
 
     const isActive = (href) =>
         href === "/" ? currentPath === "/" : currentPath.startsWith(href);
@@ -169,7 +179,7 @@ export default function Navigation({
                 </div>
             </nav>
 
-            {/* Background Backdrop Overlay (closes menu on outside click) */}
+            {/* Backdrop: a click outside closes the menu */}
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
@@ -179,118 +189,105 @@ export default function Navigation({
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.15 }}
                         onClick={() => setIsOpen(false)}
-                        className="fixed inset-0 top-16 lg:top-18 z-40 bg-slate-950/30"
+                        className="fixed inset-0 top-16 z-40 bg-slate-950/30 lg:top-18"
                         aria-hidden="true"
                     />
                 )}
             </AnimatePresence>
 
-            {/* Fast GPU-composited Overlay Menu (no page layout reflow) */}
+            {/* The menu: a panel on the right (full width on phones). Each page lists its sections. */}
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
                         id="ravu-navigation-menu"
                         key="nav-menu"
-                        initial={
-                            reduceMotion ? false : { opacity: 0, y: -8 }
-                        }
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={
-                            reduceMotion
-                                ? { opacity: 0 }
-                                : { opacity: 0, y: -6 }
-                        }
-                        transition={{
-                            duration: reduceMotion ? 0 : 0.16,
-                            ease: [0.16, 1, 0.3, 1],
-                        }}
-                        className="absolute top-full left-0 right-0 z-50 w-full border-b border-slate-200 bg-white shadow-[0_12px_24px_rgba(15,23,42,0.08)] will-change-transform"
+                        role="dialog"
+                        aria-label={t.menu}
+                        initial={reduceMotion ? false : { opacity: 0, x: 24 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 24 }}
+                        transition={{ duration: reduceMotion ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
+                        className="fixed inset-x-0 top-16 bottom-0 z-50 flex flex-col bg-white will-change-transform sm:left-auto sm:w-[25rem] sm:border-l sm:border-slate-100 sm:shadow-[0_30px_80px_-30px_rgba(4,13,53,0.45)] lg:top-[5.25rem] lg:right-3 lg:bottom-3 lg:rounded-2xl lg:border lg:border-slate-200/70"
                     >
-                        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain px-5 pb-6 pt-6 sm:px-8 sm:pb-8 lg:max-h-[calc(100dvh-4.5rem)] lg:pt-8">
-                            <div className="mx-auto max-w-7xl">
-                                <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-                                    <div className="grid gap-7 sm:grid-cols-2 sm:gap-x-8 lg:col-span-12 lg:grid-cols-4">
-                                        {menuGroups.map((group, groupIndex) => (
-                                            <motion.div
-                                                key={group.id}
-                                                initial={reduceMotion ? false : { opacity: 0, transform: "translateY(6px)" }}
-                                                animate={{ opacity: 1, transform: "translateY(0px)" }}
-                                                transition={{ duration: reduceMotion ? 0 : 0.22, delay: reduceMotion ? 0 : 0.03 * groupIndex, ease: [0.16, 1, 0.3, 1] }}
-                                            >
-                                                <p className="px-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-                                                    {group.title}
-                                                </p>
-                                                <ul className="mt-2.5 space-y-1">
-                                                    {group.items.map((item) => {
-                                                        const active = isActive(item.href);
-                                                        const Icon = item.icon;
-                                                        return (
-                                                            <li key={`${group.id}-${item.href}`}>
-                                                                <Link
-                                                                    href={item.href}
-                                                                    prefetch="click"
-                                                                    aria-current={active ? "page" : undefined}
-                                                                    onClick={() => setIsOpen(false)}
-                                                                    className={`group flex min-h-12 items-center gap-3 rounded-xl px-2 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] ${
-                                                                        active ? "bg-[#EBF3FE]" : "hover:bg-slate-50"
-                                                                    }`}
-                                                                >
-                                                                    <span
-                                                                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors ${
-                                                                            active
-                                                                                ? "bg-[#040D35] text-white"
-                                                                                : "bg-[#EBF3FE] text-[#040D35] group-hover:bg-[#040D35] group-hover:text-white"
-                                                                        }`}
-                                                                        aria-hidden="true"
-                                                                    >
-                                                                        <Icon size={17} strokeWidth={2} />
-                                                                    </span>
-                                                                    <span className={`flex-1 text-[15px] font-semibold ${active ? "text-[#040D35]" : "text-slate-800 group-hover:text-slate-950"}`}>
-                                                                        {item.label}
-                                                                    </span>
-                                                                    {active && (
-                                                                        <span className="mr-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#040D35]" aria-hidden="true" />
-                                                                    )}
-                                                                </Link>
-                                                            </li>
-                                                        );
-                                                    })}
-                                                </ul>
-                                            </motion.div>
-                                        ))}
+                        <nav aria-label={t.menu} className="flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-4 sm:px-6">
+                            {menuGroups.map((group) =>
+                                group.items.length ? (
+                                    <div key={group.id} className="mb-4 last:mb-0">
+                                        <p className="px-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">{group.title}</p>
+                                        <ul className="mt-2 space-y-1">
+                                            {group.items.map((item) => {
+                                                const active = isActive(item.href);
+                                                const Icon = item.icon;
+                                                const sections = t.menuSections?.[item.href] || [];
+                                                return (
+                                                    <li key={`${group.id}-${item.href}`}>
+                                                        <Link
+                                                            href={item.href}
+                                                            prefetch="click"
+                                                            aria-current={active ? "page" : undefined}
+                                                            onClick={() => setIsOpen(false)}
+                                                            className={`group flex min-h-12 items-center gap-3 rounded-xl px-2 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1864E8] ${active ? "bg-[#EBF3FE]" : "hover:bg-slate-50"}`}
+                                                        >
+                                                            <span
+                                                                className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors ${active ? "bg-[#040D35] text-white" : "bg-[#EBF3FE] text-[#040D35] group-hover:bg-[#040D35] group-hover:text-white"}`}
+                                                                aria-hidden="true"
+                                                            >
+                                                                <Icon size={17} strokeWidth={2} />
+                                                            </span>
+                                                            <span className={`flex-1 text-[15px] font-semibold ${active ? "text-[#040D35]" : "text-slate-800 group-hover:text-slate-950"}`}>{item.label}</span>
+                                                            {active && <span className="mr-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#040D35]" aria-hidden="true" />}
+                                                        </Link>
+                                                        {sections.length > 0 && (
+                                                            <ul className="-mt-0.5 mb-1 ml-[3.25rem] flex flex-wrap gap-x-3.5">
+                                                                {sections.map(([id, label]) => (
+                                                                    <li key={id}>
+                                                                        <Link
+                                                                            href={`${item.href}#${id}`}
+                                                                            prefetch="click"
+                                                                            onClick={(event) => goToSection(event, item.href, id)}
+                                                                            className="inline-block py-0.5 text-[13.5px] text-slate-500 transition-colors hover:text-[#040D35] focus-visible:rounded focus-visible:outline-2 focus-visible:outline-[#1864E8]"
+                                                                        >
+                                                                            {label}
+                                                                        </Link>
+                                                                    </li>
+                                                                ))}
+                                                            </ul>
+                                                        )}
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
                                     </div>
-                                </div>
+                                ) : null,
+                            )}
+                        </nav>
 
-                                {/* Sign in, app and chat */}
-                                <div className="mt-8 flex flex-col-reverse gap-4 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-                                    <Link
-                                        href="/login"
-                                        prefetch="click"
-                                        onClick={() => setIsOpen(false)}
-                                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-700 transition-colors hover:text-slate-950 sm:justify-start"
-                                    >
-                                        <UserRound size={17} aria-hidden="true" />
-                                        {navigation.signInLabel}
-                                    </Link>
-                                    <div className="flex flex-col-reverse gap-3 sm:flex-row">
-                                        <a
-                                            href="/join"
-                                            onClick={() => setIsOpen(false)}
-                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-900 transition-colors hover:border-slate-300 hover:bg-slate-50"
-                                        >
-                                            <WhatsAppMark className="h-[18px] w-[18px] text-[#128C4A]" />
-                                            {t.registerInterest}
-                                        </a>
-                                        <Link
-                                            href={navigation.primaryCta.href}
-                                            onClick={() => setIsOpen(false)}
-                                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#040D35] px-5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1A2563]"
-                                        >
-                                            {navigation.primaryCta.label}
-                                        </Link>
-                                    </div>
-                                </div>
-                            </div>
+                        {/* Membership, register interest and sign in */}
+                        <div className="grid grid-cols-2 gap-2.5 border-t border-slate-100 px-5 pt-4 pb-4 sm:px-6">
+                            <Link
+                                href={navigation.primaryCta.href}
+                                onClick={() => setIsOpen(false)}
+                                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#040D35] px-3 text-center text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1A2563]"
+                            >
+                                {navigation.primaryCta.label}
+                            </Link>
+                            <a
+                                href="/join"
+                                onClick={() => setIsOpen(false)}
+                                className="order-first inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 text-center text-sm font-semibold text-slate-900 transition-colors hover:border-slate-300 hover:bg-slate-50"
+                            >
+                                <WhatsAppMark className="h-[18px] w-[18px] shrink-0 text-[#128C4A]" />
+                                {t.registerInterest}
+                            </a>
+                            <Link
+                                href="/login"
+                                prefetch="click"
+                                onClick={() => setIsOpen(false)}
+                                className="col-span-2 inline-flex min-h-9 items-center justify-center gap-2 rounded-xl text-sm font-semibold text-slate-700 transition-colors hover:text-slate-950"
+                            >
+                                <UserRound size={17} aria-hidden="true" />
+                                {navigation.signInLabel}
+                            </Link>
                         </div>
                     </motion.div>
                 )}

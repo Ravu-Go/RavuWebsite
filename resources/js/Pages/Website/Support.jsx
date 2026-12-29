@@ -12,6 +12,8 @@ const ROAD = "M40 150 C 180 40, 300 40, 400 150 S 620 260, 720 150 S 900 60, 960
 const STOP_X = [0.07, 0.4, 0.72, 0.93];
 const VIEW = { w: 1000, h: 300 };
 const DRIVE_MS = 700;
+/* Menu links open a stop directly: /support#member-id */
+const STOP_IDS = ["joining", "member-id", "benefits", "partners"];
 /* the road scaled to the box, so its width and dashes stay even */
 const scaled = (w, h) => {
     let i = 0;
@@ -224,6 +226,23 @@ export default function Support() {
     const { seo, intro, stops, team } = useSiteContent("support");
     const global = useSiteContent("global");
     const [active, setActive] = useState(0);
+
+    // Open the stop named in the address (from the menu), now and whenever it changes.
+    useEffect(() => {
+        const pick = (id) => {
+            const index = STOP_IDS.indexOf(id);
+            if (index >= 0 && index < stops.length) setActive(index);
+        };
+        pick(window.location.hash.slice(1));
+        const onHash = () => pick(window.location.hash.slice(1));
+        const onSection = (event) => pick(event.detail);
+        window.addEventListener("hashchange", onHash);
+        window.addEventListener("ravu:section", onSection);
+        return () => {
+            window.removeEventListener("hashchange", onHash);
+            window.removeEventListener("ravu:section", onSection);
+        };
+    }, [stops.length]);
     const stop = stops[active] ?? stops[0];
 
     const number = String(global?.chat?.whatsappNumber || "").replace(/\D/g, "");
@@ -245,7 +264,12 @@ export default function Support() {
                         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-600 text-pretty sm:text-lg">{intro.text}</p>
                     </div>
 
-                    <HelpRoad stops={stops} active={active} onPick={setActive} />
+                    <div className="relative">
+                        {STOP_IDS.map((id) => (
+                            <span key={id} id={id} aria-hidden="true" className="pointer-events-none absolute top-0 left-0" />
+                        ))}
+                        <HelpRoad stops={stops} active={active} onPick={setActive} />
+                    </div>
 
                     {/* the answers for the picked stop */}
                     <div aria-live="polite" className="mx-auto mt-8 grid max-w-4xl gap-6 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_30px_60px_-40px_rgba(11,16,41,0.5)] sm:p-8 md:mt-20 md:grid-cols-[0.8fr_1.2fr] md:gap-10">
@@ -275,7 +299,7 @@ export default function Support() {
             </section>
 
             {/* the RAVU team */}
-            <section className="bg-white pb-20 sm:pb-28">
+            <section id="team" className="bg-white pb-20 sm:pb-28">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="relative overflow-hidden rounded-[2rem] bg-[#040D35] px-6 py-10 text-white sm:px-10 sm:py-12 lg:px-14">
                         <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-32 size-[30rem] rounded-full bg-[radial-gradient(circle,rgba(29,78,216,0.55),transparent_65%)]" />

@@ -33,7 +33,7 @@ export default function Membership() {
             <FeatureStrip items={features} />
 
             {/* ------------------------------------------- WHAT'S INCLUDED: who can join, community photo */}
-            <section aria-labelledby="community-title" className="overflow-x-clip bg-[#F6F8FB] py-16 sm:py-24">
+            <section id="who" aria-labelledby="community-title" className="overflow-x-clip bg-[#F6F8FB] py-16 sm:py-24">
                 <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                     <div className="max-w-3xl">
                         {community.eyebrow && (
@@ -112,7 +112,7 @@ export default function Membership() {
             </section>
 
             {/* -------------------------------------------------- WHY JOIN: paragraph lit by a phone */}
-            <section className="ravu-why-section border-t border-slate-100 bg-white py-16 sm:py-24">
+            <section id="why-join" className="ravu-why-section border-t border-slate-100 bg-white py-16 sm:py-24">
                 <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1.25fr] lg:gap-16 lg:px-10">
                     <div>
                         {meaning.eyebrow && (
