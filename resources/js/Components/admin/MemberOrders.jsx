@@ -26,6 +26,21 @@ function deliveryProof({ status, delivery }) {
     return "Delivery";
 }
 
+/** Where the RAVU driver is with the order, and the shop's money they still hold. */
+function DriverLine({ driver }) {
+    return (
+        <>
+            <span className="mt-0.5 block text-[12px] text-slate-500">{[driver.status_label, driver.name].filter(Boolean).join(", ")}</span>
+            {driver.owes_shop && (
+                <span className={`mt-0.5 block text-[12px] tabular-nums ${driver.disputed ? "font-semibold text-rose-700" : "text-slate-500"}`}>
+                    {driver.disputed ? "Payment disputed: " : "Driver owes shop "}
+                    {tzs(driver.owes_shop)}
+                </span>
+            )}
+        </>
+    );
+}
+
 /** Read-only oversight of every partner order and booking, wherever it was placed. */
 export default function MemberOrders() {
     const [filters, setFilters] = useState({ source: "", type: "", status: "", q: "" });
@@ -160,6 +175,7 @@ export default function MemberOrders() {
                                             <Pill status={row.status} label={row.status_label} />
                                             <span className="mt-1 block text-[12px] text-slate-500">{PAYMENT[row.payment_status] || row.payment_status}</span>
                                             {row.delivery && <span className="mt-0.5 block text-[12px] text-slate-500">{deliveryProof(row)}</span>}
+                                            {row.delivery?.driver && <DriverLine driver={row.delivery.driver} />}
                                         </td>
                                         <td className="px-3 py-3 text-right align-top tabular-nums text-slate-700">{row.discount ? tzs(row.discount) : "None"}</td>
                                         <td className="px-5 py-3 text-right align-top">

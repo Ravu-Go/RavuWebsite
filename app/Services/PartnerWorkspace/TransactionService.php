@@ -33,7 +33,7 @@ class TransactionService
     // A booking without a duration holds its slot for an hour.
     private const DEFAULT_SLOT_MINUTES = 60;
 
-    public function __construct(private PartnerAccess $access, private StockReservations $stock, private DeliveryCodes $codes) {}
+    public function __construct(private PartnerAccess $access, private StockReservations $stock, private DeliveryCodes $codes, private DeliveryTrips $trips) {}
 
     public static function available(): bool
     {
@@ -83,8 +83,11 @@ class TransactionService
     public function show(User $user, int $id): array
     {
         $t = $this->find($user, $id);
+        $branch = $t->shop_location_id ? (int) $t->shop_location_id : null;
+        $byDriver = $t->type === 'product_order' && $this->trips->live($t->id) !== null;
         $detail = $this->row($t) + [
             'next' => collect(TransactionWorkflow::next($t->type, $t->status, $t->fulfilment ?? null))
+                ->reject(fn ($to) => $byDriver && in_array($to, DeliveryTrips::DRIVER_MOVES, true))
                 ->filter(fn ($to) => $this->access->can($user, TransactionWorkflow::permission($t->type, $to), $t->shop_location_id ? (int) $t->shop_location_id : null))
                 ->map(fn ($to) => ['status' => $to, 'label' => TransactionWorkflow::actionLabel($to), 'needs_reason' => TransactionWorkflow::needsReason($to)])
                 ->values()->all(),
@@ -99,7 +102,7 @@ class TransactionService
                     'actor' => $e->actor_name ? self::shortName($e->actor_name) : null, 'at' => self::iso($e->created_at),
                 ])->all(),
             'can' => [
-                'record_payment' => $this->access->can($user, 'payments.record', $t->shop_location_id ? (int) $t->shop_location_id : null),
+                'record_payment' => $this->access->can($user, 'payments.record', $branch) && ! $this->trips->holdsPayment($t->id),
                 'schedule' => $t->type === 'service_booking' && $this->access->can($user, 'bookings.confirm', $t->shop_location_id ? (int) $t->shop_location_id : null),
                 'quote' => $t->type === 'service_booking' && $this->access->can($user, 'bookings.quotation', $t->shop_location_id ? (int) $t->shop_location_id : null),
             ],
@@ -109,6 +112,8 @@ class TransactionService
             $order = DB::table('product_orders')->where('partner_transaction_id', $t->id)->first();
             $detail['order'] = ['fulfilment' => $order?->fulfilment, 'delivery_address' => $order?->delivery_address, 'notes' => $order?->notes,
                 'delivery_code' => $order ? $this->codes->state($t, $order) : null];
+            $detail['driver'] = $this->trips->state($t, $order, (int) $t->total_minor - $this->paid($t->id),
+                $this->access->can($user, 'orders.complete', $branch), $this->access->can($user, 'payments.record', $branch));
             $detail['items'] = DB::table('order_items')->where('partner_transaction_id', $t->id)->orderBy('id')->get()->map(fn ($i) => [
                 'id' => (int) $i->id, 'name' => $i->name, 'sku' => $i->sku, 'quantity' => (int) $i->quantity,
                 'unit_price' => intdiv((int) $i->unit_price_minor, 100), 'discount' => intdiv((int) $i->discount_minor, 100), 'line_total' => intdiv((int) $i->line_total_minor, 100),
@@ -283,6 +288,14 @@ class TransactionService
                 && ! DB::table('booking_quotations')->where('partner_transaction_id', $t->id)->where('status', 'approved')->exists()) {
                 throw ValidationException::withMessages(['status' => 'The member has not approved a quotation for this service yet.']);
             }
+            if ($t->type === 'product_order') {
+                if (in_array($to, DeliveryTrips::DRIVER_MOVES, true) && $this->trips->live($t->id)) {
+                    throw ValidationException::withMessages(['status' => 'A RAVU driver is delivering this order and updates it. Cancel the driver first if you will deliver it yourself.']);
+                }
+                if ($to === 'cancelled' && $this->trips->cancel($t, $user)) {
+                    $this->event($t->id, 'driver_cancelled', null, null, $user, null);
+                }
+            }
             $coded = DeliveryCodes::required($t);
             if ($coded && $to === 'completed') {
                 $this->assertVersion($t, $version);
@@ -321,8 +334,70 @@ class TransactionService
             if (! DeliveryCodes::required($t) || $t->status !== 'out_for_delivery') {
                 throw ValidationException::withMessages(['delivery_code' => 'Only an order that is out for delivery to a RAVU member has a delivery code.']);
             }
+            if ($this->trips->live($t->id)) {
+                throw ValidationException::withMessages(['delivery_code' => 'The driver sends the client a new code from their app.']);
+            }
             $this->update($t, $version, [], $user);
             $this->sendCode($t, $user);
+        });
+    }
+
+    /** Ask RAVU for a driver to collect a delivery order and take it to the client. */
+    public function requestDriver(User $user, int $id, int $version): void
+    {
+        $this->withDriver($user, $id, 'orders.complete', function (object $t) use ($user, $version) {
+            $this->update($t, $version, [], $user);
+            $this->trips->request($t, max(0, (int) $t->total_minor - $this->paid($t->id)), $user);
+
+            return 'driver_requested';
+        });
+    }
+
+    /** Call off a driver who has not collected the order yet. */
+    public function cancelDriver(User $user, int $id, int $version): void
+    {
+        $this->withDriver($user, $id, 'orders.complete', function (object $t) use ($user, $version) {
+            $this->update($t, $version, [], $user);
+            if (! $this->trips->cancel($t, $user)) {
+                throw ValidationException::withMessages(['driver' => 'No driver is coming for this order.']);
+            }
+
+            return 'driver_cancelled';
+        });
+    }
+
+    /** Make a new pickup or return code to show the driver. */
+    public function renewDriverCode(User $user, int $id): void
+    {
+        $this->withDriver($user, $id, 'orders.complete', function (object $t) use ($user) {
+            $this->trips->renewCode($t, $user);
+
+            return 'driver_code_renewed';
+        });
+    }
+
+    /** The driver's cash: "received" or "not_received" for the goods, "fee_paid" for a returned order's fee. */
+    public function driverCash(User $user, int $id, string $answer): void
+    {
+        $this->withDriver($user, $id, 'payments.record', function (object $t) use ($user, $answer) {
+            if ($answer === 'fee_paid') {
+                $this->trips->reportFeePaid($t, $user);
+
+                return 'driver_fee_paid';
+            }
+            $received = $this->trips->settleGoods($t, $answer === 'received', $user);
+            if ($received === null) {
+                return 'driver_cash_disputed';
+            }
+            $amount = min($received, (int) $t->total_minor - $this->paid($t->id));
+            if ($amount > 0) {
+                DB::table('payment_records')->insert(['partner_transaction_id' => $t->id, 'method' => 'cash', 'amount_minor' => $amount,
+                    'status' => 'recorded', 'reference' => null, 'collected_by' => 'partner', 'received_at' => now(), 'recorded_by' => $user->id,
+                    'created_at' => now(), 'updated_at' => now()]);
+                $this->refreshPaymentStatus($t->id);
+            }
+
+            return 'driver_cash_received';
         });
     }
 
@@ -404,6 +479,7 @@ class TransactionService
             if (in_array($t->status, ['rejected', 'cancelled', 'declined', 'no_show'], true)) {
                 throw ValidationException::withMessages(['amount' => 'This '.$this->noun($t).' was '.$this->label($t->type, $t->status).'; it takes no payments.']);
             }
+            $this->assertPaymentsOpen($t);
             $amount = (int) $data['amount'] * 100;
             $outstanding = (int) $t->total_minor - $this->paid($t->id);
             if ($amount > $outstanding) {
@@ -427,6 +503,7 @@ class TransactionService
         DB::transaction(function () use ($user, $id, $paymentId, $reason) {
             $t = $this->find($user, $id, lock: true);
             $this->authorise($user, 'payments.record', $t);
+            $this->assertPaymentsOpen($t);
             $updated = DB::table('payment_records')->where('id', $paymentId)->where('partner_transaction_id', $t->id)->where('status', 'recorded')
                 ->update(['status' => 'voided', 'void_reason' => $reason, 'voided_at' => now(), 'updated_at' => now()]);
             if (! $updated) {
@@ -486,6 +563,27 @@ class TransactionService
     {
         if (! $this->access->can($user, $permission, $t->shop_location_id ? (int) $t->shop_location_id : null)) {
             abort(403, 'You do not have permission to do this.');
+        }
+    }
+
+    /** One step with an order's driver: lock the order, check the permission, do it and keep its history. */
+    private function withDriver(User $user, int $id, string $permission, \Closure $step): void
+    {
+        abort_unless(DeliveryTrips::available(), 404);
+        DB::transaction(function () use ($user, $id, $permission, $step) {
+            $t = $this->find($user, $id, lock: true);
+            $this->authorise($user, $permission, $t);
+            abort_unless($t->type === 'product_order' && $t->fulfilment === 'delivery', 404);
+            $event = $step($t);
+            $this->event($t->id, $event, null, null, $user, null);
+            ActivityLog::record('partner', $event, ['reference' => $t->reference]);
+        });
+    }
+
+    private function assertPaymentsOpen(object $t): void
+    {
+        if ($this->trips->holdsPayment($t->id)) {
+            throw ValidationException::withMessages(['amount' => 'A RAVU driver collects the payment for this order. Confirm it once the driver has paid you.']);
         }
     }
 

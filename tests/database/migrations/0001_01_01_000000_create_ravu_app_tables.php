@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -442,8 +443,111 @@ return new class extends Migration
             $t->unsignedSmallInteger('delivery_code_attempts')->default(0);
             $t->timestampTz('delivery_confirmed_at')->nullable();
             $t->unsignedBigInteger('delivery_confirmed_by')->nullable();
+            // API 2026_12_31_000002 and 000003: the client's map pin and the delivery fee they agreed.
+            $t->decimal('delivery_latitude', 10, 7)->nullable();
+            $t->decimal('delivery_longitude', 10, 7)->nullable();
+            $t->unsignedBigInteger('delivery_fee_minor')->nullable();
+            $t->unsignedBigInteger('delivery_tariff_id')->nullable();
+            $t->string('delivery_vehicle_type', 20)->nullable();
+            $t->unsignedInteger('delivery_distance_meters')->nullable();
+            $t->unsignedInteger('delivery_duration_seconds')->nullable();
             $t->timestamps();
         });
+        // API 2026_12_31_000004: orders carried by RAVU drivers.
+        Schema::create('delivery_trips', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('partner_transaction_id');
+            $t->foreignId('shop_id');
+            $t->foreignId('shop_location_id');
+            $t->foreignId('member_id');
+            $t->foreignId('driver_id')->nullable();
+            $t->string('status', 12)->default('searching');
+            $t->string('area_code', 50);
+            $t->string('vehicle_type', 20);
+            $t->bigInteger('fee_minor');
+            // What the client still owes for the goods; 0 when the order is already paid.
+            $t->bigInteger('goods_minor');
+            $t->text('pickup_address');
+            $t->decimal('pickup_latitude', 10, 7);
+            $t->decimal('pickup_longitude', 10, 7);
+            $t->text('dropoff_address');
+            $t->decimal('dropoff_latitude', 10, 7);
+            $t->decimal('dropoff_longitude', 10, 7);
+            $t->unsignedInteger('distance_meters');
+            $t->unsignedInteger('duration_seconds');
+            $t->string('pickup_code', 4)->nullable();
+            $t->unsignedSmallInteger('pickup_attempts')->default(0);
+            $t->string('return_code', 4)->nullable();
+            $t->unsignedSmallInteger('return_attempts')->default(0);
+            $t->foreignId('requested_by')->nullable();
+            $t->timestampTz('searching_since');
+            $t->timestampTz('accepted_at')->nullable();
+            $t->timestampTz('picked_up_at')->nullable();
+            $t->timestampTz('arrived_at_client_at')->nullable();
+            $t->timestampTz('cash_confirmed_at')->nullable();
+            $t->string('return_reason', 20)->nullable();
+            $t->text('return_note')->nullable();
+            $t->timestampTz('closed_at')->nullable();
+            $t->unsignedInteger('version')->default(1);
+            $t->timestampsTz();
+            $t->index(['status', 'searching_since']);
+            $t->index(['driver_id', 'id']);
+            $t->index(['shop_id', 'id']);
+            $t->index(['partner_transaction_id', 'id']);
+        });
+        Schema::create('delivery_offers', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('delivery_trip_id');
+            $t->foreignId('driver_id');
+            $t->string('status', 10)->default('pending');
+            $t->unsignedInteger('pickup_distance_meters');
+            $t->timestampTz('expires_at');
+            $t->timestampTz('responded_at')->nullable();
+            $t->timestampsTz();
+            $t->index(['delivery_trip_id', 'driver_id']);
+            $t->index(['driver_id', 'status', 'expires_at']);
+            $t->index(['status', 'expires_at']);
+        });
+        Schema::create('driver_cash_debts', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('delivery_trip_id');
+            $t->foreignId('driver_id');
+            $t->foreignId('shop_id');
+            $t->string('kind', 12);
+            $t->bigInteger('amount_minor');
+            $t->string('status', 10)->default('open');
+            $t->timestampTz('due_at');
+            // When the side that owes says it paid; the debt closes only when the other side confirms.
+            $t->timestampTz('reported_at')->nullable();
+            $t->timestampTz('settled_at')->nullable();
+            $t->foreignId('settled_by')->nullable();
+            $t->text('note')->nullable();
+            $t->unsignedInteger('version')->default(1);
+            $t->timestampsTz();
+            $t->unique(['delivery_trip_id', 'kind']);
+            $t->index(['driver_id', 'status']);
+            $t->index(['shop_id', 'status']);
+        });
+        Schema::create('delivery_trip_events', function (Blueprint $t) {
+            $t->id();
+            $t->foreignId('delivery_trip_id');
+            $t->string('event', 40);
+            $t->string('from_status', 12)->nullable();
+            $t->string('to_status', 12)->nullable();
+            $t->foreignId('actor_id')->nullable();
+            $t->json('data')->nullable();
+            $t->timestampTz('created_at')->useCurrent();
+            $t->index(['delivery_trip_id', 'id']);
+        });
+        DB::statement("CREATE UNIQUE INDEX delivery_trips_one_live_per_order ON delivery_trips (partner_transaction_id) WHERE status IN ('searching','accepted','at_shop','out','at_client','returning')");
+        foreach (['insert', 'update'] as $event) {
+            DB::unprepared("CREATE TRIGGER delivery_trips_valid_$event BEFORE $event ON delivery_trips WHEN NOT (
+                ((NEW.status IN ('searching','cancelled','expired')) = (NEW.driver_id IS NULL))
+                AND ((NEW.status IN ('out','at_client','returning','delivered','returned')) = (NEW.picked_up_at IS NOT NULL))
+                AND ((NEW.status IN ('returning','returned')) = (NEW.return_reason IS NOT NULL))
+                AND ((NEW.status IN ('delivered','returned','cancelled','expired')) = (NEW.closed_at IS NOT NULL))
+                AND NEW.fee_minor > 0 AND NEW.goods_minor >= 0) BEGIN SELECT RAISE(ABORT, 'Invalid delivery_trips row'); END");
+        }
         Schema::create('order_items', function (Blueprint $t) {
             $t->id();
             $t->foreignId('partner_transaction_id');

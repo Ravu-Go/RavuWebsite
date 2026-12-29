@@ -104,6 +104,41 @@ class PartnerTransactionController extends Controller
         return response()->json($this->transactions->show($request->user(), $transaction));
     }
 
+    public function requestDriver(Request $request, int $transaction): JsonResponse
+    {
+        $this->ready($request);
+        $data = $request->validate(['version' => ['required', 'integer', 'min:1']]);
+        $this->transactions->requestDriver($request->user(), $transaction, (int) $data['version']);
+
+        return response()->json($this->transactions->show($request->user(), $transaction));
+    }
+
+    public function cancelDriver(Request $request, int $transaction): JsonResponse
+    {
+        $this->ready($request);
+        $data = $request->validate(['version' => ['required', 'integer', 'min:1']]);
+        $this->transactions->cancelDriver($request->user(), $transaction, (int) $data['version']);
+
+        return response()->json($this->transactions->show($request->user(), $transaction));
+    }
+
+    public function renewDriverCode(Request $request, int $transaction): JsonResponse
+    {
+        $this->ready($request);
+        $this->transactions->renewDriverCode($request->user(), $transaction);
+
+        return response()->json($this->transactions->show($request->user(), $transaction));
+    }
+
+    public function driverCash(Request $request, int $transaction): JsonResponse
+    {
+        $this->ready($request);
+        $data = $request->validate(['answer' => ['required', Rule::in(['received', 'not_received', 'fee_paid'])]]);
+        $this->transactions->driverCash($request->user(), $transaction, $data['answer']);
+
+        return response()->json($this->transactions->show($request->user(), $transaction));
+    }
+
     public function schedule(Request $request, int $transaction): JsonResponse
     {
         $this->ready($request);

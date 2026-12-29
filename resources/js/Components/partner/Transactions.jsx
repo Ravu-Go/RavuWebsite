@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import InfoTip from "../InfoTip";
 import Select from "../Select";
+import DriverPanel from "./DriverPanel";
 import { cardClass, Dialog, Field, inputClass, primaryButton, secondaryButton, tzs } from "./portalUi";
 import { RecordReturnDialog } from "./Returns";
 import { firstError, PAYMENT_METHODS, Pill, when } from "./workspaceUi";
@@ -218,6 +219,7 @@ export default function Transactions({ capabilities, branches = [], offerings = 
                     detail={open}
                     onClose={() => setOpen(null)}
                     onChanged={refreshed}
+                    onFollowed={(detail) => (detail.version === open.version ? setOpen(detail) : refreshed(detail))}
                     onReturn={returnsAvailable && can("returns.manage") && open.paid > 0 ? () => setReturning(open.id) : null}
                 />
             )}
@@ -340,7 +342,7 @@ function RedemptionRow({ row }) {
 
 /* ------------------------------------------------------------------ Detail ------------------------------------------------------------------ */
 
-function TransactionDetail({ detail, onClose, onChanged, onReturn }) {
+function TransactionDetail({ detail, onClose, onChanged, onFollowed, onReturn }) {
     const [busy, setBusy] = useState(null);
     const [reasonFor, setReasonFor] = useState(null);
     const [reason, setReason] = useState("");
@@ -364,6 +366,26 @@ function TransactionDetail({ detail, onClose, onChanged, onReturn }) {
             setBusy(null);
         }
     };
+    // Follow a driver's delivery while it is open here; the driver moves it, not this screen.
+    const following = Boolean(detail.driver?.trip?.live) && !busy;
+    useEffect(() => {
+        if (!following) return undefined;
+        let stopped = false;
+        const timer = setInterval(async () => {
+            if (document.hidden) return;
+            try {
+                const { data } = await window.axios.get(`/partner/transactions/${detail.id}`);
+                if (!stopped) onFollowed(data);
+            } catch {
+                // The next round tries again.
+            }
+        }, 10000);
+        return () => {
+            stopped = true;
+            clearInterval(timer);
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [following, detail]);
     const delivery = detail.order?.delivery_code;
     const move = (next) => {
         if (next.status === "completed" && delivery?.required) {
@@ -409,6 +431,8 @@ function TransactionDetail({ detail, onClose, onChanged, onReturn }) {
             {(detail.order?.notes || detail.booking?.member_notes) && (
                 <p className="mt-4 whitespace-pre-line rounded-lg bg-slate-50 px-3.5 py-2.5 text-sm text-slate-700">{detail.order?.notes || detail.booking?.member_notes}</p>
             )}
+
+            {detail.driver && <DriverPanel detail={detail} busy={busy} post={post} />}
 
             {!isBooking && (
                 <table className="mt-5 w-full text-sm">
@@ -566,6 +590,10 @@ function TransactionDetail({ detail, onClose, onChanged, onReturn }) {
 }
 
 const ALL_STATUSES = { ...ORDER_STATUSES, ...BOOKING_STATUSES };
+const DRIVER_HISTORY = {
+    driver_requested: "Asked for a RAVU driver", driver_cancelled: "Cancelled the driver", driver_code_renewed: "Made a new code for the driver",
+    driver_cash_received: "Received the driver's cash", driver_cash_disputed: "Said the driver's cash did not arrive", driver_fee_paid: "Paid the driver for the returned trip",
+};
 function historyText(e) {
     if (e.event === "created") return "Recorded";
     if (e.event === "payment_recorded") return "Payment recorded";
@@ -578,6 +606,7 @@ function historyText(e) {
     if (e.event === "delivery_code_sent") return "Delivery code sent to the client";
     if (e.event === "delivery_code_refused") return "Wrong delivery code entered";
     if (e.event === "delivery_confirmed") return "Client confirmed delivery with their code";
+    if (DRIVER_HISTORY[e.event]) return DRIVER_HISTORY[e.event];
     return `${ALL_STATUSES[e.from] || e.from} to ${ALL_STATUSES[e.to] || e.to}`;
 }
 
