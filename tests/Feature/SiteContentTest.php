@@ -268,7 +268,7 @@ class SiteContentTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('editor.key', 'support')
-                ->has('editor.draft.hero')
+                ->has('editor.draft.intro')
                 ->missing('documents'));
 
         // Missing or unknown page keys open the home page instead of failing.

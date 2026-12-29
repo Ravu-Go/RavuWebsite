@@ -1,53 +1,101 @@
 {
     "seo": {
         "title": "Help & Support RAVU",
-        "description": "Answers to common questions about RAVU membership, the mobile app and partnering with RAVU."
+        "description": "Answers about joining RAVU, your Member ID, using member benefits and partnering with RAVU."
     },
-    "hero": {
+    "intro": {
         "eyebrow": "HELP & SUPPORT",
-        "title": "Help with membership,",
-        "highlight": "the app and partnerships.",
-        "text": "Answers about RAVU membership, the app, member discounts and becoming a partner.",
-        "primaryCta": { "label": "Register interest", "href": "/join" },
-        "secondaryCta": { "label": "Partner Portal Sign In", "href": "/login" }
+        "title": "Where are you on the road?",
+        "text": "Pick your stop. The RAVU logo drives there and shows the answers for that step."
     },
-    "features": [
-        { "icon": "Smartphone", "title": "Riders & Drivers", "text": "In-app guidance for registration, Member ID and daily operations." },
-        { "icon": "Building2", "title": "Partner Support", "text": "Dedicated onboarding and Partner Portal assistance for businesses." },
-        { "icon": "ShieldCheck", "title": "Account & Verification", "text": "Help with membership status, profile updates and security." }
-    ],
-    "faq": {
-        "eyebrow": "FREQUENTLY ASKED QUESTIONS",
-        "title": "Common",
-        "highlight": "questions.",
-        "text": "Quick answers about membership, discounts and partnering.",
-        "items": [
-            {
-                "question": "What is RAVU Ltd?",
-                "answer": "RAVU Ltd is a Dar es Salaam company building a membership for motorcycle (boda boda) riders, Bajaj operators, private vehicle owners, commercial drivers, truck and bus operators and fleet owners. Members get discounted insurance, spare parts and garage services from RAVU partners."
-            },
-            {
-                "question": "Who can become a RAVU member?",
-                "answer": "RAVU serves six core mobility categories: (A) Motorcycle & Boda Boda Riders, (B) Bajaj (Three-Wheeler) & Commercial Vehicle Operators, (C) Private Motor Vehicle Owners & Member Households, (D) Truck Owners & Logistics Companies, (E) Bus Owners & Passenger Transport Companies, and (F) Commercial & Corporate Fleet Owners."
-            },
-            {
-                "question": "What discounts do members receive on insurance?",
-                "answer": "RAVU is agreeing member rates with insurers across 8 types of cover (Motorcycle, Bajaj, Private Motor Vehicle, Commercial Fleet, Personal Accident, Health & Medical, Life & Family Protection, and SME Business Protection), plus reduced deductibles, priority claims, flexible payment plans and roadside assistance where the insurer offers them."
-            },
-            {
-                "question": "What discounts do members receive on spare parts and garage services?",
-                "answer": "Verified RAVU members get the offers partners confirm on genuine spare parts, tires, batteries, lubricants, filters and accessories, and on routine maintenance, engine servicing, suspension, brakes, electrical diagnostics and wheel alignment at participating garages. You can see each partner's live offer on the Benefits page. Commercial fleets also qualify for the RAVU Fleet Discount Program with volume-based bulk pricing and priority service bay booking."
-            },
-            {
-                "question": "How can an organization partner with RAVU?",
-                "answer": "Insurers, spare parts suppliers, mechanical garages, tire & battery centers, fuel stations and financial institutions can register directly via the Partner Registration page or contact Saleh Nyindo (Founder & CEO, RAVU Ltd, Dar es Salaam) at nyindo@posteo.de."
+    "stops": [
+        {
+            "label": "Joining",
+            "questions": [
+                {
+                    "question": "Who can join RAVU?",
+                    "answer": "Anyone. You don't need to own or operate a vehicle to become a member."
+                },
+                {
+                    "question": "How do I join?",
+                    "answer": "Register your interest. We'll get in touch and tell you how to get the RAVU app and your Member ID."
+                }
+            ],
+            "button": {
+                "label": "Register interest",
+                "href": "/join"
             }
-        ]
-    },
-    "assist": {
-        "title": "Need direct assistance?",
-        "text": "Whether you are registering interest as a member or onboarding as a business partner, our team is ready to guide you.",
-        "primaryCta": { "label": "Register interest", "href": "/join" },
-        "secondaryCta": { "label": "Explore Partnerships", "href": "/partners" }
+        },
+        {
+            "label": "Member ID",
+            "questions": [
+                {
+                    "question": "What is the Member ID?",
+                    "answer": "It shows you are a verified RAVU member."
+                },
+                {
+                    "question": "How do I get my Member ID?",
+                    "answer": "Register your interest first. We'll tell you how to get the RAVU app and your Member ID."
+                },
+                {
+                    "question": "Lost access?",
+                    "answer": "Email info@ravultd.com with the phone number or email you joined with."
+                }
+            ],
+            "button": {
+                "label": "Email the team",
+                "href": "mailto:info@ravultd.com"
+            }
+        },
+        {
+            "label": "Using benefits",
+            "questions": [
+                {
+                    "question": "What do members get?",
+                    "answer": "Services, offers and support from verified RAVU partners."
+                },
+                {
+                    "question": "Where do I see the offers?",
+                    "answer": "Each partner's current offer is on the Benefits page."
+                }
+            ],
+            "button": {
+                "label": "See Benefits",
+                "href": "/benefits"
+            }
+        },
+        {
+            "label": "Partners",
+            "questions": [
+                {
+                    "question": "Who can partner with RAVU?",
+                    "answer": "Businesses that serve people on the move."
+                },
+                {
+                    "question": "How do I apply?",
+                    "answer": "Go to Partners and tap Become a partner. We review every application."
+                },
+                {
+                    "question": "Already a partner?",
+                    "answer": "Sign in to the Partner Portal to manage your business."
+                }
+            ],
+            "button": {
+                "label": "Partner Portal sign in",
+                "href": "/login"
+            }
+        }
+    ],
+    "team": {
+        "eyebrow": "STILL NEED HELP?",
+        "title": "Reach the RAVU team.",
+        "text": "Members and partners reach the same team in Dar es Salaam, in English or Kiswahili.",
+        "emailTitle": "Email",
+        "email": "info@ravultd.com",
+        "whatsappTitle": "WhatsApp",
+        "whatsappText": "Chat with the RAVU team",
+        "portalTitle": "Partner Portal",
+        "portalText": "Sign in to manage your business",
+        "portalHref": "/login"
     }
 }

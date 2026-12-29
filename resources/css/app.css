@@ -991,3 +991,6 @@
 .ravu-road--globe[data-scroll-road] .ravu-road-text { opacity: 0.55; }
 .ravu-road--globe[data-scroll-road] .is-lit .ravu-road-tile { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
 .ravu-road--globe[data-scroll-road] .is-lit .ravu-road-text { opacity: 1; }
+/* Support page: answers ease in when a stop is picked */
+@keyframes ravu-help-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { [class*="ravu-help-in"] { animation: none !important; } }
