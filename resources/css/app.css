@@ -954,7 +954,11 @@
 /* The globe road plays once, from when the world comes into view (WorldGlobe
    adds .is-playing), and stays lit while the pins keep filling the world. */
 .ravu-road--globe .ravu-road-rider, .ravu-road--globe .ravu-road-fill, .ravu-road--globe .ravu-road-tile, .ravu-road--globe .ravu-road-text { animation-iteration-count: 1; animation-fill-mode: both; }
-.ravu-road--globe:not(.is-playing) :is(.ravu-road-rider, .ravu-road-fill, .ravu-road-tile, .ravu-road-text) { animation-play-state: paused; }
+.ravu-road--globe:not(.is-playing) :is(.ravu-road-rider, .ravu-road-fill, .ravu-road-tile, .ravu-road-text, .ravu-road-fill-on) { animation-play-state: paused; }
+/* the blue runs on over the globe once the mark reaches the end */
+.ravu-road-fill-on { animation: ravu-globe-fill-on 40s 1 both; }
+@keyframes ravu-globe-fill-on { 0%, 14.5% { opacity: 0; } 15.5%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ravu-road-fill-on { animation: none; } }
 @keyframes ravu-globe-ride {
     0% { offset-distance: 0%; opacity: 0; }
     2% { offset-distance: 0%; opacity: 1; animation-timing-function: ease-in-out; }

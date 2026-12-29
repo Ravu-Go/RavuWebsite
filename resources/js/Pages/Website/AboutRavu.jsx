@@ -24,6 +24,9 @@ const H2 = "mt-4 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] t
    world sits at the right edge and the stops form a list. */
 const ROAD = "M20 60 C 220 60, 280 140, 500 140 S 780 60, 980 60";
 const STOPS_X = ["16.5%", "50%", "83.5%"];
+/* The road running on over the globe past its end: a band narrowing from the
+   road's 34 to 12 along a slight curve (masked to fade out). */
+const ROAD_ON = "M980 43 Q1022 43, 1055 60 L1057 72 Q1022 77, 980 77 Z";
 /* The world's centre sits on the right edge of the page (r = 252px), so the
    road runs from the text column to that edge less r; it ends at 98% along. */
 const ROAD_WIDTH = "lg:w-[calc(((100vw+100%)/2-252px)/0.98)]";
@@ -40,8 +43,26 @@ function JourneyRoad({ stops, badge, avatarAlt, roadRef, clockRef }) {
                     className="pointer-events-none relative -mr-[164px] ml-auto w-72 sm:-mr-[192px] sm:w-80 lg:absolute lg:top-[calc(30%-300px)] lg:left-[calc((100vw+100%)/2-300px)] lg:mr-0 lg:w-[600px]"
                 />
                 <svg ref={roadRef} role="img" aria-label={avatarAlt} viewBox="0 0 1000 200" className={`relative hidden h-auto overflow-visible lg:block ${ROAD_WIDTH}`}>
-                <path d={ROAD} stroke="#eef1f6" strokeWidth="34" strokeLinecap="round" fill="none" />
+                <defs>
+                    <linearGradient id="ravu-road-fade" gradientUnits="userSpaceOnUse" x1="980" y1="0" x2="1056" y2="0">
+                        <stop offset="0" stopColor="#fff" />
+                        <stop offset="0.3" stopColor="#fff" stopOpacity="0.85" />
+                        <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                    </linearGradient>
+                    <mask id="ravu-road-mask" maskUnits="userSpaceOnUse" x="900" y="0" width="200" height="200">
+                        <rect x="900" y="0" width="200" height="200" fill="url(#ravu-road-fade)" />
+                    </mask>
+                </defs>
+                {/* round at the start; at the globe it runs on over the
+                    surface, narrowing and fading, with no end cap */}
+                <circle cx="20" cy="60" r="17" fill="#eef1f6" />
+                <path d={ROAD} stroke="#eef1f6" strokeWidth="34" fill="none" />
                 <path d={ROAD} stroke="#cbd5e1" strokeWidth="2.5" strokeDasharray="14 14" fill="none" />
+                <g mask="url(#ravu-road-mask)">
+                    <path d={ROAD_ON} fill="#eef1f6" />
+                    <path d="M980 60 Q1022 60, 1056 66" stroke="#cbd5e1" strokeWidth="2" strokeDasharray="12 12" fill="none" />
+                    <path d="M980 60 Q1022 60, 1056 66" className="ravu-road-fill-on" stroke="#1d4ed8" strokeWidth="4" fill="none" />
+                </g>
                 <path d={ROAD} pathLength="1" className="ravu-road-fill" stroke="#1d4ed8" strokeWidth="5" strokeLinecap="round" fill="none" />
                 <g ref={riderRef} className="ravu-road-rider">
                     <circle r="38" fill="#1d4ed8" opacity="0.14" />
