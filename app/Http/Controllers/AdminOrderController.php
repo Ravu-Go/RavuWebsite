@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PartnerWorkspace\DeliveryCodes;
 use App\Services\PartnerWorkspace\TransactionService;
 use App\Services\PartnerWorkspace\TransactionWorkflow;
 use App\Services\RavuApp\AppDatabase;
@@ -53,9 +54,14 @@ class AdminOrderController extends Controller
         $counts = DB::table('partner_transactions')->whereIn('type', ['product_order', 'service_booking'])
             ->selectRaw('source as key, COUNT(*) as total')->groupBy('source')->pluck('total', 'key');
 
+        // Proof of delivery, from API 2026_12_31_000001.
+        $proof = DeliveryCodes::available();
+        $query->leftJoin('product_orders as po', 'po.partner_transaction_id', '=', 't.id');
+
         $rows = $query->orderByDesc('t.created_at')->orderByDesc('t.id')->forPage($page, self::PER_PAGE)
             ->get(['t.id', 't.reference', 't.type', 't.status', 't.source', 't.member_id', 't.payment_status', 't.gross_minor', 't.discount_minor',
-                't.total_minor', 't.created_at', 's.name as business', 'l.label as branch']);
+                't.total_minor', 't.created_at', 's.name as business', 'l.label as branch', 'po.fulfilment',
+                DB::raw($proof ? 'po.delivery_code_sent_at' : 'NULL as delivery_code_sent_at'), DB::raw($proof ? 'po.delivery_confirmed_at' : 'NULL as delivery_confirmed_at')]);
 
         return response()->json([
             'available' => true,
@@ -69,6 +75,10 @@ class AdminOrderController extends Controller
                 'business' => $t->business,
                 'branch' => $t->branch,
                 'member' => $t->member_id ? AppDatabase::ref($t->member_id) : null,
+                'delivery' => $t->fulfilment === 'delivery' ? [
+                    'code_sent_at' => TransactionService::iso($t->delivery_code_sent_at),
+                    'confirmed_at' => TransactionService::iso($t->delivery_confirmed_at),
+                ] : null,
                 'payment_status' => $t->payment_status,
                 'gross' => intdiv((int) $t->gross_minor, 100),
                 'discount' => intdiv((int) $t->discount_minor, 100),

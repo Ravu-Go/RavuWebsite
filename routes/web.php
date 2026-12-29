@@ -166,6 +166,7 @@ Route::middleware(['auth', EnsurePartnerPortalUser::class])->group(function () {
     Route::post('/partner/transactions/bookings', [PartnerTransactionController::class, 'storeBooking'])->middleware('throttle:30,1')->name('partner.transactions.bookings.store');
     Route::get('/partner/transactions/{transaction}', [PartnerTransactionController::class, 'show'])->whereNumber('transaction')->middleware('throttle:120,1')->name('partner.transactions.show');
     Route::post('/partner/transactions/{transaction}/status', [PartnerTransactionController::class, 'status'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.status');
+    Route::post('/partner/transactions/{transaction}/delivery-code', [PartnerTransactionController::class, 'deliveryCode'])->whereNumber('transaction')->middleware('throttle:10,1')->name('partner.transactions.delivery-code');
     Route::post('/partner/transactions/{transaction}/schedule', [PartnerTransactionController::class, 'schedule'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.schedule');
     Route::post('/partner/transactions/{transaction}/quotation', [PartnerTransactionController::class, 'quotation'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.quotation');
     Route::post('/partner/transactions/{transaction}/quotation/decision', [PartnerTransactionController::class, 'quotationDecision'])->whereNumber('transaction')->middleware('throttle:60,1')->name('partner.transactions.quotation.decision');

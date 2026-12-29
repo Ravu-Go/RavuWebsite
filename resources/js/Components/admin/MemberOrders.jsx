@@ -18,6 +18,14 @@ const PAYMENT = { unpaid: "Unpaid", partially_paid: "Partly paid", paid: "Paid",
 const tzs = (n) => `TZS ${Math.round(Number(n) || 0).toLocaleString("en-GB")}`;
 const day = (iso) => (iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" }) : "");
 
+/** Whether the client confirmed a delivery with their code. */
+function deliveryProof({ status, delivery }) {
+    if (delivery.confirmed_at) return `Client's code entered ${day(delivery.confirmed_at)}`;
+    if (status === "completed") return "Delivered without a code";
+    if (status === "out_for_delivery") return delivery.code_sent_at ? "Waiting for client's code" : "No code sent";
+    return "Delivery";
+}
+
 /** Read-only oversight of every partner order and booking, wherever it was placed. */
 export default function MemberOrders() {
     const [filters, setFilters] = useState({ source: "", type: "", status: "", q: "" });
@@ -151,6 +159,7 @@ export default function MemberOrders() {
                                         <td className="px-3 py-3 align-top">
                                             <Pill status={row.status} label={row.status_label} />
                                             <span className="mt-1 block text-[12px] text-slate-500">{PAYMENT[row.payment_status] || row.payment_status}</span>
+                                            {row.delivery && <span className="mt-0.5 block text-[12px] text-slate-500">{deliveryProof(row)}</span>}
                                         </td>
                                         <td className="px-3 py-3 text-right align-top tabular-nums text-slate-700">{row.discount ? tzs(row.discount) : "None"}</td>
                                         <td className="px-5 py-3 text-right align-top">

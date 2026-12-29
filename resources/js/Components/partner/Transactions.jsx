@@ -344,7 +344,7 @@ function TransactionDetail({ detail, onClose, onChanged, onReturn }) {
     const [busy, setBusy] = useState(null);
     const [reasonFor, setReasonFor] = useState(null);
     const [reason, setReason] = useState("");
-    const [panel, setPanel] = useState(null); // "payment" | "schedule" | "quote"
+    const [panel, setPanel] = useState(null); // "payment" | "schedule" | "quote" | "code"
     const isBooking = detail.type === "service_booking";
     const openQuote = (detail.quotations || []).find((q) => q.status === "submitted");
 
@@ -364,7 +364,13 @@ function TransactionDetail({ detail, onClose, onChanged, onReturn }) {
             setBusy(null);
         }
     };
+    const delivery = detail.order?.delivery_code;
     const move = (next) => {
+        if (next.status === "completed" && delivery?.required) {
+            setReasonFor(null);
+            setPanel("code");
+            return;
+        }
         if (next.needs_reason && reasonFor?.status !== next.status) {
             setReasonFor(next);
             return;
@@ -379,6 +385,7 @@ function TransactionDetail({ detail, onClose, onChanged, onReturn }) {
         isBooking && ["Preferred time", detail.booking?.preferred_at ? when(detail.booking.preferred_at) : "None given"],
         isBooking && ["Appointment", detail.booking?.scheduled_at ? when(detail.booking.scheduled_at) : "Not set"],
         !isBooking && detail.order?.delivery_address && ["Deliver to", detail.order.delivery_address],
+        delivery?.confirmed_at && ["Client confirmed delivery", when(delivery.confirmed_at)],
         ["Placed through", SOURCES[detail.source] || "Partner Dashboard"],
         ["Recorded", when(detail.created_at)],
     ].filter(Boolean);
@@ -484,6 +491,18 @@ function TransactionDetail({ detail, onClose, onChanged, onReturn }) {
                 {panel === "schedule" && <ScheduleForm detail={detail} busy={busy} onSubmit={(at) => post(`/partner/transactions/${detail.id}/schedule`, { scheduled_at: at, version: detail.version }, "schedule")} onCancel={() => setPanel(null)} />}
                 {panel === "quote" && <QuoteForm busy={busy} onSubmit={(body) => post(`/partner/transactions/${detail.id}/quotation`, { ...body, version: detail.version }, "quote")} onCancel={() => setPanel(null)} />}
 
+                {panel === "code" && (
+                    <DeliveryCodeForm
+                        delivery={delivery}
+                        busy={busy}
+                        onSubmit={(code) => post(`/partner/transactions/${detail.id}/status`, { status: "completed", delivery_code: code, version: detail.version }, "code")}
+                        onResend={async () => {
+                            if (await post(`/partner/transactions/${detail.id}/delivery-code`, { version: detail.version }, "resend")) toast.success("New code sent to the client");
+                        }}
+                        onCancel={() => setPanel(null)}
+                    />
+                )}
+
                 {!panel && (
                     <div className="flex flex-wrap gap-2">
                         {isBooking && detail.can.schedule && ["requested", "confirmed", "rescheduled"].includes(detail.status) && (
@@ -556,6 +575,9 @@ function historyText(e) {
     if (e.event === "quotation_declined") return "Member declined the quotation";
     if (e.event === "booking_confirmed") return "Booking confirmed";
     if (e.event === "booking_rescheduled") return "Booking rescheduled";
+    if (e.event === "delivery_code_sent") return "Delivery code sent to the client";
+    if (e.event === "delivery_code_refused") return "Wrong delivery code entered";
+    if (e.event === "delivery_confirmed") return "Client confirmed delivery with their code";
     return `${ALL_STATUSES[e.from] || e.from} to ${ALL_STATUSES[e.to] || e.to}`;
 }
 
@@ -636,6 +658,49 @@ function PaymentForm({ detail, busy, onSubmit, onCancel }) {
                 <button type="submit" disabled={!Number(form.amount) || Boolean(busy)} className={primaryButton}>
                     {busy === "payment" && <Loader2 size={15} className="animate-spin" />} Record payment
                 </button>
+                <button type="button" onClick={onCancel} className={secondaryButton}>
+                    Cancel
+                </button>
+            </div>
+        </form>
+    );
+}
+
+function DeliveryCodeForm({ delivery, busy, onSubmit, onResend, onCancel }) {
+    const [code, setCode] = useState("");
+    return (
+        <form
+            className="space-y-3 rounded-xl border border-slate-200 p-4"
+            onSubmit={(e) => {
+                e.preventDefault();
+                onSubmit(code);
+            }}
+        >
+            <Field
+                id="delivery-code"
+                label="Client's delivery code"
+                hint="The client finds this 4-digit code in their RAVU app notifications and gives it to the driver when they receive the order. It is the proof of delivery, so the order cannot be completed without it. If the client cannot be reached, mark the order failed and say why."
+            >
+                <input
+                    id="delivery-code"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={code}
+                    maxLength={4}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                    className={`${inputClass} max-w-40 font-mono tracking-[0.3em]`}
+                    data-autofocus
+                />
+            </Field>
+            <div className="flex flex-wrap gap-2">
+                <button type="submit" disabled={code.length !== 4 || Boolean(busy)} className={primaryButton}>
+                    {busy === "code" && <Loader2 size={15} className="animate-spin" />} Confirm delivery
+                </button>
+                {delivery.can_resend && (
+                    <button type="button" disabled={Boolean(busy)} onClick={onResend} className={secondaryButton}>
+                        {busy === "resend" && <Loader2 size={15} className="animate-spin" />} Send client a new code
+                    </button>
+                )}
                 <button type="button" onClick={onCancel} className={secondaryButton}>
                     Cancel
                 </button>
