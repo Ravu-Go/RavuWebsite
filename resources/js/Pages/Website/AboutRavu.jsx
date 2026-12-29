@@ -5,6 +5,7 @@ import { Mail, MapPin, Quote } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import WorldGlobe from "../../Components/WorldGlobe";
 import AboutLongRoad from "../../Components/AboutLongRoad";
+import AboutTopRoad from "@/Components/AboutTopRoad";
 import AboutFooterRoad from "../../Components/AboutFooterRoad";
 import ravuMark from "../../../imgs/ravuMarkWhite.png";
 import ravuLogo from "../../../imgs/Logo.png";
@@ -423,6 +424,7 @@ export default function AboutRavu() {
                     </div>
                 </div>
             </section>
+                <AboutTopRoad logoRef={heroLogoRef} logo={ravuLogo} reduce={Boolean(reduceFooterRoad)} />
                 <AboutFooterRoad reduce={Boolean(reduceFooterRoad)} clockRef={clockRef} logo={ravuLogo} />
                 <AboutLongRoad pageRef={pageRef} logoRef={heroLogoRef} wordRef={heroWordRef} joinRef={roadRef} clockRef={clockRef} logo={ravuLogo} />
             </div>
