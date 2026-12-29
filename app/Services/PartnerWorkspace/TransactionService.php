@@ -33,7 +33,7 @@ class TransactionService
     // A booking without a duration holds its slot for an hour.
     private const DEFAULT_SLOT_MINUTES = 60;
 
-    public function __construct(private PartnerAccess $access, private StockReservations $stock) {}
+    public function __construct(private PartnerAccess $access, private StockReservations $stock, private DeliveryCodes $codes) {}
 
     public static function available(): bool
     {
@@ -107,7 +107,8 @@ class TransactionService
 
         if ($t->type === 'product_order') {
             $order = DB::table('product_orders')->where('partner_transaction_id', $t->id)->first();
-            $detail['order'] = ['fulfilment' => $order?->fulfilment, 'delivery_address' => $order?->delivery_address, 'notes' => $order?->notes];
+            $detail['order'] = ['fulfilment' => $order?->fulfilment, 'delivery_address' => $order?->delivery_address, 'notes' => $order?->notes,
+                'delivery_code' => $order ? $this->codes->state($t, $order) : null];
             $detail['items'] = DB::table('order_items')->where('partner_transaction_id', $t->id)->orderBy('id')->get()->map(fn ($i) => [
                 'id' => (int) $i->id, 'name' => $i->name, 'sku' => $i->sku, 'quantity' => (int) $i->quantity,
                 'unit_price' => intdiv((int) $i->unit_price_minor, 100), 'discount' => intdiv((int) $i->discount_minor, 100), 'line_total' => intdiv((int) $i->line_total_minor, 100),
@@ -266,9 +267,10 @@ class TransactionService
 
     /* ------------------------------------------------------------------ Changing ------------------------------------------------------------------ */
 
-    public function move(User $user, int $id, string $to, ?string $reason, int $version): void
+    public function move(User $user, int $id, string $to, ?string $reason, int $version, ?string $code = null): void
     {
-        DB::transaction(function () use ($user, $id, $to, $reason, $version) {
+        // A refused code is returned, not thrown, so the wrong attempt is kept instead of rolled back.
+        $refused = DB::transaction(function () use ($user, $id, $to, $reason, $version, $code): ?string {
             $t = $this->find($user, $id, lock: true);
             $this->authorise($user, TransactionWorkflow::permission($t->type, $to), $t);
             if (! TransactionWorkflow::allowed($t->type, $t->status, $to, $t->fulfilment ?? null)) {
@@ -281,12 +283,46 @@ class TransactionService
                 && ! DB::table('booking_quotations')->where('partner_transaction_id', $t->id)->where('status', 'approved')->exists()) {
                 throw ValidationException::withMessages(['status' => 'The member has not approved a quotation for this service yet.']);
             }
+            $coded = DeliveryCodes::required($t);
+            if ($coded && $to === 'completed') {
+                $this->assertVersion($t, $version);
+                if ($message = $this->codes->confirm($t, $code, $user)) {
+                    $this->event($t->id, 'delivery_code_refused', null, null, $user, null);
+
+                    return $message;
+                }
+                $this->event($t->id, 'delivery_confirmed', null, null, $user, null);
+            }
             $this->update($t, $version, ['status' => $to], $user);
             if ($t->type === 'product_order' && in_array($to, StockReservations::RELEASING, true)) {
                 $this->stock->release($t->id);
             }
             $this->event($t->id, 'status_changed', $t->status, $to, $user, $reason);
+            if ($coded && $to === 'out_for_delivery') {
+                $this->sendCode($t, $user);
+            } elseif ($coded && $to === 'failed') {
+                $this->codes->forget($t);
+            }
             ActivityLog::record('partner', 'transaction_status_changed', ['reference' => $t->reference, 'from' => $t->status, 'to' => $to]);
+
+            return null;
+        });
+        if ($refused !== null) {
+            throw ValidationException::withMessages(['delivery_code' => $refused]);
+        }
+    }
+
+    /** Send the client a new delivery code while the order is out, replacing the earlier one. */
+    public function resendDeliveryCode(User $user, int $id, int $version): void
+    {
+        DB::transaction(function () use ($user, $id, $version) {
+            $t = $this->find($user, $id, lock: true);
+            $this->authorise($user, TransactionWorkflow::permission($t->type, 'completed'), $t);
+            if (! DeliveryCodes::required($t) || $t->status !== 'out_for_delivery') {
+                throw ValidationException::withMessages(['delivery_code' => 'Only an order that is out for delivery to a RAVU member has a delivery code.']);
+            }
+            $this->update($t, $version, [], $user);
+            $this->sendCode($t, $user);
         });
     }
 
@@ -540,6 +576,22 @@ class TransactionService
             ->count();
         if ($overlapping >= $capacity) {
             throw ValidationException::withMessages(['scheduled_at' => 'That time is fully booked at this branch. Choose another time.']);
+        }
+    }
+
+    private function sendCode(object $t, User $user): void
+    {
+        $issue = $this->codes->issue($t);
+        if ($issue === null) {
+            throw ValidationException::withMessages(['delivery_code' => 'No more codes can be sent for this order. If the client cannot confirm it, mark it failed and say why.']);
+        }
+        $this->event($t->id, 'delivery_code_sent', null, null, $user, null, ['issue' => $issue]);
+    }
+
+    private function assertVersion(object $t, int $version): void
+    {
+        if ((int) $t->version !== $version) {
+            throw ValidationException::withMessages(['version' => 'Someone changed this '.$this->noun($t).' while you had it open. Reload it and try again.']);
         }
     }
 

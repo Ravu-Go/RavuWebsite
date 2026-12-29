@@ -88,8 +88,18 @@ class PartnerTransactionController extends Controller
             'status' => ['required', Rule::in($all)],
             'reason' => ['nullable', 'string', 'max:1000'],
             'version' => ['required', 'integer', 'min:1'],
+            'delivery_code' => ['nullable', 'string', 'max:10'],
         ]);
-        $this->transactions->move($request->user(), $transaction, $data['status'], $data['reason'] ?? null, (int) $data['version']);
+        $this->transactions->move($request->user(), $transaction, $data['status'], $data['reason'] ?? null, (int) $data['version'], $data['delivery_code'] ?? null);
+
+        return response()->json($this->transactions->show($request->user(), $transaction));
+    }
+
+    public function deliveryCode(Request $request, int $transaction): JsonResponse
+    {
+        $this->ready($request);
+        $data = $request->validate(['version' => ['required', 'integer', 'min:1']]);
+        $this->transactions->resendDeliveryCode($request->user(), $transaction, (int) $data['version']);
 
         return response()->json($this->transactions->show($request->user(), $transaction));
     }

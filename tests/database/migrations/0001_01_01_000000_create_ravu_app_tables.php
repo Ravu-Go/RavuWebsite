@@ -435,6 +435,13 @@ return new class extends Migration
             $t->string('fulfilment', 12)->default('collection');
             $t->text('delivery_address')->nullable();
             $t->text('notes')->nullable();
+            // API 2026_12_31_000001: the client's code that confirms a delivery.
+            $t->string('delivery_code', 4)->nullable();
+            $t->timestampTz('delivery_code_sent_at')->nullable();
+            $t->unsignedSmallInteger('delivery_code_issues')->default(0);
+            $t->unsignedSmallInteger('delivery_code_attempts')->default(0);
+            $t->timestampTz('delivery_confirmed_at')->nullable();
+            $t->unsignedBigInteger('delivery_confirmed_by')->nullable();
             $t->timestamps();
         });
         Schema::create('order_items', function (Blueprint $t) {
