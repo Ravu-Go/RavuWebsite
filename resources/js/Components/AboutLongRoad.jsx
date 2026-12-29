@@ -106,27 +106,34 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
             const road = box(join);
             const centre = { x: logoBox.left + logoBox.width / 2, y: logoBox.top + logoBox.height / 2 };
             const corner = { x: card.left + 26, y: card.top + card.height - 26 };
-            // the road starts under the card, so it comes out from beneath its corner
-            const inside = { x: card.left + 80, y: card.top + card.height - 80 };
+            // the road starts under the card and comes straight down out of its corner
+            const inside = { x: corner.x, y: corner.y - 90 };
             const end = { x: road.left + road.width * 0.02, y: road.top + road.height * 0.3 };
             // the road runs down the middle of the space left of the content
             const gx = road.left / 2;
-
-            // a smooth road: one curve over to the left side, straight down it,
-            // and a rounded turn into the section's road (no bumps on the way)
-            const top = corner.y + 260;
+            // Like the road on to the footer: straight runs joined by rounded turns.
+            // Down out of the card's corner, left along the line under the hero
+            // (clear of the words above and below it), and down the left side.
+            const hero = heroLogo.closest("section");
+            const line = hero ? box(hero).top + box(hero).height : corner.y + 110;
+            const R = Math.min(70, (line - corner.y) * 0.8, (corner.x - gx) / 3);
             const bottom = end.y - 120;
-            let d = `M ${corner.x} ${corner.y} C ${corner.x - 40} ${corner.y + 120}, ${gx} ${corner.y + 120}, ${gx} ${top}`;
-            d += ` C ${gx} ${top + (bottom - top) / 3}, ${gx} ${top + (2 * (bottom - top)) / 3}, ${gx} ${bottom}`;
-            d += ` C ${gx} ${end.y - 30}, ${gx + 30} ${end.y}, ${end.x} ${end.y}`;
+            const body = [
+                `L ${corner.x} ${line - R}`,
+                `Q ${corner.x} ${line}, ${corner.x - R} ${line}`,
+                `L ${gx + R} ${line}`,
+                `Q ${gx} ${line}, ${gx} ${line + R}`,
+                `L ${gx} ${bottom}`,
+                `C ${gx} ${end.y - 30}, ${gx + 30} ${end.y}, ${end.x} ${end.y}`,
+            ].join(" ");
             // then on along the section's road (its 1000 × 200 drawing) to
             // the globe, as one road
-            fillRef.current.setAttribute("d", d);
+            fillRef.current.setAttribute("d", `M ${corner.x} ${corner.y} ${body}`);
             const joinAt = fillRef.current.getTotalLength();
             const k = road.width / 1000;
             const at = (X, Y) => `${road.left + X * k} ${road.top + Y * k}`;
-            d += ` L ${at(980, 60)}`; // straight on to the globe, as the section's road (ROAD) runs
-            d = `M ${inside.x} ${inside.y} L ${corner.x} ${corner.y} ` + d.slice(d.indexOf("C"));
+            // straight on to the globe, as the section's road (ROAD) runs
+            let d = `M ${inside.x} ${inside.y} L ${corner.x} ${corner.y} ${body} L ${at(980, 60)}`;
             const startAt = Math.hypot(corner.x - inside.x, corner.y - inside.y);
             for (const ref of [trackRef, dashRef, fillRef]) ref.current.setAttribute("d", d);
             const roadEnd = fillRef.current.getTotalLength();
