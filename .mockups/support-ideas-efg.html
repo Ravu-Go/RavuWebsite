@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Support ideas E, F, G</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(img/inter-latin-400-normal.woff2)}@font-face{font-family:Inter;font-weight:500;src:url(img/inter-latin-500-normal.woff2)}@font-face{font-family:Inter;font-weight:600;src:url(img/inter-latin-600-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;color:#0f172a;background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+.eb{font-size:12px;font-weight:600;letter-spacing:.2em;color:#1d4ed8}
+h1{font-size:clamp(38px,4.6vw,58px);font-weight:600;letter-spacing:-.04em;line-height:1.04;margin-top:14px}
+h2{font-size:clamp(28px,3vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.1;margin-top:12px}
+.sub{font-size:18px;color:#475569;line-height:1.55;margin-top:16px;max-width:560px}
+.lab{display:flex;align-items:center;gap:14px;padding:34px 0 0}
+.lab b{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#0b1029;color:#fff;font-size:18px}
+.lab span{font-size:15px;color:#475569}.lab strong{color:#0f172a}
+.idea{padding:0 0 110px;border-bottom:8px solid #f1f5fb}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;transition:.15s;cursor:pointer;border:0;font-family:inherit}
+.btn.p{background:#0b1029;color:#fff}.btn.p:hover{background:#1d4ed8}
+.btn.s{border:1px solid #dbe3f0;color:#0f172a;background:#fff}.btn.s:hover{border-color:#0f172a}
+
+/* ---------- E: help road ---------- */
+.e-hero{padding:56px 0 20px;text-align:center}.e-hero .sub{margin:16px auto 0}
+.road{position:relative;margin-top:56px;height:300px}
+.road svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stopE{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;font:inherit;cursor:pointer;width:170px}
+.stopE .dot{width:58px;height:58px;border-radius:50%;background:#fff;border:2px solid #dbe3f0;display:grid;place-items:center;font-weight:600;color:#1d4ed8;transition:.25s;box-shadow:0 10px 24px -14px #0b102999}
+.stopE b{font-size:15px;font-weight:600;color:#0f172a}
+.stopE.on .dot{background:#1d4ed8;border-color:#1d4ed8;color:#fff;transform:scale(1.08);box-shadow:0 0 0 8px #1d4ed822}
+.stopE:hover .dot{border-color:#1d4ed8}
+.mkE{position:absolute;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #1d4ed829,0 10px 20px -8px #1d4ed8;display:grid;place-items:center;transform:translate(-50%,-50%);transition:left .7s cubic-bezier(.6,0,.3,1),top .7s cubic-bezier(.6,0,.3,1);z-index:2}
+.mkE img{width:34px}
+.panelE{max-width:860px;margin:26px auto 0;border:1px solid #e3e9f4;border-radius:24px;padding:30px;display:grid;grid-template-columns:1fr 1fr;gap:28px;background:#fff;box-shadow:0 30px 60px -40px #0b102980}
+.panelE h3{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.panelE .qa{border-top:1px solid #eef1f6;padding:14px 0}.panelE .qa:first-child{border:0;padding-top:0}
+.panelE .qa b{display:block;font-size:15px}.panelE .qa p{font-size:14.5px;color:#475569;margin-top:4px;line-height:1.5}
+.panelE .act{margin-top:18px}
+
+/* ---------- F: big rows ---------- */
+.f-hero{padding:56px 0 36px}
+.rows{border-top:1px solid #e3e9f4}
+.row{border-bottom:1px solid #e3e9f4;position:relative}
+.row>button{font:inherit;width:100%;background:none;border:0;text-align:left;cursor:pointer;display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;padding:34px 0}
+.row .big{font-size:clamp(34px,5.4vw,76px);font-weight:600;letter-spacing:-.045em;line-height:1;color:#cbd5e1;transition:color .3s}
+.row .big em{font-style:normal;color:#0f172a;transition:color .3s}
+.row:hover .big,.row.open .big{color:#0f172a}.row.open .big em,.row:hover .big em{color:#1d4ed8}
+.row .pl{width:56px;height:56px;border-radius:50%;border:1px solid #dbe3f0;display:grid;place-items:center;transition:.3s;font-size:26px;color:#1d4ed8}
+.row.open .pl{transform:rotate(45deg);background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.row .peek{position:absolute;right:110px;top:50%;width:200px;height:130px;border-radius:16px;overflow:hidden;transform:translateY(-50%) rotate(-4deg) scale(.8);opacity:0;transition:.35s;pointer-events:none;box-shadow:0 20px 40px -20px #0b1029aa}
+.row .peek img{width:100%;height:100%;object-fit:cover}
+.row:hover .peek{opacity:1;transform:translateY(-50%) rotate(-4deg) scale(1)}
+.row.open .peek{opacity:0}
+.row .body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s}.row.open .body{grid-template-rows:1fr}
+.row .body>div{overflow:hidden}
+.row .in{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0 0 36px}
+.row .card{background:#f6f8fc;border-radius:18px;padding:22px}.row .card b{font-size:16px;display:block}.row .card p{font-size:14.5px;color:#475569;margin-top:8px;line-height:1.55}
+.row .card.dk{background:#0b1029;color:#fff}.row .card.dk p{color:#c7d4f5}.row .card.dk a{color:#fff;font-weight:600}
+
+/* ---------- G: bilingual search ---------- */
+.g-hero{padding:64px 0 0;text-align:center}
+.lang{display:inline-flex;background:#f1f5fb;border-radius:999px;padding:4px;margin-top:22px}
+.lang button{font:inherit;font-size:14px;font-weight:600;border:0;background:none;border-radius:999px;padding:9px 18px;cursor:pointer;color:#475569;transition:.2s}
+.lang button.on{background:#fff;color:#0b1029;box-shadow:0 6px 14px -8px #0b102980}
+.bigsearch{max-width:760px;margin:30px auto 0;height:74px;border-radius:22px;border:1px solid #dbe3f0;display:flex;align-items:center;gap:14px;padding:0 24px;box-shadow:0 30px 60px -36px #1d4ed8aa;background:#fff;transition:.2s}
+.bigsearch:focus-within{border-color:#1d4ed8;box-shadow:0 0 0 5px #1d4ed81c,0 30px 60px -36px #1d4ed8aa}
+.bigsearch svg{width:24px;height:24px;stroke:#1d4ed8;fill:none;stroke-width:2;flex:none}
+.bigsearch input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:20px;background:transparent}
+.res{max-width:760px;margin:22px auto 0;display:grid;gap:10px;text-align:left}
+.r{border:1px solid #e3e9f4;border-radius:18px;padding:18px 20px;background:#fff;animation:pop .3s both}
+.r b{font-size:16px}.r p{font-size:15px;color:#475569;margin-top:6px;line-height:1.55}
+.r .tg{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.12em;color:#1d4ed8;background:#eef3ff;border-radius:999px;padding:3px 9px;margin-bottom:8px}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.gfoot{max-width:760px;margin:26px auto 0;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+@media (max-width:900px){.road{height:auto;margin-top:36px}.road svg,.mkE{display:none}.stopsE{display:grid;grid-template-columns:1fr 1fr;gap:18px}.stopE{position:static;transform:none;width:auto}.panelE{grid-template-columns:1fr;padding:22px}.row .peek{display:none}.row .in{grid-template-columns:1fr}.row>button{padding:24px 0}.row .pl{width:44px;height:44px}.bigsearch{height:62px}.bigsearch input{font-size:17px}.btn{width:100%}}
+</style></head><body>
+
+<!-- ================= E ================= -->
+<div class="w lab"><b>E</b><span><strong>Help road.</strong> Help follows the member's journey along the same RAVU road as the About page.</span></div>
+<section class="idea" id="E"><div class="w">
+ <div class="e-hero"><p class="eb">HELP &amp; SUPPORT</p><h1>Where are you on the road?</h1><p class="sub">Pick your stop. The RAVU logo drives there and shows the answers for that step.</p></div>
+ <div class="road" id="road">
+  <svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path id="eP" d="M40 150 C 180 40, 300 40, 400 150 S 620 260, 720 150 S 900 60, 960 150" fill="none" stroke="#eef1f6" stroke-width="26" stroke-linecap="round"/><path d="M40 150 C 180 40, 300 40, 400 150 S 620 260, 720 150 S 900 60, 960 150" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="10 12"/></svg>
+  <div class="mkE" id="mkE"><img src="img/logo.png" alt=""></div>
+  <div class="stopsE" id="stopsE"></div>
+ </div>
+ <div class="panelE" id="panelE"></div>
+</div></section>
+
+<!-- ================= F ================= -->
+<div class="w lab"><b>F</b><span><strong>Big words.</strong> Three huge lines say who you are. Hover shows a photo, a tap opens the answers.</span></div>
+<section class="idea" id="F"><div class="w">
+ <div class="f-hero"><p class="eb">HELP &amp; SUPPORT</p><h2>Tell us who you are.</h2></div>
+ <div class="rows" id="rows"></div>
+</div></section>
+
+<!-- ================= G ================= -->
+<div class="w lab"><b>G</b><span><strong>One search, two languages.</strong> A single big search with answers in English or Kiswahili at the tap of a switch.</span></div>
+<section class="idea" id="G"><div class="w">
+ <div class="g-hero"><p class="eb" id="gEb">HELP &amp; SUPPORT</p><h1 id="gH">What do you need help with?</h1>
+  <div class="lang"><button class="on" data-l="en">English</button><button data-l="sw">Kiswahili</button></div>
+  <label class="bigsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gq" aria-label="Search"></label>
+  <div class="res" id="gres"></div>
+  <div class="gfoot"><a class="btn p" href="#" id="gb1">Chat on WhatsApp</a><a class="btn s" href="#" id="gb2">Email info@ravultd.com</a></div>
+ </div>
+</div></section>
+
+<script>
+/* ---------- E ---------- */
+const ES=[
+ {n:'1',t:'Joining',qa:[['Who can join?','Anyone. You don\'t need to own or operate a vehicle.'],['How do I join?','Tap Register interest and message us on WhatsApp. We guide you from there.']],btn:'Register interest'},
+ {n:'2',t:'Member ID',qa:[['What is the Member ID?','It shows you are a verified RAVU member.'],['Lost access?','Email info@ravultd.com with the phone number or email you joined with.']],btn:'Email the team'},
+ {n:'3',t:'Using benefits',qa:[['What do members get?','Services, offers and support from verified RAVU partners.'],['Where do I see offers?','Each partner\'s current offer is on the Benefits page.']],btn:'See Benefits'},
+ {n:'4',t:'Partners',qa:[['Who can partner?','Businesses that serve people on the move.'],['Already a partner?','Sign in to the Partner Portal.']],btn:'Partner Portal sign in'}];
+const ex=[.04,.4,.72,.96],road=document.getElementById('road'),eP=document.getElementById('eP'),mkE=document.getElementById('mkE'),stopsE=document.getElementById('stopsE'),panelE=document.getElementById('panelE');
+function ptE(f){const L=eP.getTotalLength(),p=eP.getPointAtLength(L*f);const r=road.getBoundingClientRect();return {x:p.x/1000*r.width,y:p.y/300*r.height}}
+// find length fractions for each stop x
+function fracFor(x){const L=eP.getTotalLength();let best=0,bd=1e9;for(let i=0;i<=200;i++){const p=eP.getPointAtLength(L*i/200);const d=Math.abs(p.x-x*1000);if(d<bd){bd=d;best=i/200}}return best}
+const EF=ex.map(fracFor);
+ES.forEach((s,i)=>{const b=document.createElement('button');b.className='stopE';b.innerHTML=`<span class="dot">${s.n}</span><b>${s.t}</b>`;b.onclick=()=>selE(i);stopsE.appendChild(b)});
+function layE(){[...stopsE.children].forEach((b,i)=>{const p=ptE(EF[i]);b.style.left=p.x+'px';b.style.top=(p.y+18)+'px'})}
+let cur=0;function selE(i){cur=i;[...stopsE.children].forEach((b,k)=>b.classList.toggle('on',k==i));const p=ptE(EF[i]);mkE.style.left=p.x+'px';mkE.style.top=(p.y-56)+'px';
+ const s=ES[i];panelE.innerHTML=`<div><p class="eb">STOP ${s.n}</p><h3 style="margin-top:10px">${s.t}</h3><a class="btn p act" href="#">${s.btn}</a></div><div>${s.qa.map(q=>`<div class="qa"><b>${q[0]}</b><p>${q[1]}</p></div>`).join('')}</div>`}
+addEventListener('resize',()=>{layE();selE(cur)});layE();selE(0);
+
+/* ---------- F ---------- */
+const FR=[
+ {w:'I\'m a <em>member.</em>',img:'sharing.jpg',c:[['Who can join?','Anyone. You don\'t need a vehicle.'],['How do I join?','Tap Register interest and message us on WhatsApp.'],['What do I get?','Services, offers and support from verified RAVU partners.']]},
+ {w:'I\'m a <em>partner.</em>',img:'save.jpg',c:[['Who can partner?','Businesses that serve people on the move.'],['How do I apply?','Go to Partners and tap Become a partner. We review every application.'],['Where do I sign in?','Use Partner Portal sign in.']]},
+ {w:'I need a <em>person.</em>',img:'earn.jpg',c:[['WhatsApp','Chat with the RAVU team.'],['Email','info@ravultd.com'],['dk','Prefer to read first? Every answer is above.']]}];
+const rows=document.getElementById('rows');
+FR.forEach((r,i)=>{const d=document.createElement('div');d.className='row'+(i==0?' open':'');d.innerHTML=`<button aria-expanded="${i==0}"><span class="big">${r.w}</span><span class="pl">+</span></button><div class="peek"><img src="img/${r.img}" alt=""></div><div class="body"><div><div class="in">${r.c.map(c=>c[0]=='dk'?`<div class="card dk"><b>Talk to us</b><p>${c[1]}</p></div>`:`<div class="card"><b>${c[0]}</b><p>${c[1]}</p></div>`).join('')}</div></div></div>`;
+ d.querySelector('button').onclick=()=>{const o=d.classList.contains('open');rows.querySelectorAll('.row').forEach(x=>{x.classList.remove('open');x.querySelector('button').setAttribute('aria-expanded',false)});if(!o){d.classList.add('open');d.querySelector('button').setAttribute('aria-expanded',true)}};rows.appendChild(d)});
+
+/* ---------- G ---------- */
+const GQ=[
+ {tg:['MEMBERSHIP','UANACHAMA'],q:['Who can join RAVU?','Nani anaweza kujiunga na RAVU?'],a:['Anyone. You don\'t need to own or operate a vehicle to become a member.','Mtu yeyote. Huhitaji kumiliki au kuendesha chombo ili kuwa mwanachama.'],k:'join member who vehicle jiunga mwanachama nani'},
+ {tg:['MEMBERSHIP','UANACHAMA'],q:['How do I join?','Ninajiungaje?'],a:['Tap Register interest and message us on WhatsApp.','Bonyeza Onyesha nia yako na utume ujumbe WhatsApp.'],k:'join register how jiunga onyesha'},
+ {tg:['MEMBER ID','KITAMBULISHO'],q:['What is the Member ID?','Kitambulisho cha mwanachama ni nini?'],a:['It shows you are a verified RAVU member.','Kinaonyesha kuwa wewe ni mwanachama wa RAVU aliyethibitishwa.'],k:'id card kitambulisho'},
+ {tg:['PARTNERS','WASHIRIKA'],q:['How do I become a partner?','Ninakuwaje mshirika?'],a:['Go to Partners and tap Become a partner. We review every application.','Nenda Washirika na ubonyeze Kuwa mshirika. Tunakagua kila ombi.'],k:'partner business apply mshirika biashara'},
+ {tg:['ACCOUNT','AKAUNTI'],q:['I can\'t sign in.','Siwezi kuingia.'],a:['Email info@ravultd.com with the phone number or email you joined with.','Tuma barua pepe info@ravultd.com ukitaja namba ya simu au barua pepe uliyojiunga nayo.'],k:'sign in login password ingia'}];
+const L={en:{eb:'HELP & SUPPORT',h:'What do you need help with?',ph:['Try "join"','Try "Member ID"','Try "partner"'],b1:'Chat on WhatsApp',b2:'Email info@ravultd.com',none:'No answer yet. Email info@ravultd.com and a person will help.'},sw:{eb:'MSAADA',h:'Unahitaji msaada gani?',ph:['Jaribu "jiunga"','Jaribu "kitambulisho"','Jaribu "mshirika"'],b1:'Ongea nasi WhatsApp',b2:'Tuma barua pepe info@ravultd.com',none:'Hakuna jibu bado. Tuma barua pepe info@ravultd.com na mtu atakusaidia.'}};
+let lg='en';const gq=document.getElementById('gq'),gres=document.getElementById('gres');const li=lg=>lg=='en'?0:1;
+function gRender(){const s=gq.value.trim().toLowerCase();const x=li(lg);let it=GQ.filter(g=>!s||(g.q[x]+' '+g.k+' '+g.q[0]).toLowerCase().includes(s));if(!s)it=it.slice(0,3);
+ gres.innerHTML=it.length?it.map(g=>`<div class="r"><span class="tg">${g.tg[x]}</span><br><b>${g.q[x]}</b><p>${g.a[x]}</p></div>`).join(''):`<div class="r"><p>${L[lg].none}</p></div>`}
+function setL(l){lg=l;document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l==l));document.getElementById('gEb').textContent=L[l].eb;document.getElementById('gH').textContent=L[l].h;document.getElementById('gb1').textContent=L[l].b1;document.getElementById('gb2').textContent=L[l].b2;gRender()}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setL(b.dataset.l));gq.oninput=gRender;
+let pi=0;setInterval(()=>{pi=(pi+1)%3;gq.placeholder=L[lg].ph[pi]},2200);gq.placeholder=L.en.ph[0];setL('en');
+</script>
+</body></html>
