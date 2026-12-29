@@ -19,7 +19,7 @@ const H2 = "mt-4 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] t
    a dotted world turning at the right edge of the page, half of it off the
    page; there it glides onto Dar es Salaam and RAVU pins spread across
    Africa and then the world (ravu-road--globe CSS and WorldGlobe, which
-   follows the mark's animation; one loop is 40 s). The stops sit 15%, 50% and 85% along the road. With
+   follows the mark; it plays once and the pins keep filling the world). The stops sit 15%, 50% and 85% along the road. With
    reduced motion it rests at the arrival; on phones the road is hidden, the
    world sits at the right edge and the stops form a list. */
 const ROAD = "M20 60 C 220 60, 280 140, 500 140 S 780 60, 980 60";
@@ -214,7 +214,7 @@ export default function AboutRavu() {
     const heroLogoRef = useRef(null);
     const heroWordRef = useRef(null);
     const roadRef = useRef(null);
-    const clockRef = useRef({ on: false, arrivedAt: null });
+    const clockRef = useRef({ on: false, want: "road", busy: false, wake: null });
 
     return (
         <WebsiteLayout seo={seo}>
