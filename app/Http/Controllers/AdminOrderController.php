@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\PartnerWorkspace\DeliveryCodes;
+use App\Services\PartnerWorkspace\DeliveryTrips;
 use App\Services\PartnerWorkspace\TransactionService;
 use App\Services\PartnerWorkspace\TransactionWorkflow;
 use App\Services\RavuApp\AppDatabase;
@@ -63,6 +64,12 @@ class AdminOrderController extends Controller
                 't.total_minor', 't.created_at', 's.name as business', 'l.label as branch', 'po.fulfilment',
                 DB::raw($proof ? 'po.delivery_code_sent_at' : 'NULL as delivery_code_sent_at'), DB::raw($proof ? 'po.delivery_confirmed_at' : 'NULL as delivery_confirmed_at')]);
 
+        // The latest RAVU driver delivery of each order, and money the driver still holds for the shop.
+        $trips = DeliveryTrips::available() ? DB::table('delivery_trips as d')->leftJoin('users as u', 'u.id', '=', 'd.driver_id')
+            ->leftJoin('driver_cash_debts as c', fn ($join) => $join->on('c.delivery_trip_id', '=', 'd.id')->where('c.kind', 'goods')->where('c.status', '!=', 'settled'))
+            ->whereIn('d.partner_transaction_id', $rows->pluck('id'))->orderBy('d.id')
+            ->get(['d.partner_transaction_id', 'd.status', 'u.name as driver', 'c.amount_minor', 'c.status as cash_status'])->keyBy('partner_transaction_id') : collect();
+
         return response()->json([
             'available' => true,
             'rows' => $rows->map(fn ($t) => [
@@ -78,6 +85,10 @@ class AdminOrderController extends Controller
                 'delivery' => $t->fulfilment === 'delivery' ? [
                     'code_sent_at' => TransactionService::iso($t->delivery_code_sent_at),
                     'confirmed_at' => TransactionService::iso($t->delivery_confirmed_at),
+                    'driver' => ($trip = $trips->get($t->id)) ? [
+                        'status_label' => DeliveryTrips::ADMIN_STATUSES[$trip->status] ?? $trip->status, 'name' => $trip->driver,
+                        'owes_shop' => $trip->amount_minor ? intdiv((int) $trip->amount_minor, 100) : null, 'disputed' => $trip->cash_status === 'disputed',
+                    ] : null,
                 ] : null,
                 'payment_status' => $t->payment_status,
                 'gross' => intdiv((int) $t->gross_minor, 100),
