@@ -2,8 +2,6 @@ import { useEffect, useId, useRef } from "react";
 
 const MARK = 60; // the logo's size once it is on the road, in px
 const RING = 4; // its white ring on the road
-const BUMP = 18; // at most, how far the road bumps from side to side
-const BUMP_EVERY = 260; // px of page between bumps
 const ACROSS = 0.15; // scroll per px the road runs sideways
 const CATCH_UP = 0.5; // after the sweep, how fast it makes up the lag
 const JOIN_AT = 0.85; // the logo turns onto the section's road with that road this far down the screen
@@ -18,7 +16,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 /**
  * About page, wide screens (1400px and up, where the space left of the
  * content is wide enough for the logo): one long road down the left
- * side of the page. The RAVU logo on the hero card leaves the card as you
+ * side of the page, smooth and straight. The RAVU logo on the hero card leaves the card as you
  * scroll, shrinking as it nears the card's bottom-left corner, where the
  * word RAVU is left behind on the card. It then rides the road down the
  * page, the road filling in blue behind it, into the road of the "Where
@@ -108,35 +106,77 @@ export default function AboutLongRoad({ pageRef, logoRef, wordRef, joinRef, cloc
             const road = box(join);
             const centre = { x: logoBox.left + logoBox.width / 2, y: logoBox.top + logoBox.height / 2 };
             const corner = { x: card.left + 26, y: card.top + card.height - 26 };
-            // the road starts under the card, so it comes out from beneath its corner
-            const inside = { x: card.left + 80, y: card.top + card.height - 80 };
+            // the road starts under the card and comes straight down out of its corner
+            const inside = { x: corner.x, y: corner.y - 90 };
             const end = { x: road.left + road.width * 0.02, y: road.top + road.height * 0.3 };
-            // the road runs down the middle of the space left of the content,
-            // bumping less where that space is narrow so the logo stays in it
+            // the road runs down the middle of the space left of the content
             const gx = road.left / 2;
-            const bump = Math.max(0, Math.min(BUMP, road.left / 2 - 34));
-
-            // from the card's corner down to the left side, bumping gently
-            // down the page, then a turn into the section's road
-            const top = corner.y + 260;
-            const bottom = end.y - 220;
-            const count = Math.max(2, Math.round((bottom - top) / BUMP_EVERY));
-            const step = (bottom - top) / count;
-            let d = `M ${corner.x} ${corner.y} C ${corner.x - 40} ${corner.y + 120}, ${gx} ${corner.y + 120}, ${gx} ${top}`;
-            for (let i = 0; i < count; i += 1) {
-                const y = top + i * step;
-                const dx = i % 2 ? -bump : bump;
-                d += ` C ${gx + dx} ${y + step / 3}, ${gx + dx} ${y + (2 * step) / 3}, ${gx} ${y + step}`;
+            // Like the road on to the footer: straight runs joined by rounded turns.
+            // Down out of the card's corner, left along the line under the hero
+            // (clear of the words above and below it), and down the left side.
+            const hero = heroLogo.closest("section");
+            const line = hero ? box(hero).top + box(hero).height : corner.y + 110;
+            const R = Math.min(70, (line - corner.y) * 0.8, (corner.x - gx) / 3);
+            const bottom = end.y - 120;
+            // Through "What drives us" it winds round the content: across above the
+            // heading, down beside it, across above the statement, down the right-hand
+            // side, back across under the cards and buttons, and on down the left side.
+            let wind = "";
+            const vision = document.getElementById("vision");
+            const inner = vision?.firstElementChild;
+            const heading = inner?.querySelector("h2");
+            const grid = inner?.lastElementChild;
+            const text = grid?.children?.[1];
+            if (inner && heading && grid && text) {
+                const range = document.createRange();
+                range.selectNodeContents(heading);
+                const hr = range.getBoundingClientRect();
+                const head = { right: hr.right - origin.left };
+                const ib = box(inner);
+                const first = box(inner.firstElementChild);
+                const gb = box(grid);
+                const tb = box(text);
+                const r = 44;
+                const xR = (ib.left + ib.width + origin.width) / 2; // the right-hand margin
+                const y1 = first.top - 44; // above the heading
+                const x2 = Math.min(head.right + 54, tb.left - 10); // beside the heading
+                const y3 = tb.top - 40; // above the statement
+                const y5 = gb.top + gb.height + 44; // under the cards and buttons
+                const ok = y1 > line + 2 * r && y3 - y1 > 2 * r && y5 - y3 > 2 * r && x2 - gx > 2 * r && xR - x2 > 2 * r && bottom - y5 > 2 * r;
+                if (ok) {
+                    wind = [
+                        `L ${gx} ${y1 - r}`,
+                        `Q ${gx} ${y1}, ${gx + r} ${y1}`,
+                        `L ${x2 - r} ${y1}`,
+                        `Q ${x2} ${y1}, ${x2} ${y1 + r}`,
+                        `L ${x2} ${y3 - r}`,
+                        `Q ${x2} ${y3}, ${x2 + r} ${y3}`,
+                        `L ${xR - r} ${y3}`,
+                        `Q ${xR} ${y3}, ${xR} ${y3 + r}`,
+                        `L ${xR} ${y5 - r}`,
+                        `Q ${xR} ${y5}, ${xR - r} ${y5}`,
+                        `L ${gx + r} ${y5}`,
+                        `Q ${gx} ${y5}, ${gx} ${y5 + r}`,
+                    ].join(" ");
+                }
             }
-            d += ` C ${gx} ${end.y - 70}, ${gx + 14} ${end.y}, ${end.x} ${end.y}`;
+            const body = [
+                `L ${corner.x} ${line - R}`,
+                `Q ${corner.x} ${line}, ${corner.x - R} ${line}`,
+                `L ${gx + R} ${line}`,
+                `Q ${gx} ${line}, ${gx} ${line + R}`,
+                wind,
+                `L ${gx} ${bottom}`,
+                `C ${gx} ${end.y - 30}, ${gx + 30} ${end.y}, ${end.x} ${end.y}`,
+            ].join(" ");
             // then on along the section's road (its 1000 × 200 drawing) to
             // the globe, as one road
-            fillRef.current.setAttribute("d", d);
+            fillRef.current.setAttribute("d", `M ${corner.x} ${corner.y} ${body}`);
             const joinAt = fillRef.current.getTotalLength();
             const k = road.width / 1000;
             const at = (X, Y) => `${road.left + X * k} ${road.top + Y * k}`;
-            d += ` C ${at(220, 60)}, ${at(280, 140)}, ${at(500, 140)} C ${at(720, 140)}, ${at(780, 60)}, ${at(980, 60)}`;
-            d = `M ${inside.x} ${inside.y} L ${corner.x} ${corner.y} ` + d.slice(d.indexOf("C"));
+            // straight on to the globe, as the section's road (ROAD) runs
+            let d = `M ${inside.x} ${inside.y} L ${corner.x} ${corner.y} ${body} L ${at(980, 60)}`;
             const startAt = Math.hypot(corner.x - inside.x, corner.y - inside.y);
             for (const ref of [trackRef, dashRef, fillRef]) ref.current.setAttribute("d", d);
             const roadEnd = fillRef.current.getTotalLength();

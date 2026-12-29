@@ -5,6 +5,8 @@ import { Mail, MapPin, Quote } from "lucide-react";
 import WebsiteLayout from "../../Components/WebsiteLayout";
 import WorldGlobe from "../../Components/WorldGlobe";
 import AboutLongRoad from "../../Components/AboutLongRoad";
+import AboutTopRoad from "@/Components/AboutTopRoad";
+import AboutFooterRoad from "../../Components/AboutFooterRoad";
 import ravuMark from "../../../imgs/ravuMarkWhite.png";
 import ravuLogo from "../../../imgs/Logo.png";
 import { keyFor, resolveMedia, useSiteContent } from "../../content";
@@ -22,14 +24,15 @@ const H2 = "mt-4 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] t
    follows the mark; it plays once and the pins keep filling the world). The stops sit 15%, 50% and 85% along the road. With
    reduced motion it rests at the arrival; on phones the road is hidden, the
    world sits at the right edge and the stops form a list. */
-const ROAD = "M20 60 C 220 60, 280 140, 500 140 S 780 60, 980 60";
+/* Straight and smooth, like the road on to the footer (no dip). */
+const ROAD = "M20 60 L 980 60";
 const STOPS_X = ["16.5%", "50%", "83.5%"];
 /* The road running on over the globe past its end: a band narrowing from the
    road's 34 to 12 along a slight curve (masked to fade out). */
 const ROAD_ON = "M980 43 Q1022 43, 1055 60 L1057 72 Q1022 77, 980 77 Z";
-/* The world's centre sits on the right edge of the page (r = 252px), so the
-   road runs from the text column to that edge less r; it ends at 98% along. */
-const ROAD_WIDTH = "lg:w-[calc(((100vw+100%)/2-252px)/0.98)]";
+/* The world's centre sits on the right edge of the page (960px canvas, r = 403px),
+   so the road runs from the text column to that edge less r; it ends at 98% along. */
+const ROAD_WIDTH = "lg:w-[calc(((100vw+100%)/2-403px)/0.98)]";
 
 function JourneyRoad({ stops, badge, avatarAlt, roadRef, clockRef }) {
     const riderRef = useRef(null);
@@ -40,7 +43,7 @@ function JourneyRoad({ stops, badge, avatarAlt, roadRef, clockRef }) {
                     syncRef={riderRef}
                     clockRef={clockRef}
                     logo={ravuLogo}
-                    className="pointer-events-none relative -mr-[164px] ml-auto w-72 sm:-mr-[192px] sm:w-80 lg:absolute lg:top-[calc(30%-300px)] lg:left-[calc((100vw+100%)/2-300px)] lg:mr-0 lg:w-[600px]"
+                    className="pointer-events-none relative -mr-[230px] ml-auto w-[26rem] sm:-mr-[280px] sm:w-[32rem] lg:absolute lg:top-[calc(30%-480px)] lg:left-[calc((100vw+100%)/2-480px)] lg:mr-0 lg:w-[960px]"
                 />
                 <svg ref={roadRef} role="img" aria-label={avatarAlt} viewBox="0 0 1000 200" className={`relative hidden h-auto overflow-visible lg:block ${ROAD_WIDTH}`}>
                 <defs>
@@ -230,6 +233,7 @@ function DrivesDeck({ cards }) {
 }
 
 export default function AboutRavu() {
+    const reduceFooterRoad = useReducedMotion();
     const { seo, hero, why, drives, values, journey, founder, close } = useSiteContent("about");
     const pageRef = useRef(null);
     const heroLogoRef = useRef(null);
@@ -421,6 +425,8 @@ export default function AboutRavu() {
                     </div>
                 </div>
             </section>
+                <AboutTopRoad logoRef={heroLogoRef} logo={ravuLogo} reduce={Boolean(reduceFooterRoad)} />
+                <AboutFooterRoad reduce={Boolean(reduceFooterRoad)} clockRef={clockRef} logo={ravuLogo} />
                 <AboutLongRoad pageRef={pageRef} logoRef={heroLogoRef} wordRef={heroWordRef} joinRef={roadRef} clockRef={clockRef} logo={ravuLogo} />
             </div>
         </WebsiteLayout>
