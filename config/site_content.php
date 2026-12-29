@@ -17,6 +17,7 @@ return [
         'home' => ['label' => 'Home', 'path' => '/'],
         'about' => ['label' => 'About RAVU', 'path' => '/about-ravu'],
         'membership' => ['label' => 'Membership', 'path' => '/membership'],
+        'partners' => ['label' => 'Partners', 'path' => '/partners'],
         'support' => ['label' => 'Support & FAQs', 'path' => '/support'],
     ],
 

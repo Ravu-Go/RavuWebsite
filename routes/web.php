@@ -42,13 +42,17 @@ Route::get('/about-ravu', $contentPage('Website/AboutRavu', 'about'))->name('abo
 Route::get('/membership', $contentPage('Website/Membership', 'membership'))->name('membership');
 Route::get('/benefits/businesses/{business}/logo', [BenefitsController::class, 'logo'])->whereNumber('business')->middleware('throttle:240,1')->name('benefits.businesses.logo');
 Route::get('/benefits/offerings/{offering}/image', [BenefitsController::class, 'image'])->whereNumber('offering')->middleware('throttle:240,1')->name('benefits.offerings.image');
+Route::get('/partners', $contentPage('Website/Partners', 'partners'))->name('partners');
 Route::get('/support', $contentPage('Website/Support', 'support'))->name('support');
 
 // Pages taken off the site: old links land on Membership.
 foreach (['/for-riders', '/benefits', '/how-it-works'] as $removed) {
     Route::permanentRedirect($removed, '/membership');
 }
-Route::permanentRedirect('/partners', '/register');
+
+// A web address pasted after the site's own ("/https:/partners") opens the page it names.
+Route::get('/{scheme}:/{path?}', fn (string $scheme, string $path = '') => redirect('/'.ltrim($path, '/'), 301))
+    ->where(['scheme' => 'https?', 'path' => '.*']);
 
 // Riders chat with RAVU on WhatsApp about membership. The number is the
 // one set for the chat button (global.chat); without one, send them to Support.

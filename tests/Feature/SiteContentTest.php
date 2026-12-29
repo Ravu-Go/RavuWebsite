@@ -38,7 +38,7 @@ class SiteContentTest extends TestCase
                 ->where('site.global.brand.siteName', 'Ravu')
                 ->where('site.preview', false));
 
-        foreach (['/about-ravu', '/membership', '/support'] as $path) {
+        foreach (['/about-ravu', '/membership', '/partners', '/support'] as $path) {
             $this->get($path)->assertOk()->assertInertia(fn (Assert $page) => $page->has('content.seo.title'));
         }
     }
@@ -48,8 +48,8 @@ class SiteContentTest extends TestCase
         foreach (['/for-riders', '/benefits', '/how-it-works'] as $path) {
             $this->get($path)->assertStatus(301)->assertRedirect('/membership');
         }
-        $this->get('/partners')->assertStatus(301)->assertRedirect('/register');
-        $this->get('/register')->assertOk();
+        $this->get('/https:/partners')->assertStatus(301)->assertRedirect('/partners');
+        $this->get('/http:/partners')->assertRedirect('/partners');
     }
 
     public function test_visitors_can_read_the_public_pages_in_kiswahili(): void
@@ -152,7 +152,7 @@ class SiteContentTest extends TestCase
         auth()->logout();
 
         $this->get('/membership')->assertInertia(fn (Assert $page) => $page
-            ->where('site.global.navigation.links.4.label', 'Careers'));
+            ->where('site.global.navigation.links.5.label', 'Careers'));
     }
 
     public function test_join_opens_whatsapp_with_the_chat_number(): void
@@ -260,8 +260,8 @@ class SiteContentTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Website/SuperAdminDashboard')
                 ->has('pages', count(config('site_content.pages')))
-                ->where('pages.4.key', 'support')
-                ->where('pages.4.has_draft', true)
+                ->where('pages.5.key', 'support')
+                ->where('pages.5.has_draft', true)
                 ->where('partnerSummary.total', 1)
                 ->where('partnerSummary.recent.0.name', 'Mwenge Auto Spares')
                 ->where('editor', null));

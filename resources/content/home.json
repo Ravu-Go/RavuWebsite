@@ -94,8 +94,8 @@
                     "Routine maintenance, engine, brake & suspension repairs",
                     "Commercial Fleet Discount Program with bulk pricing & priority bays"
                 ],
-                "ctaLabel": "Become a partner",
-                "ctaHref": "/register",
+                "ctaLabel": "Explore Partner Network",
+                "ctaHref": "/partners",
                 "image": "ravu_spare_parts_garage.jpg",
                 "imageAlt": "RAVU partner mechanical garage and spare parts shop in Dar es Salaam"
             },
@@ -193,8 +193,8 @@
                 "icon": "Building2",
                 "title": "Businesses",
                 "text": "One partnership to reach riders and drivers.",
-                "ctaLabel": "Become a partner",
-                "ctaHref": "/register"
+                "ctaLabel": "See partners",
+                "ctaHref": "/partners"
             }
         ]
     }

@@ -2,6 +2,7 @@ import { Link, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
     ArrowRight,
+    Building2,
     Handshake,
     IdCard,
     Info,
@@ -322,6 +323,7 @@ export default function Navigation({
 const MENU_ICONS = {
     "/": Network,
     "/membership": IdCard,
+    "/partners": Building2,
     "/about-ravu": Info,
     "/support": LifeBuoy,
 };
@@ -336,7 +338,7 @@ function buildMenuGroups(navigation, t) {
     const groups = [
         { id: "explore", title: t.menuExplore, hrefs: ["/"] },
         { id: "members", title: t.menuMembers, hrefs: ["/membership"] },
-        { id: "business", title: t.menuBusiness, hrefs: [] },
+        { id: "business", title: t.menuBusiness, hrefs: ["/partners"] },
         { id: "company", title: t.menuCompany, hrefs: ["/about-ravu", "/support"] },
     ];
     const used = new Set(groups.flatMap((group) => group.hrefs));

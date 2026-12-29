@@ -19,6 +19,7 @@ const PUBLIC_ROUTES = {
     "/": "Website/Home",
     "/about-ravu": "Website/AboutRavu",
     "/membership": "Website/Membership",
+    "/partners": "Website/Partners",
     "/support": "Website/Support",
     "/login": "Website/Login",
     "/register": "Website/Register",

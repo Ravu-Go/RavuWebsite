@@ -22,7 +22,7 @@
         },
         "secondaryCta": {
             "label": "Become a partner",
-            "href": "/register"
+            "href": "/partners"
         },
         "links": [
             {
@@ -32,6 +32,10 @@
             {
                 "label": "Membership",
                 "href": "/membership"
+            },
+            {
+                "label": "Partners",
+                "href": "/partners"
             },
             {
                 "label": "About",
@@ -53,7 +57,7 @@
             },
             "secondaryCta": {
                 "label": "Become a partner",
-                "href": "/register"
+                "href": "/partners"
             },
             "appLinks": [
                 {
@@ -86,8 +90,8 @@
                 "title": "Business",
                 "links": [
                     {
-                        "label": "Become a partner",
-                        "href": "/register"
+                        "label": "Partners",
+                        "href": "/partners"
                     },
                     {
                         "label": "Partner Portal sign in",

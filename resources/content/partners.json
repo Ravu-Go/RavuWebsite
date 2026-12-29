@@ -1,0 +1,98 @@
+{
+    "seo": {
+        "title": "Partner with RAVU Reach verified riders, drivers and fleets",
+        "description": "Insurers, parts suppliers, garages, fuel stations and lenders: offer a member discount and get a steady flow of verified customers."
+    },
+    "hero": {
+        "eyebrow": "FOR PARTNERS",
+        "title": "Become part of a",
+        "highlight": "growing network.",
+        "text": "Connect your products and services with a growing community of RAVU members. Build visibility, attract new customers and create lasting business opportunities through a partnership with us.",
+        "primaryCta": { "label": "Sign in", "href": "/login" },
+        "symbols": [
+            { "icon": "Fuel", "label": "Fuel stations" },
+            { "icon": "Wrench", "label": "Garages and mechanics" },
+            { "icon": "ShieldCheck", "label": "Insurers" },
+            { "icon": "Cog", "label": "Spare parts shops" },
+            { "icon": "LifeBuoy", "label": "Tyre shops" },
+            { "icon": "Landmark", "label": "Banks" },
+            { "icon": "Smartphone", "label": "Mobile companies" },
+            { "icon": "HeartPulse", "label": "Health clinics" },
+            { "icon": "BatteryCharging", "label": "Battery shops" },
+            { "icon": "Motorbike", "label": "Motorcycle dealers" },
+            { "icon": "Car", "label": "Car dealers" },
+            { "icon": "PaintBucket", "label": "Body and paint shops" },
+            { "icon": "Zap", "label": "Auto electricians" },
+            { "icon": "HardHat", "label": "Helmets and rider gear" },
+            { "icon": "HandCoins", "label": "Microfinance" },
+            { "icon": "Droplet", "label": "Oil and lubricants" },
+            { "icon": "Truck", "label": "Towing services" },
+            { "icon": "ClipboardCheck", "label": "Vehicle inspection" },
+            { "icon": "KeyRound", "label": "Car rental" },
+            { "icon": "Droplets", "label": "Car wash" },
+            { "icon": "Scale", "label": "Legal advisers" },
+            { "icon": "GraduationCap", "label": "Training centres" },
+            { "icon": "CarFront", "label": "Driving schools" },
+            { "icon": "Pill", "label": "Pharmacies" },
+            { "icon": "Store", "label": "Shops" },
+            { "icon": "UtensilsCrossed", "label": "Restaurants" },
+            { "icon": "BedDouble", "label": "Hotels" }
+        ],
+        "partnerTypes": [
+            { "icon": "ShieldCheck", "label": "Insurers" },
+            { "icon": "Wrench", "label": "Garages and mechanics" },
+            { "icon": "Cog", "label": "Spare parts shops" },
+            { "icon": "BatteryCharging", "label": "Tyre and battery shops" },
+            { "icon": "Fuel", "label": "Fuel stations" },
+            { "icon": "Landmark", "label": "Banks and microfinance" },
+            { "icon": "Smartphone", "label": "Mobile companies" },
+            { "icon": "HeartPulse", "label": "Health clinics" },
+            { "icon": "Scale", "label": "Legal advisers" },
+            { "icon": "GraduationCap", "label": "Training centres" }
+        ]
+    },
+    "features": [
+        { "icon": "Users", "title": "Verified customers", "text": "Every member is ID-checked before they can use your discount." },
+        { "icon": "Percent", "title": "Lower acquisition costs", "text": "One agreement reaches riders, car owners, families, SMEs and fleets." },
+        { "icon": "TrendingUp", "title": "Repeat business", "text": "Members come back for servicing and renew policies through RAVU." }
+    ],
+    "sides": {
+        "eyebrow": "WHAT EACH SIDE BRINGS",
+        "title": "A shared commitment for greater value.",
+        "text": "A simple and transparent partnership where each side plays a clear role to serve RAVU members better.",
+        "ravu": {
+            "title": "RAVU",
+            "subtitle": "What RAVU brings to the partnership.",
+            "items": [
+                { "icon": "Users", "title": "Verified member network", "text": "Connect your business with authenticated RAVU members." },
+                { "icon": "Laptop", "title": "Partner tools and Member ID", "text": "A simple digital way for your staff to verify members." },
+                { "icon": "Megaphone", "title": "Promotion and member awareness", "text": "Joint marketing and guidance to increase visibility and usage." },
+                { "icon": "ChartColumn", "title": "Agreed performance reports", "text": "Periodic insights and results based on what we agree on." }
+            ]
+        },
+        "partner": {
+            "title": "You (Partner)",
+            "subtitle": "What we expect from you.",
+            "items": [
+                { "icon": "Tag", "title": "A clear member offer", "text": "A defined discount or benefit for RAVU members." },
+                { "icon": "ShieldCheck", "title": "Good, honest service", "text": "Quality, reliable and fair service to our members." },
+                { "icon": "FileBadge", "title": "Valid licences and registration", "text": "Up-to-date business licences and required registration." },
+                { "icon": "CalendarCheck", "title": "Regular reviews with us", "text": "Periodic check-ins to keep the partnership effective and up to date." }
+            ]
+        }
+    },
+    "join": {
+        "eyebrow": "BECOME A PARTNER",
+        "title": "How to Become a RAVU Partner",
+        "text": "Six simple steps, from registering your business to welcoming RAVU members.",
+        "steps": [
+            { "title": "Register your business", "text": "Sign up in the Partner Portal with your business details." },
+            { "title": "Upload your documents", "text": "Add your business licence and registration." },
+            { "title": "Get verified", "text": "RAVU checks your details and approves your business." },
+            { "title": "Set your member offer", "text": "Choose the discount or benefit RAVU members get." },
+            { "title": "Add your team and branches", "text": "Give your staff access and list your locations." },
+            { "title": "Welcome RAVU members", "text": "Check their Member ID and give them your offer." }
+        ],
+        "cta": { "label": "Register your business", "href": "/register" }
+    }
+}

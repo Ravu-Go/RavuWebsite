@@ -34,7 +34,6 @@ const REMOVED_PAGES = new Map([
     ["/for-riders", "/membership"],
     ["/benefits", "/membership"],
     ["/how-it-works", "/membership"],
-    ["/partners", "/register"],
 ]);
 
 const ROUTE_MAP = {
@@ -55,6 +54,12 @@ const ROUTE_MAP = {
         title: "RAVU Membership — Join. Save. Earn.",
         description:
             "A RAVU membership connects you to a growing ecosystem of support, benefits and community built around your mobility journey.",
+    },
+    "/partners": {
+        component: "Website/Partners",
+        title: "Partner With RAVU — Commercial & Ecosystem Partnerships",
+        description:
+            "Connect your organisation with an active mobility community across hospitality, insurance, banking, workshops and technology.",
     },
     "/support": {
         component: "Website/Support",
@@ -229,7 +234,7 @@ export async function handleEdgeRequest(request) {
         return new Response(null, { status: 302, headers });
     }
 
-    // Pages taken off the site: old links land on Membership, or partner sign-up.
+    // Pages taken off the site: old links land on Membership.
     if (REMOVED_PAGES.has(pathname)) {
         const headers = new Headers({ Location: REMOVED_PAGES.get(pathname) });
         for (const c of cookies) headers.append("Set-Cookie", c);

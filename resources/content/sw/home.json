@@ -94,8 +94,8 @@
                     "Matengenezo ya kawaida, injini, breki na suspension",
                     "Mpango wa makundi ya magari ya biashara wenye bei za jumla na nafasi za kipaumbele gereji"
                 ],
-                "ctaLabel": "Kuwa mshirika",
-                "ctaHref": "/register",
+                "ctaLabel": "Angalia Mtandao wa Washirika",
+                "ctaHref": "/partners",
                 "image": "ravu_spare_parts_garage.jpg",
                 "imageAlt": "Gereji na duka la vipuri la mshirika wa RAVU Dar es Salaam"
             },
@@ -244,8 +244,8 @@
                 "icon": "Building2",
                 "title": "Biashara",
                 "text": "Ushirikiano mmoja wa kuwafikia waendeshaji na madereva.",
-                "ctaLabel": "Kuwa mshirika",
-                "ctaHref": "/register"
+                "ctaLabel": "Angalia washirika",
+                "ctaHref": "/partners"
             }
         ]
     }

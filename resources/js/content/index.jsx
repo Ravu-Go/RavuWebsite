@@ -4,6 +4,7 @@ import global from "../../content/global.json";
 import home from "../../content/home.json";
 import about from "../../content/about.json";
 import membership from "../../content/membership.json";
+import partners from "../../content/partners.json";
 import support from "../../content/support.json";
 
 /**
@@ -17,6 +18,7 @@ export const CONTENT_DEFAULTS = {
     home,
     about,
     membership,
+    partners,
     support,
 };
 
@@ -63,7 +65,6 @@ export const REMOVED_PAGES = {
     "/for-riders": "/membership",
     "/benefits": "/membership",
     "/how-it-works": "/membership",
-    "/partners": "/register",
 };
 
 function forwardRemovedLinks(value) {
