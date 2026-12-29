@@ -115,58 +115,66 @@ export default function AboutFooterRoad({ reduce = false, clockRef, logo }) {
         const clock = clockRef?.current;
         const size = geo.phone ? 28 : 52;
         const endSize = geo.logo.r * 2 - 10;
-        const shown = { x: 0, y: 0, d: size, on: false, init: false };
+        // The ride is one number, u: 0 to 1 is the trip through the globe (from the mark to
+        // the road's start), 1 to 2 is the road (as a share of its length). The scroll sets
+        // where u should be and the logo eases towards it, always along the route itself,
+        // so however fast the page moves it never cuts a corner or leaves the road.
+        const shown = { u: 0, on: false, init: false };
         let frame = 0;
 
+        const place = (u, mark) => {
+            const g = globe.getBoundingClientRect();
+            const mx = mark ? g.left + mark.x : geo.sx;
+            const my = mark ? g.top + window.scrollY + mark.y : geo.sy - 80;
+            const mr = mark ? mark.r : 18;
+            if (u <= 1) {
+                const e = u * u * (3 - 2 * u);
+                return { x: mx + (geo.sx - mx) * e, y: my + (geo.sy - my) * e, d: mr * 2 + (size - mr * 2) * e, reach: 0 };
+            }
+            const reach = Math.min(length, (u - 1) * length);
+            const pt = path.getPointAtLength(reach);
+            const near = Math.max(0, Math.min(1, (reach - (length - 120)) / 120));
+            return { x: pt.x, y: pt.y, d: size + (endSize - size) * near, reach };
+        };
+
         const target = () => {
+            if (reduce) return { on: true, u: 2 };
             const vh = window.innerHeight;
             const docH = document.documentElement.scrollHeight;
             const y = window.scrollY;
             // the last stretch of page: the line sweeps on down to the bottom
             const q = Math.min(1, Math.max(0, (y - (docH - vh * 1.8)) / (vh * 0.8)));
             const line = y + vh * (0.32 + 0.68 * q * q);
-            const g = globe.getBoundingClientRect();
             const mark = clock?.mark;
-            const mx = mark ? g.left + mark.x : geo.sx;
-            const my = mark ? g.top + window.scrollY + mark.y : geo.sy - 80;
-            const mr = mark ? mark.r : 18;
-            if (reduce) return { on: true, x: geo.logo.x, y: geo.logo.y, d: endSize, reach: length };
+            const my = mark ? globe.getBoundingClientRect().top + window.scrollY + mark.y : geo.sy - 80;
             // Until the mark has landed on Dar es Salaam the globe shows it; take it over
             // from there (or, if the page was scrolled past before it landed, on the road).
-            if (line < (mark ? my : geo.sy)) return { on: false, x: mx, y: my, d: mr * 2, reach: 0 };
-            if (line < geo.sy) {
-                // through the globe, growing from the globe's badge to the road's size
-                const k = (line - my) / Math.max(1, geo.sy - my);
-                const e = k * k * (3 - 2 * k);
-                return { on: true, x: mx + (geo.sx - mx) * e, y: my + (geo.sy - my) * e, d: mr * 2 + (size - mr * 2) * e, reach: 0 };
-            }
+            if (line < (mark ? my : geo.sy)) return { on: false, u: 0 };
+            if (line < geo.sy) return { on: true, u: (line - my) / Math.max(1, geo.sy - my) };
             const f = (line - geo.sy) / Math.max(1, endY - geo.sy);
-            const reach = lengthAt(f * total);
-            const pt = path.getPointAtLength(reach);
-            const near = Math.max(0, Math.min(1, (reach - (length - 120)) / 120));
-            return { on: true, x: pt.x, y: pt.y, d: size + (endSize - size) * near, reach };
+            return { on: true, u: 1 + lengthAt(f * total) / length };
         };
 
         const draw = () => {
             frame = 0;
             const t = target();
-            if (!shown.init || reduce || !t.on || !shown.on) {
-                Object.assign(shown, { x: t.x, y: t.y, d: t.d, init: true });
+            if (!shown.init || reduce) {
+                Object.assign(shown, { u: t.u, init: true });
             } else {
-                shown.x += (t.x - shown.x) * 0.25;
-                shown.y += (t.y - shown.y) * 0.25;
-                shown.d += (t.d - shown.d) * 0.25;
+                const gap = t.u - shown.u;
+                shown.u += Math.abs(gap) < 0.0005 ? gap : gap * 0.2;
             }
-            shown.on = t.on;
-            if (clock) clock.hideMark = t.on;
-            rider.style.opacity = t.on ? "1" : "0";
-            rider.style.width = rider.style.height = `${shown.d}px`;
-            rider.style.transform = `translate(${shown.x - shown.d / 2}px, ${shown.y - shown.d / 2}px)`;
-            // the blue fills up to the logo
-            const filled = t.on && t.reach > 0 ? Math.min(t.reach, Math.max(0, t.reach - Math.hypot(t.x - shown.x, t.y - shown.y))) : 0;
-            path.style.strokeDashoffset = `${length - filled}`;
-            ringRef.current?.classList.toggle("opacity-100", t.reach >= length - 2);
-            if (Math.abs(t.x - shown.x) + Math.abs(t.y - shown.y) + Math.abs(t.d - shown.d) > 0.5) frame = requestAnimationFrame(draw);
+            // Going back, it stays visible until it is back on Dar es Salaam.
+            const visible = t.on || shown.u > 0.01;
+            if (clock) clock.hideMark = visible;
+            const at = place(Math.max(0, shown.u), clock?.mark);
+            rider.style.opacity = visible ? "1" : "0";
+            rider.style.width = rider.style.height = `${at.d}px`;
+            rider.style.transform = `translate(${at.x - at.d / 2}px, ${at.y - at.d / 2}px)`;
+            // the blue fills up to the logo, never ahead of it
+            path.style.strokeDashoffset = `${length - (visible ? at.reach : 0)}`;
+            ringRef.current?.classList.toggle("opacity-100", at.reach >= length - 2);
+            if (Math.abs(t.u - shown.u) > 0.00005) frame = requestAnimationFrame(draw);
         };
         const onScroll = () => {
             if (!frame) frame = requestAnimationFrame(draw);
