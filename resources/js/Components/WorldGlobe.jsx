@@ -103,7 +103,22 @@ export default function WorldGlobe({ syncRef, clockRef, logo, className = "" }) 
            on, pins keep coming) or rewind (scrolling back on wide screens:
            the pins leave, last first, the world turns back, and the mark
            glides back off; scrolling down again goes forward from there). */
-        const st = { mode: "idle", s: 0, offset: 0, centre: centreAt(0), rewind: null };
+        const st = { mode: "idle", s: 0, offset: 0, centre: centreAt(0), rewind: null, extra: 0 };
+        /* The scroll's speed (px a second, down is +), smoothed. Once the pins are
+           coming it sets the pace: scrolling down speeds the world and the pins up,
+           scrolling up turns the world back and takes pins away, faster the faster
+           the page moves; still, it goes on at its own gentle pace. */
+        const OPEN = GLIDE[1] + 0.6; // the pins start here
+        let scrollY = window.scrollY;
+        let speed = 0;
+        const paceOf = (dt) => {
+            const y = window.scrollY;
+            const raw = dt > 0 ? (y - scrollY) / dt : 0;
+            scrollY = y;
+            speed += (raw - speed) * Math.min(1, dt * 8);
+            if (Math.abs(speed) < 5) speed = 0;
+            return 1 + Math.max(-10, Math.min(9, speed / 150));
+        };
         let shown = []; // [place, second it popped up], in the order added
         let leaving = []; // [place, real ms it started to go], shrinking away
         const taken = new Set();
@@ -208,6 +223,7 @@ export default function WorldGlobe({ syncRef, clockRef, logo, className = "" }) 
             st.s = 0;
             st.offset = 0;
             st.rewind = null;
+            st.extra = 0;
             shown = [];
             leaving = [];
             taken.clear();
@@ -226,14 +242,19 @@ export default function WorldGlobe({ syncRef, clockRef, logo, className = "" }) 
             const real = performance.now();
             const dt = Math.min(0.1, (real - lastNow) / 1000);
             lastNow = real;
+            const pace = paceOf(dt);
             const clock = clockRef?.current;
             if (!clock?.on) {
-                // the road's CSS clock or our own: always forward
+                // the road's CSS clock or our own, sped up or turned back by the scroll
                 const src = second();
                 if (src == null) clear();
                 else {
                     st.mode = "forward";
-                    st.s = src;
+                    if (src >= OPEN) {
+                        st.extra += dt * (pace - 1);
+                        st.extra = Math.max(st.extra, OPEN - src);
+                    }
+                    st.s = src + st.extra;
                 }
                 st.centre = centreAt(st.s);
                 return;
@@ -248,7 +269,8 @@ export default function WorldGlobe({ syncRef, clockRef, logo, className = "" }) 
                     st.mode = "forward";
                     st.offset = st.centre - centreAt(st.s);
                     st.rewind = null;
-                } else st.s += dt;
+                } else if (st.s < OPEN) st.s += dt;
+                else st.s = Math.max(OPEN, st.s + dt * pace);
                 clock.busy = true;
                 st.centre = centreAt(st.s) + st.offset;
                 return;
@@ -353,21 +375,40 @@ export default function WorldGlobe({ syncRef, clockRef, logo, className = "" }) 
             // each as it turns onto the visible front of the world
             if (reduce) {
                 if (!shown.length) shown = places.map((place) => [place, 0]);
-            } else if (st.mode === "forward" && s >= GLIDE[1] + 0.6 && s - lastAdd >= (s < AFRICA_UNTIL ? AFRICA_GAP : WORLD_GAP)) {
+            } else if (st.mode === "forward") {
+                // turned back by the scroll: the pins added since go again, last first
+                const real = performance.now();
+                while (shown.length && shown[shown.length - 1][1] > s) {
+                    const [place] = shown.pop();
+                    taken.delete(place);
+                    leaving.push([place, real]);
+                }
+                if (lastAdd > s) lastAdd = s;
+                const gap = s < AFRICA_UNTIL ? AFRICA_GAP : WORLD_GAP;
+                // scrolling fast, a few at a time
+                let room = s >= OPEN ? Math.min(4, Math.floor((s - Math.max(lastAdd, OPEN - gap)) / gap)) : 0;
                 const africaOnly = s < AFRICA_UNTIL;
-                for (const place of places) {
-                    if (taken.has(place)) continue;
-                    if (africaOnly && !place.africa) break;
-                    const [, , z, dl] = at(place.lon, place.lat);
-                    const across = ((((dl / DEG) % 360) + 540) % 360) - 180;
-                    if (z > 0.2 && across > -80 && across < -4) {
-                        taken.add(place);
-                        shown.push([place, s]);
-                        lastAdd = s;
-                        break;
+                while (room > 0) {
+                    room -= 1;
+                    let added = false;
+                    for (const place of places) {
+                        if (taken.has(place)) continue;
+                        if (africaOnly && !place.africa) break;
+                        const [, , z, dl] = at(place.lon, place.lat);
+                        const across = ((((dl / DEG) % 360) + 540) % 360) - 180;
+                        if (z > 0.2 && across > -80 && across < -4) {
+                            taken.add(place);
+                            shown.push([place, s]);
+                            added = true;
+                            break;
+                        }
                     }
+                    lastAdd = s;
+                    if (!added) break;
                 }
             }
+            // how many pins are up, for checking the page (written only when it changes)
+            if (canvas.dataset.pins !== String(shown.length)) canvas.dataset.pins = String(shown.length);
             // pins on their way out shrink and fade in a quarter second
             const real = performance.now();
             leaving = leaving.filter(([, from]) => real - from < 250);
