@@ -55,13 +55,13 @@
                     "answer": "Services, offers and support from verified RAVU partners."
                 },
                 {
-                    "question": "Where do I see the offers?",
-                    "answer": "Each partner's current offer is on the Benefits page."
+                    "question": "How do I use a benefit?",
+                    "answer": "Show your RAVU Member ID at a verified partner and they apply the member offer."
                 }
             ],
             "button": {
-                "label": "See Benefits",
-                "href": "/benefits"
+                "label": "Explore membership",
+                "href": "/membership"
             }
         },
         {
@@ -73,7 +73,7 @@
                 },
                 {
                     "question": "How do I apply?",
-                    "answer": "Go to Partners and tap Become a partner. We review every application."
+                    "answer": "Tap Become a partner and fill in your business details. We review every application."
                 },
                 {
                     "question": "Already a partner?",

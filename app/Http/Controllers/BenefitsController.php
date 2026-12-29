@@ -6,25 +6,13 @@ use App\Models\Offering;
 use App\Models\PartnerBusiness;
 use App\Models\PartnerLogo;
 use App\Services\MemberDirectoryService;
-use App\Services\SiteContentService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Inertia\Inertia;
-use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** The public Benefits page: its CMS copy plus the live directory of partner discounts. */
+/** Pictures for the member directory of partner discounts: offering images and business logos. */
 class BenefitsController extends Controller
 {
     public function __construct(private readonly MemberDirectoryService $directory) {}
-
-    public function index(Request $request, SiteContentService $content): Response
-    {
-        return Inertia::render('Website/Benefits', [
-            'content' => $content->forRequest('benefits', $request),
-            'directory' => fn () => $this->directory->listing(),
-        ]);
-    }
 
     /** An approved offering's picture, for members. Anything not listed in the directory is not found. */
     public function image(int $offering): StreamedResponse

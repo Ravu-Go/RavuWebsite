@@ -17,12 +17,12 @@
     "navigation": {
         "signInLabel": "Ingia",
         "primaryCta": {
-            "label": "Pata App ya RAVU",
-            "href": "/for-riders"
+            "label": "Angalia uanachama",
+            "href": "/membership"
         },
         "secondaryCta": {
             "label": "Kuwa mshirika",
-            "href": "/partners"
+            "href": "/register"
         },
         "links": [
             {
@@ -30,24 +30,8 @@
                 "href": "/"
             },
             {
-                "label": "Safari",
-                "href": "/for-riders"
-            },
-            {
-                "label": "Biashara",
-                "href": "/partners"
-            },
-            {
                 "label": "Uanachama",
                 "href": "/membership"
-            },
-            {
-                "label": "Faida",
-                "href": "/benefits"
-            },
-            {
-                "label": "Jinsi inavyofanya kazi",
-                "href": "/how-it-works"
             },
             {
                 "label": "Kuhusu",
@@ -69,7 +53,7 @@
             },
             "secondaryCta": {
                 "label": "Kuwa mshirika",
-                "href": "/partners"
+                "href": "/register"
             },
             "appLinks": [
                 {
@@ -93,24 +77,8 @@
                         "href": "/about-ravu"
                     },
                     {
-                        "label": "Kwa Waendeshaji",
-                        "href": "/for-riders"
-                    },
-                    {
                         "label": "Uanachama",
                         "href": "/membership"
-                    },
-                    {
-                        "label": "Faida",
-                        "href": "/benefits"
-                    },
-                    {
-                        "label": "Jinsi inavyofanya kazi",
-                        "href": "/how-it-works"
-                    },
-                    {
-                        "label": "Pata App ya RAVU",
-                        "href": "/for-riders"
                     }
                 ]
             },
@@ -118,16 +86,12 @@
                 "title": "Biashara",
                 "links": [
                     {
-                        "label": "Washirika",
-                        "href": "/partners"
+                        "label": "Kuwa mshirika",
+                        "href": "/register"
                     },
                     {
-                        "label": "Endesha na RAVU",
-                        "href": "/for-riders"
-                    },
-                    {
-                        "label": "Huduma kwa Biashara",
-                        "href": "/partners"
+                        "label": "Ingia kwenye Lango la Washirika",
+                        "href": "/login"
                     }
                 ]
             },

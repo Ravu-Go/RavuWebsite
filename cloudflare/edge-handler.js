@@ -30,6 +30,13 @@ const ACCOUNT_PREFIXES = [
     "/logout",
 ];
 
+const REMOVED_PAGES = new Map([
+    ["/for-riders", "/membership"],
+    ["/benefits", "/membership"],
+    ["/how-it-works", "/membership"],
+    ["/partners", "/register"],
+]);
+
 const ROUTE_MAP = {
     "/": {
         component: "Website/Home",
@@ -43,35 +50,11 @@ const ROUTE_MAP = {
         description:
             "RAVU is building a membership-based mobility ecosystem around the riders, drivers, owners, partners and communities.",
     },
-    "/for-riders": {
-        component: "Website/ForRiders",
-        title: "For Riders & Drivers — RAVU App & Membership",
-        description:
-            "The RAVU app is the starting point for riders and drivers to access membership, support and partner benefits.",
-    },
     "/membership": {
         component: "Website/Membership",
         title: "RAVU Membership — Join. Save. Earn.",
         description:
             "A RAVU membership connects you to a growing ecosystem of support, benefits and community built around your mobility journey.",
-    },
-    "/benefits": {
-        component: "Website/Benefits",
-        title: "Member Benefits — RAVU Ecosystem",
-        description:
-            "Discover savings, financial access, protection, maintenance and community support through RAVU membership.",
-    },
-    "/partners": {
-        component: "Website/Partners",
-        title: "Partner With RAVU — Commercial & Ecosystem Partnerships",
-        description:
-            "Connect your organisation with an active mobility community across hospitality, insurance, banking, workshops and technology.",
-    },
-    "/how-it-works": {
-        component: "Website/How_It_Works",
-        title: "How RAVU Works — Step-by-Step Guide",
-        description:
-            "A clear route into a connected mobility ecosystem for members and organisations.",
     },
     "/support": {
         component: "Website/Support",
@@ -244,6 +227,13 @@ export async function handleEdgeRequest(request) {
         const headers = new Headers({ Location: "/login?notice=unavailable" });
         for (const c of cookies) headers.append("Set-Cookie", c);
         return new Response(null, { status: 302, headers });
+    }
+
+    // Pages taken off the site: old links land on Membership, or partner sign-up.
+    if (REMOVED_PAGES.has(pathname)) {
+        const headers = new Headers({ Location: REMOVED_PAGES.get(pathname) });
+        for (const c of cookies) headers.append("Set-Cookie", c);
+        return new Response(null, { status: 301, headers });
     }
 
     const route = ROUTE_MAP[pathname];

@@ -77,8 +77,8 @@
                     "Bima ya ajali binafsi, afya, maisha ya familia na biashara ndogo",
                     "Kiasi kidogo cha kuchangia, madai kushughulikiwa kwanza na msaada barabarani saa 24"
                 ],
-                "ctaLabel": "Angalia Faida za Bima",
-                "ctaHref": "/benefits",
+                "ctaLabel": "Angalia Uanachama",
+                "ctaHref": "/membership",
                 "image": "ravu_insurance_protection.jpg",
                 "imageAlt": "Mshauri wa bima wa Kitanzania akipitia bima ya kidijitali ya RAVU na mwendesha pikipiki na mmiliki wa gari"
             },
@@ -94,8 +94,8 @@
                     "Matengenezo ya kawaida, injini, breki na suspension",
                     "Mpango wa makundi ya magari ya biashara wenye bei za jumla na nafasi za kipaumbele gereji"
                 ],
-                "ctaLabel": "Angalia Mtandao wa Washirika",
-                "ctaHref": "/partners",
+                "ctaLabel": "Kuwa mshirika",
+                "ctaHref": "/register",
                 "image": "ravu_spare_parts_garage.jpg",
                 "imageAlt": "Gereji na duka la vipuri la mshirika wa RAVU Dar es Salaam"
             },
@@ -111,8 +111,8 @@
                     "Bei za wanachama zilizo wazi kwenye matawi yote yanayoshiriki",
                     "Zawadi kwa wanachama wanaoendesha kwa usalama, bila madai na walio hai"
                 ],
-                "ctaLabel": "Jinsi Inavyofanya Kazi",
-                "ctaHref": "/how-it-works",
+                "ctaLabel": "Angalia Uanachama",
+                "ctaHref": "/membership",
                 "image": "ravuRiderID1.jpg",
                 "imageAlt": "Kadi ya kitambulisho cha mwanachama wa RAVU kilichothibitishwa"
             }
@@ -244,8 +244,8 @@
                 "icon": "Building2",
                 "title": "Biashara",
                 "text": "Ushirikiano mmoja wa kuwafikia waendeshaji na madereva.",
-                "ctaLabel": "Angalia washirika",
-                "ctaHref": "/partners"
+                "ctaLabel": "Kuwa mshirika",
+                "ctaHref": "/register"
             }
         ]
     }

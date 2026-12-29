@@ -4,11 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Offering;
 use App\Models\User;
+use App\Services\MemberDirectoryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class MemberDirectoryTest extends TestCase
@@ -66,21 +66,22 @@ class MemberDirectoryTest extends TestCase
             'created_at' => now(), 'updated_at' => now()]);
 
         $this->app['auth']->forgetGuards();
-        $this->get('/benefits')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->where('directory.available', true)
-            ->has('directory.businesses', 1)
-            ->where('directory.businesses.0.name', 'Juma Garage')
-            ->where('directory.businesses.0.logo_url', null)
-            ->where('directory.businesses.0.discounts.0.label', '15% off')
-            ->where('directory.businesses.0.discounts.0.applies_to', 'Maintenance')
-            ->missing('directory.businesses.0.discounts.0.terms')
-            ->has('directory.businesses.0.offerings', 2)
-            ->where('directory.businesses.0.offerings.0.name', 'Brake check')
-            ->where('directory.businesses.0.offerings.0.discount', '15% off')
-            ->where('directory.businesses.0.offerings.0.member_price', null)
-            ->where('directory.businesses.0.offerings.1.name', 'Oil change')
-            ->where('directory.businesses.0.offerings.1.member_price.member_price', 42500)
-            ->where('directory.businesses.0.offerings.1.member_price.saved', 7500));
+        $directory = $this->listing();
+        $this->assertTrue($directory['available']);
+        $this->assertCount(1, $directory['businesses']);
+        $business = $directory['businesses'][0];
+        $this->assertSame('Juma Garage', $business['name']);
+        $this->assertNull($business['logo_url']);
+        $this->assertSame('15% off', $business['discounts'][0]['label']);
+        $this->assertSame('Maintenance', $business['discounts'][0]['applies_to']);
+        $this->assertArrayNotHasKey('terms', $business['discounts'][0]);
+        $this->assertCount(2, $business['offerings']);
+        $this->assertSame('Brake check', $business['offerings'][0]['name']);
+        $this->assertSame('15% off', $business['offerings'][0]['discount']);
+        $this->assertNull($business['offerings'][0]['member_price']);
+        $this->assertSame('Oil change', $business['offerings'][1]['name']);
+        $this->assertSame(42500, $business['offerings'][1]['member_price']['member_price']);
+        $this->assertSame(7500, $business['offerings'][1]['member_price']['saved']);
 
         $this->get("/benefits/offerings/{$oil->id}/image")->assertOk();
         $this->get("/benefits/offerings/{$pending->id}/image")->assertNotFound();
@@ -91,12 +92,18 @@ class MemberDirectoryTest extends TestCase
         [$juma] = $this->partner('Juma Garage', 'approved');
         $this->offering($juma, ['name' => 'Oil change', 'price_tzs' => 50000]);
         $this->discount($juma);
-        $this->get('/benefits')->assertInertia(fn (Assert $page) => $page->has('directory.businesses', 1));
+        $this->assertCount(1, $this->listing()['businesses']);
 
         DB::table('partner_offers')->update(['status' => 'paused']);
-        $this->get('/benefits')->assertInertia(fn (Assert $page) => $page->has('directory.businesses', 0));
+        $this->assertCount(0, $this->listing()['businesses']);
 
         DB::table('partner_offers')->update(['status' => 'published', 'ends_at' => now()->subMinute()]);
-        $this->get('/benefits')->assertInertia(fn (Assert $page) => $page->has('directory.businesses', 0));
+        $this->assertCount(0, $this->listing()['businesses']);
+    }
+
+    /** The member directory of partner discounts, as the public sees it. */
+    private function listing(): array
+    {
+        return app(MemberDirectoryService::class)->listing();
     }
 }

@@ -2,14 +2,10 @@ import { Link, usePage } from "@inertiajs/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
     ArrowRight,
-    BadgeCheck,
-    Bike,
-    Building2,
     Handshake,
     IdCard,
     Info,
     LifeBuoy,
-    ListChecks,
     Menu,
     Network,
     UserRound,
@@ -325,11 +321,7 @@ export default function Navigation({
 /** Icons for the menu, by page. */
 const MENU_ICONS = {
     "/": Network,
-    "/how-it-works": ListChecks,
-    "/for-riders": Bike,
     "/membership": IdCard,
-    "/benefits": BadgeCheck,
-    "/partners": Building2,
     "/about-ravu": Info,
     "/support": LifeBuoy,
 };
@@ -342,9 +334,9 @@ function buildMenuGroups(navigation, t) {
     const links = navigation.links;
     const pick = (href) => links.find((link) => link.href === href);
     const groups = [
-        { id: "explore", title: t.menuExplore, hrefs: ["/", "/how-it-works"] },
-        { id: "members", title: t.menuMembers, hrefs: ["/for-riders", "/membership", "/benefits"] },
-        { id: "business", title: t.menuBusiness, hrefs: ["/partners"] },
+        { id: "explore", title: t.menuExplore, hrefs: ["/"] },
+        { id: "members", title: t.menuMembers, hrefs: ["/membership"] },
+        { id: "business", title: t.menuBusiness, hrefs: [] },
         { id: "company", title: t.menuCompany, hrefs: ["/about-ravu", "/support"] },
     ];
     const used = new Set(groups.flatMap((group) => group.hrefs));

@@ -55,13 +55,13 @@
                     "answer": "Huduma, ofa na msaada kutoka kwa washirika wa RAVU waliothibitishwa."
                 },
                 {
-                    "question": "Ofa ninaziona wapi?",
-                    "answer": "Ofa ya sasa ya kila mshirika iko kwenye ukurasa wa Faida."
+                    "question": "Ninatumiaje faida?",
+                    "answer": "Onyesha Kitambulisho chako cha Mwanachama wa RAVU kwa mshirika aliyethibitishwa, naye atakupa ofa ya mwanachama."
                 }
             ],
             "button": {
-                "label": "Angalia Faida",
-                "href": "/benefits"
+                "label": "Angalia uanachama",
+                "href": "/membership"
             }
         },
         {
@@ -73,7 +73,7 @@
                 },
                 {
                     "question": "Ninaombaje?",
-                    "answer": "Nenda Washirika na ubonyeze Kuwa mshirika. Tunakagua kila ombi."
+                    "answer": "Bonyeza Kuwa mshirika na ujaze taarifa za biashara yako. Tunakagua kila ombi."
                 },
                 {
                     "question": "Tayari ni mshirika?",
