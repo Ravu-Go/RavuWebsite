@@ -6,11 +6,12 @@ const SECURITY_HEADERS = {
     "referrer-policy": "strict-origin-when-cross-origin",
 };
 
-const STATIC_PREFIXES = ["/build/", "/assets/"];
+const STATIC_PREFIXES = ["/build/", "/assets/", "/partner-app/"];
 const STATIC_FILES = new Set([
     "/favicon.png",
     "/favicon.ico",
     "/robots.txt",
+    "/partner-sw.js",
     "/_headers",
     "/_redirects",
 ]);
@@ -59,7 +60,9 @@ export default {
             if (asset.status !== 404) {
                 const cacheHeader = url.pathname.startsWith("/build/assets/")
                     ? { "cache-control": "public, max-age=31536000, immutable" }
-                    : {};
+                    : url.pathname === "/partner-sw.js" || url.pathname.endsWith(".webmanifest")
+                      ? { "cache-control": "no-cache" }
+                      : {};
                 return withSecurityHeaders(asset, cacheHeader);
             }
         }

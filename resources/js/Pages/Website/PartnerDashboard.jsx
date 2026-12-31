@@ -54,6 +54,7 @@ import { DeleteAccountCard } from "../../Components/partner/DangerZone";
 import { businessCapabilities } from "../../Components/partner/capabilities";
 import { OverviewStats, PendingActions, pendingActions } from "../../Components/partner/OverviewSummary";
 import SessionTimeout from "../../Components/SessionTimeout";
+import { PartnerAppSheet, PartnerAppSidebarCard, PartnerAppToast, usePartnerApp } from "../../Components/partner/PartnerApp";
 import InfoTip from "../../Components/InfoTip";
 import { cardClass, Dialog, inputClass, primaryButton, secondaryButton } from "../../Components/partner/portalUi";
 
@@ -420,10 +421,14 @@ export default function PartnerDashboard({
         [offerings, offers, business?.status, unread],
     );
 
+    const partnerApp = usePartnerApp();
+
     return (
         <div className="flex min-h-screen w-full bg-[#F6F8FB] font-sans text-slate-800 antialiased selection:bg-[#040D35]/15">
             <Head title={`${current?.label || "Partner Portal"} — RAVU Partner`} />
             <SessionTimeout />
+            <PartnerAppToast app={partnerApp} />
+            <PartnerAppSheet app={partnerApp} />
 
             {mobileMenuOpen && (
                 <button
@@ -511,6 +516,8 @@ export default function PartnerDashboard({
                         </div>
                     ))}
                 </nav>
+
+                <PartnerAppSidebarCard app={partnerApp} />
 
                 <div className="shrink-0 border-t border-white/10 p-3">
                     <div className="flex items-center gap-1">
