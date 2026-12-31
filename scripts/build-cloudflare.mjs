@@ -70,11 +70,15 @@ export const BUILD_META = ${JSON.stringify(
     fs.cpSync(publicBuildDir, path.join(distDir, "build"), { recursive: true });
 
     // Copy public static root files
-    for (const file of ["favicon.png", "favicon.ico", "robots.txt"]) {
+    for (const file of ["favicon.png", "favicon.ico", "robots.txt", "partner-sw.js"]) {
         const src = path.join(publicDir, file);
         if (fs.existsSync(src)) {
             fs.copyFileSync(src, path.join(distDir, file));
         }
+    }
+    // The RAVU Partner app's manifest, icons, launch screens and offline page
+    if (fs.existsSync(path.join(publicDir, "partner-app"))) {
+        fs.cpSync(path.join(publicDir, "partner-app"), path.join(distDir, "partner-app"), { recursive: true });
     }
 
     // 3. Generate dist/index.html (SPA fallback shell with default Inertia page payload)
@@ -137,6 +141,13 @@ ${cssLinks}
 /favicon.png
   Cache-Control: public, max-age=86400
 
+/partner-sw.js
+  Cache-Control: no-cache
+
+/partner-app/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: no-cache
+
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
@@ -153,6 +164,8 @@ ${cssLinks}
             "/favicon.png",
             "/favicon.ico",
             "/robots.txt",
+            "/partner-sw.js",
+            "/partner-app/*",
             "/_headers",
             "/_redirects",
         ],

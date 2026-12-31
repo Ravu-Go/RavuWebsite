@@ -1,0 +1,275 @@
+import { Check, Plus, Share, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useLocale } from "../../content/uiText";
+import InfoTip from "../InfoTip";
+import { primaryButton, secondaryButton } from "./portalUi";
+
+/*
+ * RAVU Partner: the partner portal as an installable app (PWA).
+ *
+ * Only the portal is the app: its manifest (public/partner-app/manifest.webmanifest)
+ * and service worker (public/partner-sw.js) are scoped to /partner, and they are
+ * added to the page only while the portal is open, so the public site never offers
+ * an install. The worker stores no partner data (see the file for what it keeps).
+ *
+ * Signed-in partners are offered the install: a small card on phones and one at the
+ * foot of the sidebar on computers (Chrome and Edge, which have an install prompt),
+ * and three short steps on iPhone and iPad Safari, which have none. "Not now" hides
+ * it for two weeks; once the app is installed it is not offered again.
+ */
+
+const DISMISS_KEY = "ravu-partner-app-dismissed";
+const DISMISS_DAYS = 14;
+const SCOPE = "/partner";
+
+const TEXT = {
+    en: {
+        title: "Install RAVU Partner",
+        info: "Open your portal from your home screen, in its own window. You sign in as you do here.",
+        sidebarTitle: "Get the RAVU Partner app",
+        sidebarInfo: "Open the portal from your Dock, taskbar or Start menu, in its own window.",
+        notNow: "Not now",
+        install: "Install app",
+        iosTitle: "Add RAVU Partner to your iPhone",
+        steps: ["Tap Share in Safari's bar", "Choose “Add to Home Screen”", "Tap “Add”. The icon appears on your home screen"],
+        gotIt: "Got it",
+        close: "Close",
+    },
+    sw: {
+        title: "Sakinisha RAVU Partner",
+        info: "Fungua lango lako kutoka skrini ya mwanzo, kwenye dirisha lake. Unaingia kama unavyoingia hapa.",
+        sidebarTitle: "Pata programu ya RAVU Partner",
+        sidebarInfo: "Fungua lango kutoka Dock, taskbar au menyu ya Start, kwenye dirisha lake.",
+        notNow: "Si sasa",
+        install: "Sakinisha",
+        iosTitle: "Ongeza RAVU Partner kwenye iPhone yako",
+        steps: ["Gusa Share kwenye upau wa Safari", "Chagua “Add to Home Screen”", "Gusa “Add”. Aikoni itaonekana kwenye skrini ya mwanzo"],
+        gotIt: "Nimeelewa",
+        close: "Funga",
+    },
+};
+
+const HEAD_TAGS = [
+    ["link", { rel: "manifest", href: "/partner-app/manifest.webmanifest" }],
+    ["link", { rel: "apple-touch-icon", href: "/partner-app/apple-touch-icon.png" }],
+    ["meta", { name: "apple-mobile-web-app-capable", content: "yes" }],
+    ["meta", { name: "mobile-web-app-capable", content: "yes" }],
+    ["meta", { name: "apple-mobile-web-app-title", content: "RAVU Partner" }],
+    ["meta", { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" }],
+    // iPhone launch screens: navy with the icon, one per screen size.
+    ...[
+        [375, 667, 2, 750, 1334],
+        [414, 896, 2, 828, 1792],
+        [390, 844, 3, 1170, 2532],
+        [393, 852, 3, 1179, 2556],
+        [428, 926, 3, 1284, 2778],
+        [430, 932, 3, 1290, 2796],
+    ].map(([w, h, r, pw, ph]) => [
+        "link",
+        {
+            rel: "apple-touch-startup-image",
+            href: `/partner-app/splash-${pw}x${ph}.png`,
+            media: `(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait)`,
+        },
+    ]),
+];
+
+// The install prompt can come before the portal has drawn; keep it until it has.
+let savedPrompt = null;
+const listeners = new Set();
+if (typeof window !== "undefined") {
+    window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        savedPrompt = event;
+        listeners.forEach((fn) => fn(event));
+    });
+    window.addEventListener("appinstalled", () => {
+        savedPrompt = null;
+        listeners.forEach((fn) => fn(null));
+    });
+}
+
+const installed = () =>
+    typeof window !== "undefined" && (window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true);
+
+const isAppleMobileSafari = () => {
+    if (typeof navigator === "undefined") return false;
+    const ua = navigator.userAgent;
+    const apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    // Other browsers on iPhone can add to the home screen too, but only Safari reliably.
+    return apple && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+};
+
+const dismissed = () => {
+    try {
+        return Number(window.localStorage.getItem(DISMISS_KEY) || 0) > Date.now();
+    } catch {
+        return false;
+    }
+};
+
+/** Makes the portal installable while it is open, and says what can be offered. */
+export function usePartnerApp() {
+    const [prompt, setPrompt] = useState(() => savedPrompt);
+    const [hidden, setHidden] = useState(() => typeof window === "undefined" || installed() || dismissed());
+    const [ios] = useState(isAppleMobileSafari);
+
+    useEffect(() => {
+        const added = HEAD_TAGS.map(([tag, attrs]) => {
+            const selector = `${tag}[${attrs.rel ? `rel="${attrs.rel}"` : `name="${attrs.name}"`}]${attrs.media ? `[media="${attrs.media}"]` : ""}`;
+            if (document.head.querySelector(selector)) return null;
+            const el = document.createElement(tag);
+            Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+            el.dataset.partnerApp = "";
+            document.head.appendChild(el);
+            return el;
+        });
+        if ("serviceWorker" in navigator && window.isSecureContext) {
+            navigator.serviceWorker.register("/partner-sw.js", { scope: SCOPE }).catch(() => {});
+        }
+        listeners.add(setPrompt);
+        return () => {
+            added.forEach((el) => el?.remove());
+            listeners.delete(setPrompt);
+        };
+    }, []);
+
+    const dismiss = () => {
+        try {
+            window.localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_DAYS * 864e5));
+        } catch {
+            /* private browsing: hide it for this visit */
+        }
+        setHidden(true);
+    };
+
+    const install = async () => {
+        const event = prompt || savedPrompt;
+        if (!event) return;
+        event.prompt();
+        const { outcome } = await event.userChoice.catch(() => ({ outcome: "dismissed" }));
+        savedPrompt = null;
+        setPrompt(null);
+        if (outcome === "accepted") setHidden(true);
+    };
+
+    const mode = hidden ? null : prompt ? "prompt" : ios ? "ios" : null;
+    return { mode, install, dismiss };
+}
+
+function AppIcon({ size = 44 }) {
+    return (
+        <img
+            src="/partner-app/icon-192.png"
+            alt=""
+            width={size}
+            height={size}
+            className="shrink-0 rounded-xl border border-slate-200 bg-white"
+            style={{ width: size, height: size }}
+        />
+    );
+}
+
+/** The offer on phones: a card over the foot of the screen. */
+export function PartnerAppSheet({ app }) {
+    const locale = useLocale();
+    const t = TEXT[locale];
+    const [ready, setReady] = useState(false);
+    // Let the portal settle first; the offer is not the first thing a partner sees.
+    useEffect(() => {
+        const timer = setTimeout(() => setReady(true), 2500);
+        return () => clearTimeout(timer);
+    }, []);
+    if (!app.mode || !ready) return null;
+
+    return (
+        <div
+            role="dialog"
+            aria-labelledby="partner-app-title"
+            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_-10px_40px_rgba(11,16,41,0.2)] motion-safe:animate-[partner-app-up_0.5s_ease-out_both] lg:hidden"
+        >
+            <style>{"@keyframes partner-app-up{from{transform:translateY(24px);opacity:0}}"}</style>
+            <div className="flex items-center gap-3">
+                <AppIcon />
+                <div className="min-w-0 flex-1">
+                    <p id="partner-app-title" className="flex items-center gap-1.5 text-[15px] font-semibold text-slate-950">
+                        {app.mode === "ios" ? t.iosTitle : t.title}
+                        {app.mode === "prompt" && <InfoTip label={t.title}>{t.info}</InfoTip>}
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={app.dismiss}
+                    aria-label={t.close}
+                    className="-mr-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                >
+                    <X size={18} />
+                </button>
+            </div>
+            {app.mode === "ios" ? (
+                <>
+                    <ol className="mt-3 grid gap-2">
+                        {t.steps.map((step, i) => {
+                            const Icon = [Share, Plus, Check][i];
+                            return (
+                                <li key={step} className="flex items-center gap-2.5 rounded-xl bg-slate-100 px-2.5 py-2 text-[13px] text-slate-700">
+                                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-[#1d4ed8]">
+                                        <Icon size={15} aria-hidden="true" />
+                                    </span>
+                                    {step}
+                                </li>
+                            );
+                        })}
+                    </ol>
+                    <button type="button" onClick={app.dismiss} className={`${secondaryButton} mt-3 w-full`}>
+                        {t.gotIt}
+                    </button>
+                </>
+            ) : (
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                    <button type="button" onClick={app.dismiss} className={secondaryButton}>
+                        {t.notNow}
+                    </button>
+                    <button type="button" onClick={app.install} className={primaryButton}>
+                        {t.install}
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+}
+
+/** The offer on computers: a card at the foot of the sidebar. */
+export function PartnerAppSidebarCard({ app }) {
+    const t = TEXT[useLocale()];
+    if (app.mode !== "prompt") return null;
+    return (
+        <div className="mx-3 mb-3 hidden rounded-xl border border-white/10 bg-white/[0.06] p-3 lg:block">
+            <div className="flex items-start gap-2.5">
+                <AppIcon size={32} />
+                <p className="flex min-w-0 flex-1 items-center gap-1 text-[12.5px] leading-snug font-semibold text-white">
+                    {t.sidebarTitle}
+                    <InfoTip label={t.sidebarTitle} tone="dark" size={13}>
+                        {t.sidebarInfo}
+                    </InfoTip>
+                </p>
+            </div>
+            <div className="mt-2.5 flex gap-1.5">
+                <button
+                    type="button"
+                    onClick={app.install}
+                    className="inline-flex min-h-[34px] flex-1 cursor-pointer items-center justify-center rounded-lg bg-white px-3 text-[12.5px] font-semibold text-[#040D35] hover:bg-slate-100"
+                >
+                    {t.install}
+                </button>
+                <button
+                    type="button"
+                    onClick={app.dismiss}
+                    className="inline-flex min-h-[34px] cursor-pointer items-center justify-center rounded-lg px-2.5 text-[12.5px] font-medium text-slate-300 hover:bg-white/10 hover:text-white"
+                >
+                    {t.notNow}
+                </button>
+            </div>
+        </div>
+    );
+}
