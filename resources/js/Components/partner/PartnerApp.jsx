@@ -14,7 +14,8 @@ import { primaryButton, secondaryButton } from "./portalUi";
  *
  * Signed-in partners are offered the install: a small card on phones and one at the
  * foot of the sidebar on computers (Chrome and Edge, which have an install prompt),
- * and three short steps on iPhone and iPad Safari, which have none. "Not now" hides
+ * and short steps in Safari, which has none: Add to Home Screen on iPhone and iPad,
+ * File > Add to Dock on a Mac. "Not now" hides
  * it for two weeks; once the app is installed it is not offered again.
  */
 
@@ -34,6 +35,8 @@ const TEXT = {
         steps: ["Tap Share in Safari's bar", "Choose “Add to Home Screen”", "Tap “Add”. The icon appears on your home screen"],
         gotIt: "Got it",
         close: "Close",
+        howTo: "How to install",
+        macSteps: ["In the menu bar, click File", "Choose “Add to Dock”", "Click “Add”. RAVU Partner appears in your Dock"],
     },
     sw: {
         title: "Sakinisha RAVU Partner",
@@ -46,6 +49,8 @@ const TEXT = {
         steps: ["Gusa Share kwenye upau wa Safari", "Chagua “Add to Home Screen”", "Gusa “Add”. Aikoni itaonekana kwenye skrini ya mwanzo"],
         gotIt: "Nimeelewa",
         close: "Funga",
+        howTo: "Jinsi ya kusakinisha",
+        macSteps: ["Kwenye upau wa menyu, bofya File", "Chagua “Add to Dock”", "Bofya “Add”. RAVU Partner itaonekana kwenye Dock yako"],
     },
 };
 
@@ -100,6 +105,16 @@ const isAppleMobileSafari = () => {
     return apple && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
 };
 
+// Safari 17 and later on a Mac can add a site to the Dock (File > Add to Dock), with no prompt.
+const isMacSafari = () => {
+    if (typeof navigator === "undefined") return false;
+    const ua = navigator.userAgent;
+    if (!/Macintosh/.test(ua) || navigator.maxTouchPoints > 1) return false;
+    if (!/Safari/.test(ua) || /Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(ua)) return false;
+    const version = Number((ua.match(/Version\/(\d+)/) || [])[1] || 0);
+    return version >= 17;
+};
+
 const dismissed = () => {
     try {
         return Number(window.localStorage.getItem(DISMISS_KEY) || 0) > Date.now();
@@ -113,6 +128,7 @@ export function usePartnerApp() {
     const [prompt, setPrompt] = useState(() => savedPrompt);
     const [hidden, setHidden] = useState(() => typeof window === "undefined" || installed() || dismissed());
     const [ios] = useState(isAppleMobileSafari);
+    const [mac] = useState(isMacSafari);
 
     useEffect(() => {
         const added = HEAD_TAGS.map(([tag, attrs]) => {
@@ -153,7 +169,7 @@ export function usePartnerApp() {
         if (outcome === "accepted") setHidden(true);
     };
 
-    const mode = hidden ? null : prompt ? "prompt" : ios ? "ios" : null;
+    const mode = hidden ? null : prompt ? "prompt" : ios ? "ios" : mac ? "mac" : null;
     return { mode, install, dismiss };
 }
 
@@ -180,7 +196,7 @@ export function PartnerAppSheet({ app }) {
         const timer = setTimeout(() => setReady(true), 2500);
         return () => clearTimeout(timer);
     }, []);
-    if (!app.mode || !ready) return null;
+    if (!(app.mode === "prompt" || app.mode === "ios") || !ready) return null;
 
     return (
         <div
@@ -242,7 +258,9 @@ export function PartnerAppSheet({ app }) {
 /** The offer on computers: a card at the foot of the sidebar. */
 export function PartnerAppSidebarCard({ app }) {
     const t = TEXT[useLocale()];
-    if (app.mode !== "prompt") return null;
+    const [steps, setSteps] = useState(false);
+    if (app.mode !== "prompt" && app.mode !== "mac") return null;
+    const mac = app.mode === "mac";
     return (
         <div className="mx-3 mb-3 hidden rounded-xl border border-white/10 bg-white/[0.06] p-3 lg:block">
             <div className="flex items-start gap-2.5">
@@ -254,13 +272,25 @@ export function PartnerAppSidebarCard({ app }) {
                     </InfoTip>
                 </p>
             </div>
+            {mac && steps && (
+                <ol className="mt-2.5 grid gap-1.5" aria-label={t.howTo}>
+                    {t.macSteps.map((step, i) => (
+                        <li key={step} className="flex gap-2 text-[12px] leading-snug text-slate-200">
+                            <span className="grid h-4.5 w-4.5 shrink-0 place-items-center rounded-full bg-white/15 text-[10.5px] font-semibold text-white">
+                                {i + 1}
+                            </span>
+                            {step}
+                        </li>
+                    ))}
+                </ol>
+            )}
             <div className="mt-2.5 flex gap-1.5">
                 <button
                     type="button"
-                    onClick={app.install}
+                    onClick={mac ? (steps ? app.dismiss : () => setSteps(true)) : app.install}
                     className="inline-flex min-h-[34px] flex-1 cursor-pointer items-center justify-center rounded-lg bg-white px-3 text-[12.5px] font-semibold text-[#040D35] hover:bg-slate-100"
                 >
-                    {t.install}
+                    {mac ? (steps ? t.gotIt : t.howTo) : t.install}
                 </button>
                 <button
                     type="button"
