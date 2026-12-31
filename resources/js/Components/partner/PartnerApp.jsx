@@ -12,15 +12,17 @@ import { primaryButton, secondaryButton } from "./portalUi";
  * added to the page only while the portal is open, so the public site never offers
  * an install. The worker stores no partner data (see the file for what it keeps).
  *
- * Signed-in partners are offered the install: a small card on phones and one at the
- * foot of the sidebar on computers (Chrome and Edge, which have an install prompt),
- * and short steps in Safari, which has none: Add to Home Screen on iPhone and iPad,
- * File > Add to Dock on a Mac. "Not now" hides
- * it for two weeks; once the app is installed it is not offered again.
+ * Signed-in partners are offered the install by a toast, once per sign-in, a few
+ * seconds after the portal opens, and by a card at the foot of the sidebar on
+ * computers that is always there. Chrome and Edge install it from their own prompt;
+ * Safari has none, so it shows short steps instead: Add to Home Screen on iPhone and
+ * iPad, File > Add to Dock on a Mac. "Not now" hides both for two weeks; once the app
+ * is installed it is not offered again.
  */
 
 const DISMISS_KEY = "ravu-partner-app-dismissed";
 const DISMISS_DAYS = 14;
+const TOAST_SHOWN_KEY = "ravu-partner-app-toast-shown";
 const SCOPE = "/partner";
 
 const TEXT = {
@@ -37,6 +39,10 @@ const TEXT = {
         close: "Close",
         howTo: "How to install",
         macSteps: ["In the menu bar, click File", "Choose “Add to Dock”", "Click “Add”. RAVU Partner appears in your Dock"],
+        toastTitle: "Install the RAVU Partner app",
+        toastPhone: "Open your portal from your home screen",
+        toastComputer: "Open your portal from your Dock or taskbar",
+        installShort: "Install",
     },
     sw: {
         title: "Sakinisha RAVU Partner",
@@ -51,6 +57,10 @@ const TEXT = {
         close: "Funga",
         howTo: "Jinsi ya kusakinisha",
         macSteps: ["Kwenye upau wa menyu, bofya File", "Chagua “Add to Dock”", "Bofya “Add”. RAVU Partner itaonekana kwenye Dock yako"],
+        toastTitle: "Sakinisha programu ya RAVU Partner",
+        toastPhone: "Fungua lango lako kutoka skrini ya mwanzo",
+        toastComputer: "Fungua lango lako kutoka Dock au taskbar",
+        installShort: "Sakinisha",
     },
 };
 
@@ -129,6 +139,8 @@ export function usePartnerApp() {
     const [hidden, setHidden] = useState(() => typeof window === "undefined" || installed() || dismissed());
     const [ios] = useState(isAppleMobileSafari);
     const [mac] = useState(isMacSafari);
+    // Safari's install steps are open (the iPhone sheet, or the sidebar card on a Mac).
+    const [steps, setSteps] = useState(false);
 
     useEffect(() => {
         const added = HEAD_TAGS.map(([tag, attrs]) => {
@@ -157,6 +169,7 @@ export function usePartnerApp() {
             /* private browsing: hide it for this visit */
         }
         setHidden(true);
+        setSteps(false);
     };
 
     const install = async () => {
@@ -170,7 +183,7 @@ export function usePartnerApp() {
     };
 
     const mode = hidden ? null : prompt ? "prompt" : ios ? "ios" : mac ? "mac" : null;
-    return { mode, install, dismiss };
+    return { mode, install, dismiss, steps, setSteps };
 }
 
 function AppIcon({ size = 44 }) {
@@ -186,33 +199,97 @@ function AppIcon({ size = 44 }) {
     );
 }
 
-/** The offer on phones: a card over the foot of the screen. */
-export function PartnerAppSheet({ app }) {
-    const locale = useLocale();
-    const t = TEXT[locale];
-    const [ready, setReady] = useState(false);
-    // Let the portal settle first; the offer is not the first thing a partner sees.
+/**
+ * The invitation: a toast a few seconds after the portal opens, once per sign-in.
+ * Bottom right on computers, across the foot of the screen on phones.
+ */
+export function PartnerAppToast({ app }) {
+    const t = TEXT[useLocale()];
+    const [open, setOpen] = useState(false);
     useEffect(() => {
-        const timer = setTimeout(() => setReady(true), 2500);
+        if (!app.mode) return undefined;
+        let shown = false;
+        try {
+            shown = window.sessionStorage.getItem(TOAST_SHOWN_KEY) === "1";
+        } catch {
+            /* no storage: show it */
+        }
+        if (shown) return undefined;
+        const timer = setTimeout(() => {
+            setOpen(true);
+            try {
+                window.sessionStorage.setItem(TOAST_SHOWN_KEY, "1");
+            } catch {
+                /* ignore */
+            }
+        }, 3000);
         return () => clearTimeout(timer);
-    }, []);
-    if (!(app.mode === "prompt" || app.mode === "ios") || !ready) return null;
+    }, [app.mode]);
+    if (!open || !app.mode || app.steps) return null;
+
+    const phone = app.mode === "ios" || (typeof window !== "undefined" && window.matchMedia?.("(max-width: 1023.98px)").matches);
+    const safari = app.mode === "ios" || app.mode === "mac";
+    const act = () => {
+        setOpen(false);
+        if (safari) app.setSteps(true);
+        else app.install();
+    };
+    const later = () => {
+        setOpen(false);
+        app.dismiss();
+    };
+
+    return (
+        <div
+            role="status"
+            aria-live="polite"
+            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[60] rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_18px_50px_-12px_rgba(11,16,41,0.35)] motion-safe:animate-[partner-app-in_0.45s_cubic-bezier(0.22,1,0.36,1)_both] sm:left-auto sm:right-5 sm:bottom-5 sm:w-[360px]"
+        >
+            <style>{"@keyframes partner-app-in{from{transform:translateY(16px);opacity:0}}"}</style>
+            <div className="flex items-start gap-3">
+                <AppIcon />
+                <div className="min-w-0 flex-1 pt-0.5">
+                    <p className="text-[14.5px] leading-snug font-semibold text-slate-950">{t.toastTitle}</p>
+                    <p className="mt-0.5 text-[13px] leading-snug text-slate-500">{phone ? t.toastPhone : t.toastComputer}</p>
+                </div>
+                <button
+                    type="button"
+                    onClick={later}
+                    aria-label={t.close}
+                    className="-mt-1 -mr-1 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-[#040D35]"
+                >
+                    <X size={18} />
+                </button>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+                <button type="button" onClick={later} className={secondaryButton}>
+                    {t.notNow}
+                </button>
+                <button type="button" onClick={act} className={primaryButton}>
+                    {safari ? t.howTo : t.installShort}
+                </button>
+            </div>
+        </div>
+    );
+}
+
+/** iPhone and iPad Safari: the Add to Home Screen steps, opened from the toast. */
+export function PartnerAppSheet({ app }) {
+    const t = TEXT[useLocale()];
+    if (app.mode !== "ios" || !app.steps) return null;
 
     return (
         <div
             role="dialog"
             aria-labelledby="partner-app-title"
-            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_-10px_40px_rgba(11,16,41,0.2)] motion-safe:animate-[partner-app-up_0.5s_ease-out_both] lg:hidden"
+            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[60] rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_-10px_40px_rgba(11,16,41,0.2)] motion-safe:animate-[partner-app-up_0.5s_ease-out_both] sm:left-auto sm:right-5 sm:bottom-5 sm:w-[380px]"
         >
             <style>{"@keyframes partner-app-up{from{transform:translateY(24px);opacity:0}}"}</style>
             <div className="flex items-center gap-3">
                 <AppIcon />
-                <div className="min-w-0 flex-1">
-                    <p id="partner-app-title" className="flex items-center gap-1.5 text-[15px] font-semibold text-slate-950">
-                        {app.mode === "ios" ? t.iosTitle : t.title}
-                        {app.mode === "prompt" && <InfoTip label={t.title}>{t.info}</InfoTip>}
-                    </p>
-                </div>
+                <p id="partner-app-title" className="min-w-0 flex-1 text-[15px] font-semibold text-slate-950">
+                    {t.iosTitle}
+                </p>
                 <button
                     type="button"
                     onClick={app.dismiss}
@@ -222,35 +299,22 @@ export function PartnerAppSheet({ app }) {
                     <X size={18} />
                 </button>
             </div>
-            {app.mode === "ios" ? (
-                <>
-                    <ol className="mt-3 grid gap-2">
-                        {t.steps.map((step, i) => {
-                            const Icon = [Share, Plus, Check][i];
-                            return (
-                                <li key={step} className="flex items-center gap-2.5 rounded-xl bg-slate-100 px-2.5 py-2 text-[13px] text-slate-700">
-                                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-[#1d4ed8]">
-                                        <Icon size={15} aria-hidden="true" />
-                                    </span>
-                                    {step}
-                                </li>
-                            );
-                        })}
-                    </ol>
-                    <button type="button" onClick={app.dismiss} className={`${secondaryButton} mt-3 w-full`}>
-                        {t.gotIt}
-                    </button>
-                </>
-            ) : (
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                    <button type="button" onClick={app.dismiss} className={secondaryButton}>
-                        {t.notNow}
-                    </button>
-                    <button type="button" onClick={app.install} className={primaryButton}>
-                        {t.install}
-                    </button>
-                </div>
-            )}
+            <ol className="mt-3 grid gap-2">
+                {t.steps.map((step, i) => {
+                    const Icon = [Share, Plus, Check][i];
+                    return (
+                        <li key={step} className="flex items-center gap-2.5 rounded-xl bg-slate-100 px-2.5 py-2 text-[13px] text-slate-700">
+                            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-[#1d4ed8]">
+                                <Icon size={15} aria-hidden="true" />
+                            </span>
+                            {step}
+                        </li>
+                    );
+                })}
+            </ol>
+            <button type="button" onClick={app.dismiss} className={`${secondaryButton} mt-3 w-full`}>
+                {t.gotIt}
+            </button>
         </div>
     );
 }
@@ -258,7 +322,8 @@ export function PartnerAppSheet({ app }) {
 /** The offer on computers: a card at the foot of the sidebar. */
 export function PartnerAppSidebarCard({ app }) {
     const t = TEXT[useLocale()];
-    const [steps, setSteps] = useState(false);
+    const steps = app.steps;
+    const setSteps = app.setSteps;
     if (app.mode !== "prompt" && app.mode !== "mac") return null;
     const mac = app.mode === "mac";
     return (
